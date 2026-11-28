@@ -291,8 +291,9 @@ creatures get and char shows (the Viper is immune to poison).
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
 Blade: holy. Grimoire, Drain, Blood Bolt: shadow. Fireball, Meteor,
-Firebolt: fire. Shatter and collisions: impact. Slime: ooze. Wolf: beast.
-Viper: beast + reptile, immune to poison. Imp: demon. Boulder: stone.
+Firebolt: fire. Shatter and collisions: impact. Slime: ooze. Wolf,
+Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
+demon. Bone Priest, Skeleton Guard: undead. Stone Golem, Boulder: stone.
 
 ### Skills, as data
 
@@ -1042,15 +1043,33 @@ swapped with the bag. A cleared level leads to the next, deeper one.
 
 **The world**: the run plays with jrpg's content (`@jforge/content/jrpg`),
 copied when the run starts so later changes don't break it. Besides the starter classes and heroes, jrpg picks the world's content from the
-catalogue (`libs/content/catalogue/world.ts`): 9 enemy types
-(Wolf, Slime, Viper, Bandit Archer, Hedge Witch, Bone Priest, Stone Golem,
-Imp, Raider) and 20 pieces of gear, each weapon and armour with a
+catalogue (`libs/content/catalogue/world.ts`): 12 enemy types
+and 20 pieces of gear, each weapon and armour with a
 category (two foci, Seer's Orb and Black Tome, so every class has finds); the catalogue provides the heroes and their
 basic gear, which finds and drops leave out. The names of travellers
 (`TRAVELLER_NAMES`) are in `@jforge/content/jrpg`. All gear exists at four **tiers**
 (`shared/world.ts`: plain,
 Fine, Superior, Masterwork: each adds half again to what the piece adds);
 finds are a tier better per depth, with some luck.
+
+| Enemy          | Row    | Traits         | Skills                       |
+| -------------- | ------ | -------------- | ---------------------------- |
+| Wolf           | front  | beast          | Rend                         |
+| Slime          | front  | ooze           | Regrow (Regen on itself)     |
+| Viper          | front  | beast, reptile | Weakening Strike             |
+| Bandit Archer  | back   |                | Aimed Shot                   |
+| Hedge Witch    | back   |                | Firebolt, Slow, Fireball     |
+| Bone Priest    | back   | undead         | Heal, Regen, Revive          |
+| Stone Golem    | front  | stone          | Shield Bash                  |
+| Imp            | middle | demon          | Firebolt                     |
+| Raider         | front  |                | Skewer                       |
+| Skeleton Guard | front  | undead         | Shield Wall                  |
+| Giant Spider   | middle | beast          | Pinning Web (a pinning bite) |
+| Cultist        | back   |                | Curse                        |
+
+The world's own skills (Regrow, Pinning Web) are in `world.ts`; the
+others are the starter skills. The world's Imp enemy is not the
+Warlock's Imp summon.
 
 **The player chooses the party**: two of the heroes (every class
 character in jrpg's content: the starter heroes for now), both at

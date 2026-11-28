@@ -70,6 +70,9 @@ export const STAT_GROWTH: Record<string, Stats> = {
   "enemy-golem": row([14, 0, 1.6, 0, 1.4, 0.5, 0.1]),
   "enemy-imp": row([4, 3, 0.8, 1.4, 0.4, 0.7, 0.4]),
   "enemy-raider": row([8, 1, 1.7, 0, 1, 0.5, 0.2]),
+  "enemy-skeleton": row([7, 1, 1.3, 0, 1.2, 0.4, 0.2]),
+  "enemy-spider": row([5, 1, 1.2, 0, 0.5, 0.5, 0.4]),
+  "enemy-cultist": row([4, 3, 0.3, 1.5, 0.4, 0.8, 0.2]),
 };
 
 /** Growth for a designed type with no row: shares of its level-1 stats. */
@@ -160,6 +163,8 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   rebuke: {},
   "arcane-wave": {},
   firebolt: {},
+  regrow: {},
+  "pinning-web": {},
 };
 
 /** Numbers that stay whole as they grow; the rest keep two decimals. */

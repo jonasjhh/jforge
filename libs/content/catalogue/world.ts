@@ -4,6 +4,7 @@ import type {
   Gear,
   GearCategory,
   Library,
+  Skill,
   Stats,
   Weapon,
 } from "@jforge/rules/core";
@@ -15,6 +16,44 @@ import * as content from "./starter";
 // "enemy-", gear ids with its slot: "weapon-", "armour-" or "accessory-".
 
 const c = content;
+
+// The world's own skills, for enemies the starter skills don't fit.
+
+/** Slime: Regen on itself, by its attack, since it has no magic. */
+export const regrow: Skill = {
+  id: "regrow",
+  name: "Regrow",
+  description:
+    "The slime knits itself back together: it heals a little every few moments for a while.",
+  mpCost: 10,
+  target: "self",
+  area: "single",
+  effect: {
+    type: "status",
+    status: {
+      id: "regrow",
+      name: "Regrow",
+      effect: "heal",
+      harmful: false,
+      stat: "attack",
+      power: 0.8,
+      interval: 30,
+      ticks: 5,
+    },
+  },
+};
+
+/** Giant Spider: a light bite that pins its prey in web. */
+export const pinningWeb: Skill = {
+  id: "pinning-web",
+  name: "Pinning Web",
+  description:
+    "Spits web (x0.5) that pins its target: speed x0.7 for a while if it survives.",
+  mpCost: 5,
+  target: "enemy",
+  area: "single",
+  effect: { type: "strike", power: 0.5, leaves: "pin" },
+};
 
 type StatRow = [
   maxHp: number,
@@ -65,10 +104,10 @@ export const WORLD_ENEMIES: Archetype[] = [
     "wolf",
     "Wolf",
     "wolf",
-    [50, 0, 15, 0, 5, 4, 16],
+    [50, 10, 15, 0, 5, 4, 16],
     c.fangs,
     0,
-    [],
+    [c.rend.id],
     ["beast"],
   ),
   archetype(
@@ -76,10 +115,10 @@ export const WORLD_ENEMIES: Archetype[] = [
     "slime",
     "Slime",
     "slime",
-    [90, 0, 10, 0, 8, 6, 7],
+    [90, 20, 10, 0, 8, 6, 7],
     c.slam,
     0,
-    [],
+    [regrow.id],
     ["ooze"],
   ),
   {
@@ -88,10 +127,10 @@ export const WORLD_ENEMIES: Archetype[] = [
       "viper",
       "Viper",
       "viper",
-      [38, 0, 11, 0, 3, 4, 17],
+      [38, 10, 11, 0, 3, 4, 17],
       c.venomFangs,
       0,
-      [],
+      [c.weakeningStrike.id],
       ["beast", "reptile"],
     ),
     // Immune to its own venom.
@@ -133,10 +172,10 @@ export const WORLD_ENEMIES: Archetype[] = [
     "golem",
     "Stone Golem",
     "geomancer",
-    [130, 0, 17, 0, 14, 6, 6],
+    [130, 10, 17, 0, 14, 6, 6],
     c.slam,
     0,
-    [],
+    [c.shieldBash.id],
     ["stone"],
   ),
   archetype(
@@ -159,6 +198,38 @@ export const WORLD_ENEMIES: Archetype[] = [
     c.spear,
     0,
     [c.skewer.id],
+  ),
+  archetype(
+    "enemy",
+    "skeleton",
+    "Skeleton Guard",
+    "skeleton",
+    [75, 12, 13, 0, 12, 4, 9],
+    c.sword,
+    0,
+    [c.shieldWall.id],
+    ["undead"],
+  ),
+  archetype(
+    "enemy",
+    "spider",
+    "Giant Spider",
+    "spider",
+    [55, 15, 12, 0, 5, 5, 14],
+    c.fangs,
+    1,
+    [pinningWeb.id],
+    ["beast"],
+  ),
+  archetype(
+    "enemy",
+    "cultist",
+    "Cultist",
+    "cultist",
+    [40, 30, 4, 12, 4, 8, 11],
+    c.staff,
+    2,
+    [c.curse.id],
   ),
 ];
 
@@ -275,6 +346,13 @@ export const WORLD_SKILLS = [
   c.shadowstep,
   c.vanish,
   c.aegis,
+  c.rend,
+  regrow,
+  c.weakeningStrike,
+  c.shieldBash,
+  c.shieldWall,
+  pinningWeb,
+  c.curse,
 ];
 
 const enemy = (type: Archetype): Character => ({

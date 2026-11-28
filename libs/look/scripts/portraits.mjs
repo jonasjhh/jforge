@@ -27,6 +27,9 @@ const PORTRAITS = {
   wolf: ["wolf-head", "Lorc"],
   viper: ["snake", "Lorc"],
   imp: ["imp", "Lorc"],
+  skeleton: ["skull-shield", "Lorc"],
+  spider: ["spider-alt", "Lorc"],
+  cultist: ["cultist", "Lorc"],
   boulder: ["stone-block", "Lorc"],
 };
 
