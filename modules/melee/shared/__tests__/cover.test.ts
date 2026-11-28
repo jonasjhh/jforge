@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBattle } from "@jforge/battle/engine/battle.ts";
 import { fireball, firebolt, slow } from "../content";
 import { exposedEnemies } from "@jforge/battle/engine/reach.ts";
-import { validateSkill } from "@jforge/battle/engine/skills.ts";
+import { validateSkill } from "@jforge/battle/engine/skillAim.ts";
 import type {
   BattleState,
   Cell,

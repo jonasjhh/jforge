@@ -28,7 +28,7 @@ import { resistance } from "@jforge/battle/engine/damage.ts";
 const EXPOSE_FACTOR = 1.3;
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
-import { skillArea } from "@jforge/battle/engine/skills.ts";
+import { skillArea } from "@jforge/battle/engine/skillAim.ts";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
 import { cleanse, spellPower } from "@jforge/battle/engine/status.ts";
 import { offenseOf } from "@jforge/battle/engine/threat.ts";

@@ -1127,7 +1127,8 @@ power estimate (`power.ts`: the strength estimate of rules, shared with
 battle's threat, with autob's own tuning; it only ranks price tiers),
 defence constant and random. autob has no threat or
 aggro. The rules are pure functions in `shared/` (`run.ts` the run,
-`fight.ts` the engine).
+`fight.ts` the engine, with `fighter.ts`, `fightWork.ts` and
+`fightSkills.ts`).
 
 **Characters, units and stars** (`units.ts`). At the start of a run autob
 makes a **character** of each class of the run's library (the classes
@@ -1204,7 +1205,8 @@ fight.
 row 0 at the front, and the two sides form one 8×7 arena, the enemy's on
 top, odd rows half a hex to the right. Distances are hex steps.
 
-**The fight** (`fight.ts`). Real time in ticks of 0.1 s; melee's game
+**The fight** (`fight.ts`: a fighter and its numbers in `fighter.ts`,
+attacks and damage in `fightWork.ts`, skills in `fightSkills.ts`). Real time in ticks of 0.1 s; melee's game
 time 100 is one second. Each tick, timed effects run out, then every
 unit acts in order:
 

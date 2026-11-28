@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createFight, runFight, step } from "../fight";
 import {
   FIGHT_TICKS,
   MANA_BASE,
@@ -9,14 +10,11 @@ import {
   RANGED_RANGE,
   attackTicks,
   castable,
-  createFight,
   manaCost,
   rangeOf,
-  runFight,
   statOf,
-  step,
   type Fight,
-} from "../fight";
+} from "../fighter";
 import { distance } from "../hex";
 import { at, bow, skill, unit } from "./fighters";
 

@@ -3,7 +3,7 @@ import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { fireball, sword } from "../content";
 import { MOVE_GAUGE_LEFT } from "@jforge/battle/engine/move.ts";
 import { reachableTargets } from "@jforge/battle/engine/reach.ts";
-import { skillVictims } from "@jforge/battle/engine/skills.ts";
+import { skillVictims } from "@jforge/battle/engine/skillAim.ts";
 import type { BattleState, Placement } from "@jforge/battle/engine/types.ts";
 import { def, place } from "./helpers";
 

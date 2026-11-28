@@ -17,7 +17,7 @@ import {
 } from "../content";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { reachableTargets } from "@jforge/battle/engine/reach.ts";
-import { skillVictims } from "@jforge/battle/engine/skills.ts";
+import { skillVictims } from "@jforge/battle/engine/skillAim.ts";
 import { offenseOf } from "@jforge/battle/engine/threat.ts";
 import { POISON } from "@jforge/battle/engine/poison.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";

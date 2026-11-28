@@ -6,7 +6,7 @@ import {
 } from "@jforge/battle/engine/battle.ts";
 import { GRID_COLUMNS, GRID_ROWS } from "@jforge/battle/engine/grid.ts";
 import { reachableTargets } from "@jforge/battle/engine/reach.ts";
-import { skillCells } from "@jforge/battle/engine/skills.ts";
+import { skillCells } from "@jforge/battle/engine/skillAim.ts";
 import type {
   BattleSetup,
   BattleState,

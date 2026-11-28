@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { autobLibrary } from "@jforge/content/autob";
-import { castable } from "../fight";
+import { castable } from "../fighter";
 import {
   STAR_POWER,
   TIERS,

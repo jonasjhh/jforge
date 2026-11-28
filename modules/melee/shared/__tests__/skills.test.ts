@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { heal, healer, smite } from "../content";
-import { skillCells } from "@jforge/battle/engine/skills.ts";
+import { skillCells } from "@jforge/battle/engine/skillAim.ts";
 import type {
   BattleEvent,
   BattleState,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { aimedShot, archer, vanish } from "../content";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
-import { skillCells } from "@jforge/battle/engine/skills.ts";
+import { skillCells } from "@jforge/battle/engine/skillAim.ts";
 import { applyStatus } from "@jforge/battle/engine/status.ts";
 import type {
   BattleEvent,

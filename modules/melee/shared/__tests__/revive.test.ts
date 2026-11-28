@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { revive } from "../content";
-import {
-  REVIVE_VALUE,
-  bestSkill,
-  skillCost,
-  skillValue,
-} from "@jforge/battle/engine/aiSkills.ts";
-import { validateSkill } from "@jforge/battle/engine/skills.ts";
+import { bestSkill, skillValue } from "@jforge/battle/engine/aiSkills.ts";
+import { REVIVE_VALUE, skillCost } from "@jforge/battle/engine/aiValues.ts";
+import { validateSkill } from "@jforge/battle/engine/skillAim.ts";
 import type {
   BattleEvent,
   BattleState,

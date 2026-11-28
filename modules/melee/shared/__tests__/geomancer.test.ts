@@ -10,7 +10,7 @@ import {
 } from "../content";
 import { unitAt } from "@jforge/battle/engine/grid.ts";
 import { reachableTargets } from "@jforge/battle/engine/reach.ts";
-import { skillVictims } from "@jforge/battle/engine/skills.ts";
+import { skillVictims } from "@jforge/battle/engine/skillAim.ts";
 import { applyStatus } from "@jforge/battle/engine/status.ts";
 import type {
   BattleEvent,

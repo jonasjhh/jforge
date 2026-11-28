@@ -1,29 +1,11 @@
-import {
-  DEFENCE_K,
-  ROW_TAKEN,
-  defenceFactor,
-  expectedPhysicalDamage,
-  resistance,
-  wouldKnockOut,
-} from "./damage";
+import { expectedPhysicalDamage } from "./damage";
 import { previewDamage } from "./preview";
-import { blastCells } from "./bomb";
-import { CHILL_SLOW } from "./chill";
-import { isCoated } from "./coat";
-import { mostHurtAlly } from "./judgment";
 import { isRooted } from "./stoneSkin";
 import { isPetrified } from "./petrify";
 import { strengthsOf } from "@jforge/rules/core";
-import { POISON } from "./poison";
-import { IGNITE_BURN } from "./ignite";
-import { BLEED } from "./bleed";
-import { PIN_SLOW } from "./pin";
-import { staggeredGauge } from "./stagger";
-import { WEAKEN_STATUS } from "./weaken";
 import { pushDestination } from "./push";
-import { RESCUE_BRACE } from "./rescue";
-import { healAmount, skillCells, skillVictims } from "./skills";
-import { cellOf, farness, unitAt } from "./grid";
+import { healAmount } from "./skills";
+import { skillCells, skillVictims } from "./skillAim";
 import { effectiveStat, isAlive } from "./stats";
 import { GAUGE_FULL } from "./timeline";
 import { findSkill } from "./units";
@@ -31,171 +13,44 @@ import type {
   BattleState,
   Cell,
   Skill,
-  SkillEffect,
   StatusDef,
   TargetingProfile,
   Unit,
 } from "./types";
 
-// How much a skill is worth to the AI, in the units of a target score: a
-// plain attack on a healthy, unarmoured target is worth about 1 (see
-// targetScore). Every effect lands on friend and foe alike, so each victim
-// counts for its side: good for the caster's side is positive.
+import {
+  SUPPORT_VALUE,
+  HEAL_WEIGHT,
+  CAST_DISCOUNT,
+  GAUGE_WEIGHT,
+  hitValue,
+  healValue,
+  skillCost,
+} from "./aiValues";
+import {
+  statusValue,
+  bombValue,
+  sacrificeValue,
+  tauntValue,
+  guardValue,
+} from "./aiStatusValues";
+import {
+  burnValue,
+  chillValue,
+  strikeExtra,
+  mendValue,
+} from "./aiStrikeValues";
+import {
+  rescueValue,
+  restoreMpValue,
+  reviveValue,
+  summonValue,
+} from "./aiSupportValues";
 
-/** A buff on an ally or a debuff on a foe, worth about one plain attack. */
-export const SUPPORT_VALUE = 1;
-/** Healing: weight x share of max HP restored x share of max HP missing. */
-const HEAL_WEIGHT = 4;
-/** Damage and healing over time are worth less than up front. */
-const OVER_TIME = 0.6;
-/** A delayed skill may land on an empty cell; it is worth this much. */
-export const CAST_DISCOUNT = 0.75;
-/** Spending all of its MP costs the AI this much score; less, pro rata. */
-const MP_WEIGHT = 0.5;
-/** Paying all of its current HP would cost this much score. */
-const HP_WEIGHT = 2;
-/** A full gauge given to an ally (or taken from a foe). */
-const GAUGE_WEIGHT = 1.2;
-/** A summoned creature; an obstacle (a boulder) is worth less. */
-export const SUMMON_VALUE = 1.5;
-const OBSTACLE_VALUE = 0.4;
-/** An ally back in the fight, on top of the HP it comes back with. */
-export const REVIVE_VALUE = 2;
+// How the AI values a skill: what its effect on each victim is worth to
+// the caster's side (aiValues.ts and the files of values beside it), less
+// its price; and the best skill to use now.
 
-/**
- * What hitting `target` for `amount` is worth to `unit`: the finish bonus
- * if it would knock the target out, plus the wounded and soft factors less
- * the distance cost (never below 0, so hitting one more foe never hurts),
- * scaled by how the hit compares with a plain weapon attack on it. A plain
- * attack scores exactly targetScore without its noise, unless that is
- * below 0.
- */
-export function hitValue(
-  p: TargetingProfile,
-  unit: Unit,
-  target: Unit,
-  amount: number,
-): number {
-  if (amount <= 0) return 0;
-  const plain = Math.max(1, expectedPhysicalDamage(unit, target));
-  const wounded = 1 - target.hp / target.base.maxHp;
-  const soft = defenceFactor(effectiveStat(target, "defence"));
-  const finish = wouldKnockOut(target, amount) ? p.finish : 0;
-  const far = (p.near ?? 0) * farness(unit, target);
-  const worth = Math.max(0, p.wounded * wounded + p.soft * soft - far);
-  return finish + (amount / plain) * worth;
-}
-
-/** HP actually restored by `amount` of healing, as a weighted share. */
-function healValue(target: Unit, amount: number): number {
-  const max = target.base.maxHp;
-  const restored = Math.min(max - target.hp, Math.max(0, amount));
-  return HEAL_WEIGHT * (restored / max) * (1 - target.hp / max);
-}
-
-function statusValue(
-  p: TargetingProfile,
-  unit: Unit,
-  target: Unit,
-  status: StatusDef,
-  friend: boolean,
-): number {
-  // Refreshing a running status adds little; the AI leaves it be.
-  if (target.statuses.some((s) => s.id === status.id)) return 0;
-  const perTick = Math.max(
-    1,
-    Math.round(status.power * effectiveStat(unit, status.stat)),
-  );
-  const total = perTick * status.ticks;
-  const sign = friend ? 1 : -1;
-  if (status.effect === "damage") {
-    const multiplier = status.damageType
-      ? resistance(target, status.damageType)
-      : 1;
-    return -sign * OVER_TIME * hitValue(p, unit, target, total * multiplier);
-  }
-  if (status.effect === "heal") {
-    return sign * OVER_TIME * healValue(target, total);
-  }
-  // Shield, ward, stealth: helpful on the side it's meant for.
-  return (status.harmful ? -sign : sign) * SUPPORT_VALUE;
-}
-
-/**
- * A bomb is worth the damage its blast would do to everyone now around the
- * carrier, as damage over time is. Nothing on a unit already carrying one.
- */
-function bombValue(
-  state: BattleState,
-  p: TargetingProfile,
-  unit: Unit,
-  carrier: Unit,
-  status: StatusDef,
-): number {
-  if (carrier.statuses.some((s) => s.effect === "bomb")) return 0;
-  const amount = Math.max(
-    1,
-    Math.round(status.power * effectiveStat(unit, status.stat)),
-  );
-  const type = status.damageType ?? "arcane";
-  let value = 0;
-  for (const cell of blastCells(cellOf(carrier))) {
-    const victim = unitAt(state, cell);
-    if (!victim || !isAlive(victim)) continue;
-    value += hitValue(p, unit, victim, amount * resistance(victim, type));
-  }
-  return OVER_TIME * value;
-}
-
-/**
- * Giving up a summon is worth the healing its HP gives the caster and the
- * boost (unless it is already on), less the summon, which counts for as
- * much of SUMMON_VALUE as it has HP left.
- */
-function sacrificeValue(caster: Unit, summoned: Unit, boost: string): number {
-  const share = summoned.hp / summoned.base.maxHp;
-  const boosted = caster.modifiers.some((m) => m.source === boost);
-  return (
-    healValue(caster, summoned.hp) +
-    (boosted ? 0 : SUPPORT_VALUE) -
-    SUMMON_VALUE * share
-  );
-}
-
-/**
- * Drawing the enemies' attacks is worth as much as the allies it shields
- * are frail next to the taunter: nothing alone, little for a hurt taunter.
- */
-function tauntValue(state: BattleState, taunter: Unit): number {
-  if (taunter.statuses.some((s) => s.effect === "taunt")) return 0;
-  const allies = state.units.filter(
-    (u) =>
-      u.side === taunter.side &&
-      u.id !== taunter.id &&
-      !u.obstacle &&
-      isAlive(u),
-  );
-  if (allies.length === 0) return 0;
-  const health = taunter.hp / taunter.base.maxHp;
-  return SUPPORT_VALUE * health;
-}
-
-/**
- * Standing guard over an ally is worth as much as the ally is frailer than
- * the guardian, and less the more the guardian is hurt. Nothing for an
- * ally already guarded.
- */
-function guardValue(guardian: Unit, ally: Unit): number {
-  if (ally.statuses.some((s) => s.effect === "guard")) return 0;
-  const health = guardian.hp / guardian.base.maxHp;
-  return 2 * SUPPORT_VALUE * frailer(ally, guardian) * health;
-}
-
-/**
- * Silencing a foe is worth SUPPORT_VALUE if it has a skill it could use,
- * and a cast it is in the middle of as much as that cast is worth to its
- * side (its price is already paid). Nothing on a foe already silenced.
- */
 /**
  * Petrify on `foe`: the share of an ally's HP its weapon would take in the
  * turns it loses (valued like that much healing), minus what the caster's
@@ -230,147 +85,31 @@ function petrifyValue(
     );
   // Others can strike elsewhere meanwhile: only the caster's own next
   // blow on the stone counts against it.
-  let value = HEAL_WEIGHT * worst * turns - softened;
-  const cast = foe.casting && findSkill(foe, foe.casting.skillId);
-  if (foe.casting && cast) {
-    const worth =
-      skillValue(state, foe, cast, foe.casting.cell) + skillCost(foe, cast);
-    value += Math.max(SUPPORT_VALUE, worth);
-  }
-  return value;
+  return HEAL_WEIGHT * worst * turns - softened + castWorth(state, foe);
 }
 
+/**
+ * A cast `foe` is in the middle of, broken: as much as the cast is worth
+ * to its side (its price is already paid), at least SUPPORT_VALUE. Zero
+ * if it is not casting.
+ */
+function castWorth(state: BattleState, foe: Unit): number {
+  const cast = foe.casting && findSkill(foe, foe.casting.skillId);
+  if (!foe.casting || !cast) return 0;
+  const worth =
+    skillValue(state, foe, cast, foe.casting.cell) + skillCost(foe, cast);
+  return Math.max(SUPPORT_VALUE, worth);
+}
+
+/**
+ * Silencing a foe is worth SUPPORT_VALUE if it has a skill it could use,
+ * and a cast it is in the middle of as much as that cast is worth to its
+ * side (its price is already paid). Nothing on a foe already silenced.
+ */
 function silenceValue(state: BattleState, foe: Unit): number {
   if (foe.statuses.some((s) => s.effect === "silence")) return 0;
   const usable = foe.skills.some((s) => s.mpCost <= foe.mp);
-  let value = usable ? SUPPORT_VALUE : 0;
-  const cast = foe.casting && findSkill(foe, foe.casting.skillId);
-  if (foe.casting && cast) {
-    const worth =
-      skillValue(state, foe, cast, foe.casting.cell) + skillCost(foe, cast);
-    value += Math.max(SUPPORT_VALUE, worth);
-  }
-  return value;
-}
-
-/**
- * MP burned off a unit is worth SUPPORT_VALUE per its whole MP bar, and
- * only if it has skills to spend MP on.
- */
-function burnValue(
-  victim: Unit,
-  effect: Extract<SkillEffect, { type: "damage" }>,
-): number {
-  if (!effect.burnMp || victim.skills.length === 0) return 0;
-  const maxMp = effectiveStat(victim, "maxMp");
-  if (maxMp <= 0) return 0;
-  return (SUPPORT_VALUE * Math.min(victim.mp, effect.burnMp)) / maxMp;
-}
-
-/**
- * What a strike leaves behind on a foe it doesn't knock out: a stagger
- * (worth the gauge lost, as a gauge effect is), a pin, a burn (worth its
- * damage over time, as a status is).
- */
-function strikeExtra(
-  p: TargetingProfile,
-  unit: Unit,
-  victim: Unit,
-  effect: Extract<SkillEffect, { type: "strike" }>,
-  amount: number,
-): number {
-  if (amount >= victim.hp) return 0;
-  const staggered =
-    effect.stagger && !victim.casting
-      ? (GAUGE_WEIGHT *
-          (victim.gauge - staggeredGauge(victim, effect.stagger))) /
-        GAUGE_FULL
-      : 0;
-  return (
-    staggered +
-    (effect.leaves === "pin" ? pinValue(victim, amount) : 0) +
-    (effect.leaves === "ignite"
-      ? statusValue(p, unit, victim, IGNITE_BURN, false)
-      : 0) +
-    (effect.leaves === "bleed"
-      ? statusValue(p, unit, victim, BLEED, false)
-      : 0) +
-    (effect.weaken ? statusValue(p, unit, victim, WEAKEN_STATUS, false) : 0) +
-    (isCoated(unit) ? statusValue(p, unit, victim, POISON, false) : 0)
-  );
-}
-
-/**
- * MP back is worth SUPPORT_VALUE once the unit can't afford any of its
- * other MP skills, and nothing before.
- */
-function restoreMpValue(unit: Unit): number {
-  const spells = unit.skills.filter(
-    (s) => s.mpCost > 0 && s.effect.type !== "restoreMp",
-  );
-  return spells.length > 0 && spells.every((s) => s.mpCost > unit.mp)
-    ? SUPPORT_VALUE
-    : 0;
-}
-
-/**
- * Pinning a unit is worth SUPPORT_VALUE, as a slowing modifier is, unless
- * the hit knocks it out or it is already pinned.
- */
-function pinValue(victim: Unit, amount: number): number {
-  if (amount >= victim.hp) return 0;
-  return victim.modifiers.some((m) => m.source === PIN_SLOW.name)
-    ? 0
-    : SUPPORT_VALUE;
-}
-
-/**
- * A chill is a small slow: worth half SUPPORT_VALUE, unless the hit knocks
- * the foe out or it is already chilled.
- */
-function chillValue(
-  victim: Unit,
-  effect: Extract<SkillEffect, { type: "damage" }>,
-  amount: number,
-): number {
-  if (!effect.chill || amount >= victim.hp) return 0;
-  return victim.modifiers.some((m) => m.source === CHILL_SLOW.name)
-    ? 0
-    : SUPPORT_VALUE / 2;
-}
-
-/** How much frailer `ally` is than `protector`: 0 (as tough) to 1. */
-function frailer(ally: Unit, protector: Unit): number {
-  const toughness = (u: Unit) =>
-    effectiveStat(u, "maxHp") * (1 + effectiveStat(u, "defence") / DEFENCE_K);
-  return Math.max(0, 1 - toughness(ally) / toughness(protector));
-}
-
-/**
- * Pulling an ally back to the back row is worth the damage it no longer
- * takes there, the more so the more it is hurt and the frailer it is than
- * the rescuer; nothing while it is above half HP. Half as much for a melee
- * ally, whose blows weaken back there, and less the gauge it loses. The
- * rescuer's brace counts like any helpful modifier, but only on top: it
- * alone is no reason to rescue.
- */
-function rescueValue(rescuer: Unit, ally: Unit): number {
-  const hurt = 1 - ally.hp / effectiveStat(ally, "maxHp");
-  if (hurt < 0.5) return 0;
-  const shelter = ROW_TAKEN[ally.position.row] - ROW_TAKEN[2];
-  const melee = ally.weapon.kind === "melee" ? 0.5 : 1;
-  const gaugeLost = (GAUGE_WEIGHT * Math.max(0, ally.gauge)) / 2 / GAUGE_FULL;
-  const gain = 4 * SUPPORT_VALUE * shelter * frailer(ally, rescuer) * hurt;
-  const value = gain * melee - gaugeLost;
-  if (value <= 0) return value;
-  const braced = rescuer.modifiers.some((m) => m.source === RESCUE_BRACE.name);
-  return value + (braced ? 0 : SUPPORT_VALUE);
-}
-
-/** Judgment's heal of `amount` on the caster's most-hurt ally. */
-function mendValue(state: BattleState, unit: Unit, amount: number): number {
-  const ally = mostHurtAlly(state, unit);
-  return ally ? healValue(ally, Math.floor(amount)) : 0;
+  return (usable ? SUPPORT_VALUE : 0) + castWorth(state, foe);
 }
 
 /** What the skill's effect on one victim is worth to the caster's side. */
@@ -483,45 +222,6 @@ export function skillValue(
   // Half a turn: twice the effect for the gauge it spends.
   if (skill.halfTurn) value *= 2;
   return value - skillCost(unit, skill);
-}
-
-/**
- * A fallen ally back: REVIVE_VALUE plus its HP the way healing it from 0
- * would count. Validation already ruled out foes and obstacles.
- */
-function reviveValue(
-  state: BattleState,
-  unit: Unit,
-  power: number,
-  cell: Cell,
-): number {
-  const fallen = unitAt(state, cell);
-  if (!fallen || isAlive(fallen)) return 0;
-  return REVIVE_VALUE + healValue(fallen, power * effectiveStat(unit, "magic"));
-}
-
-/** A fresh summon on its own side; replacing one gains nothing. */
-function summonValue(
-  state: BattleState,
-  unit: Unit,
-  effect: Extract<SkillEffect, { type: "summon" }>,
-  cell: Cell,
-): number {
-  if (cell.side !== unit.side) return 0;
-  const mine = state.units.filter(
-    (u) =>
-      u.summonedBy === unit.id && u.defId === effect.creature.id && !u.vanished,
-  ).length;
-  if (mine >= (effect.limit ?? 1)) return 0;
-  return effect.creature.obstacle ? OBSTACLE_VALUE : SUMMON_VALUE;
-}
-
-/** The score a skill's price costs: a share of MP left and of HP. */
-export function skillCost(unit: Unit, skill: Skill): number {
-  const maxMp = unit.base.maxMp;
-  const mp = maxMp > 0 ? (MP_WEIGHT * skill.mpCost) / maxMp : 0;
-  const hp = skill.hpCost ? (HP_WEIGHT * skill.hpCost) / unit.hp : 0;
-  return mp + hp;
 }
 
 interface SkillChoice {

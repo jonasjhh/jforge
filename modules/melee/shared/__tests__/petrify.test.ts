@@ -3,7 +3,7 @@ import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { geomancer, petrifySkill, quicken } from "../content";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
-import { validateSkill } from "@jforge/battle/engine/skills.ts";
+import { validateSkill } from "@jforge/battle/engine/skillAim.ts";
 import { applyStatus } from "@jforge/battle/engine/status.ts";
 import { GAUGE_FULL, turnOrder } from "@jforge/battle/engine/timeline.ts";
 import type {

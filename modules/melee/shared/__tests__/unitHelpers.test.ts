@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBattle } from "@jforge/battle/engine/battle.ts";
 import { fireball, mage } from "../content";
 import { wouldKnockOut } from "@jforge/battle/engine/damage.ts";
-import { canAfford } from "@jforge/battle/engine/skills.ts";
+import { canAfford } from "@jforge/battle/engine/skillAim.ts";
 import type { BattleState, Status, Unit } from "@jforge/battle/engine/types.ts";
 import {
   dropReady,

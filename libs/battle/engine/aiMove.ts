@@ -1,9 +1,9 @@
-import { skillCost } from "./aiSkills";
+import { skillCost } from "./aiValues";
 import { expectedPhysicalDamage } from "./damage";
 import { GRID_COLUMNS, GRID_ROWS } from "./grid";
 import { validateMove } from "./move";
 import { canReach, reachableTargets } from "./reach";
-import { skillCells } from "./skills";
+import { skillCells } from "./skillAim";
 import { isAlive } from "./stats";
 import type { BattleState, Command, Position, Unit } from "./types";
 

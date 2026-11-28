@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { chooseCommand, targetScore } from "@jforge/battle/engine/ai.ts";
+import { bestSkill, skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import {
   CAST_DISCOUNT,
   SUMMON_VALUE,
   SUPPORT_VALUE,
-  bestSkill,
   hitValue,
   skillCost,
-  skillValue,
-} from "@jforge/battle/engine/aiSkills.ts";
+} from "@jforge/battle/engine/aiValues.ts";
 import { createBattle } from "@jforge/battle/engine/battle.ts";
 import {
   cure,

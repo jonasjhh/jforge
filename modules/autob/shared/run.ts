@@ -13,7 +13,8 @@ import {
   gainXp,
   income,
 } from "./economy";
-import { createFight, type Fight, type FightEntry } from "./fight";
+import { createFight } from "./fight";
+import type { Fight, FightEntry } from "./fighter";
 import { dropFor, wornBy } from "./gear";
 import { isOnBoard, toArena } from "./hex";
 import { ROUNDS, roundTeam, type Opponent } from "./opponents";

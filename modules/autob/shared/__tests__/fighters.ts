@@ -1,7 +1,7 @@
 import type { UnitDef } from "../types";
 import type { Skill, Weapon } from "@jforge/rules/core";
 import type { Hex } from "../hex";
-import type { FightEntry } from "../fight";
+import type { FightEntry } from "../fighter";
 
 const sword: Weapon = {
   id: "sword",
