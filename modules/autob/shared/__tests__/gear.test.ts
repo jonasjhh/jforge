@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { autobLibrary } from "@jforge/content/autob";
+import { BENCH_SIZE, SHOP_SIZE } from "../shop";
+import { dropFor, takeOff, wear } from "../gear";
+import { buy, finishRound, sell, startRun, type Run } from "../run";
+import type { OwnedUnit } from "../units";
+
+const library = autobLibrary();
+const knight = "autob-class-knight";
+const mage = "autob-class-mage";
+const plate = "armour-plate";
+const scale = "armour-scale";
+
+const unit = (
+  uid: string,
+  characterId = knight,
+  gear: OwnedUnit["gear"] = undefined,
+): OwnedUnit => ({ uid, characterId, stars: 1, ...(gear ? { gear } : {}) });
+
+const bench = (...units: OwnedUnit[]) =>
+  Array.from({ length: BENCH_SIZE }, (_, i) => units[i] ?? null);
+
+const fresh = (changes: Partial<Run> = {}): Run => ({
+  ...startRun(library, 1),
+  gold: 50,
+  shop: Array.from({ length: SHOP_SIZE }, () => knight),
+  ...changes,
+});
+
+describe("wear", () => {
+  it("given plate in the stash and a Knight, when the Knight wears it, then it leaves the stash for the Knight's armour slot", () => {
+    const run = fresh({ bench: bench(unit("a")), stash: [plate] });
+
+    const next = wear(run, "a", plate);
+
+    expect(next?.stash).toEqual([]);
+    expect(next?.bench[0]?.gear).toEqual({ armour: plate });
+  });
+
+  it("given plate in the stash and a Mage, when the Mage wears it, then it is refused", () => {
+    const run = fresh({ bench: bench(unit("a", mage)), stash: [plate] });
+
+    const next = wear(run, "a", plate);
+
+    expect(next).toBeNull();
+  });
+
+  it("given a Knight in scale mail, when it wears plate, then the scale mail goes back in the stash", () => {
+    const run = fresh({
+      board: [
+        {
+          unit: unit("a", knight, { armour: scale }),
+          position: { col: 0, row: 0 },
+        },
+      ],
+      stash: [plate],
+    });
+
+    const next = wear(run, "a", plate);
+
+    expect(next?.stash).toEqual([scale]);
+    expect(next?.board[0].unit.gear).toEqual({ armour: plate });
+  });
+
+  it("given a piece not in the stash, when a unit wears it, then it is refused", () => {
+    const run = fresh({ bench: bench(unit("a")), stash: [] });
+
+    const next = wear(run, "a", plate);
+
+    expect(next).toBeNull();
+  });
+});
+
+describe("takeOff", () => {
+  it("given a Knight in plate, when its armour is taken off, then the plate goes back in the stash", () => {
+    const run = fresh({ bench: bench(unit("a", knight, { armour: plate })) });
+
+    const next = takeOff(run, "a", "armour");
+
+    expect(next?.stash).toEqual([plate]);
+    expect(next?.bench[0]?.gear).toEqual({});
+  });
+});
+
+describe("gear on the run", () => {
+  it("given a round won or lost, when the next round begins, then one piece of gear has dropped into the stash", () => {
+    const run = fresh();
+
+    const won = finishRound(run, true);
+    const lost = finishRound(run, false);
+
+    expect(won.stash).toHaveLength(1);
+    expect(lost.stash).toHaveLength(1);
+    expect(won.last?.drop).toBe(won.stash[0]);
+  });
+
+  it("given the same run and round, when the drop is drawn twice, then it is the same piece", () => {
+    const run = fresh();
+
+    expect(dropFor(run, 3)).toEqual(dropFor(run, 3));
+  });
+
+  it("given a Knight in plate, when it is sold, then the plate goes back in the stash", () => {
+    const run = fresh({ bench: bench(unit("a", knight, { armour: plate })) });
+
+    const next = sell(run, "a");
+
+    expect(next?.stash).toEqual([plate]);
+  });
+
+  it("given two Knights in armour, when a third is bought and they merge, then the kept copy keeps its armour and the other's goes in the stash", () => {
+    const run = fresh({
+      bench: bench(
+        unit("a", knight, { armour: plate }),
+        unit("b", knight, { armour: scale }),
+      ),
+    });
+
+    const next = buy(run, 0)!;
+
+    expect(next.bench[0]?.gear).toEqual({ armour: plate });
+    expect(next.stash).toEqual([scale]);
+  });
+});

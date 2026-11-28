@@ -1,4 +1,5 @@
 import { runFight } from "./fight";
+import { canWearOn, gearOf, wear } from "./gear";
 import { BOARD_COLUMNS, BOARD_ROWS } from "./hex";
 import { MAX_LEVEL, XP_COST } from "./economy";
 import {
@@ -20,7 +21,8 @@ import type { OwnedUnit } from "./units";
 
 // A simple player for balance tests: buys what it can afford (copies of
 // what it owns first), keeps some gold for interest, levels when rich,
-// and fields its strongest units in their preferred rows.
+// fields its strongest units in their preferred rows and gives them
+// whatever stashed gear fits an empty slot.
 
 /** Gold the bot keeps for interest once it has a board. */
 const SAVINGS = 10;
@@ -109,9 +111,24 @@ function field(start: Run): Run {
   return run;
 }
 
-/** One round as the bot plays it: shop, field, fight. */
+/** Puts each stashed piece on the first fielded unit with its slot free. */
+function equip(start: Run): Run {
+  let run = start;
+  for (const id of [...run.stash]) {
+    const gear = gearOf(run, id);
+    const unit = gear
+      ? run.board
+          .map((b) => b.unit)
+          .find((u) => !u.gear?.[gear.slot] && canWearOn(run, u, gear))
+      : undefined;
+    if (unit) run = wear(run, unit.uid, id) ?? run;
+  }
+  return run;
+}
+
+/** One round as the bot plays it: shop, field, equip, fight. */
 export function botRound(run: Run): Run {
-  const ready = field(shop(run));
+  const ready = equip(field(shop(run)));
   const fight = roundFight(ready);
   if (!fight) return finishRound(ready, false);
   return finishRound(ready, runFight(fight).winner === "player");

@@ -39,7 +39,7 @@ describe("autob App", () => {
     fireEvent.click(button("Continue"));
 
     expect(screen.getByRole("heading", { name: "Round 2 of 30" })).toBeTruthy();
-    expect(saved()?.last).toEqual({ round: 1, won: true });
+    expect(saved()?.last).toMatchObject({ round: 1, won: true });
   });
 
   it("given the last life, when the round is lost, then the run is over", () => {

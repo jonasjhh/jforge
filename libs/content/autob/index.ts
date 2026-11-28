@@ -1,5 +1,5 @@
 import type { Library } from "@jforge/rules/core";
-import { catalogue, select } from "../catalogue";
+import { WORLD_GEAR, catalogue, select } from "../catalogue";
 import { STARTER_UNITS } from "../picks";
 
 // @jforge/content/autob: what autob uses of the catalogue. A class is
@@ -33,11 +33,19 @@ export const AUTOB_SKILLS: Record<string, string[]> = {
   "class-sage": ["arcane-wave"],
 };
 
-/** autob's content: its archetypes and their characters. */
+/**
+ * The gear autob drops after each round: the world's gear. Units start
+ * with none, so the basic gear is left out.
+ */
+export const AUTOB_GEAR: string[] = WORLD_GEAR.map((g) => g.id);
+
+/** autob's content: its archetypes, their characters and its gear. */
 export function autobLibrary(): Library {
   const library = select(catalogue(), AUTOB_ARCHETYPES);
+  const gear = new Set(AUTOB_GEAR);
   return {
     ...library,
+    gear: library.gear.filter((g) => gear.has(g.id)),
     archetypes: library.archetypes.map((a) =>
       AUTOB_SKILLS[a.id] ? { ...a, skills: AUTOB_SKILLS[a.id]! } : a,
     ),

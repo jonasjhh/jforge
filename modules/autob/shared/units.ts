@@ -22,6 +22,8 @@ export interface OwnedUnit {
   characterId: string;
   /** 1 to MAX_STARS. */
   stars: number;
+  /** Gear it wears, by slot (gear.ts); the house's units wear none. */
+  gear?: Character["gear"];
 }
 
 export const MAX_STARS = 3;
@@ -86,8 +88,8 @@ export const copiesIn = (stars: number) => MERGE_COPIES ** (stars - 1);
 
 /**
  * A unit's encounter strength: its gold cost, the price of its character
- * times the copies its star takes. Gear will add its cost once autob has
- * gear.
+ * times the copies its star takes. Only the house's teams are measured,
+ * and they wear no gear.
  */
 export const strengthOf = (cost: number, stars: number) =>
   cost * copiesIn(stars);
@@ -110,8 +112,8 @@ export function unitName(name: string, stars: number): string {
 }
 
 /**
- * The creature a unit fights as: its character at its star, under the
- * unit's uid. Null if its character or class is gone.
+ * The creature a unit fights as: its character at its star in the unit's
+ * gear, under the unit's uid. Null if its character or class is gone.
  */
 export function unitDef(
   library: Library,
@@ -124,7 +126,7 @@ export function unitDef(
   if (!character || !archetype) return null;
   const def = toCreature(
     library,
-    { ...character, id: unit.uid },
+    { ...character, id: unit.uid, gear: { ...unit.gear } },
     starStats(archetype.baseStats, unit.stars),
   );
   return def && { ...def, name: unitName(archetype.name, unit.stars) };

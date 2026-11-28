@@ -20,7 +20,7 @@ describe("botRound", () => {
 
     const next = botRound(run);
 
-    expect(next.last).toEqual({ round: 1, won: false });
+    expect(next.last).toMatchObject({ round: 1, won: false });
   });
 });
 

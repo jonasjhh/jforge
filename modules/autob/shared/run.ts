@@ -14,6 +14,7 @@ import {
   income,
 } from "./economy";
 import { createFight, type Fight, type FightEntry } from "./fight";
+import { dropFor, wornBy } from "./gear";
 import { isOnBoard, toArena } from "./hex";
 import { ROUNDS, roundTeam, type Opponent } from "./opponents";
 import {
@@ -72,13 +73,15 @@ export interface Run {
   shop: (string | null)[];
   bench: (OwnedUnit | null)[];
   board: BoardUnit[];
+  /** Gear ids nobody wears (gear.ts). */
+  stash: string[];
   /** Shops rolled so far, so each roll draws anew from the seed. */
   rolls: number;
   /** The next unit's number, for its uid. */
   units: number;
   outcome: "playing" | "won" | "lost";
-  /** The round fought last, and whether it was won. */
-  last: { round: number; won: boolean } | null;
+  /** The round fought last, whether it was won, and the gear it dropped. */
+  last: { round: number; won: boolean; drop?: string } | null;
 }
 
 /**
@@ -122,6 +125,7 @@ export function startRun(source: Library | null, seed: number): Run {
     shop: [],
     bench: Array.from({ length: BENCH_SIZE }, () => null),
     board: [],
+    stash: [],
     rolls: 0,
     units: 0,
     outcome: "playing",
@@ -166,6 +170,8 @@ function merged(run: Run): Run {
       if (same.length < MERGE_COPIES) continue;
       const [kept, ...used] = same.slice(0, MERGE_COPIES);
       const gone = new Set(used.map((u) => u!.uid));
+      // The kept copy keeps its gear; the others' goes in the stash.
+      const freed = used.flatMap((u) => wornBy(u!));
       const up = (u: OwnedUnit): OwnedUnit =>
         u.uid === kept!.uid ? { ...u, stars: stars + 1 } : u;
       return merged({
@@ -174,6 +180,7 @@ function merged(run: Run): Run {
           .filter((b) => !gone.has(b.unit.uid))
           .map((b) => ({ ...b, unit: up(b.unit) })),
         bench: run.bench.map((u) => (u && !gone.has(u.uid) ? up(u) : null)),
+        stash: [...run.stash, ...freed],
       });
     }
   }
@@ -210,7 +217,10 @@ export function buy(run: Run, slot: number): Run | null {
   return next;
 }
 
-/** Sells a unit for what its copies cost, putting them back in the pool. */
+/**
+ * Sells a unit for what its copies cost, putting them back in the pool
+ * and its gear in the stash.
+ */
 export function sell(run: Run, uid: string): Run | null {
   const unit = ownedUnits(run).find((u) => u.uid === uid);
   if (!unit || run.outcome !== "playing") return null;
@@ -220,6 +230,7 @@ export function sell(run: Run, uid: string): Run | null {
     pool: returnToPool(run.pool, unit.characterId, unit.stars),
     board: run.board.filter((b) => b.unit.uid !== uid),
     bench: run.bench.map((u) => (u?.uid === uid ? null : u)),
+    stash: [...run.stash, ...wornBy(unit)],
   };
 }
 
@@ -329,8 +340,8 @@ export function roundFight(run: Run): Fight | null {
  * After the fight. A win pays WIN_GOLD; a loss or draw costs a life.
  * Losing the last life loses the run; living through the last round
  * wins it.
- * Otherwise the next round pays its income and experience and rolls a
- * new shop.
+ * Otherwise a piece of gear drops into the stash, won or lost, and the
+ * next round pays its income and experience and rolls a new shop.
  */
 export function finishRound(run: Run, won: boolean): Run {
   const streak = won
@@ -345,8 +356,15 @@ export function finishRound(run: Run, won: boolean): Run {
   };
   if (after.lives <= 0) return { ...after, outcome: "lost" };
   if (run.round >= ROUNDS) return { ...after, outcome: "won" };
+  const drop = dropFor(run, run.round);
   return rolled({
     ...after,
+    ...(drop
+      ? {
+          stash: [...after.stash, drop.id],
+          last: { round: run.round, won, drop: drop.id },
+        }
+      : {}),
     round: run.round + 1,
     gold: after.gold + income(after.gold, streak),
     ...gainXp(run.level, run.xp, XP_PER_ROUND),

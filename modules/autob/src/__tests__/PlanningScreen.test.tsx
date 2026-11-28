@@ -115,6 +115,36 @@ describe("PlanningScreen", () => {
     ).toEqual({ col: 1, row: 0 });
   });
 
+  it("given plate in the stash and a held Knight, when the plate is tapped, then the Knight wears it", () => {
+    const latest = plan(runWith([unit("a")], { stash: ["armour-plate"] }));
+
+    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button(/^Plate Armour/));
+
+    expect(latest.current.bench[0]?.gear).toEqual({ armour: "armour-plate" });
+    expect(latest.current.stash).toEqual([]);
+  });
+
+  it("given plate in the stash and a held Mage, when the stash shows, then the plate can't be tapped", () => {
+    plan(
+      runWith([unit("a", 1, "autob-class-mage")], { stash: ["armour-plate"] }),
+    );
+
+    fireEvent.click(button("Mage, bench 1"));
+
+    expect(button(/^Plate Armour/).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("given a held Knight in plate, when the plate is taken off, then it is back in the stash", () => {
+    const knight = { ...unit("a"), gear: { armour: "armour-plate" } };
+    const latest = plan(runWith([knight]));
+
+    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button("Take off Plate Armour"));
+
+    expect(latest.current.stash).toEqual(["armour-plate"]);
+  });
+
   it("given a held unit, when it is tapped again, then it is let go", () => {
     plan(runWith([unit("a")]));
 

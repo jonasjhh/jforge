@@ -11,6 +11,7 @@ import {
   characterOf,
   costOf,
   defOf,
+  gearOf,
   interest,
   ownedUnits,
   opponentsOf,
@@ -25,6 +26,7 @@ import {
   type Run,
 } from "../shared";
 import { Arena, type HexView } from "./Arena";
+import { Stash } from "./Stash";
 import { UnitBadge } from "./UnitBadge";
 
 interface PlanningScreenProps {
@@ -37,7 +39,7 @@ interface PlanningScreenProps {
 /**
  * Between fights: the shop, the bench and the board, with the round's
  * opponents shown where they will stand. Tap a unit, then a hex or a bench
- * slot, to move it.
+ * slot, to move it, or a piece in the stash to put it on.
  */
 export function PlanningScreen({
   run,
@@ -109,6 +111,7 @@ export function PlanningScreen({
       {run.last && (
         <p className="small" role="status">
           Round {run.last.round} {run.last.won ? "won" : "lost"}.
+          {run.last.drop && ` Found ${gearOf(run, run.last.drop)?.name}.`}
         </p>
       )}
 
@@ -161,6 +164,8 @@ export function PlanningScreen({
           </p>
         )}
       </section>
+
+      <Stash run={run} unit={heldUnit} onChange={onChange} />
 
       <section className="panel" aria-label="Shop">
         <h2>Shop</h2>
