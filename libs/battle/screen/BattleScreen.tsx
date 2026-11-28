@@ -1,13 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
-  canAfford,
   getUnit,
-  skillVictims,
   type BattleSetup,
   type Cell,
   type Command,
-  type Side,
-  type Skill,
   type Unit,
 } from "../engine";
 import {
@@ -16,16 +12,9 @@ import {
   saveBattleSpeed,
   type BattleSpeed,
 } from "./battleSpeed";
+import { BattleHeader } from "./BattleHeader";
 import { Grid } from "./Grid";
-import {
-  aimHint,
-  resultText,
-  rowHint,
-  skillCost,
-  targetHint,
-  victimSummary,
-} from "./labels";
-import { pauseKeyAction } from "./pauseKeys";
+import { resultText } from "./labels";
 import {
   actionName,
   aimedArea,
@@ -38,10 +27,12 @@ import {
   turnKey,
   type Menu,
 } from "./turnMenu";
+import { TurnCommands } from "./TurnCommands";
 import { TurnOrder } from "./TurnOrder";
 import { UnitDetails } from "./UnitDetails";
 import { coveredAfterMove, coveredFrom } from "./cover";
 import { useBattle } from "./useBattle";
+import { usePauseControls } from "./usePauseControls";
 
 interface BattleScreenProps {
   setup: BattleSetup;
@@ -161,45 +152,16 @@ export function BattleScreen({
 
   return (
     <main className="battle">
-      <header className="battle-header">
-        <button type="button" className="link" onClick={onExit}>
-          {committed ? (text.exitCommitted ?? text.exit) : text.exit}
-        </button>
-        <span className="header-end">
-          <span className="muted">Seed {seed}</span>
-          {!over && committed && onRetry && (
-            <button
-              type="button"
-              className="speed-button"
-              aria-label="Restart battle"
-              title="Restart battle"
-              onClick={onRetry}
-            >
-              ↺
-            </button>
-          )}
-          {!over && (
-            <button
-              type="button"
-              className="speed-button"
-              aria-label={`Battle speed ${speed}×, tap for ${nextSpeed(speed)}×`}
-              onClick={toggleSpeed}
-            >
-              {speed}×
-            </button>
-          )}
-          {!over && (
-            <button
-              type="button"
-              className="pause-button"
-              aria-label="Pause"
-              onClick={() => setPaused(true)}
-            >
-              <span className="pause-icon" aria-hidden="true" />
-            </button>
-          )}
-        </span>
-      </header>
+      <BattleHeader
+        exitLabel={committed ? (text.exitCommitted ?? text.exit) : text.exit}
+        onExit={onExit}
+        seed={seed}
+        over={over}
+        onRetry={committed ? onRetry : undefined}
+        speed={speed}
+        onToggleSpeed={toggleSpeed}
+        onPause={() => setPaused(true)}
+      />
 
       <TurnOrder state={state} />
       <p className="side-label">Enemies</p>
@@ -219,114 +181,13 @@ export function BattleScreen({
         </p>
 
         {active && (
-          <ModeTabs
-            mode={menu.kind === "skill" ? "skills" : menu.kind}
-            hasSkills={active.skills.length > 0}
-            onChoose={(kind) => choose({ kind })}
+          <TurnCommands
+            state={state}
+            active={active}
+            menu={menu}
+            choose={choose}
+            command={command}
           />
-        )}
-
-        {active && menu.kind === "attack" && (
-          <p>
-            <strong>{active.name}</strong>'s turn ({active.weapon.name}
-            {rowHint(active)}) — tap a highlighted enemy.
-          </p>
-        )}
-
-        {active && menu.kind === "move" && (
-          <p>
-            <strong>{active.name}</strong> — tap a highlighted cell to step
-            there. <span className="muted">Moving costs half a turn.</span>
-          </p>
-        )}
-
-        {active && (menu.kind === "attack" || menu.kind === "move") && (
-          <div className="command-list">
-            <button
-              type="button"
-              className="command"
-              title="Halve the hits you take until your next turn"
-              onClick={() => command({ type: "defend" })}
-            >
-              Defend
-            </button>
-            <button
-              type="button"
-              className="command"
-              title="Do nothing now and act again sooner"
-              onClick={() => command({ type: "wait" })}
-            >
-              Wait
-            </button>
-          </div>
-        )}
-
-        {active && menu.kind === "skills" && (
-          <>
-            <p>
-              <strong>{active.name}</strong> — choose a skill.{" "}
-              <span className="muted">
-                MP {active.mp}/{active.base.maxMp}
-              </span>
-            </p>
-            <div className="skill-list">
-              {active.skills.map((skill) => (
-                <button
-                  key={skill.id}
-                  type="button"
-                  className="skill-option"
-                  disabled={!canAfford(active, skill)}
-                  onClick={() => choose({ kind: "skill", skill, aim: null })}
-                >
-                  <span className="skill-head">
-                    <span className="skill-name">{skill.name}</span>
-                    <span className="skill-cost">{skillCost(skill)}</span>
-                  </span>
-                  <span className="skill-description">{skill.description}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {active && menu.kind === "skill" && (
-          <>
-            <SkillPrompt
-              skill={menu.skill}
-              aim={menu.aim}
-              victims={
-                menu.aim
-                  ? skillVictims(state, active, menu.skill, menu.aim)
-                  : []
-              }
-              casterSide={active.side}
-            />
-            <div className="command-list">
-              <button
-                type="button"
-                className="command"
-                onClick={() => choose({ kind: "skills" })}
-              >
-                ← Skills
-              </button>
-              {menu.aim && (
-                <button
-                  type="button"
-                  className="command action"
-                  onClick={() =>
-                    menu.aim &&
-                    command({
-                      type: "skill",
-                      skillId: menu.skill.id,
-                      cell: menu.aim,
-                    })
-                  }
-                >
-                  Cast
-                </button>
-              )}
-            </div>
-          </>
         )}
 
         {phase.kind === "over" && (
@@ -377,123 +238,5 @@ export function BattleScreen({
         />
       )}
     </main>
-  );
-}
-
-interface SkillPromptProps {
-  skill: Skill;
-  aim: Cell | null;
-  victims: Unit[];
-  casterSide: Side;
-}
-
-function SkillPrompt({ skill, aim, victims, casterSide }: SkillPromptProps) {
-  if (skill.area === "single") {
-    return (
-      <p>
-        <strong>{skill.name}</strong> — {targetHint(skill)}.
-      </p>
-    );
-  }
-  if (!aim) {
-    return (
-      <p>
-        <strong>{skill.name}</strong> — {aimHint(skill)}.
-        {skill.castTime && (
-          <span className="muted">
-            {" "}
-            It lands after a delay: whoever stands in the zone then is hit.
-          </span>
-        )}
-      </p>
-    );
-  }
-  const { hits, friends } = victimSummary(victims, casterSide);
-  return (
-    <p>
-      <strong>{skill.name}</strong> {hits}
-      {friends.length > 0 && (
-        <span className="warn"> and {friends.join(", ")}!</span>
-      )}
-      {victims.length > 0 && friends.length === 0 && "."}{" "}
-      <span className="muted">Tap again to cast.</span>
-    </p>
-  );
-}
-
-/**
- * Pausing from outside the screen's buttons: P or Space toggles it (Escape
- * resumes) on a keyboard, and leaving the app pauses so the battle doesn't
- * carry on the moment the player comes back.
- */
-function usePauseControls(
-  setPaused: (update: (paused: boolean) => boolean) => void,
-  over: boolean,
-) {
-  useEffect(() => {
-    if (over) return;
-    const onVisibility = () => {
-      if (document.hidden) setPaused(() => true);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const action = pauseKeyAction({
-        key: e.key,
-        repeat: e.repeat,
-        ctrlKey: e.ctrlKey,
-        metaKey: e.metaKey,
-        altKey: e.altKey,
-        onControl: !!target?.closest?.("button, input, select, textarea"),
-      });
-      if (action === "toggle") {
-        e.preventDefault();
-        setPaused((paused) => !paused);
-      } else if (action === "resume") {
-        setPaused(() => false);
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [setPaused, over]);
-}
-
-type Mode = "attack" | "skills" | "move";
-
-const MODES: [Mode, string][] = [
-  ["attack", "Attack"],
-  ["skills", "Skill"],
-  ["move", "Move"],
-];
-
-interface ModeTabsProps {
-  mode: Mode;
-  hasSkills: boolean;
-  onChoose: (mode: Mode) => void;
-}
-
-/**
- * What a tap on the board will do: attack, pick a skill or move. A mode,
- * not an action, so it is a segmented control rather than buttons.
- */
-function ModeTabs({ mode, hasSkills, onChoose }: ModeTabsProps) {
-  return (
-    <div className="segmented mode-tabs" role="group" aria-label="Action">
-      {MODES.map(([kind, label]) => (
-        <button
-          key={kind}
-          type="button"
-          className={kind === mode ? "selected" : ""}
-          aria-pressed={kind === mode}
-          disabled={kind === "skills" && !hasSkills}
-          onClick={() => onChoose(kind)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
   );
 }
