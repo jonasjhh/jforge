@@ -1,4 +1,5 @@
 import {
+  bonusText,
   GEAR_CATEGORY_NAMES,
   canUse,
   type Archetype,
@@ -8,7 +9,6 @@ import {
 } from "@jforge/rules/core";
 import { Hero } from "./Hero";
 import { Links } from "./Links";
-import { bonus } from "./bonuses";
 import { UnitIcon } from "./UnitIcon";
 import { WeaponLine } from "./WeaponLine";
 
@@ -52,7 +52,7 @@ export function GearView({
                 key={`${b.stat}-${b.op}`}
                 className={`bonus ${b.value < 0 || (b.op === "mul" && b.value < 1) ? "bad" : "good"}`}
               >
-                {bonus(b)}
+                {bonusText(b)}
               </li>
             ))}
           </ul>

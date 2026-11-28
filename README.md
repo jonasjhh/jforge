@@ -45,7 +45,7 @@ libs/
                       traits, weapons, statuses, skills, the creature), what
                       content is (types) and the rules on it every game
                       shares: gear, compiling to creatures, the class graph,
-                      checks.
+                      checks, and stats and gear in words (words.ts).
                       A game's own rules stay in the game (jrpg's growth and
                       gear tiers in modules/jrpg/shared); only those another
                       package needs (char to show them) go in rules/<game>/.

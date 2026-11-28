@@ -1,15 +1,3 @@
-import type { StatName } from "@jforge/rules/core";
-
-export const STAT_LABELS: Record<StatName, string> = {
-  maxHp: "HP",
-  maxMp: "MP",
-  attack: "Attack",
-  magic: "Magic",
-  defence: "Defence",
-  spirit: "Spirit",
-  speed: "Speed",
-};
-
 export const ROW_NAMES = ["Front", "Middle", "Back"] as const;
 
 /** "1 skill", "3 skills". */

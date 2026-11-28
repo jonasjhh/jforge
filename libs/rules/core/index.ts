@@ -1,6 +1,6 @@
 // @jforge/rules/core: the rules every game shares about content: the
 // design format, its shapes, gear, the class graph, turning content into
-// creatures, and skills in words. It imports nothing of jforge's (see
+// creatures, and skills, stats and gear in words. It imports nothing of jforge's (see
 // README.md, Layout).
 export * from "./format";
 export * from "./types";
@@ -15,6 +15,7 @@ export {
   type PowerTuning,
 } from "./power";
 export { POISON } from "./statuses";
+export { STAT_LABELS, bonusText, gearBonuses } from "./words";
 export {
   applyBonuses,
   canUse,

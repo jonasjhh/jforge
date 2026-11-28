@@ -1,4 +1,4 @@
-import type { Gear, GearSlot, StatName } from "@jforge/rules/core";
+import { gearBonuses, type GearSlot } from "@jforge/rules/core";
 import {
   canWearOn,
   gearOf,
@@ -8,26 +8,7 @@ import {
   type Run,
 } from "../shared";
 
-const STAT: Record<StatName, string> = {
-  maxHp: "HP",
-  maxMp: "MP",
-  attack: "Attack",
-  magic: "Magic",
-  defence: "Defence",
-  spirit: "Spirit",
-  speed: "Speed",
-};
-
 const SLOTS: GearSlot[] = ["weapon", "armour", "accessory"];
-
-/** What a piece gives, in one line: "Attack +7, Speed ×0.9". */
-const gearText = (gear: Gear) =>
-  gear.bonuses
-    .map(
-      (b) =>
-        `${STAT[b.stat]} ${b.op === "mul" ? `×${b.value}` : b.value < 0 ? b.value : `+${b.value}`}`,
-    )
-    .join(", ");
 
 interface StashProps {
   run: Run;
@@ -59,7 +40,7 @@ export function Stash({ run, unit, onChange }: StashProps) {
                 onClick={() => change(takeOff(run, unit.uid, slot))}
               >
                 <strong>{gear?.name ?? `No ${slot}`}</strong>
-                {gear && <span className="small">{gearText(gear)}</span>}
+                {gear && <span className="small">{gearBonuses(gear)}</span>}
               </button>
             );
           })}
@@ -84,7 +65,7 @@ export function Stash({ run, unit, onChange }: StashProps) {
                 onClick={() => unit && change(wear(run, unit.uid, id))}
               >
                 <strong>{gear.name}</strong>
-                <span className="small">{gearText(gear)}</span>
+                <span className="small">{gearBonuses(gear)}</span>
               </button>
             );
           })}

@@ -1,4 +1,5 @@
 import {
+  gearBonuses,
   archetypeOf,
   characterStats,
   characterWeapon,
@@ -8,7 +9,6 @@ import {
   type Library,
   type Stats,
 } from "@jforge/rules/core";
-import { gearBonuses } from "./bonuses";
 import { Hero } from "./Hero";
 import { Links } from "./Links";
 import { KINDS } from "./labels";

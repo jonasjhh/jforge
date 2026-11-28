@@ -1,5 +1,9 @@
-import { STAT_NAMES, type StatName, type Stats } from "@jforge/rules/core";
-import { STAT_LABELS } from "./labels";
+import {
+  STAT_LABELS,
+  STAT_NAMES,
+  type StatName,
+  type Stats,
+} from "@jforge/rules/core";
 
 interface StatsTableProps {
   stats: Stats;

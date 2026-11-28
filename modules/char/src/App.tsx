@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { VIEWS, type ContentView } from "@jforge/content";
 import {
+  gearBonuses,
   archetypeOf,
   effectSummary,
   sourcesOf,
@@ -10,7 +11,6 @@ import { meta } from "../meta";
 import { ArchetypeView } from "./ArchetypeView";
 import { CharacterView } from "./CharacterView";
 import { Collection } from "./Collection";
-import { gearBonuses } from "./bonuses";
 import { GearView } from "./GearView";
 import {
   characterGroups,
