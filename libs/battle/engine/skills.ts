@@ -6,6 +6,9 @@ import { drainInto, strikeHit, strikePower, strikeType } from "./strikeHit";
 import { mendMostHurt } from "./judgment";
 import { isRooted } from "./stoneSkin";
 import { charge } from "./charge";
+import { blink } from "./blink";
+import { chainTarget } from "./chain";
+import { burnAttacker, shieldAgainst } from "./flameShield";
 import { CHILL_SLOW } from "./chill";
 import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
@@ -24,6 +27,7 @@ import type {
   Cell,
   Skill,
   SkillEffect,
+  Status,
   Unit,
 } from "./types";
 
@@ -216,6 +220,11 @@ function applySkill(
   if (skill.effect.type === "strike" && skill.effect.advance) {
     charge(unit, events);
   }
+  if (skill.effect.type === "strike" && skill.effect.blink && aimedAt) {
+    blink(unit, aimedAt, events);
+  }
+  // A Fire Shield the strike meets burns the striker once, at the end.
+  let shield: Status | undefined;
   // Victims are fixed before any effect lands, so order doesn't matter.
   const victims = skillVictims(state, unit, skill, cell);
   const guardian = victims[0];
@@ -289,7 +298,24 @@ function applySkill(
           // A crash into something is impact damage.
           blocked ? "impact" : strikeType(unit, effect),
         );
+        shield ??= shieldAgainst(unit, target);
         const suffered = applyDamage(state, target, hit, events);
+        if (effect.chain) {
+          const next = chainTarget(state, target);
+          if (next) {
+            shield ??= shieldAgainst(unit, next);
+            const jump = strikeHit(
+              state,
+              unit,
+              next,
+              skill,
+              effect,
+              strikePower(unit, next, skill, effect) * effect.chain * ambush,
+              strikeType(unit, effect),
+            );
+            applyDamage(state, next, jump, events);
+          }
+        }
         if (effect.mend && isAlive(unit)) {
           mendMostHurt(state, unit, suffered.lost, effect.mend, events);
         }
@@ -350,6 +376,7 @@ function applySkill(
       }
     }
   }
+  burnAttacker(state, unit, shield, events);
 }
 
 /** Back on its feet with `amount` HP (at least 1), its turn starting over. */

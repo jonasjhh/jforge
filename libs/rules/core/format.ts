@@ -111,7 +111,9 @@ export interface StatusDef {
    * first, it explodes for its amount on the unit and its neighbours on
    * its side (see bomb.ts). coat: its weapon hits poison (see coat.ts).
    * smoke: enemies can't single it out, as with stealth, but it gives no
-   * ambush and acting doesn't end it.
+   * ambush and acting doesn't end it. flameShield: its `defence`
+   * strength, and each melee attack that hits the unit burns the attacker
+   * for its amount of fire damage, once per attack (see flameShield.ts).
    */
   effect:
     | "heal"
@@ -129,7 +131,8 @@ export interface StatusDef {
     | "smoke"
     | "bless"
     | "stoneSkin"
-    | "petrify";
+    | "petrify"
+    | "flameShield";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
   /** For damage ticks: the type resistances apply to. */
@@ -249,6 +252,18 @@ export type SkillEffect =
        * share of its max HP it has lost) (Umbral Sweep: 1.5).
        */
       wounded?: number;
+      /**
+       * Jumps to the enemy with the least HP among the eight cells around
+       * the target, at this share of the power (Arc Slash: 0.5, see
+       * chain.ts).
+       */
+      chain?: number;
+      /**
+       * First blinks the striker to its own front-row cell in the target's
+       * column, which must be empty, and strikes from there past cover
+       * (Blink Strike, see blink.ts).
+       */
+      blink?: boolean;
     }
   | {
       type: "heal";

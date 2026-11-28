@@ -10,7 +10,7 @@ export interface Strengths {
   dealt?: number;
   /** Damage the unit takes of every type, times (Expose 1.3, Petrify 0.5). */
   taken?: number;
-  /** The unit's defence, times (Stone Skin 1.5). */
+  /** The unit's defence, times (Stone Skin 1.5, Fire Shield 1.3). */
   defence?: number;
   /** Its first damaging action out of stealth, times (Vanish 2). */
   ambush?: number;
@@ -25,6 +25,7 @@ export const STRENGTH_DEFAULTS: Partial<
   bless: { dealt: 1.2, taken: 0.8 },
   petrify: { taken: 0.5 },
   stoneSkin: { defence: 1.5 },
+  flameShield: { defence: 1.3 },
   stealth: { ambush: 2 },
 };
 

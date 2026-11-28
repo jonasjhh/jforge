@@ -259,6 +259,22 @@ weapon's, and a **magic share**: that share of its power scales with
 magic and lands as a magical hit (against spirit), the rest with attack
 as a physical one.
 
+A strike can **jump** (`chain: share`): after its hit, the enemy with
+the least HP among the eight cells around the target (ties: lowest id;
+never an obstacle) takes a strike at that share of the power, against
+its own defences (`chain.ts`). A strike can **blink** (`blink`): the
+striker first moves to its own front-row cell in the target's column,
+which must be empty or its own, and strikes from there past cover
+(`blink.ts`). A strike blinks or charges, not both, and both blinks and
+jumps need a single target.
+
+A **Fire Shield** (`flameShield` status) multiplies its holder's defence
+(its `defence` strength, 1.3 by default) and burns every melee attacker
+that hits the holder, weapon attack or strike skill, for its amount
+(power x the caster's magic, fixed when cast) of its damage type, after
+resistances: once per attack, however many shielded units the attack
+hits (`flameShield.ts`). Ranged attacks and spells don't set it off.
+
 **Weapon families** (primary type): swords, glaives, scythes, whips,
 claws: slash. Rapiers, daggers, spears, pikes, lances, tridents,
 javelins, bows, crossbows, blowguns, darts, firearms: pierce. Axes,
@@ -305,7 +321,7 @@ creatures get and char shows (the Viper is immune to poison).
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
 Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep: shadow. Fireball, Meteor,
-Firebolt: fire. Shatter and collisions: impact. Slime: ooze. Wolf,
+Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard: undead. Stone Golem, Boulder: stone.
 
@@ -322,7 +338,7 @@ folded into `resistance`), `defence` (multiplies the defence stat) and
 `ambush` (a stealth status's first hit). A status that leaves one out
 gets its kind's default (`STRENGTH_DEFAULTS` in strengths.ts: Expose taken
 1.3, Weaken dealt 0.75, Blessing dealt 1.2 and taken 0.8, Petrify taken
-0.5, Stone Skin defence 1.5, stealth ambush 2). Statuses multiply. A
+0.5, Stone Skin defence 1.5, Fire Shield defence 1.3, stealth ambush 2). Statuses multiply. A
 strike's `weaken` is the dealt factor it applies, and its `finishBelow`
 the finisher threshold. So char can make a lesser Blessing or a deeper
 Expose without new code.
@@ -917,8 +933,14 @@ front-line swordsman of shadow magic, 115 HP, attack 20, magic 14,
 shadow resistance x0.5, with **Shadow Edge** (6 MP, a shadow strike
 x1.2 that drains 30%), **Umbral Sweep** (10 MP, a shadow wave x0.4, half
 from magic, up to x2.5 on the wounded with `wounded: 1.5`) and **Blood
-Pact** (2 MP and 15 HP, attack x1.4 for 150 game time). It is in no game
-yet. The second level's Fighter, Archer, Mage and Healer are
+Pact** (2 MP and 15 HP, attack x1.4 for 150 game time). The second is
+the **Spellblade** (from Duelist and Mage; `spellblade.ts`): a quick
+front-line fencer of fire and lightning, 95 HP, attack 17, magic 16,
+speed 14, fire and lightning resistance x0.75, with **Arc Slash** (6 MP,
+a lightning strike x1.0, half from magic, that jumps at half power),
+**Fire Shield** (7 MP, on itself for 300 game time: defence x1.3, melee
+attackers take 0.4 x its magic in fire) and **Blink Strike** (8 MP, a
+blinking strike x1.1). Neither is in a game yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

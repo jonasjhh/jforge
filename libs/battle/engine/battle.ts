@@ -2,6 +2,7 @@ import { poisonOnHit } from "./coat";
 import { chooseCommand } from "./ai";
 import { dropReady, findSkill, makeUnit } from "./units";
 import { applyDamage, physicalHit } from "./damage";
+import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
 import { canReach, reachableTargets } from "./reach";
@@ -242,12 +243,15 @@ function resolve(
   }
   const ambush = breakStealth(unit, events);
   const hit = physicalHit(state, unit, target, ambush);
+  // Fetched first: knocking its holder out clears the shield.
+  const shield = shieldAgainst(unit, target);
   applyDamage(state, target, hit, events);
   // Venom and the like: a damaging hit on a target still standing.
   if (unit.weapon.onHit && hit.amount > 0 && isAlive(target)) {
     applyStatus(state, unit, target, unit.weapon.onHit, events);
   }
   poisonOnHit(state, unit, target, hit.amount, events);
+  burnAttacker(state, unit, shield, events);
   finishTurn(state, unit);
   worsenOnAction(unit, events);
 }

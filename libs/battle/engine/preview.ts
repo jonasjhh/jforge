@@ -1,4 +1,5 @@
 import { charged } from "./charge";
+import { blinked } from "./blink";
 import { strikePower, strikeType } from "./strikeHit";
 import { expectedDamage, resistance, wouldKnockOut } from "./damage";
 import { ambushPower } from "./stealth";
@@ -52,9 +53,14 @@ export function previewDamage(
   const [delivery, power, damageType] = hit;
   const defenceShare =
     effect?.type === "strike" ? 1 - (effect.armourPierce ?? 0) : 1;
-  // A charge strikes from the front row it runs to.
+  // A charge strikes from the front row it runs to, a blink from the
+  // front-row cell in the target's column.
   const from =
-    effect?.type === "strike" && effect.advance ? charged(attacker) : attacker;
+    effect?.type === "strike" && effect.advance
+      ? charged(attacker)
+      : effect?.type === "strike" && effect.blink
+        ? blinked(attacker, target)
+        : attacker;
   // Part of a strike may be magic (Umbral Sweep); a wave fades by its
   // rows instead of melee row scaling.
   const magic = effect?.type === "strike" ? (effect.magicShare ?? 0) : 0;

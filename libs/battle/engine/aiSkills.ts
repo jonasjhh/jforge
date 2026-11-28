@@ -1,6 +1,7 @@
 import { expectedPhysicalDamage } from "./damage";
 import { previewDamage } from "./preview";
 import { isRooted } from "./stoneSkin";
+import { chainTarget } from "./chain";
 import { isPetrified } from "./petrify";
 import { strengthsOf } from "@jforge/rules/core";
 import { pushDestination } from "./push";
@@ -146,7 +147,27 @@ function victimValue(
         effect.type === "strike" && effect.drain
           ? healValue(unit, Math.min(amount, victim.hp) * effect.drain)
           : 0;
-      return -sign * (hitValue(p, unit, victim, amount) + extra) + mend + drain;
+      // A jump hurts the weakest foe around the victim too.
+      const next =
+        effect.type === "strike" && effect.chain && !friend
+          ? chainTarget(state, victim)
+          : undefined;
+      const jump =
+        next && effect.type === "strike" && effect.chain
+          ? hitValue(
+              p,
+              unit,
+              next,
+              (previewDamage(unit, next, skill, shared)?.amount ?? 0) *
+                effect.chain,
+            )
+          : 0;
+      return (
+        -sign * (hitValue(p, unit, victim, amount) + extra) +
+        mend +
+        drain +
+        jump
+      );
     }
     case "heal":
       return sign * healValue(victim, healAmount(unit, victim, effect));

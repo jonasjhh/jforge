@@ -32,7 +32,9 @@ export function describeEvent(
     case "ambush":
       return `${name(event.unitId)} strikes from the shadows!`;
     case "teleported":
-      return `${name(event.unitId)} shadowsteps`;
+      return event.blink
+        ? `${name(event.unitId)} blinks to the front`
+        : `${name(event.unitId)} shadowsteps`;
     case "mpRestored":
       return `${name(event.unitId)} regains ${event.amount} MP`;
     case "mpBurned":

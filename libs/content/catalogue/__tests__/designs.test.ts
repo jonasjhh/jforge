@@ -56,6 +56,18 @@ describe("starterLibrary's class graph", () => {
     ).toBe(true);
   });
 
+  it("given the starter library, when the Spellblade is read, then it comes from the Duelist and the Mage with three skills of its own", () => {
+    const library = starterLibrary();
+
+    const blade = library.archetypes.find((a) => a.id === "class-spellblade");
+
+    expect(blade?.comesFrom).toEqual(["class-duelist", "class-mage"]);
+    expect(blade?.skills).toEqual(["arc-slash", "fire-shield", "blink-strike"]);
+    expect(
+      blade?.skills.every((id) => library.skills.some((s) => s.id === id)),
+    ).toBe(true);
+  });
+
   it("given the starter library, when it is saved and read back, then it parses", () => {
     const library = starterLibrary();
 

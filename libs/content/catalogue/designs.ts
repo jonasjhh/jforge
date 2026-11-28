@@ -1,5 +1,6 @@
 import * as content from "./starter";
 import { ELDRITCH_KNIGHT_SKILLS, eldritchKnight } from "./eldritchKnight";
+import { SPELLBLADE_SKILLS, spellblade } from "./spellblade";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -24,14 +25,19 @@ const {
  * The catalogue's own designs, beside the starter classes: a few skills
  * and gear lifted from the starter content, the goblin, the class graph's
  * base classes and the rest of its second level, and its third-level
- * classes so far (the Eldritch Knight).
+ * classes so far (the Eldritch Knight and the Spellblade).
  */
 export function designs(): Library {
   return {
     version: LIBRARY_VERSION,
-    skills: [cleave, firebolt, fireball, heal, ...ELDRITCH_KNIGHT_SKILLS].map(
-      (s) => structuredClone(s),
-    ),
+    skills: [
+      cleave,
+      firebolt,
+      fireball,
+      heal,
+      ...ELDRITCH_KNIGHT_SKILLS,
+      ...SPELLBLADE_SKILLS,
+    ].map((s) => structuredClone(s)),
     gear: [
       {
         id: "weapon-sword",
@@ -114,6 +120,7 @@ export function designs(): Library {
       ...baseClasses(),
       ...secondClasses(),
       eldritchKnight(),
+      spellblade(),
     ],
     characters: [
       {

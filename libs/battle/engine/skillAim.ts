@@ -2,6 +2,7 @@ import { canReach, exposedEnemies, reachableTargets } from "./reach";
 import { isHidden } from "./stealth";
 import { isPetrified } from "./petrify";
 import { chargeBlock, charged } from "./charge";
+import { blinkBlock, blinkTargets, blinked } from "./blink";
 import { guardianOf } from "./guard";
 import { rescueBlock } from "./rescue";
 import { waveCells } from "./wave";
@@ -154,20 +155,25 @@ export function validateSkill(
     if (state.ready.includes(target.id))
       return `${target.name} is already ready`;
   }
-  // A charge reaches from the front row it runs to.
-  const striker =
-    skill.effect.type === "strike" && skill.effect.advance
-      ? charged(unit)
+  // A charge reaches from the front row it runs to, a blink from the
+  // front-row cell in its target's column, past cover.
+  const strike = skill.effect.type === "strike" ? skill.effect : undefined;
+  const striker = strike?.advance
+    ? charged(unit)
+    : strike?.blink
+      ? blinked(unit, target)
       : unit;
-  if (striker !== unit) {
-    const blocked = chargeBlock(state, unit);
-    if (blocked) return blocked;
-  }
+  const blocked = strike?.advance
+    ? chargeBlock(state, unit)
+    : strike?.blink
+      ? blinkBlock(state, unit, target)
+      : null;
+  if (blocked) return blocked;
   if (
-    skill.effect.type === "strike" &&
+    strike &&
     skill.area !== "wave" &&
     !canReach(state, striker, target, {
-      ignoreCover: skill.ignoreCover,
+      ignoreCover: skill.ignoreCover || strike.blink,
     })
   ) {
     return "Target is out of reach";
@@ -182,8 +188,9 @@ export function validateSkill(
   }
   if (!sameSide && skill.area === "single") {
     // Taunting enemies must be singled out while they can be.
-    const candidates =
-      skill.effect.type === "strike"
+    const candidates = strike?.blink
+      ? blinkTargets(state, unit)
+      : strike
         ? reachableTargets(state, striker, {
             ignoreCover: skill.ignoreCover,
           })

@@ -168,6 +168,9 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "shadow-edge": {},
   "umbral-sweep": {},
   "blood-pact": {},
+  "arc-slash": {},
+  "fire-shield": {},
+  "blink-strike": {},
 };
 
 /** Numbers that stay whole as they grow; the rest keep two decimals. */

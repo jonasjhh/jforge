@@ -303,7 +303,14 @@ export type BattleEvent =
   | { type: "mpRestored"; unitId: string; amount: number; mp: number }
   /** A hit aimed at `unitId` lands on its guardian `byId` instead. */
   | { type: "guarded"; unitId: string; byId: string }
-  | { type: "teleported"; unitId: string; from: Position; to: Position }
+  | {
+      type: "teleported";
+      unitId: string;
+      from: Position;
+      to: Position;
+      /** A Blink Strike's blink rather than a Shadowstep. */
+      blink?: true;
+    }
   | {
       type: "collided";
       unitId: string;
