@@ -60,7 +60,7 @@ export function cellAtDepth(depth: number, col: number): Cell | null {
 
 /** The cells an area covers around `center`, clipped to the battlefield. */
 const AREA_OFFSETS: Record<
-  Exclude<SkillArea, "single" | "line" | "row" | "reach" | "wave">,
+  Exclude<SkillArea, "single" | "line" | "row" | "column" | "reach" | "wave">,
   [number, number][]
 > = {
   // [depth, column] offsets from the aimed cell.
@@ -95,6 +95,10 @@ export function areaCells(center: Cell, area: ShapeArea): Cell[] {
       ...center,
       col,
     }));
+  }
+  if (area === "column") {
+    // Every cell of the aimed column, on the aimed side only.
+    return Array.from({ length: GRID_ROWS }, (_, row) => ({ ...center, row }));
   }
   const depth = depthOf(center);
   const offsets = AREA_OFFSETS[area];

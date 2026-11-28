@@ -103,7 +103,9 @@ count as ranged. Melee damage dealt is x1 / x0.75 / x0.5 from the front /
 middle / back row, and melee damage taken is x1 / x0.75 / x0.5 in those
 rows; they stack (back row hitting back row: x0.25). Ranged weapons and
 spells ignore rows. Reach is unchanged. The AI's expected damage includes
-it.
+it. A **flying** weapon (`flying`, the Falcon's Talons) drops the row
+factor both ways: its holder's melee hits are full from any row into any
+row, and melee hits on its holder are full in any row.
 
 **Push and pull** (done, Lancer's Hook): a `strike` skill effect is a
 weapon attack (reach, rows, damage type) at a power, with an optional
@@ -143,7 +145,8 @@ Monsters don't use either yet.
 
 Area effects are **targeting shapes** (`SkillArea`): single, plus (the
 cell and its four neighbours), square (3x3), line (the target and the
-unit behind it), row, reach (whatever the weapon reaches) and wave. A
+unit behind it), row, column (the aimed cell's whole column, front to back),
+reach (whatever the weapon reaches) and wave. A
 **wave** is aimed at its caster and rolls forward from the row in front
 of it, three columns wide (the caster's and its neighbours), to the
 enemy back row. From the middle or back row it first runs over the
@@ -319,7 +322,7 @@ creatures get and char shows (the Viper is immune to poison).
 | armoured  | slash/pierce x0.75, chop/crush/lightning x1.25, acid x1.5     |
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
-Fangs, Daggers: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
+Fangs, Daggers, Talons, Piercing Arrow: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
 Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep: shadow. Fireball, Meteor,
 Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
@@ -940,7 +943,14 @@ speed 14, fire and lightning resistance x0.75, with **Arc Slash** (6 MP,
 a lightning strike x1.0, half from magic, that jumps at half power),
 **Fire Shield** (7 MP, on itself for 300 game time: defence x1.3, melee
 attackers take 0.4 x its magic in fire) and **Blink Strike** (8 MP, a
-blinking strike x1.1). Neither is in a game yet. The second level's Fighter, Archer, Mage and Healer are
+blinking strike x1.1). The third is the **Ranger** (from Archer and
+Hunter; `ranger.ts`): a back-row bowman with a pet, 92 HP, attack 19,
+speed 13, bow, dagger and light armour, with **Hunter's Mark** (6 MP, an
+expose on one foe past cover for 300 game time: it takes x1.5),
+**Piercing Arrow** (7 MP, a strike x0.8 down the aimed column) and
+**Call Falcon** (8 MP, summons a Falcon: 18 HP, attack 22, speed 18,
+flying talons that strike at full power from its back rows). None is in a
+game yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

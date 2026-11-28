@@ -42,6 +42,7 @@ const AREA_REACH: Record<SkillArea, number> = {
   plus: 3,
   square: 4,
   row: 2.5,
+  column: 2,
   reach: 2,
   wave: 3,
 };

@@ -57,6 +57,7 @@ export function skillCost(skill: Skill): string {
 /** ", front row: full damage" for melee; ranged weapons ignore rows. */
 export function rowHint(unit: Unit): string {
   if (unit.weapon.kind !== "melee") return "";
+  if (unit.weapon.flying) return ", flying: full damage from any row";
   const row = unit.position.row;
   const dealt = ROW_DEALT[row] ?? 1;
   const effect = dealt === 1 ? "full damage" : `×${dealt} damage`;

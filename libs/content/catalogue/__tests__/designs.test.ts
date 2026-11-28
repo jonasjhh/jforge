@@ -68,6 +68,22 @@ describe("starterLibrary's class graph", () => {
     ).toBe(true);
   });
 
+  it("given the starter library, when the Ranger is read, then it comes from the Archer and the Hunter and its Falcon is a flying summon", () => {
+    const library = starterLibrary();
+
+    const ranger = library.archetypes.find((a) => a.id === "class-ranger");
+    const falcon = library.archetypes.find((a) => a.id === "summon-falcon");
+
+    expect(ranger?.comesFrom).toEqual(["class-archer", "class-hunter"]);
+    expect(ranger?.skills).toEqual([
+      "hunters-mark",
+      "piercing-arrow",
+      "call-falcon",
+    ]);
+    expect(falcon?.kind).toBe("summon");
+    expect(falcon?.weapon.flying).toBe(true);
+  });
+
   it("given the starter library, when it is saved and read back, then it parses", () => {
     const library = starterLibrary();
 

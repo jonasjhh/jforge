@@ -81,6 +81,11 @@ export interface Weapon {
    * weapons ignore rows.
    */
   kind: "melee" | "ranged";
+  /**
+   * In the air (the Falcon's talons): rows don't scale its holder's melee
+   * hits, from any row into any row, nor melee hits on its holder.
+   */
+  flying?: boolean;
   /** A status every damaging hit puts on the target, e.g. venom. */
   onHit?: StatusDef;
   /**
@@ -361,10 +366,11 @@ export type SkillEffect =
  * covers every enemy the caster's weapon can reach. "wave" is aimed at the
  * caster: its column and both neighbours, from the row in front of it to
  * the enemy back row, friend or foe, each row WAVE_FADE of the one before
- * (see wave.ts).
+ * (see wave.ts). "column" is the aimed cell's whole column on its own
+ * side, front to back.
  */
 export type SkillArea =
-  "single" | "plus" | "square" | "line" | "row" | "reach" | "wave";
+  "single" | "plus" | "square" | "line" | "row" | "column" | "reach" | "wave";
 
 /** A skill is plain data, so char can design new ones later. */
 export interface Skill {

@@ -79,10 +79,12 @@ export const ROW_TAKEN = [1, 0.75, 0.5];
 /**
  * How rows scale a weapon hit: for melee, the attacker's row times the
  * target's row (a back-row swordsman hitting the back row deals x0.25).
- * Ranged weapons ignore rows.
+ * Ranged weapons ignore rows, and a flying unit's melee hits ignore them,
+ * as do melee hits on one.
  */
 export function rowFactor(attacker: Unit, target: Unit): number {
   if (attacker.weapon.kind !== "melee") return 1;
+  if (attacker.weapon.flying || target.weapon.flying) return 1;
   return (
     (ROW_DEALT[attacker.position.row] ?? 1) *
     (ROW_TAKEN[target.position.row] ?? 1)
