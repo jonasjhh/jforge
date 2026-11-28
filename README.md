@@ -56,7 +56,8 @@ libs/
   look/               portraits (Portrait, the icons and their generator in
                       scripts/), and base.css: colours, the font, buttons
   content/catalogue/  every class, enemy type, skill, gear and character
-                      (starter.ts the starter weapons, skills and classes;
+                      (starter/ the starter classes, a file each with its
+                      skills and summons, and weapons.ts;
                       classes.ts the starter classes made of them, with gear
                       and heroes; world.ts the world's enemies and gear)
   content/<game>/     what that game uses of the catalogue (jrpg/, autob/)

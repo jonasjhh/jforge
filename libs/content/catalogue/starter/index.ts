@@ -1,0 +1,185 @@
+// The starter designs: the weapons, the skills, the twelve classes as
+// creatures and their summons. melee.ts makes classes, gear and heroes of
+// them for the catalogue; world.ts arms the world's enemies with them.
+// Each game takes its own versions from the catalogue.
+// One file per class, holding its skills, the class as a creature and
+// what it summons; weapons.ts holds every weapon.
+
+import {
+  cleave,
+  rend,
+  provoke,
+  ironStance,
+  secondWind,
+  warCry,
+  fighter,
+} from "./fighter";
+import {
+  armourPierce,
+  staggeringThrust,
+  weakeningStrike,
+  skewer,
+  hook,
+  lancer,
+} from "./lancer";
+import {
+  volley,
+  pinningShot,
+  quickShot,
+  fireArrow,
+  aimedShot,
+  archer,
+} from "./archer";
+import {
+  fireball,
+  meteor,
+  lightningBolt,
+  frostLance,
+  manaTap,
+  mage,
+} from "./mage";
+import { heal, revive, regen, smite, cure, healer } from "./healer";
+import {
+  haste,
+  slow,
+  quicken,
+  timeBomb,
+  rewind,
+  chronomancer,
+} from "./chronomancer";
+import {
+  drain,
+  curse,
+  sacrifice,
+  bloodBolt,
+  firebolt,
+  summonImp,
+  warlock,
+} from "./warlock";
+import {
+  vanish,
+  poisonBlade,
+  smokeBomb,
+  coupDeGrace,
+  shadowstep,
+  rogue,
+} from "./rogue";
+import {
+  blessing,
+  judgment,
+  consecrate,
+  aegis,
+  lastRites,
+  paladin,
+} from "./paladin";
+import {
+  raiseBoulder,
+  shatter,
+  stoneSkin,
+  petrifySkill,
+  upheaval,
+  geomancer,
+} from "./geomancer";
+import {
+  shieldWall,
+  guard,
+  shieldBash,
+  charge,
+  rescue,
+  knight,
+} from "./knight";
+import { expose, silence, manaBurn, rebuke, arcaneWave, sage } from "./sage";
+
+export * from "./weapons";
+export * from "./fighter";
+export * from "./lancer";
+export * from "./archer";
+export * from "./mage";
+export * from "./healer";
+export * from "./chronomancer";
+export * from "./warlock";
+export * from "./rogue";
+export * from "./paladin";
+export * from "./geomancer";
+export * from "./knight";
+export * from "./sage";
+
+export const skills = [
+  heal,
+  revive,
+  fireball,
+  meteor,
+  regen,
+  cure,
+  cleave,
+  rend,
+  provoke,
+  ironStance,
+  secondWind,
+  warCry,
+  aimedShot,
+  volley,
+  pinningShot,
+  quickShot,
+  fireArrow,
+  lightningBolt,
+  manaTap,
+  frostLance,
+  armourPierce,
+  staggeringThrust,
+  weakeningStrike,
+  skewer,
+  hook,
+  haste,
+  slow,
+  quicken,
+  timeBomb,
+  rewind,
+  drain,
+  bloodBolt,
+  firebolt,
+  summonImp,
+  curse,
+  consecrate,
+  judgment,
+  blessing,
+  sacrifice,
+  vanish,
+  shadowstep,
+  poisonBlade,
+  smokeBomb,
+  coupDeGrace,
+  aegis,
+  lastRites,
+  raiseBoulder,
+  shatter,
+  upheaval,
+  stoneSkin,
+  petrifySkill,
+  shieldWall,
+  guard,
+  shieldBash,
+  charge,
+  rescue,
+  expose,
+  silence,
+  manaBurn,
+  rebuke,
+  arcaneWave,
+  smite,
+];
+
+export const playerTypes = [
+  fighter,
+  lancer,
+  archer,
+  mage,
+  healer,
+  chronomancer,
+  warlock,
+  rogue,
+  paladin,
+  geomancer,
+  knight,
+  sage,
+];

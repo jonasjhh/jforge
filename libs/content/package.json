@@ -8,7 +8,7 @@
     "./catalogue": "./catalogue/index.ts",
     "./jrpg": "./jrpg/index.ts",
     "./autob": "./autob/index.ts",
-    "./starter": "./catalogue/starter.ts"
+    "./starter": "./catalogue/starter/index.ts"
   },
   "dependencies": {
     "@jforge/rules": "workspace:*"

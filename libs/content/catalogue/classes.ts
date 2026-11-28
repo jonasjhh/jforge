@@ -10,7 +10,7 @@ import {
   type Skill,
 } from "@jforge/rules/core";
 
-// The twelve starter classes (starter.ts) and their summons in the
+// The twelve starter classes (starter/) and their summons in the
 // catalogue, so every one of them can be geared and used by the games like
 // any other class, each class with a hero of it in basic gear. Four of
 // them (Fighter, Archer, Mage, Healer) are also the class graph's second

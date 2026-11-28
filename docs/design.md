@@ -948,7 +948,8 @@ classes, enemy types, summons and gear. Skills keep their starter ids for now, b
 `skill-summon-imp`, apart from the summon it puts in.
 
 **The starter classes** (`libs/content/catalogue/classes.ts`): the twelve
-starter classes (`starter.ts`, with their weapons and skills) are classes
+starter classes (`starter/`, a file per class with its skills and
+summons, and `weapons.ts`) are classes
 of the catalogue (`class-fighter`, ...), so each can be geared and used
 by jrpg and autob. Melee has no classes of its own: it instantiates
 these as test units for the battle engine
