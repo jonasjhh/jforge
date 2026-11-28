@@ -2,6 +2,7 @@ import { skillCost } from "./aiValues";
 import { expectedPhysicalDamage } from "./damage";
 import { GRID_COLUMNS, GRID_ROWS } from "./grid";
 import { validateMove } from "./move";
+import { frontmostAt } from "./front";
 import { canReach, reachableTargets } from "./reach";
 import { skillCells } from "./skillAim";
 import { isAlive } from "./stats";
@@ -60,12 +61,15 @@ interface MoveChoice {
 /**
  * The best way for `unit` to reposition: a step to an adjacent cell, or a
  * teleport skill it can afford. Null unless it beats staying put by the
- * threshold; ties go to the first found (steps before teleports).
+ * threshold; ties go to the first found (steps before teleports). A unit
+ * in a form only goes where it stays frontmost in its column.
  */
 export function bestMove(state: BattleState, unit: Unit): MoveChoice | null {
   const here = positionValue(state, unit);
   let best: MoveChoice | null = null;
   const consider = (command: Command, to: Position, threshold: number) => {
+    // A unit in a form (a Bear) never steps behind an ally.
+    if (unit.shifted && !frontmostAt(state, unit, to)) return;
     const gain = valueAt(state, unit, to) - here - threshold;
     if (gain > 0 && (!best || gain > best.gain)) best = { command, gain };
   };

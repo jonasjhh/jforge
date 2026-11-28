@@ -286,7 +286,7 @@ knocked out: the form's weapon replaces its own and its base max HP,
 attack and defence are multiplied, healing it by the max HP gained. In a
 form it uses no other skill. Going back gives up that max HP and as much
 HP, never below 1 (`shapeshift.ts`). Bear Form costs half a turn either
-way. The AI doesn't shift yet.
+way. For how the AI uses a form, see Enemy AI.
 
 **Weapon families** (primary type): swords, glaives, scythes, whips,
 claws: slash. Rapiers, daggers, spears, pikes, lances, tridents,
@@ -693,6 +693,15 @@ enemies hit what is close, but a badly hurt unit a little farther off, or
 one they can finish anywhere, draws them away. A profile without `near`
 takes the default's. The Wolf is a finisher; the Slime is clumsy; the
 Viper picks on soft targets.
+
+**Forms** (done, `aiForm.ts`): before anything else, an AI unit with a
+shapeshift skill (the Druid's Bear Form) takes its form once it is the
+frontmost unit in its column, the battle's start included: no living
+unit of its side, boulders too, stands in front of it there. Covered
+again (an ally moved, was revived or summoned there), it steps to an
+adjacent cell where it is frontmost, the best by position value, if
+there is one, and else changes back. In its form it never steps behind
+an ally.
 
 **Skills** (done): an AI unit weighs every skill it can afford at every
 cell it may aim it, and uses the best one if it beats its best attack.

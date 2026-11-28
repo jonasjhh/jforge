@@ -1,5 +1,6 @@
 import { defenceFactor, expectedPhysicalDamage, wouldKnockOut } from "./damage";
 import { bestMove } from "./aiMove";
+import { formCommand } from "./aiForm";
 import { hitVictim } from "./guard";
 import { bestSkill } from "./aiSkills";
 import { attackTargets } from "./reach";
@@ -44,13 +45,16 @@ export function targetScore(
 }
 
 /**
- * AI turn. First, if a step (or a teleport) puts the unit somewhere clearly
+ * AI turn. First, a unit with a form takes or leaves it, or steps to stay
+ * in front (see aiForm). Then, if a step (or a teleport) puts the unit somewhere clearly
  * better, it moves; moving costs half a turn, so it acts again soon. Else
  * it attacks the reachable enemy with the highest target score, unless a
  * skill is worth more (see aiSkills). Each option gets the same seeded
  * noise, so battles replay exactly. Null when there is nothing to do.
  */
 export function chooseCommand(state: BattleState, unit: Unit): Command | null {
+  const form = formCommand(state, unit);
+  if (form) return form;
   const move = bestMove(state, unit);
   if (move) return move.command;
 
