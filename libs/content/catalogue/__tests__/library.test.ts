@@ -64,9 +64,9 @@ describe("parseLibrary", () => {
 
   it.each([
     ["no list", undefined, true],
-    ["a list of ids", ["melee-fighter"], true],
+    ["a list of ids", ["class-fighter"], true],
     ["a list with a number", [3], false],
-    ["a string", "melee-fighter", false],
+    ["a string", "class-fighter", false],
   ])(
     "given a class whose comesFrom is %s, when it is parsed, then it is accepted only if valid",
     (_, comesFrom, valid) => {

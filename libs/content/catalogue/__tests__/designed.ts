@@ -4,7 +4,7 @@ import type { Archetype, Character, Library } from "@jforge/rules/core";
 
 const { cleave, fireball, firebolt, heal } = content;
 
-/** Two classes designed in char (not melee's), as tests' examples. */
+/** Two classes designed in char (not the starter ones), as tests' examples. */
 export const DESIGNED_CLASSES: Archetype[] = [
   {
     id: "type-squire",

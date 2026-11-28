@@ -3,10 +3,10 @@ import { createBattle } from "@jforge/battle";
 import { jrpgUnit, openingBattleFor, previewOpeningBattle } from "../index";
 
 const [archer, fighter, healer, mage] = [
-  "melee-archer",
-  "melee-fighter",
-  "melee-healer",
-  "melee-mage",
+  "class-archer",
+  "class-fighter",
+  "class-healer",
+  "class-mage",
 ].map(jrpgUnit) as [
   ReturnType<typeof jrpgUnit>,
   ReturnType<typeof jrpgUnit>,

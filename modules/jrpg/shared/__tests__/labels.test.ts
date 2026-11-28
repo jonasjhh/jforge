@@ -51,7 +51,7 @@ describe("enemySummary", () => {
     const [slime, wolf, fighter] = [
       "enemy-slime",
       "enemy-wolf",
-      "melee-fighter",
+      "class-fighter",
     ].map(jrpgUnit);
     const position = { col: 0, row: 0 };
     const setup: BattleSetup = {

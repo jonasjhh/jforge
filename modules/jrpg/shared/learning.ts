@@ -1,4 +1,4 @@
-import { meleeClassId } from "@jforge/content/catalogue";
+import { starterClassId } from "@jforge/content/catalogue";
 import { type CombatantDef } from "@jforge/battle";
 import * as c from "@jforge/content/starter";
 
@@ -10,9 +10,9 @@ import * as c from "@jforge/content/starter";
 /** Skills learned at level 1. */
 export const FIRST_LEVEL_SKILLS = 2;
 
-/** The order each of melee's classes learns its skills in, by class id. */
+/** The order each of the starter classes learns its skills in, by class id. */
 export const LEARNING_ORDER: Record<string, string[]> = {
-  [meleeClassId(c.fighter.id)]: [
+  [starterClassId(c.fighter.id)]: [
     c.cleave.id,
     c.provoke.id,
     c.ironStance.id,
@@ -20,77 +20,77 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.warCry.id,
     c.rend.id,
   ],
-  [meleeClassId(c.archer.id)]: [
+  [starterClassId(c.archer.id)]: [
     c.aimedShot.id,
     c.volley.id,
     c.pinningShot.id,
     c.quickShot.id,
     c.fireArrow.id,
   ],
-  [meleeClassId(c.mage.id)]: [
+  [starterClassId(c.mage.id)]: [
     c.fireball.id,
     c.meteor.id,
     c.lightningBolt.id,
     c.manaTap.id,
     c.frostLance.id,
   ],
-  [meleeClassId(c.healer.id)]: [
+  [starterClassId(c.healer.id)]: [
     c.heal.id,
     c.regen.id,
     c.cure.id,
     c.revive.id,
     c.smite.id,
   ],
-  [meleeClassId(c.lancer.id)]: [
+  [starterClassId(c.lancer.id)]: [
     c.skewer.id,
     c.hook.id,
     c.armourPierce.id,
     c.staggeringThrust.id,
     c.weakeningStrike.id,
   ],
-  [meleeClassId(c.chronomancer.id)]: [
+  [starterClassId(c.chronomancer.id)]: [
     c.haste.id,
     c.slow.id,
     c.quicken.id,
     c.timeBomb.id,
     c.rewind.id,
   ],
-  [meleeClassId(c.warlock.id)]: [
+  [starterClassId(c.warlock.id)]: [
     c.drain.id,
     c.bloodBolt.id,
     c.summonImp.id,
     c.curse.id,
     c.sacrifice.id,
   ],
-  [meleeClassId(c.rogue.id)]: [
+  [starterClassId(c.rogue.id)]: [
     c.vanish.id,
     c.shadowstep.id,
     c.poisonBlade.id,
     c.smokeBomb.id,
     c.coupDeGrace.id,
   ],
-  [meleeClassId(c.paladin.id)]: [
+  [starterClassId(c.paladin.id)]: [
     c.aegis.id,
     c.lastRites.id,
     c.consecrate.id,
     c.judgment.id,
     c.blessing.id,
   ],
-  [meleeClassId(c.geomancer.id)]: [
+  [starterClassId(c.geomancer.id)]: [
     c.raiseBoulder.id,
     c.shatter.id,
     c.upheaval.id,
     c.stoneSkin.id,
     c.petrifySkill.id,
   ],
-  [meleeClassId(c.knight.id)]: [
+  [starterClassId(c.knight.id)]: [
     c.shieldWall.id,
     c.guard.id,
     c.shieldBash.id,
     c.charge.id,
     c.rescue.id,
   ],
-  [meleeClassId(c.sage.id)]: [
+  [starterClassId(c.sage.id)]: [
     c.expose.id,
     c.silence.id,
     c.manaBurn.id,

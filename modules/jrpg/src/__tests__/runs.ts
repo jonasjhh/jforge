@@ -26,5 +26,5 @@ export const battle: Encounter = {
 export const training: Encounter = { kind: "training" };
 export const ally: Encounter = {
   kind: "ally",
-  character: { id: "new", name: "Nell", archetypeId: "melee-sage", gear: {} },
+  character: { id: "new", name: "Nell", archetypeId: "class-sage", gear: {} },
 };

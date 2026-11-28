@@ -12,7 +12,7 @@ export const library = autobLibrary();
 export const unit = (
   uid: string,
   stars = 1,
-  classId = "melee-knight",
+  classId = "class-knight",
 ): OwnedUnit => ({
   uid,
   classId,
@@ -26,7 +26,7 @@ export const runWith = (
 ): Run => ({
   ...startRun(library, 1),
   gold: 30,
-  shop: Array.from({ length: SHOP_SIZE }, () => "melee-knight"),
+  shop: Array.from({ length: SHOP_SIZE }, () => "class-knight"),
   bench: Array.from({ length: BENCH_SIZE }, (_, i) => bench[i] ?? null),
   ...changes,
 });

@@ -23,7 +23,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const fightOf = (classId = "melee-knight") =>
+const fightOf = (classId = "class-knight") =>
   roundFight(
     runWith([], {
       board: [{ unit: unit("a", 3, classId), position: { col: 3, row: 0 } }],
@@ -90,7 +90,7 @@ describe("FightView", () => {
 
   it("given a unit with skills, when it shows, then it has a mana bar", () => {
     render(
-      <FightView round={1} fight={fightOf("melee-mage")} onDone={() => {}} />,
+      <FightView round={1} fight={fightOf("class-mage")} onDone={() => {}} />,
     );
 
     const bars = document.querySelectorAll(".bar.mana");

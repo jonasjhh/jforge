@@ -1,9 +1,9 @@
-import { meleeHeroId } from "@jforge/content/catalogue";
+import { starterHeroId } from "@jforge/content/catalogue";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import type { Member } from "../run";
 
-export const ALDRIC = meleeHeroId("knight");
-export const MIRA = meleeHeroId("sage");
+export const ALDRIC = starterHeroId("knight");
+export const MIRA = starterHeroId("sage");
 
 /**
  * Aldric (Knight, front row) and Mira (Sage, back row) at level 3, in the

@@ -13,7 +13,6 @@ const {
   firebolt,
   grimoire,
   heal,
-  rod,
   spear,
   staff,
   sword,
@@ -21,9 +20,9 @@ const {
 } = content;
 
 /**
- * The catalogue's own designs, beside melee's classes: a few skills and
- * gear lifted from melee's content, the goblin, and the class graph's
- * first two levels.
+ * The catalogue's own designs, beside the starter classes: a few skills
+ * and gear lifted from the starter content, the goblin, and the class
+ * graph's base classes and the rest of its second level.
  */
 export function designs(): Library {
   return {
@@ -125,8 +124,8 @@ export function designs(): Library {
 /**
  * The base classes of the class graph (see docs/progression.md, section 6):
  * strength, agility and magic, where every path starts. They have no skills
- * yet and no game uses them yet; their stats are close to melee's Fighter,
- * Rogue, and Mage and Healer.
+ * yet and no game uses them yet; their stats are close to the starter
+ * Fighter, Rogue, and Mage and Healer.
  */
 function baseClasses(): Archetype[] {
   const base = (
@@ -214,8 +213,9 @@ const renamed = (weapon: Archetype["weapon"], name: string) => ({
 
 /**
  * The class graph's second level (see docs/progression.md, section 6):
- * one class per broad role, each coming from its base. Like the bases they
- * have no skills yet and no game uses them yet.
+ * one class per broad role, each coming from its base. Like the bases these
+ * have no skills yet and no game uses them yet; the level's Fighter,
+ * Archer, Mage and Healer are the starter classes (classes.ts).
  */
 function secondClasses(): Archetype[] {
   const from =
@@ -240,20 +240,6 @@ function secondClasses(): Archetype[] {
       weapon: sword,
       preferredRow: 0,
       proficiencies: ["blade", "polearm", "heavy"],
-    }),
-    squire("class-fighter", "Fighter", "fighter", {
-      baseStats: {
-        maxHp: 115,
-        maxMp: 10,
-        attack: 26,
-        magic: 4,
-        defence: 14,
-        spirit: 8,
-        speed: 10,
-      },
-      weapon: renamed(sword, "Greatsword"),
-      preferredRow: 0,
-      proficiencies: ["blade", "polearm", "heavy", "light"],
     }),
     squire("class-spearman", "Spearman", "lancer", {
       baseStats: {
@@ -284,20 +270,6 @@ function secondClasses(): Archetype[] {
       preferredRow: 1,
       proficiencies: ["dagger", "light"],
     }),
-    scout("class-archer", "Archer", "archer", {
-      baseStats: {
-        maxHp: 88,
-        maxMp: 20,
-        attack: 19,
-        magic: 6,
-        defence: 9,
-        spirit: 10,
-        speed: 12,
-      },
-      weapon: bow,
-      preferredRow: 2,
-      proficiencies: ["bow", "light"],
-    }),
     scout("class-duelist", "Duelist", "rogue", {
       baseStats: {
         maxHp: 90,
@@ -327,34 +299,6 @@ function secondClasses(): Archetype[] {
       proficiencies: ["dagger", "bow", "light"],
     }),
     // Apprentice: magic, to hurt, heal, bend or call.
-    apprentice("class-mage", "Mage", "mage", {
-      baseStats: {
-        maxHp: 70,
-        maxMp: 60,
-        attack: 6,
-        magic: 25,
-        defence: 6,
-        spirit: 18,
-        speed: 9,
-      },
-      weapon: staff,
-      preferredRow: 2,
-      proficiencies: ["staff", "focus", "robe"],
-    }),
-    apprentice("class-healer", "Healer", "healer", {
-      baseStats: {
-        maxHp: 82,
-        maxMp: 50,
-        attack: 8,
-        magic: 15,
-        defence: 9,
-        spirit: 21,
-        speed: 10,
-      },
-      weapon: rod,
-      preferredRow: 2,
-      proficiencies: ["staff", "focus", "robe", "light"],
-    }),
     apprentice("class-enchanter", "Enchanter", "sage", {
       baseStats: {
         maxHp: 75,

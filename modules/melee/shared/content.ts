@@ -1,4 +1,4 @@
-import { catalogue } from "@jforge/content/catalogue";
+import { catalogue, starterClassId } from "@jforge/content/catalogue";
 import * as starter from "@jforge/content/starter";
 import { creatureOf, tune, type Creature } from "@jforge/rules/core";
 import type { CombatantDef } from "@jforge/battle";
@@ -25,11 +25,11 @@ function unit(
 }
 
 /**
- * A melee class as its unit: its own id, and its skills as designed, so a
- * summon calls the design's own creature.
+ * A starter class of the catalogue as melee's unit: its own id, and its
+ * skills as designed, so a summon calls the design's own creature.
  */
 const classUnit = (def: Creature) =>
-  unit(`melee-${def.id}`, {
+  unit(starterClassId(def.id), {
     id: def.id,
     skills: def.skills ?? [],
   });

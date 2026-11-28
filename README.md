@@ -57,8 +57,8 @@ libs/
                       scripts/), and base.css: colours, the font, buttons
   content/catalogue/  every class, enemy type, skill, gear and character
                       (starter.ts the starter weapons, skills and classes;
-                      melee.ts the melee classes made of them, with gear and
-                      heroes; world.ts the world's enemies and gear)
+                      classes.ts the starter classes made of them, with gear
+                      and heroes; world.ts the world's enemies and gear)
   content/<game>/     what that game uses of the catalogue (jrpg/, autob/)
 worker/index.ts       the one Worker: mounts every module's API, serves dist/
 tooling/              shared Vite/PWA config, dev ports, icon generator,

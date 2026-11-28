@@ -37,7 +37,7 @@ describe("costTiers", () => {
   it("given the starter library, when tiers are set, then the Archer is cheaper than the Geomancer", () => {
     const tiers = costTiers(library);
 
-    expect(tiers["melee-archer"]).toBeLessThan(tiers["melee-geomancer"]!);
+    expect(tiers["class-archer"]).toBeLessThan(tiers["class-geomancer"]!);
   });
 
   it("given a library with no classes, when tiers are set, then there are none", () => {
@@ -125,13 +125,13 @@ describe("unitDef", () => {
   it("given a 2-star Knight, when its combatant is made, then it has the uid, the stars and stronger stats", () => {
     const one = unitDef(library, {
       uid: "u1",
-      classId: "melee-knight",
+      classId: "class-knight",
       stars: 1,
     });
 
     const two = unitDef(library, {
       uid: "u2",
-      classId: "melee-knight",
+      classId: "class-knight",
       stars: 2,
     });
 

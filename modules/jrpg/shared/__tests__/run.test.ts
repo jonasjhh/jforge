@@ -3,6 +3,7 @@ import { ALDRIC, MIRA, pair } from "./pair";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import { MAX_PARTY_SIZE, createBattle, isBackLiner } from "@jforge/battle";
 import * as content from "@jforge/content/starter";
+import { starterClassId } from "@jforge/content/catalogue";
 import {
   BUDGET_SHARE,
   DEPTH_GROWTH,
@@ -73,7 +74,7 @@ const ally: Encounter = {
   character: {
     id: "new",
     name: "Nell",
-    archetypeId: "melee-sage",
+    archetypeId: "class-sage",
     gear: {},
   },
 };
@@ -173,11 +174,11 @@ describe("startRun", () => {
     expect(names).not.toContain("Goblin");
   });
 
-  it("given no library, when its heroes are listed, then every melee class is among them", () => {
+  it("given no library, when its heroes are listed, then every starter class is among them", () => {
     const classes = new Set(heroes(null).map((c) => c.archetypeId));
 
     const missing = content.playerTypes.filter(
-      (type) => !classes.has(`melee-${type.id}`),
+      (type) => !classes.has(starterClassId(type.id)),
     );
 
     expect(missing).toEqual([]);

@@ -8,20 +8,20 @@ import {
 } from "@jforge/rules/core";
 import {
   BASIC_ARMOUR,
-  MELEE_CREATURES,
-  MELEE_HEROES,
-  MELEE_PROFICIENCIES,
+  STARTER_SUMMONS,
+  STARTER_HEROES,
+  STARTER_PROFICIENCIES,
   basicGear,
   basicWeapon,
-  classFromMelee,
-  meleeClassId,
-  meleeClasses,
-  meleeHeroId,
-  meleeWeaponId,
+  classFromStarter,
+  starterClassId,
+  starterClasses,
+  starterHeroId,
+  starterWeaponId,
   starterKit,
-  withMeleeClasses,
-  meleeCreatureId,
-} from "../melee";
+  withStarterClasses,
+  starterSummonId,
+} from "../classes";
 import { catalogue as starterLibrary } from "..";
 import { designedLibrary } from "./designed";
 
@@ -29,21 +29,21 @@ const { fighter, healer, mage, playerTypes } = content;
 
 const playerIds = playerTypes.map((def) => [def.id, def] as const);
 
-describe("classFromMelee", () => {
+describe("classFromStarter", () => {
   it.each(playerIds)(
-    "given melee's %s, when it is made a class, then it has melee's stats",
+    "given the starter %s, when it is made a class, then it has its starter stats",
     (_, def) => {
-      const type = classFromMelee(def);
+      const type = classFromStarter(def);
 
       expect(type.baseStats).toEqual(def.stats);
     },
   );
 
-  it("given melee's healer, when it is made a class, then it keeps the weapon, row, icon and skills", () => {
-    const type = classFromMelee(healer);
+  it("given the starter healer, when it is made a class, then it keeps the weapon, row, icon and skills", () => {
+    const type = classFromStarter(healer);
 
     expect(type).toMatchObject({
-      id: "melee-healer",
+      id: "class-healer",
       name: "Healer",
       kind: "class",
       portrait: "healer",
@@ -54,56 +54,56 @@ describe("classFromMelee", () => {
   });
 });
 
-describe("withMeleeClasses", () => {
-  it("given an empty library, when melee's classes are added, then each class and creature is there", () => {
-    const library = withMeleeClasses(emptyLibrary());
+describe("withStarterClasses", () => {
+  it("given an empty library, when the starter classes are added, then each class and creature is there", () => {
+    const library = withStarterClasses(emptyLibrary());
 
     expect(library.archetypes.map((a) => a.id)).toEqual([
-      ...playerTypes.map((def) => meleeClassId(def.id)),
-      ...MELEE_CREATURES.map((def) => meleeCreatureId(def.id)),
+      ...playerTypes.map((def) => starterClassId(def.id)),
+      ...STARTER_SUMMONS.map((def) => starterSummonId(def.id)),
     ]);
   });
 
-  it("given an empty library, when melee's classes are added, then each skill they learn is there once", () => {
-    const library = withMeleeClasses(emptyLibrary());
+  it("given an empty library, when the starter classes are added, then each skill they learn is there once", () => {
+    const library = withStarterClasses(emptyLibrary());
 
     const skills = new Set(library.skills.map((s) => s.id));
     expect(skills.size).toBe(library.skills.length);
-    for (const type of meleeClasses()) {
+    for (const type of starterClasses()) {
       expect(type.skills.every((id) => skills.has(id))).toBe(true);
     }
   });
 
-  it("given a library with a renamed melee class, when melee's classes are added, then the renamed one is kept", () => {
-    const renamed = { ...classFromMelee(fighter), name: "Sellsword" };
+  it("given a library with a renamed starter class, when the starter classes are added, then the renamed one is kept", () => {
+    const renamed = { ...classFromStarter(fighter), name: "Sellsword" };
 
-    const library = withMeleeClasses({
+    const library = withStarterClasses({
       ...emptyLibrary(),
       archetypes: [renamed],
     });
 
     expect(library.archetypes[0]).toBe(renamed);
     expect(library.archetypes).toHaveLength(
-      playerTypes.length + MELEE_CREATURES.length,
+      playerTypes.length + STARTER_SUMMONS.length,
     );
   });
 
-  it("given a library that has melee's classes, when they are added again, then it is unchanged", () => {
-    const library = withMeleeClasses(emptyLibrary());
+  it("given a library that has the starter classes, when they are added again, then it is unchanged", () => {
+    const library = withStarterClasses(emptyLibrary());
 
-    const again = withMeleeClasses(library);
+    const again = withStarterClasses(library);
 
     expect(again).toBe(library);
   });
 
-  it("given a designed class with no skills, when melee's classes are added, then its skills are left alone", () => {
+  it("given a designed class with no skills, when the starter classes are added, then its skills are left alone", () => {
     const designed = {
-      ...classFromMelee(fighter),
+      ...classFromStarter(fighter),
       id: "sellsword",
       skills: [],
     };
 
-    const library = withMeleeClasses({
+    const library = withStarterClasses({
       ...emptyLibrary(),
       archetypes: [designed],
     });
@@ -111,10 +111,10 @@ describe("withMeleeClasses", () => {
     expect(library.archetypes.find((a) => a.id === "sellsword")).toBe(designed);
   });
 
-  it("given the starter library, when melee's classes are added, then it already has them", () => {
+  it("given the starter library, when the starter classes are added, then it already has them", () => {
     const starter = starterLibrary();
 
-    const library = withMeleeClasses(starter);
+    const library = withStarterClasses(starter);
 
     expect(library).toBe(starter);
   });
@@ -133,7 +133,7 @@ describe("basic gear", () => {
     const sword = basicWeapon(fighter);
 
     expect(sword).toMatchObject({
-      id: meleeWeaponId("fighter"),
+      id: starterWeaponId("fighter"),
       name: `Fighter's ${fighter.weapon.name}`,
       slot: "weapon",
       bonuses: [{ stat: "attack", op: "add" }],
@@ -163,9 +163,9 @@ describe("basic gear", () => {
 });
 
 describe("starterKit", () => {
-  const library = withMeleeClasses(emptyLibrary());
+  const library = withStarterClasses(emptyLibrary());
   const type = (id: string) =>
-    library.archetypes.find((a) => a.id === meleeClassId(id))!;
+    library.archetypes.find((a) => a.id === starterClassId(id))!;
 
   it("given a bare fighter, when it gets its starter kit, then it wears its own weapon and a jerkin", () => {
     const bare = blankCharacter("a", type("fighter"));
@@ -173,7 +173,7 @@ describe("starterKit", () => {
     const kitted = starterKit(library, bare);
 
     expect(kitted.gear).toEqual({
-      weapon: meleeWeaponId("fighter"),
+      weapon: starterWeaponId("fighter"),
       armour: "armour-travellers-jerkin",
     });
   });
@@ -215,17 +215,17 @@ describe("starterKit", () => {
   });
 });
 
-describe("melee heroes", () => {
-  it("given an empty library, when melee's classes are added, then there is one hero per class", () => {
-    const library = withMeleeClasses(emptyLibrary());
+describe("starter heroes", () => {
+  it("given an empty library, when the starter classes are added, then there is one hero per class", () => {
+    const library = withStarterClasses(emptyLibrary());
 
     expect(library.characters.map((c) => c.name)).toEqual(
-      playerTypes.flatMap((def) => MELEE_HEROES[def.id] ?? []),
+      playerTypes.flatMap((def) => STARTER_HEROES[def.id] ?? []),
     );
   });
 
-  it("given an empty library, when melee's classes are added, then each hero wears a weapon and armour, and the basic armour is added", () => {
-    const library = withMeleeClasses(emptyLibrary());
+  it("given an empty library, when the starter classes are added, then each hero wears a weapon and armour, and the basic armour is added", () => {
+    const library = withStarterClasses(emptyLibrary());
 
     for (const hero of library.characters) {
       expect(hero.gear.weapon).toBeDefined();
@@ -234,42 +234,42 @@ describe("melee heroes", () => {
     expect(library.gear.slice(-BASIC_ARMOUR.length)).toEqual(BASIC_ARMOUR);
   });
 
-  it("given a hero whose gear was taken off, when melee's classes are added, then the edit is kept", () => {
-    const library = withMeleeClasses(emptyLibrary());
+  it("given a hero whose gear was taken off, when the starter classes are added, then the edit is kept", () => {
+    const library = withStarterClasses(emptyLibrary());
     const edited = {
       ...library,
       characters: library.characters.map((c) =>
-        c.id === meleeHeroId("fighter") ? { ...c, gear: {} } : c,
+        c.id === starterHeroId("fighter") ? { ...c, gear: {} } : c,
       ),
     };
 
-    const again = withMeleeClasses(edited);
+    const again = withStarterClasses(edited);
 
     expect(again).toBe(edited);
   });
 });
 
-describe("melee proficiencies", () => {
+describe("starter proficiencies", () => {
   it.each(playerIds)(
-    "given melee's %s, when its class and hero are added, then it can use its own weapon and wears it with armour",
+    "given the starter %s, when its class and hero are added, then it can use its own weapon and wears it with armour",
     (id, def) => {
-      const library = withMeleeClasses(emptyLibrary());
+      const library = withStarterClasses(emptyLibrary());
 
-      const type = library.archetypes.find((a) => a.id === meleeClassId(id))!;
-      const hero = library.characters.find((c) => c.id === meleeHeroId(id))!;
+      const type = library.archetypes.find((a) => a.id === starterClassId(id))!;
+      const hero = library.characters.find((c) => c.id === starterHeroId(id))!;
 
-      expect(type.proficiencies).toEqual(MELEE_PROFICIENCIES[id]);
+      expect(type.proficiencies).toEqual(STARTER_PROFICIENCIES[id]);
       expect(canUse(type, basicWeapon(def))).toBe(true);
-      expect(hero.gear.weapon).toBe(meleeWeaponId(id));
+      expect(hero.gear.weapon).toBe(starterWeaponId(id));
       expect(hero.gear.armour).toBeDefined();
     },
   );
 
   it("given an archer, who can't wear robes, when its hero is added, then it wears the jerkin", () => {
-    const library = withMeleeClasses(emptyLibrary());
+    const library = withStarterClasses(emptyLibrary());
 
     const archer = library.characters.find(
-      (c) => c.id === meleeHeroId("archer"),
+      (c) => c.id === starterHeroId("archer"),
     )!;
 
     expect(archer.gear.armour).toBe("armour-travellers-jerkin");

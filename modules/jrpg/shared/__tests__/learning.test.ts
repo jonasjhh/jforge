@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { meleeClassId } from "@jforge/content/catalogue";
+import { starterClassId } from "@jforge/content/catalogue";
 import * as content from "@jforge/content/starter";
 import {
   FIRST_LEVEL_SKILLS,
@@ -9,16 +9,16 @@ import {
 } from "../learning";
 
 const { fighter, playerTypes } = content;
-const FIGHTER = meleeClassId(fighter.id);
+const FIGHTER = starterClassId(fighter.id);
 const names = (level: number, classId = FIGHTER) =>
   withLearnedSkills(fighter, classId, level).skills!.map((s) => s.name);
 
 describe("LEARNING_ORDER", () => {
   // A class that gains a skill fails here until its order is rebalanced.
   it.each(playerTypes.map((def) => [def.id, def] as const))(
-    "given melee's %s, when its learning order is looked up, then it orders exactly the class's skills",
+    "given the starter %s, when its learning order is looked up, then it orders exactly the class's skills",
     (_, def) => {
-      const order = LEARNING_ORDER[meleeClassId(def.id)];
+      const order = LEARNING_ORDER[starterClassId(def.id)];
 
       expect(order).toBeDefined();
       expect([...order!].sort()).toEqual(def.skills!.map((s) => s.id).sort());

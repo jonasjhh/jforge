@@ -1,6 +1,6 @@
 import type { Library } from "@jforge/rules/core";
 import { designs } from "./designs";
-import { withMeleeClasses } from "./melee";
+import { withStarterClasses } from "./classes";
 import { withWorldContent } from "./world";
 
 // @jforge/content/catalogue: every class, enemy type, summon, skill, piece of gear
@@ -8,30 +8,30 @@ import { withWorldContent } from "./world";
 // and each game's folder); char's codex shows all of it.
 
 /**
- * All the content: the catalogue's own designs, melee's classes, and the
+ * All the content: the catalogue's own designs, the starter classes, and the
  * world's enemies and gear.
  */
 export function catalogue(): Library {
-  return withWorldContent(withMeleeClasses(designs()));
+  return withWorldContent(withStarterClasses(designs()));
 }
 
 export {
   BASIC_ARMOUR,
-  MELEE_CREATURES,
-  MELEE_HEROES,
+  STARTER_SUMMONS,
+  STARTER_HEROES,
   basicGear,
   basicWeapon,
-  classFromMelee,
-  creatureFromMelee,
-  meleeClassId,
-  meleeClasses,
-  meleeCreatureId,
-  meleeHeroId,
-  meleeWeaponId,
+  classFromStarter,
+  summonFromStarter,
+  starterClassId,
+  starterClasses,
+  starterSummonId,
+  starterHeroId,
+  starterWeaponId,
   starterKit,
   withCreatureSource,
-  withMeleeClasses,
-} from "./melee";
+  withStarterClasses,
+} from "./classes";
 export {
   WORLD_ENEMIES,
   WORLD_ENEMY_IDS,

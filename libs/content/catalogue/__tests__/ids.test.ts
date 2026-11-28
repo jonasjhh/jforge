@@ -14,6 +14,7 @@ const misnamed = <T extends { id: string }>(
 
 describe("the catalogue's ids", () => {
   it.each([
+    ["class", "class-"],
     ["enemy", "enemy-"],
     ["summon", "summon-"],
   ] as const)(

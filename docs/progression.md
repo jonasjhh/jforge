@@ -58,11 +58,11 @@ Char's classes and enemy types have their level-1 stats.
 - **Stats at a level:** base + growth × (level − 1), rounded, before
   gear. Levels run from 1 to 50 (`MAX_LEVEL`).
 - **Stat growth** (`STAT_GROWTH`): one table with a row per class and
-  enemy type. Melee's classes and creatures grow 8% of their level-1
+  enemy type. The starter classes and creatures grow 8% of their level-1
   stats per level, speed 2%; the world's enemies have their own rows. A
   designed type with no row grows by those same shares
-  (`DEFAULT_GROWTH`, `DEFAULT_SPEED_GROWTH`). Melee's classes have
-  exactly melee's stats at level 1.
+  (`DEFAULT_GROWTH`, `DEFAULT_SPEED_GROWTH`). The starter classes have
+  exactly their starter stats at level 1.
 
   | Class                                  | Level 1            | Level 3            | Level 10            |
   | -------------------------------------- | ------------------ | ------------------ | ------------------- |
@@ -97,7 +97,7 @@ A unit's threat estimates how dangerous it is:
 - **Offence:** stats, weapon reach and area skills.
 - **Durability:** HP, defence and spirit, with bonuses for support and
   revives.
-- **Growth:** threat grows with level and gear. Melee's Fighter in basic
+- **Growth:** threat grows with level and gear. The starter Fighter in basic
   gear is about 5.5 at level 1 and about 8.1 at level 3.
 
 Threat decides how many enemies make up an encounter and how much

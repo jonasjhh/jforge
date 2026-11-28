@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_PARTY_SIZE, createBattle } from "@jforge/battle";
-import { catalogue, meleeClasses } from "@jforge/content/catalogue";
+import { catalogue, starterClasses } from "@jforge/content/catalogue";
 import {
   blankCharacter,
   compileRoster,
@@ -12,8 +12,8 @@ import {
 // the battle engine.
 
 describe("the catalogue in battle", () => {
-  it.each(meleeClasses().map((type) => [type.name, type] as const))(
-    "given a character of melee's %s class, when it is compiled and fielded, then the battle accepts it",
+  it.each(starterClasses().map((type) => [type.name, type] as const))(
+    "given a character of the starter %s class, when it is compiled and fielded, then the battle accepts it",
     (_, type) => {
       const library = catalogue();
 

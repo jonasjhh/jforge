@@ -11,7 +11,7 @@ import {
   type Skill,
   type SkillEffect,
 } from "@jforge/rules/core";
-import { meleeCreatureId } from "../melee";
+import { starterSummonId } from "../classes";
 import { catalogue as starterLibrary } from "..";
 
 type Summon = Extract<SkillEffect, { type: "summon" }>;
@@ -45,13 +45,13 @@ const skill = (id: string, effect: SkillEffect): Skill => ({
   effect,
 });
 
-describe("melee's creatures as summons", () => {
+describe("the starter creatures as summons", () => {
   const library = starterLibrary();
   const typeOf = (id: string) =>
-    library.archetypes.find((a) => a.id === meleeCreatureId(id));
+    library.archetypes.find((a) => a.id === starterSummonId(id));
 
   it.each(["imp", "boulder"])(
-    "given the catalogue, when melee's %s is looked up, then it is a summon",
+    "given the catalogue, when the starter %s is looked up, then it is a summon",
     (id) => {
       const type = typeOf(id);
 
@@ -69,13 +69,13 @@ describe("melee's creatures as summons", () => {
     [content.summonImp.name, content.summonImp, content.imp],
     [content.raiseBoulder.name, content.raiseBoulder, content.boulder],
   ] as const)(
-    "given the saved %s, when it is compiled, then it summons melee's own creature",
+    "given the saved %s, when it is compiled, then it summons the starter own creature",
     (_, skill, def) => {
       const saved = library.skills.find((s) => s.id === skill.id)!;
 
       const creature = summonOf(compileSkill(library, saved)).creature;
 
-      expect(summonOf(saved).source?.archetypeId).toBe(meleeCreatureId(def.id));
+      expect(summonOf(saved).source?.archetypeId).toBe(starterSummonId(def.id));
       expect(creature.stats).toEqual(def.stats);
       expect(creature.obstacle ?? false).toBe(def.obstacle ?? false);
       expect(creature.skills?.map((s) => s.id)).toEqual(

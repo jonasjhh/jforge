@@ -6,12 +6,12 @@ describe("tune", () => {
     const base = { id: "wolf", stats: { maxHp: 50, speed: 16 }, name: "Wolf" };
 
     const tuned = tune(base, {
-      id: "melee-wolf",
+      id: "arena-wolf",
       stats: { maxHp: 60, speed: 15 },
     });
 
     expect(tuned).toEqual({
-      id: "melee-wolf",
+      id: "arena-wolf",
       stats: { maxHp: 60, speed: 15 },
       name: "Wolf",
     });

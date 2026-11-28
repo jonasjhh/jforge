@@ -1,6 +1,6 @@
 import type { Library } from "@jforge/rules/core";
 import { catalogue, select } from "../catalogue";
-import { MELEE_SET } from "../picks";
+import { STARTER_SET } from "../picks";
 
 // @jforge/content/autob: what autob uses of the catalogue. A class is
 // rebalanced for autob alone by replacing it here with a changed copy
@@ -11,7 +11,7 @@ import { MELEE_SET } from "../picks";
  * the enemies.
  */
 export const AUTOB_ARCHETYPES: string[] = [
-  ...MELEE_SET,
+  ...STARTER_SET,
   "enemy-wolf",
   "enemy-slime",
   "enemy-viper",

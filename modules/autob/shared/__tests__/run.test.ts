@@ -34,7 +34,7 @@ import {
 import type { OwnedUnit } from "../units";
 
 const library = autobLibrary();
-const knight = "melee-knight";
+const knight = "class-knight";
 
 /** A fresh run with rich pockets and a shop of nothing but Knights. */
 const fresh = (changes: Partial<Run> = {}): Run => ({
@@ -159,7 +159,7 @@ describe("buy", () => {
   it("given a full bench, when a copy that doesn't merge is bought, then it is refused", () => {
     const full = bench(
       ...Array.from({ length: BENCH_SIZE }, (_, i) =>
-        unit(`x${i}`, 1, i % 2 ? "melee-archer" : "melee-mage"),
+        unit(`x${i}`, 1, i % 2 ? "class-archer" : "class-mage"),
       ),
     );
 
@@ -170,7 +170,7 @@ describe("buy", () => {
 
   it("given a full bench holding two Knights, when a third is bought, then it merges", () => {
     const others = Array.from({ length: BENCH_SIZE - 2 }, (_, i) =>
-      unit(`x${i}`, 1, i % 2 ? "melee-archer" : "melee-mage"),
+      unit(`x${i}`, 1, i % 2 ? "class-archer" : "class-mage"),
     );
     const run = fresh({
       bench: bench(unit("a"), unit("b"), ...others),

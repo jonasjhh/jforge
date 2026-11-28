@@ -874,14 +874,16 @@ how a character may take a link (jrpg2: see section 6 of
 [progression.md](progression.md)). Links go forward only and can be any
 depth, but never loop; `graphProblems` lists what is wrong (a loop, a
 link to itself or to no class) and the content's tests require it empty
-in every view. Enemy types take no part. Melee's classes have no links.
+in every view. Enemy types take no part. A game's view (`select`) keeps
+only the links between the classes it uses, so jrpg's and autob's have
+none.
 The catalogue has the
 graph's **base classes**, one per main stat line: **Squire** (strength:
 attack, defence and HP, front row, blades, polearms, heavy and light
 armour), **Scout** (agility: speed and attack, middle row, daggers, bows
 and light armour) and **Apprentice** (magic: magic, spirit and MP, back
 row, staves, foci and robes; it is to fork into offensive and defensive
-magic). Their stats are close to melee's Fighter, Rogue, and Mage and
+magic). Their stats are close to the starter Fighter, Rogue, and Mage and
 Healer. Each base leads to a **second level** of broad roles, linked in
 the catalogue: Squire to **Warrior** (tank), **Fighter**
 (two-handed fighter) and **Spearman**; Scout to **Thief**, **Archer**,
@@ -889,10 +891,11 @@ the catalogue: Squire to **Warrior** (tank), **Fighter**
 pet); Apprentice to **Mage** (offensive magic), **Healer**, **Enchanter**
 (buffs, debuffs and control) and **Summoner**. Second-level names stay
 generic; specialised names (Guardian, Lancer, Beastmaster, Cleric) are
-for the third level, which is not designed yet. The bases and the second
-level have no skills yet and are in no game yet; the second level's
-Fighter, Archer, Mage and Healer are apart from melee's classes of the
-same name, which are not placed in the graph yet.
+for the third level, which is not designed yet. The second level's Fighter, Archer, Mage and Healer are
+the starter classes of those names, with their skills (below); the
+bases and the rest of the second level have no skills yet and are in no
+game yet. The other eight starter classes are not placed in the graph
+yet.
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A
@@ -934,17 +937,18 @@ still compiles. Melee's Imp and boulder are summons (`summon-imp`,
 
 **Ids say what a thing is**: enemy types start with `enemy-`, summons
 with `summon-`, gear with its slot: `weapon-`, `armour-` or `accessory-`; tiers add `+1` to `+3`. Classes are
-`melee-…`/`class-…` and heroes `melee-hero-…`. A catalogue test checks
-the prefixes. Skills keep melee's ids for now, but Summon Imp is
+`class-…` and heroes `hero-…`. A catalogue test checks the prefixes of
+classes, enemy types, summons and gear. Skills keep their starter ids for now, but Summon Imp is
 `skill-summon-imp`, apart from the summon it puts in.
 
-**Melee's classes** (`libs/content/catalogue/melee.ts`): the twelve
+**The starter classes** (`libs/content/catalogue/classes.ts`): the twelve
 starter classes (`starter.ts`, with their weapons and skills) are classes
-of the catalogue (`melee-fighter`, ...), so each can be geared and used
-by jrpg and autob. The melee module fields its test units from them
-(`modules/melee/shared/content.ts`), tuning its Slime, Wolf and Viper
+of the catalogue (`class-fighter`, ...), so each can be geared and used
+by jrpg and autob. Melee has no classes of its own: it instantiates
+these as test units for the battle engine
+(`modules/melee/shared/content.ts`), and tunes its Slime, Wolf and Viper
 (the world's designs) to its own stats, targeting and threat.
-Their proficiencies (`MELEE_PROFICIENCIES`) include their own weapon's
+Their proficiencies (`STARTER_PROFICIENCIES`) include their own weapon's
 category:
 
 | Class              | Weapons        | Armour       |
@@ -960,12 +964,12 @@ category:
 | Sage               | focus, staff   | robe         |
 
 **Heroes and basic gear**: with the classes come a named hero of each
-(`melee-hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
+(`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
 Cade, Sable, Lucan, Aldric, Mira) and basic gear: each class's own weapon as a piece
 (`weapon-fighter`, "Fighter's Sword", +3 to the class's best of
 attack, magic and spirit) and two armours (Traveller's Jerkin, Traveller's
 Robe: `armour-travellers-jerkin`, `armour-travellers-robe`). Basic gear has no drawbacks. `starterKit` fills a character's
-empty slots with it: their melee class's weapon, and the robe if the
+empty slots with it: their starter class's weapon, and the robe if the
 class's magic beats its attack, the jerkin if not, or the other when the
 class can't wear that one (designed classes get armour only). Every hero
 starts in their kit.
@@ -1032,8 +1036,7 @@ last battle and never two in a row. Between encounters gear can be
 swapped with the bag. A cleared level leads to the next, deeper one.
 
 **The world**: the run plays with jrpg's content (`@jforge/content/jrpg`),
-copied when the run starts so later changes don't break it. Besides
-melee's classes and heroes, jrpg picks the world's content from the
+copied when the run starts so later changes don't break it. Besides the starter classes and heroes, jrpg picks the world's content from the
 catalogue (`libs/content/catalogue/world.ts`): 9 enemy types
 (Wolf, Slime, Viper, Bandit Archer, Hedge Witch, Bone Priest, Stone Golem,
 Imp, Raider) and 20 pieces of gear, each weapon and armour with a
@@ -1045,7 +1048,7 @@ Fine, Superior, Masterwork: each adds half again to what the piece adds);
 finds are a tier better per depth, with some luck.
 
 **The player chooses the party**: two of the heroes (every class
-character in jrpg's content: melee's heroes for now), both at
+character in jrpg's content: the starter heroes for now), both at
 level 1 (`START_LEVEL`). The start screen preselects two drawn by
 the run's seed and can draw again; choosing a third lets go of the first.
 Whoever doesn't set out can be met as an ally.
@@ -1058,8 +1061,7 @@ Whoever doesn't set out can be met as an ally.
   it pays for.
 - **Stat growth** (`STAT_GROWTH`): one table, a row per class and enemy
   type, of what each level above 1 adds to each stat:
-  `round(base + growth x (level - 1))`, before gear. Melee's classes and
-  creatures grow 8% of their level-1 stats per level (speed 2%); the
+  `round(base + growth x (level - 1))`, before gear. The starter classes and creatures grow 8% of their level-1 stats per level (speed 2%); the
   world's enemies have their own rows. A designed type with no row grows
   by those same shares.
 - **Skill growth** (`SKILL_GROWTH`): one table, a row per skill, of what

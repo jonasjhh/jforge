@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Character, Skill, Stats } from "@jforge/rules/core";
 import {
-  MELEE_CREATURES,
+  STARTER_SUMMONS,
   WORLD_ENEMY_IDS,
-  meleeClassId,
-  meleeCreatureId,
-  meleeHeroId,
+  starterClassId,
+  starterSummonId,
+  starterHeroId,
 } from "@jforge/content/catalogue";
 import * as content from "@jforge/content/starter";
 import {
@@ -32,10 +32,10 @@ const summonOf = (skill: Skill) => {
 };
 
 describe("STAT_GROWTH", () => {
-  it("given melee's classes and creatures and the world's enemies, when their growth rows are looked up, then each has one", () => {
+  it("given the starter classes and creatures and the world's enemies, when their growth rows are looked up, then each has one", () => {
     const ids = [
-      ...content.playerTypes.map((d) => meleeClassId(d.id)),
-      ...MELEE_CREATURES.map((d) => meleeCreatureId(d.id)),
+      ...content.playerTypes.map((d) => starterClassId(d.id)),
+      ...STARTER_SUMMONS.map((d) => starterSummonId(d.id)),
       ...WORLD_ENEMY_IDS,
     ];
 
@@ -55,7 +55,7 @@ describe("STAT_GROWTH", () => {
 
 describe("statGrowth", () => {
   it("given a type with a growth row, when its growth is found, then it is that row", () => {
-    const id = meleeClassId(content.fighter.id);
+    const id = starterClassId(content.fighter.id);
 
     const growth = statGrowth(id, content.fighter.stats);
 
@@ -154,10 +154,10 @@ describe("skillAtLevel", () => {
 
 describe("summons", () => {
   const warlock = world.archetypes.find(
-    (a) => a.id === meleeClassId(content.warlock.id),
+    (a) => a.id === starterClassId(content.warlock.id),
   )!;
   const imp = world.archetypes.find(
-    (a) => a.id === meleeCreatureId(content.imp.id),
+    (a) => a.id === starterSummonId(content.imp.id),
   )!;
   const impAt = (level: number) =>
     statsAtLevel(imp.baseStats, STAT_GROWTH[imp.id]!, level);
@@ -184,7 +184,7 @@ describe("summons", () => {
 
   it("given a level-5 warlock in the party, when its skills are compiled, then its imp is level 5 too", () => {
     const member = {
-      ...world.characters.find((c) => c.id === meleeHeroId("warlock"))!,
+      ...world.characters.find((c) => c.id === starterHeroId("warlock"))!,
       level: 5,
       xp: 0,
     };
@@ -210,8 +210,10 @@ describe("levelledDef", () => {
   });
 
   it("given a geared knight, when it goes from level 1 to 6, then its attack grows by its row before gear goes on", () => {
-    const hero = world.characters.find((c) => c.id === meleeHeroId("knight"))!;
-    const row = STAT_GROWTH[meleeClassId(content.knight.id)]!;
+    const hero = world.characters.find(
+      (c) => c.id === starterHeroId("knight"),
+    )!;
+    const row = STAT_GROWTH[starterClassId(content.knight.id)]!;
     const low = levelledDef(world, hero, 1)!;
 
     const high = levelledDef(world, hero, 6)!;

@@ -7,7 +7,7 @@ import {
   type Skill,
   type Stats,
 } from "@jforge/rules/core";
-import { meleeClassId, meleeCreatureId } from "@jforge/content/catalogue";
+import { starterClassId, starterSummonId } from "@jforge/content/catalogue";
 import { estimateThreat, type CombatantDef } from "@jforge/battle";
 import * as c from "@jforge/content/starter";
 import { clampLevel, statsAtLevel } from "./progression";
@@ -38,25 +38,29 @@ const row = ([
 ]: StatRow): Stats => ({ maxHp, maxMp, attack, magic, defence, spirit, speed });
 
 /**
- * Stat growth per level, by class or enemy type id. Melee's classes and
+ * Stat growth per level, by class or enemy type id. The starter classes and
  * creatures grow 8% of their level-1 stats per level, speed 2%: speed
  * decides how often a unit acts, so it barely moves.
  */
 export const STAT_GROWTH: Record<string, Stats> = {
-  [meleeClassId(c.fighter.id)]: row([9.6, 0.8, 1.76, 0.32, 1.44, 0.64, 0.2]),
-  [meleeClassId(c.lancer.id)]: row([8.4, 1.28, 1.6, 0.32, 1.12, 0.64, 0.22]),
-  [meleeClassId(c.archer.id)]: row([7.2, 1.6, 1.44, 0.48, 0.8, 0.8, 0.24]),
-  [meleeClassId(c.mage.id)]: row([5.6, 4.8, 0.48, 1.92, 0.48, 1.44, 0.18]),
-  [meleeClassId(c.healer.id)]: row([6.4, 4, 0.64, 1.28, 0.64, 1.6, 0.22]),
-  [meleeClassId(c.chronomancer.id)]: row([6, 4, 0.64, 1.44, 0.64, 1.44, 0.24]),
-  [meleeClassId(c.warlock.id)]: row([6.8, 2.88, 0.64, 1.6, 0.72, 1.12, 0.2]),
-  [meleeClassId(c.rogue.id)]: row([6.4, 1.6, 1.52, 0.32, 0.72, 0.72, 0.3]),
-  [meleeClassId(c.paladin.id)]: row([9.2, 1.92, 1.44, 1.12, 1.6, 1.28, 0.18]),
-  [meleeClassId(c.geomancer.id)]: row([7.6, 2.72, 0.8, 1.36, 0.96, 1.12, 0.2]),
-  [meleeClassId(c.knight.id)]: row([10, 1.44, 1.44, 0.48, 1.76, 0.96, 0.16]),
-  [meleeClassId(c.sage.id)]: row([6, 3.6, 0.48, 1.44, 0.56, 1.6, 0.22]),
-  [meleeCreatureId(c.imp.id)]: row([2.4, 0.96, 0.96, 0.96, 0.48, 0.64, 0.28]),
-  [meleeCreatureId(c.boulder.id)]: row([3.2, 0, 0, 0, 4.8, 4.8, 0]),
+  [starterClassId(c.fighter.id)]: row([9.6, 0.8, 1.76, 0.32, 1.44, 0.64, 0.2]),
+  [starterClassId(c.lancer.id)]: row([8.4, 1.28, 1.6, 0.32, 1.12, 0.64, 0.22]),
+  [starterClassId(c.archer.id)]: row([7.2, 1.6, 1.44, 0.48, 0.8, 0.8, 0.24]),
+  [starterClassId(c.mage.id)]: row([5.6, 4.8, 0.48, 1.92, 0.48, 1.44, 0.18]),
+  [starterClassId(c.healer.id)]: row([6.4, 4, 0.64, 1.28, 0.64, 1.6, 0.22]),
+  [starterClassId(c.chronomancer.id)]: row([
+    6, 4, 0.64, 1.44, 0.64, 1.44, 0.24,
+  ]),
+  [starterClassId(c.warlock.id)]: row([6.8, 2.88, 0.64, 1.6, 0.72, 1.12, 0.2]),
+  [starterClassId(c.rogue.id)]: row([6.4, 1.6, 1.52, 0.32, 0.72, 0.72, 0.3]),
+  [starterClassId(c.paladin.id)]: row([9.2, 1.92, 1.44, 1.12, 1.6, 1.28, 0.18]),
+  [starterClassId(c.geomancer.id)]: row([
+    7.6, 2.72, 0.8, 1.36, 0.96, 1.12, 0.2,
+  ]),
+  [starterClassId(c.knight.id)]: row([10, 1.44, 1.44, 0.48, 1.76, 0.96, 0.16]),
+  [starterClassId(c.sage.id)]: row([6, 3.6, 0.48, 1.44, 0.56, 1.6, 0.22]),
+  [starterSummonId(c.imp.id)]: row([2.4, 0.96, 0.96, 0.96, 0.48, 0.64, 0.28]),
+  [starterSummonId(c.boulder.id)]: row([3.2, 0, 0, 0, 4.8, 4.8, 0]),
   "enemy-wolf": row([5, 0, 1.6, 0, 0.5, 0.4, 0.5]),
   "enemy-slime": row([10, 0, 1, 0, 1, 0.8, 0.1]),
   "enemy-viper": row([4, 0, 1.2, 0, 0.3, 0.4, 0.5]),

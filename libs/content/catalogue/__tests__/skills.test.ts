@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import * as content from "../starter";
 import { effectSummary, skillProblems, type Skill } from "@jforge/rules/core";
 
-describe("melee's skills in words", () => {
+describe("the starter skills in words", () => {
   it.each<[string, Skill, string]>([
-    ["melee's fireball", content.fireball, "fire damage ×1.2, plus"],
-    ["melee's cure", content.cure, "removes harmful statuses and debuffs"],
+    ["the starter fireball", content.fireball, "fire damage ×1.2, plus"],
+    ["the starter cure", content.cure, "removes harmful statuses and debuffs"],
   ])(
     "given %s, when it is summed up, then it reads as said",
     (_, skill, words) => {
@@ -20,7 +20,7 @@ describe("melee's skills in words", () => {
       (s) => [s.name, s] as const,
     ),
   )(
-    "given melee's %s, when it is checked, then nothing is wrong",
+    "given the starter %s, when it is checked, then nothing is wrong",
     (_, skill) => {
       const problems = skillProblems(skill);
 

@@ -21,7 +21,7 @@ describe("starterLibrary's class graph", () => {
     },
   );
 
-  it("given the starter library, when its second-level classes are read, then none has skills", () => {
+  it("given the starter library, when its second-level classes are read, then only the starter ones have skills", () => {
     const library = starterLibrary();
 
     const second = library.archetypes.filter((a) =>
@@ -29,7 +29,12 @@ describe("starterLibrary's class graph", () => {
     );
 
     expect(second).toHaveLength(11);
-    expect(second.every((a) => a.skills.length === 0)).toBe(true);
+    expect(names(second.filter((a) => a.skills.length > 0))).toEqual([
+      "Archer",
+      "Fighter",
+      "Healer",
+      "Mage",
+    ]);
   });
 
   it("given the starter library, when it is saved and read back, then it parses", () => {

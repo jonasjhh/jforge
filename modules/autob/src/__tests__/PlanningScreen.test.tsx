@@ -99,7 +99,7 @@ describe("PlanningScreen", () => {
         level: 2,
         board: [
           { unit: unit("a"), position: { col: 0, row: 0 } },
-          { unit: unit("b", 1, "melee-archer"), position: { col: 1, row: 0 } },
+          { unit: unit("b", 1, "class-archer"), position: { col: 1, row: 0 } },
         ],
       }),
     );
