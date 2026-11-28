@@ -21,8 +21,9 @@ export function StartScreen({ library, onStart }: StartScreenProps) {
       <h1>{meta.title}</h1>
       <p className="muted">
         Buy units in the shop, place them on your board and watch them fight
-        {` ${ROUNDS}`} rounds of monsters. Three copies of a class merge into
-        one a star higher. Each lost round costs a life; you have
+        {` ${ROUNDS}`} rounds against the house's teams, built from the same
+        units. Three copies of a unit merge into one a star higher. Each lost
+        round costs a life; you have
         {` ${START_LIVES}`}.
       </p>
       <section className="panel" aria-label="The shop sells">

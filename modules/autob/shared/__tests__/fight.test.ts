@@ -17,6 +17,7 @@ import {
   step,
   type Fight,
 } from "../fight";
+import { distance } from "../hex";
 import { at, bow, skill, unit } from "./fighters";
 
 /** The fight after `ticks` ticks. */
@@ -234,6 +235,64 @@ describe("step", () => {
 
     expect(later.fighters[0]!.hex).toEqual({ col: 3, row: 7 });
     expect(hpOf(later, "enemy")).toBeLessThan(100);
+  });
+
+  it("given a target still in range, when a nearer enemy comes, then the unit keeps its target", () => {
+    const fight = createFight(
+      [
+        at(unit({ weapon: bow }), "player", { col: 3, row: 7 }),
+        at(unit({ id: "far", stats: { ...unit().stats, speed: 0 } }), "enemy", {
+          col: 3,
+          row: 3,
+        }),
+        at(
+          unit({ id: "near", stats: { ...unit().stats, speed: 0 } }),
+          "enemy",
+          {
+            col: 3,
+            row: 5,
+          },
+        ),
+      ],
+      1,
+    );
+    fight.fighters[0]!.targetId = fight.fighters[1]!.id;
+
+    const later = after(fight, 10);
+
+    expect(later.fighters.find((f) => f.def.id === "near")!.hp).toBe(100);
+    expect(later.fighters.find((f) => f.def.id === "far")!.hp).toBeLessThan(
+      100,
+    );
+  });
+
+  it("given two enemies equally near, when targets are chosen, then the seed draws one, the same each time, and either can be drawn", () => {
+    const left = { col: 2, row: 4 };
+    const right = { col: 5, row: 4 };
+    const still = { ...unit().stats, speed: 0 };
+    const struck = (seed: number) => {
+      const fight = createFight(
+        [
+          at(unit({ weapon: bow }), "player", { col: 3, row: 7 }),
+          at(unit({ id: "left", stats: still }), "enemy", left),
+          at(unit({ id: "right", stats: still }), "enemy", right),
+        ],
+        seed,
+      );
+      return after(fight, 10).fighters.find(
+        (f) => f.side === "enemy" && f.hp < 100,
+      )!.def.id;
+    };
+
+    const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
+    const first = seeds.map(struck);
+    const again = seeds.map(struck);
+
+    expect(distance({ col: 3, row: 7 }, left)).toBe(
+      distance({ col: 3, row: 7 }, right),
+    );
+    expect(again).toEqual(first);
+    expect(new Set(first)).toEqual(new Set(["left", "right"]));
   });
 
   it("given a sturdier target, when it is hit, then it takes less", () => {

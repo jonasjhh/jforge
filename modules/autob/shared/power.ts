@@ -12,23 +12,19 @@ const IGNITE_POWER = 0.15;
 const BLEED_POWER = 0.15;
 const DOT_TICKS = 5;
 
-// An estimate of how dangerous a unit is, in the units of a round's
-// threat budget: autob's own copy of the battle's estimate, so each can be
-// tuned to its own fight.
+// An estimate of a class's power, used only to rank the classes into price
+// tiers (units.ts) until prices are balanced on their own. It began as a
+// copy of the battle's threat estimate and is autob's to change. A unit's
+// encounter strength is its gold cost, not this (units.ts).
 //
 // Strength in a fight grows with how fast a unit deals damage times how
-// much it takes to bring down, so threat is the square root of the two
-// multiplied: twice the stats all round is twice the threat.
+// much it takes to bring down, so power is the square root of the two
+// multiplied: twice the stats all round is twice the power.
 
-/**
- * Fitted to auto-played battles: for each of a range of monsters (stronger
- * and weaker goblins, the built-ins, the party types), how many copies the
- * built-in party beats about half the time on the Hard budget. A pool of
- * designed monsters then plays about as hard as the built-in one.
- */
-const THREAT_SCALE = 0.023;
+/** The estimate's scale: only the ranking it gives matters. */
+const POWER_SCALE = 0.023;
 /** Lowest estimate: even a harmless unit takes up a cell and a turn. */
-export const MIN_THREAT = 1;
+export const MIN_POWER = 1;
 /** Bites that poison add this share of the poison's total damage. */
 const ON_HIT_SHARE = 0.25;
 /** How many foes an area usually catches. */
@@ -149,8 +145,8 @@ export function durabilityOf(def: UnitDef): number {
   );
 }
 
-/** Estimated threat, rounded to a tenth, at least MIN_THREAT. */
-export function estimateThreat(def: UnitDef): number {
-  const raw = THREAT_SCALE * Math.sqrt(offenseOf(def) * durabilityOf(def));
-  return Math.max(MIN_THREAT, Math.round(raw * 10) / 10);
+/** Estimated power, rounded to a tenth, at least MIN_POWER. */
+export function estimatePower(def: UnitDef): number {
+  const raw = POWER_SCALE * Math.sqrt(offenseOf(def) * durabilityOf(def));
+  return Math.max(MIN_POWER, Math.round(raw * 10) / 10);
 }

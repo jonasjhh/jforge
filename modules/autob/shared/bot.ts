@@ -6,6 +6,7 @@ import {
   buy,
   buyXp,
   costOf,
+  defOf,
   finishRound,
   ownedUnits,
   place,
@@ -25,13 +26,13 @@ import type { OwnedUnit } from "./units";
 const SAVINGS = 10;
 
 const strength = (run: Run, u: OwnedUnit) =>
-  u.stars * 10 + costOf(run, u.classId);
+  u.stars * 10 + costOf(run, u.characterId);
 
 function shop(start: Run): Run {
   let run = start;
-  const owned = () => new Set(ownedUnits(run).map((u) => u.classId));
+  const owned = () => new Set(ownedUnits(run).map((u) => u.characterId));
   const keep = () => (run.board.length > 0 ? SAVINGS : 0);
-  // Copies of owned classes first, then the dearest the gold allows.
+  // Copies of owned characters first, then the dearest the gold allows.
   const order = () =>
     run.shop
       .map((id, slot) => ({ id, slot }))
@@ -76,7 +77,7 @@ function shop(start: Run): Run {
   return run;
 }
 
-/** Fields the strongest units, each nearest its class's preferred row. */
+/** Fields the strongest units, each nearest its preferred row. */
 function field(start: Run): Run {
   let run = start;
   for (const b of [...run.board]) {
@@ -88,9 +89,7 @@ function field(start: Run): Run {
     .sort((a, b) => strength(run, b) - strength(run, a))
     .slice(0, boardLimit(run));
   for (const unit of best) {
-    const row =
-      run.library.archetypes.find((a) => a.id === unit.classId)?.preferredRow ??
-      0;
+    const row = defOf(run, unit)?.preferredRow ?? 0;
     const rows = Array.from({ length: BOARD_ROWS }, (_, r) => r).sort(
       (a, b) => Math.abs(a - row) - Math.abs(b - row),
     );

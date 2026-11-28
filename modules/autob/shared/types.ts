@@ -11,10 +11,8 @@ export interface Position {
   row: number;
 }
 
-/** A creature as autob fields it: with the threat a pack spends on it. */
-export interface UnitDef extends Creature {
-  threat?: number;
-}
+/** A creature as autob fields it. */
+export type UnitDef = Creature;
 
 /** Higher K means defence matters less. */
 export const DEFENCE_K = 50;

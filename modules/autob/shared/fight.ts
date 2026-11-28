@@ -11,8 +11,9 @@ import { distance, neighbours, sameHex, type Hex } from "./hex";
 import { nextRandom } from "./random";
 
 // Autob's own fight: real time in ticks, on the hex arena (see hex.ts).
-// Every unit walks to the nearest enemy, attacks it whenever its attack
-// is ready, and fills its mana by attacking and being hit; with full mana
+// Every unit walks to the nearest enemy (a tie drawn from the seed) and
+// keeps it as its target while it is in range; it attacks it whenever
+// its attack is ready, and fills its mana by attacking and being hit; with full mana
 // it casts its next skill instead. It fields the catalogue's designs (stats,
 // weapons, skills) but none of the battle engine: only a subset of skill
 // effects works here, the rest are skipped. Plain data, like melee's
@@ -194,14 +195,17 @@ const enemiesOf = (w: Work, f: Fighter) =>
 const alliesOf = (w: Work, f: Fighter) =>
   w.fighters.filter((o) => o.side === f.side && alive(o));
 
-/** The nearest of `among` to `f`; ties to the weakest, then the first. */
-function nearest(f: Fighter, among: Fighter[]): Fighter | undefined {
-  return [...among].sort(
-    (a, b) =>
-      distance(f.hex, a.hex) - distance(f.hex, b.hex) ||
-      a.hp - b.hp ||
-      a.id.localeCompare(b.id),
-  )[0];
+/**
+ * The nearest of `among` to `f`; a tie is drawn from the fight's seed, so
+ * the same fight picks the same one.
+ */
+function nearest(w: Work, f: Fighter, among: Fighter[]): Fighter | undefined {
+  if (among.length === 0) return undefined;
+  const closest = Math.min(...among.map((o) => distance(f.hex, o.hex)));
+  const tied = among
+    .filter((o) => distance(f.hex, o.hex) === closest)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  return tied.length === 1 ? tied[0] : tied[Math.floor(roll(w) * tied.length)];
 }
 
 const mostHurt = (among: Fighter[]) =>
@@ -310,7 +314,7 @@ function aimOf(w: Work, f: Fighter, skill: Skill): Fighter | undefined {
     return mostHurt(allies);
   }
   const current = byId(w, f.targetId);
-  const target = current ?? nearest(f, enemiesOf(w, f));
+  const target = current ?? nearest(w, f, enemiesOf(w, f));
   return target && distance(f.hex, target.hex) <= rangeOf(f.def)
     ? target
     : undefined;
@@ -436,7 +440,7 @@ function act(w: Work, f: Fighter) {
   const inRange = (t: Fighter | undefined) =>
     t !== undefined && distance(f.hex, t.hex) <= rangeOf(f.def);
   if (!inRange(target)) {
-    const near = nearest(f, enemiesOf(w, f));
+    const near = nearest(w, f, enemiesOf(w, f));
     target = inRange(near) ? near : undefined;
     f.targetId = near?.id ?? null;
   }

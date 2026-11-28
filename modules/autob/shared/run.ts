@@ -1,4 +1,4 @@
-import { type Library } from "@jforge/rules/core";
+import { type Character, type Library } from "@jforge/rules/core";
 import { autobLibrary } from "@jforge/content/autob";
 import type { Position } from "./types";
 import { randomFrom } from "./random";
@@ -15,7 +15,7 @@ import {
 } from "./economy";
 import { createFight, type Fight, type FightEntry } from "./fight";
 import { isOnBoard, toArena } from "./hex";
-import { ROUNDS, roundPack, type PackMonster } from "./monsters";
+import { ROUNDS, roundTeam, type Opponent } from "./opponents";
 import {
   BENCH_SIZE,
   fullPool,
@@ -26,14 +26,16 @@ import {
 import {
   MAX_STARS,
   MERGE_COPIES,
+  autobCharacters,
   costTiers,
   sellValue,
   unitDef,
   type OwnedUnit,
 } from "./units";
+import type { UnitDef } from "./types";
 
 // A run: rounds of shopping and placing, each followed by a fight against
-// a monster pack that both sides play on their own. Pure, like the
+// a team of the house's that both sides play on their own. Pure, like the
 // engine: every change returns a new run, or null when it isn't allowed.
 
 export const RUN_STORAGE_KEY = "jforge.autob.run";
@@ -50,7 +52,12 @@ export interface Run {
   seed: number;
   /** The designs the run started from, copied so later edits can't break it. */
   library: Library;
-  /** Cost tier of each class, fixed at the start. */
+  /**
+   * The characters autob made of the library's classes at the start, one
+   * of each: what the shop sells and the house's teams are made of.
+   */
+  characters: Character[];
+  /** Price tier of each character, by id, fixed at the start. */
   tiers: Record<string, number>;
   /** The round being planned or fought, from 1 to ROUNDS. */
   round: number;
@@ -61,7 +68,7 @@ export interface Run {
   /** Rounds won in a row (positive) or lost in a row (negative). */
   streak: number;
   pool: Pool;
-  /** Class ids on offer; null where one was bought. */
+  /** Character ids on offer; null where one was bought. */
   shop: (string | null)[];
   bench: (OwnedUnit | null)[];
   board: BoardUnit[];
@@ -97,11 +104,13 @@ function rolled(run: Run): Run {
 
 export function startRun(source: Library | null, seed: number): Run {
   const library = structuredClone(runLibrary(source));
-  const tiers = costTiers(library);
+  const characters = autobCharacters(library);
+  const tiers = costTiers(library, characters);
   return rolled({
     version: SAVE_VERSION,
     seed,
     library,
+    characters,
     tiers,
     round: 1,
     lives: START_LIVES,
@@ -120,7 +129,17 @@ export function startRun(source: Library | null, seed: number): Run {
   });
 }
 
-export const costOf = (run: Run, classId: string) => run.tiers[classId] ?? 1;
+/** What a copy of a character costs: its price tier. */
+export const costOf = (run: Run, characterId: string) =>
+  run.tiers[characterId] ?? 1;
+
+/** The character of the id, if the run has it. */
+export const characterOf = (run: Run, characterId: string) =>
+  run.characters.find((c) => c.id === characterId);
+
+/** The creature one of the player's units fights as. */
+export const defOf = (run: Run, unit: OwnedUnit): UnitDef | null =>
+  unitDef(run.library, run.characters, unit);
 
 /** Every unit the player owns, board first. */
 export const ownedUnits = (run: Run): OwnedUnit[] => [
@@ -132,17 +151,17 @@ export const ownedUnits = (run: Run): OwnedUnit[] => [
 export const boardLimit = (run: Run) => run.level;
 
 /**
- * Merges every three of a class at a star into one a star higher, until
+ * Merges every three of a character at a star into one a star higher, until
  * none are left to merge. The merged unit keeps the place of the first of
  * them (board before bench), so a unit on the board stays there.
  */
 function merged(run: Run): Run {
   for (let stars = 1; stars < MAX_STARS; stars++) {
     const all = ownedUnits(run);
-    const classes = [...new Set(all.map((u) => u.classId))];
-    for (const classId of classes) {
+    const characters = [...new Set(all.map((u) => u.characterId))];
+    for (const characterId of characters) {
       const same = all.filter(
-        (u) => u.classId === classId && u.stars === stars,
+        (u) => u.characterId === characterId && u.stars === stars,
       );
       if (same.length < MERGE_COPIES) continue;
       const [kept, ...used] = same.slice(0, MERGE_COPIES);
@@ -166,11 +185,11 @@ function merged(run: Run): Run {
  * gold, or with a full bench unless the new copy merges at once.
  */
 export function buy(run: Run, slot: number): Run | null {
-  const classId = run.shop[slot];
-  if (!classId || run.outcome !== "playing") return null;
-  const cost = costOf(run, classId);
+  const characterId = run.shop[slot];
+  if (!characterId || run.outcome !== "playing") return null;
+  const cost = costOf(run, characterId);
   if (run.gold < cost) return null;
-  const unit: OwnedUnit = { uid: `u${run.units + 1}`, classId, stars: 1 };
+  const unit: OwnedUnit = { uid: `u${run.units + 1}`, characterId, stars: 1 };
   const free = run.bench.indexOf(null);
   // A full bench still takes a copy that completes a merge: it is held
   // in a spare slot just long enough to merge.
@@ -180,7 +199,7 @@ export function buy(run: Run, slot: number): Run | null {
     ...run,
     gold: run.gold - cost,
     units: run.units + 1,
-    pool: returnToPool(run.pool, classId, 1, -1),
+    pool: returnToPool(run.pool, characterId, 1, -1),
     shop: run.shop.map((id, i) => (i === slot ? null : id)),
     bench,
   });
@@ -197,8 +216,8 @@ export function sell(run: Run, uid: string): Run | null {
   if (!unit || run.outcome !== "playing") return null;
   return {
     ...run,
-    gold: run.gold + sellValue(costOf(run, unit.classId), unit.stars),
-    pool: returnToPool(run.pool, unit.classId, unit.stars),
+    gold: run.gold + sellValue(costOf(run, unit.characterId), unit.stars),
+    pool: returnToPool(run.pool, unit.characterId, unit.stars),
     board: run.board.filter((b) => b.unit.uid !== uid),
     bench: run.bench.map((u) => (u?.uid === uid ? null : u)),
   };
@@ -278,32 +297,32 @@ export function toBench(run: Run, uid: string, slot: number): Run | null {
   return { ...run, bench };
 }
 
-/** The seed a round's pack and fight are drawn with. */
+/** The seed a round's team and fight are drawn with. */
 export const battleSeed = (run: Run) =>
   (run.seed * 31 + run.round * 7919) >>> 0;
 
-/** The round's monsters, where they will stand. */
-export const packOf = (run: Run): PackMonster[] =>
-  roundPack(run.library, run.round, battleSeed(run));
+/** The house's team for the round, where it will stand. */
+export const opponentsOf = (run: Run): Opponent[] =>
+  roundTeam(run.library, run.characters, run.tiers, run.round, battleSeed(run));
 
 /**
- * The round's fight: the board against its pack, on the arena. Null with
+ * The round's fight: the board against the house's team, on the arena. Null with
  * nobody on the board.
  */
 export function roundFight(run: Run): Fight | null {
   const party = run.board.flatMap(({ unit, position }): FightEntry[] => {
-    const def = unitDef(run.library, unit);
+    const def = defOf(run, unit);
     return def
       ? [{ def, side: "player", hex: toArena("player", position) }]
       : [];
   });
   if (party.length === 0) return null;
-  const pack = packOf(run).map(({ def, position }): FightEntry => ({
+  const team = opponentsOf(run).map(({ def, position }): FightEntry => ({
     def,
     side: "enemy",
     hex: toArena("enemy", position),
   }));
-  return createFight([...party, ...pack], battleSeed(run));
+  return createFight([...party, ...team], battleSeed(run));
 }
 
 /**

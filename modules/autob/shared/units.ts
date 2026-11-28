@@ -1,23 +1,25 @@
 import {
-  creatureOf,
   toCreature,
   type Archetype,
+  type Character,
   type Library,
   type StatName,
   type Stats,
 } from "@jforge/rules/core";
-import { estimateThreat } from "./threat";
+import { estimatePower } from "./power";
 import type { UnitDef } from "./types";
 
-// The units of autob are char's classes. Each copy bought is a unit; three
-// of a class at the same star merge into one a star higher.
+// The units of autob are characters it makes of char's classes at the
+// start of a run, one of each class it sells. Each copy bought is a unit
+// of a character; three of one at the same star merge into one a star
+// higher.
 
-/** A unit the player owns, on the bench or on the board. */
+/** A unit the player or the house owns, on the bench or on the board. */
 export interface OwnedUnit {
-  /** Unique within the run. */
+  /** Unique within the run (the house's within its team). */
   uid: string;
-  /** The class (char archetype) it is. */
-  classId: string;
+  /** The character it is a copy of. */
+  characterId: string;
   /** 1 to MAX_STARS. */
   stars: number;
 }
@@ -37,28 +39,40 @@ export function shopClasses(library: Library): Archetype[] {
   return library.archetypes.filter((a) => a.kind === "class" && !a.obstacle);
 }
 
-const plain = (archetype: Archetype) => ({
-  id: archetype.id,
-  name: archetype.name,
-  archetypeId: archetype.id,
-  gear: {},
-});
+/** The id of autob's character of the class `classId`. */
+export const characterIdOf = (classId: string) => `autob-${classId}`;
 
-/** A class's threat at 1★, which sets its cost tier. */
-export function classThreat(library: Library, archetype: Archetype): number {
-  const def = toCreature(library, plain(archetype));
-  return def ? estimateThreat(def) : 0;
+/**
+ * autob's characters: one of each class the shop sells, as char's class
+ * makes it, in no gear.
+ */
+export function autobCharacters(library: Library): Character[] {
+  return shopClasses(library).map((archetype) => ({
+    id: characterIdOf(archetype.id),
+    name: archetype.name,
+    archetypeId: archetype.id,
+    gear: {},
+  }));
+}
+
+/** A character's power at 1★, which sets its price tier. */
+export function characterPower(library: Library, character: Character): number {
+  const def = toCreature(library, character);
+  return def ? estimatePower(def) : 0;
 }
 
 /**
- * Each class's cost tier: the classes ranked by threat, cut into TIERS
- * equal shares, weakest first (ties by id). A designed class gets its
- * tier the same way.
+ * Each character's price tier, by character id: the characters ranked by
+ * power, cut into TIERS equal shares, weakest first (ties by id). For now,
+ * until prices are balanced on their own.
  */
-export function costTiers(library: Library): Record<string, number> {
-  const ranked = shopClasses(library)
-    .map((a) => ({ id: a.id, threat: classThreat(library, a) }))
-    .sort((a, b) => a.threat - b.threat || a.id.localeCompare(b.id));
+export function costTiers(
+  library: Library,
+  characters: Character[],
+): Record<string, number> {
+  const ranked = characters
+    .map((c) => ({ id: c.id, power: characterPower(library, c) }))
+    .sort((a, b) => a.power - b.power || a.id.localeCompare(b.id));
   return Object.fromEntries(
     ranked.map((c, i) => [
       c.id,
@@ -69,6 +83,14 @@ export function costTiers(library: Library): Record<string, number> {
 
 /** How many 1★ copies a unit is made of. */
 export const copiesIn = (stars: number) => MERGE_COPIES ** (stars - 1);
+
+/**
+ * A unit's encounter strength: its gold cost, the price of its character
+ * times the copies its star takes. Gear will add its cost once autob has
+ * gear.
+ */
+export const strengthOf = (cost: number, stars: number) =>
+  cost * copiesIn(stars);
 
 /** What selling a unit pays back: what its copies cost. */
 export const sellValue = (cost: number, stars: number) =>
@@ -87,23 +109,23 @@ export function unitName(name: string, stars: number): string {
   return stars > 1 ? `${name} ${"★".repeat(stars)}` : name;
 }
 
-/** The creature a unit fights as; null if its class is gone. */
-export function unitDef(library: Library, unit: OwnedUnit): UnitDef | null {
-  const archetype = library.archetypes.find((a) => a.id === unit.classId);
-  if (!archetype) return null;
+/**
+ * The creature a unit fights as: its character at its star, under the
+ * unit's uid. Null if its character or class is gone.
+ */
+export function unitDef(
+  library: Library,
+  characters: Character[],
+  unit: OwnedUnit,
+): UnitDef | null {
+  const character = characters.find((c) => c.id === unit.characterId);
+  const archetype =
+    character && library.archetypes.find((a) => a.id === character.archetypeId);
+  if (!character || !archetype) return null;
   const def = toCreature(
     library,
-    { ...plain(archetype), id: unit.uid },
+    { ...character, id: unit.uid },
     starStats(archetype.baseStats, unit.stars),
   );
   return def && { ...def, name: unitName(archetype.name, unit.stars) };
-}
-
-/** A creature from the library as a monster, with its threat to spend. */
-export function monsterDef(
-  library: Library,
-  archetypeId: string,
-): UnitDef | null {
-  const def = creatureOf(library, archetypeId);
-  return def && { ...def, threat: estimateThreat(def) };
 }

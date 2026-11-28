@@ -8,18 +8,18 @@ import {
   boardLimit,
   buy,
   buyXp,
+  characterOf,
   costOf,
+  defOf,
   interest,
-  isStageEnd,
   ownedUnits,
-  packOf,
+  opponentsOf,
   place,
   reroll,
   sell,
   sellValue,
   stageOf,
   toBench,
-  unitDef,
   xpToNext,
   type Hex,
   type Run,
@@ -36,7 +36,7 @@ interface PlanningScreenProps {
 
 /**
  * Between fights: the shop, the bench and the board, with the round's
- * pack shown where it will stand. Tap a unit, then a hex or a bench
+ * opponents shown where they will stand. Tap a unit, then a hex or a bench
  * slot, to move it.
  */
 export function PlanningScreen({
@@ -46,7 +46,7 @@ export function PlanningScreen({
   onAbandon,
 }: PlanningScreenProps) {
   const [held, setHeld] = useState<string | null>(null);
-  const pack = packOf(run);
+  const opponents = opponentsOf(run);
   const heldUnit = ownedUnits(run).find((u) => u.uid === held);
   const need = xpToNext(run.level);
 
@@ -58,14 +58,14 @@ export function PlanningScreen({
 
   const view = ({ col, row }: Hex): HexView => {
     if (row < BOARD_ROWS) {
-      const monster = pack.find(
-        (m) =>
-          m.position.col === col && BOARD_ROWS - 1 - m.position.row === row,
+      const foe = opponents.find(
+        (o) =>
+          o.position.col === col && BOARD_ROWS - 1 - o.position.row === row,
       );
-      return monster
+      return foe
         ? {
-            content: <UnitBadge def={monster.def} />,
-            label: monster.def.name,
+            content: <UnitBadge def={foe.def} />,
+            label: foe.def.name,
             className: "held foe",
           }
         : {};
@@ -74,7 +74,7 @@ export function PlanningScreen({
     const there = run.board.find(
       (b) => b.position.col === position.col && b.position.row === position.row,
     );
-    const def = there && unitDef(run.library, there.unit);
+    const def = there && defOf(run, there.unit);
     if (there && def) {
       return {
         content: <UnitBadge def={def} />,
@@ -101,9 +101,8 @@ export function PlanningScreen({
         </button>
       </div>
       <p className="muted small" aria-label="Status">
-        Stage {stageOf(run.round)}
-        {isStageEnd(run.round) ? " · a stronger pack" : ""} · Lives {run.lives}{" "}
-        · Gold {run.gold} (+{interest(run.gold)} interest) · Level {run.level}
+        Stage {stageOf(run.round)} · Lives {run.lives} · Gold {run.gold} (+
+        {interest(run.gold)} interest) · Level {run.level}
         {need === null ? "" : ` · XP ${run.xp}/${need}`} · Board{" "}
         {run.board.length}/{boardLimit(run)}
       </p>
@@ -120,7 +119,7 @@ export function PlanningScreen({
         <div className="bench">
           {Array.from({ length: BENCH_SIZE }, (_, slot) => {
             const unit = run.bench[slot] ?? null;
-            const def = unit && unitDef(run.library, unit);
+            const def = unit && defOf(run, unit);
             return (
               <button
                 key={slot}
@@ -152,7 +151,8 @@ export function PlanningScreen({
               onClick={() => change(sell(run, heldUnit.uid))}
             >
               Sell for{" "}
-              {sellValue(costOf(run, heldUnit.classId), heldUnit.stars)} gold
+              {sellValue(costOf(run, heldUnit.characterId), heldUnit.stars)}{" "}
+              gold
             </button>
           </div>
         ) : (
@@ -165,22 +165,20 @@ export function PlanningScreen({
       <section className="panel" aria-label="Shop">
         <h2>Shop</h2>
         <div className="shop">
-          {run.shop.map((classId, slot) => {
-            const archetype = run.library.archetypes.find(
-              (a) => a.id === classId,
-            );
-            const cost = classId ? costOf(run, classId) : 0;
+          {run.shop.map((characterId, slot) => {
+            const character = characterId && characterOf(run, characterId);
+            const cost = characterId ? costOf(run, characterId) : 0;
             return (
               <button
                 key={slot}
                 type="button"
                 className={`offer tier-${cost}`}
-                disabled={!archetype || run.gold < cost}
+                disabled={!character || run.gold < cost}
                 onClick={() => change(buy(run, slot))}
               >
-                {archetype ? (
+                {character ? (
                   <>
-                    <strong>{archetype.name}</strong>
+                    <strong>{character.name}</strong>
                     <span className="small">{cost} gold</span>
                   </>
                 ) : (

@@ -52,7 +52,7 @@ describe("PlanningScreen", () => {
     expect(status.textContent).toContain("Level 1 · XP 0/2");
   });
 
-  it("given the round's pack, when the board shows, then its monsters stand on the enemy side", () => {
+  it("given the house's team, when the board shows, then its units stand on the enemy side", () => {
     plan(runWith());
 
     const foes = board().querySelectorAll(".foe");
@@ -99,7 +99,10 @@ describe("PlanningScreen", () => {
         level: 2,
         board: [
           { unit: unit("a"), position: { col: 0, row: 0 } },
-          { unit: unit("b", 1, "class-archer"), position: { col: 1, row: 0 } },
+          {
+            unit: unit("b", 1, "autob-class-archer"),
+            position: { col: 1, row: 0 },
+          },
         ],
       }),
     );
@@ -186,15 +189,6 @@ describe("PlanningScreen", () => {
     plan(runWith([], { round: 2, last: { round: 1, won: false } }));
 
     expect(screen.getByRole("status").textContent).toBe("Round 1 lost.");
-  });
-
-  it("given a stage's last round, when the screen shows, then it warns of a stronger pack", () => {
-    plan(runWith([], { round: 5, last: { round: 4, won: true } }));
-
-    expect(screen.getByLabelText("Status").textContent).toContain(
-      "a stronger pack",
-    );
-    expect(screen.getByRole("status").textContent).toBe("Round 4 won.");
   });
 
   it("given the screen, when Abandon is pressed, then abandoning is asked for", () => {

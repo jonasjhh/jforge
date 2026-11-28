@@ -23,16 +23,16 @@ jrpg     <- battle, content, rules, look
 autob    <- content, rules, look
 ```
 
-| Package   | Role                                                                                                                               |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `battle`  | A library: the battle engine (units on the grid, targeting and threat) and its screen. Runs any fight it is given.                 |
-| `melee`   | The arena: tries the battle engine on its own test units.                                                                          |
-| `rules`   | A library: the design format (stats, damage types, traits, statuses, skills, creatures), what content is and the logic on it.      |
-| `look`    | A library: portraits, colours, the font and base styles, the same in every game.                                                   |
-| `content` | A library: the content as code. `catalogue/` holds all of it; `jrpg/` and `autob/` say what each game uses.                        |
-| `char`    | The codex: shows all content, or one game's, read-only. Saves only which tab and game were open.                                   |
-| `jrpg`    | The game: runs through levels of encounters. Uses battle for fights and its content for the party, enemies and gear.               |
-| `autob`   | An autobattler: shop, bench and a hex board. Uses its content's classes as units and its enemies as monsters, with its own engine. |
+| Package   | Role                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `battle`  | A library: the battle engine (units on the grid, targeting and threat) and its screen. Runs any fight it is given.                              |
+| `melee`   | The arena: tries the battle engine on its own test units.                                                                                       |
+| `rules`   | A library: the design format (stats, damage types, traits, statuses, skills, creatures), what content is and the logic on it.                   |
+| `look`    | A library: portraits, colours, the font and base styles, the same in every game.                                                                |
+| `content` | A library: the content as code. `catalogue/` holds all of it; `jrpg/` and `autob/` say what each game uses.                                     |
+| `char`    | The codex: shows all content, or one game's, read-only. Saves only which tab and game were open.                                                |
+| `jrpg`    | The game: runs through levels of encounters. Uses battle for fights and its content for the party, enemies and gear.                            |
+| `autob`   | An autobattler: shop, bench and a hex board. Makes characters of its content's classes for its shop and the house's teams, with its own engine. |
 
 **rules imports nothing of jforge's.** It owns the design format, and
 compiles content into creatures. **battle depends only on rules and
@@ -1096,23 +1096,32 @@ type, AI targeting profiles, IndexedDB or cloud saves.
 ## The autobattler (`modules/autob`)
 
 Autob is a single-player autobattler: a run of `ROUNDS` (30) rounds
-against monster packs, after TFT's shop, gold and board and in the manner
-of a solo trial against the house. It reuses only units: its content's classes
-(stats, weapon, skills) and creatures. Its board and fights are its own;
-**it imports nothing of melee or battle**, and neither is changed for
-it: its own position, threat estimate (a copy of battle's, `threat.ts`),
-defence constant and random. The rules are pure functions in `shared/`
-(`run.ts` the run, `fight.ts` the engine).
+against the house's teams, after TFT's shop, gold and board and in the
+manner of a solo trial against the house. It reuses only units: its
+content's classes (stats, weapon, skills) and what they summon; it has
+no enemy types. Its board and fights are its own; **it imports nothing
+of melee or battle**, and neither is changed for it: its own position,
+power estimate (`power.ts`, a copy of battle's threat estimate that only
+ranks price tiers), defence constant and random. autob has no threat or
+aggro. The rules are pure functions in `shared/` (`run.ts` the run,
+`fight.ts` the engine).
 
-**Units and stars** (`units.ts`). The shop sells every class of the run's
-library: the classes autob picks (`@jforge/content/autob`), copied at
-the start so later changes can't break a run. A bought copy is a 1★ unit;
-three of a class at the same star merge at once into one a star higher,
-up to 3★, keeping the place of the first (board before bench). Stars
-multiply max HP, attack and magic by 1 / 1.8 / 3.24. Each class has a
-**cost tier** 1–3: the classes ranked by autob's threat estimate at 1★
-and cut into thirds, ties by id; the tier is its price in gold. Selling
-pays back what its copies cost.
+**Characters, units and stars** (`units.ts`). At the start of a run autob
+makes a **character** of each class of the run's library (the classes
+autob picks, `@jforge/content/autob`), as char's class makes it, in no
+gear; the library and the characters are copied into the run so later
+changes can't break it. The shop sells the characters and the house's
+teams are made of them. A bought copy is a 1★ unit of a character; three
+of one at the same star merge at once into one a star higher, up to 3★,
+keeping the place of the first (board before bench). Stars multiply max
+HP, attack and magic by 1 / 1.8 / 3.24; **units grow stronger only by
+their stars** (or a class's or skill's own mechanic), never by the
+round. Each character has a **price tier** 1–3: for now the characters
+ranked by the power estimate at 1★ and cut into thirds, ties by id,
+until prices are balanced on their own; the tier is its price in gold.
+Selling pays back what its copies cost. A unit's **encounter strength**
+is its gold cost: price × copies (1★ 1, 2★ 3, 3★ 9); gear will add its
+cost once autob has gear.
 
 **Shop and pool** (`shop.ts`). Each round the shop offers 5 units. A
 slot draws a tier by the level's odds (`SHOP_ODDS`: level 1–2 all tier
@@ -1130,16 +1139,20 @@ experience, and 4 more cost 4 gold. Levels run 1–10, with 2, 2, 6, 10,
 20, 36, 48, 76, 84 experience to the next. The **level is how many units
 may stand on the board**.
 
-**Monsters** (`monsters.ts`). Rounds come in stages of 5. Each round's
-pack is drawn from the run's seed: monsters at random among those the
-round's **budget** still affords (3 + 1 per round after the first, ×1.3
-on a stage's last round), each costing its threat, at most 10. The
-monsters are the library's non-obstacle enemy types (never its summons):
-the Goblin and the world's Wolf, Slime and Viper, each costing its
-estimated threat;
-each stage after the first adds 45% to their max HP, attack and magic.
-Each stands in its own row (or by weapon: ranged behind) in a random free
-hex, or the nearest row with room. The planning screen shows the pack
+**The house's teams** (`opponents.ts`). Rounds come in stages of 5. Each
+round is a fight against a team of the house's, after TFT: made of the
+same characters the player buys, drawn the same way (`drawFromPool`, by
+the house's level's odds) from a **pool of the house's own**, as full as
+the player's at the start and drawn anew each round. The house spends a
+**budget** of gold that goes up every round (2 + 3 per round after the
+first). Its **level** grows as the player's would with no experience
+bought (2 a round) and is how many units it fields. It draws units while
+the budget pays for the one drawn and its level has room, then spends
+the rest raising units at random a star, as far as its pool has the
+copies. A team's encounter strength, the gold cost of its units, never
+exceeds the budget. The draw follows the run's seed and round. Each unit
+stands in its own row (or by weapon: ranged behind) in a random free
+hex, or the nearest row with room. The planning screen shows the team
 where it will stand.
 
 **Lives and the end.** A run starts with 3 lives. A lost round (or a
@@ -1160,8 +1173,9 @@ unit acts in order:
 - A unit with no enemy in range steps one hex along a shortest free way
   toward a hex from which it reaches one, every 0.5 s. Melee weapons
   reach 1 hex, ranged weapons 4. Speed 0 (an obstacle's) never acts.
-- In range, it attacks its target (the nearest enemy; ties to the
-  weakest) every 10 / speed seconds, at least 0.3 s: attack × 50 / (50 +
+- Its **target** is the nearest enemy, a tie drawn from the fight's
+  seed; it keeps that target while it is in range, even if another comes
+  nearer. In range, it attacks its target every 10 / speed seconds, at least 0.3 s: attack × 50 / (50 +
   defence) × the target's resistance to the weapon's damage type,
   ±10%, at least 1 unless immune.
 - **Mana**: +10 per attack, +5 per hit taken. When a unit has the mana
@@ -1183,7 +1197,7 @@ unit acts in order:
 
 **Balance.** A simple bot (`bot.ts`: buys copies of what it owns first,
 keeps 10 gold for interest, levels when rich, fields its strongest units
-by their preferred rows) lives through about 25 rounds on average and
+by their preferred rows) lives through about 18 rounds on average and
 rarely wins; a test keeps it past the third stage on average, short of
 the end, winning at most a quarter of its runs.
 

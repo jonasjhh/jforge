@@ -4,8 +4,10 @@ import {
   STAR_POWER,
   TIERS,
   copiesIn,
+  autobCharacters,
+  characterIdOf,
   costTiers,
-  monsterDef,
+  strengthOf,
   sellValue,
   shopClasses,
   starStats,
@@ -14,6 +16,7 @@ import {
 } from "../units";
 
 const library = autobLibrary();
+const characters = autobCharacters(library);
 
 describe("shopClasses", () => {
   it("given the starter library, when the shop's classes are listed, then they are its classes and no enemies", () => {
@@ -24,9 +27,24 @@ describe("shopClasses", () => {
   });
 });
 
+describe("autobCharacters", () => {
+  it("given autob's content, when its characters are made, then there is one of each class the shop sells, in no gear", () => {
+    const made = autobCharacters(library);
+
+    expect(made).toEqual(
+      shopClasses(library).map((a) => ({
+        id: characterIdOf(a.id),
+        name: a.name,
+        archetypeId: a.id,
+        gear: {},
+      })),
+    );
+  });
+});
+
 describe("costTiers", () => {
-  it("given the starter library, when tiers are set, then every tier has classes", () => {
-    const tiers = costTiers(library);
+  it("given the starter library, when tiers are set, then every tier has characters", () => {
+    const tiers = costTiers(library, characters);
 
     const used = new Set(Object.values(tiers));
     expect([...used].sort()).toEqual(
@@ -35,19 +53,21 @@ describe("costTiers", () => {
   });
 
   it("given the starter library, when tiers are set, then the Archer is cheaper than the Geomancer", () => {
-    const tiers = costTiers(library);
+    const tiers = costTiers(library, characters);
 
-    expect(tiers["class-archer"]).toBeLessThan(tiers["class-geomancer"]!);
+    expect(tiers["autob-class-archer"]).toBeLessThan(
+      tiers["autob-class-geomancer"]!,
+    );
   });
 
-  it("given a library with no classes, when tiers are set, then there are none", () => {
-    const tiers = costTiers({ ...library, archetypes: [] });
+  it("given no characters, when tiers are set, then there are none", () => {
+    const tiers = costTiers(library, []);
 
     expect(tiers).toEqual({});
   });
 });
 
-describe("copiesIn and sellValue", () => {
+describe("copiesIn, strengthOf and sellValue", () => {
   it.each([
     [1, 1],
     [2, 3],
@@ -61,7 +81,20 @@ describe("copiesIn and sellValue", () => {
     },
   );
 
-  it("given a 2-star unit of a 2-gold class, when it is sold, then it pays 6", () => {
+  it.each([
+    [1, 2],
+    [2, 6],
+    [3, 18],
+  ])(
+    "given a %i-star unit of a 2-gold character, when its encounter strength is asked, then it is %i gold",
+    (stars, gold) => {
+      const strength = strengthOf(2, stars);
+
+      expect(strength).toBe(gold);
+    },
+  );
+
+  it("given a 2-star unit of a 2-gold character, when it is sold, then it pays 6", () => {
     const value = sellValue(2, 2);
 
     expect(value).toBe(6);
@@ -123,15 +156,15 @@ describe("unitName", () => {
 
 describe("unitDef", () => {
   it("given a 2-star Knight, when its combatant is made, then it has the uid, the stars and stronger stats", () => {
-    const one = unitDef(library, {
+    const one = unitDef(library, characters, {
       uid: "u1",
-      classId: "class-knight",
+      characterId: "autob-class-knight",
       stars: 1,
     });
 
-    const two = unitDef(library, {
+    const two = unitDef(library, characters, {
       uid: "u2",
-      classId: "class-knight",
+      characterId: "autob-class-knight",
       stars: 2,
     });
 
@@ -140,24 +173,22 @@ describe("unitDef", () => {
     expect(two!.stats.maxHp).toBeGreaterThan(one!.stats.maxHp);
   });
 
-  it("given a class no longer in the library, when its combatant is made, then there is none", () => {
-    const def = unitDef(library, { uid: "u1", classId: "gone", stars: 1 });
+  it("given a character the run doesn't have, when its combatant is made, then there is none", () => {
+    const def = unitDef(library, characters, {
+      uid: "u1",
+      characterId: "gone",
+      stars: 1,
+    });
 
     expect(def).toBeNull();
   });
-});
 
-describe("monsterDef", () => {
-  it("given the Goblin, when it is made a monster, then it has a threat", () => {
-    const goblin = library.archetypes.find((a) => a.name === "Goblin")!;
-
-    const def = monsterDef(library, goblin.id);
-
-    expect(def?.threat).toBeGreaterThan(0);
-  });
-
-  it("given an unknown creature, when it is made a monster, then there is none", () => {
-    const def = monsterDef(library, "gone");
+  it("given a character whose class is gone, when its combatant is made, then there is none", () => {
+    const def = unitDef({ ...library, archetypes: [] }, characters, {
+      uid: "u1",
+      characterId: "autob-class-knight",
+      stars: 1,
+    });
 
     expect(def).toBeNull();
   });

@@ -10,7 +10,7 @@ import {
   MAX_LEVEL,
 } from "../economy";
 import { BOARD_COLUMNS, BOARD_ROWS } from "../hex";
-import { ROUNDS } from "../monsters";
+import { ROUNDS } from "../opponents";
 import { BENCH_SIZE, POOL_COPIES, SHOP_SIZE } from "../shop";
 import {
   START_LIVES,
@@ -19,7 +19,7 @@ import {
   buyXp,
   finishRound,
   ownedUnits,
-  packOf,
+  opponentsOf,
   parseRun,
   place,
   reroll,
@@ -34,7 +34,7 @@ import {
 import type { OwnedUnit } from "../units";
 
 const library = autobLibrary();
-const knight = "class-knight";
+const knight = "autob-class-knight";
 
 /** A fresh run with rich pockets and a shop of nothing but Knights. */
 const fresh = (changes: Partial<Run> = {}): Run => ({
@@ -44,9 +44,9 @@ const fresh = (changes: Partial<Run> = {}): Run => ({
   ...changes,
 });
 
-const unit = (uid: string, stars = 1, classId = knight): OwnedUnit => ({
+const unit = (uid: string, stars = 1, characterId = knight): OwnedUnit => ({
   uid,
-  classId,
+  characterId,
   stars,
 });
 
@@ -159,7 +159,7 @@ describe("buy", () => {
   it("given a full bench, when a copy that doesn't merge is bought, then it is refused", () => {
     const full = bench(
       ...Array.from({ length: BENCH_SIZE }, (_, i) =>
-        unit(`x${i}`, 1, i % 2 ? "class-archer" : "class-mage"),
+        unit(`x${i}`, 1, i % 2 ? "autob-class-archer" : "autob-class-mage"),
       ),
     );
 
@@ -170,7 +170,7 @@ describe("buy", () => {
 
   it("given a full bench holding two Knights, when a third is bought, then it merges", () => {
     const others = Array.from({ length: BENCH_SIZE - 2 }, (_, i) =>
-      unit(`x${i}`, 1, i % 2 ? "class-archer" : "class-mage"),
+      unit(`x${i}`, 1, i % 2 ? "autob-class-archer" : "autob-class-mage"),
     );
     const run = fresh({
       bench: bench(unit("a"), unit("b"), ...others),
@@ -381,7 +381,7 @@ describe("roundFight", () => {
     expect(fight).toBeNull();
   });
 
-  it("given a unit on the board, when the round's fight is made, then it faces the round's pack", () => {
+  it("given a unit on the board, when the round's fight is made, then it faces the house's team", () => {
     const run = fresh({
       board: [{ unit: unit("a"), position: { col: 3, row: 0 } }],
     });
@@ -390,12 +390,12 @@ describe("roundFight", () => {
 
     expect(fight.fighters.filter((f) => f.side === "player")).toHaveLength(1);
     expect(fight.fighters.filter((f) => f.side === "enemy")).toHaveLength(
-      packOf(run).length,
+      opponentsOf(run).length,
     );
     expect(fight.fighters[0]!.hex).toEqual({ col: 3, row: BOARD_ROWS });
   });
 
-  it("given only a unit whose class is gone, when the round's fight is made, then there is none", () => {
+  it("given only a unit whose character is gone, when the round's fight is made, then there is none", () => {
     const run = fresh({
       board: [{ unit: unit("a", 1, "gone"), position: { col: 0, row: 0 } }],
     });
@@ -469,8 +469,24 @@ describe("parseRun", () => {
   );
 });
 
+describe("characters", () => {
+  it("given autob's content, when a run starts, then it has a character of each class the shop sells, priced by tier", () => {
+    const run = startRun(library, 1);
+
+    expect(run.characters.map((c) => c.archetypeId).sort()).toEqual(
+      library.archetypes
+        .filter((a) => a.kind === "class")
+        .map((a) => a.id)
+        .sort(),
+    );
+    expect(Object.keys(run.tiers).sort()).toEqual(
+      run.characters.map((c) => c.id).sort(),
+    );
+  });
+});
+
 describe("the pool", () => {
-  it("given a run's start, when the pool is read, then every class has its tier's copies, as a shop only shows them", () => {
+  it("given a run's start, when the pool is read, then every character has its tier's copies, as a shop only shows them", () => {
     const run = startRun(library, 1);
 
     expect(run.pool[knight]).toBe(POOL_COPIES[run.tiers[knight]! - 1]);

@@ -48,7 +48,10 @@ describe("autob App", () => {
         lives: 1,
         round: 30,
         board: [
-          { unit: unit("a", 1, "class-archer"), position: { col: 3, row: 3 } },
+          {
+            unit: unit("a", 1, "autob-class-archer"),
+            position: { col: 3, row: 3 },
+          },
         ],
         seed: 2,
       }),

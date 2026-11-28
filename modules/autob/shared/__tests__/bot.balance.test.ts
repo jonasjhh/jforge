@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { autobLibrary } from "@jforge/content/autob";
 import { botRun } from "../bot";
-import { ROUNDS, ROUNDS_PER_STAGE } from "../monsters";
+import { ROUNDS, ROUNDS_PER_STAGE } from "../opponents";
 import { roundsCleared, startRun } from "../run";
 
 // The difficulty curve, measured by the simple bot of bot.ts: it should

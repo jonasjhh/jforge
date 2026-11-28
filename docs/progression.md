@@ -89,7 +89,10 @@ Char's classes and enemy types have their level-1 stats.
   (`xpToNext`). Extra experience carries over and can level up more than
   once at a time (`gainXp`).
 
-## 4. Threat (`modules/melee/shared/threat.ts`)
+## 4. Threat (`libs/battle/engine/threat.ts`)
+
+Threat is jrpg's and battle's. autob has none: it measures a team's
+**encounter strength** in gold instead (`docs/design.md`).
 
 A unit's threat estimates how dangerous it is:
 `0.023 × √(offence × durability)`, at least 1.

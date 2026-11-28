@@ -11,11 +11,11 @@ import {
   TICKS_PER_SECOND,
   createFight,
   roundFight,
-  unitDef,
+  defOf,
   type Fight,
 } from "../../shared";
 import { FightView } from "../FightView";
-import { library, runWith, unit } from "./runs";
+import { runWith, unit } from "./runs";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -23,10 +23,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const fightOf = (classId = "class-knight") =>
+const fightOf = (characterId = "autob-class-knight") =>
   roundFight(
     runWith([], {
-      board: [{ unit: unit("a", 3, classId), position: { col: 3, row: 0 } }],
+      board: [
+        { unit: unit("a", 3, characterId), position: { col: 3, row: 0 } },
+      ],
     }),
   )!;
 
@@ -67,7 +69,7 @@ describe("FightView", () => {
 
   it("given a fight lost, when it ends, then defeat shows and continuing tells of the loss", () => {
     const onDone = vi.fn();
-    const knight = unitDef(library, unit("a"))!;
+    const knight = defOf(runWith(), unit("a"))!;
     const fight: Fight = createFight(
       [
         { def: knight, side: "player", hex: { col: 3, row: 4 } },
@@ -90,7 +92,11 @@ describe("FightView", () => {
 
   it("given a unit with skills, when it shows, then it has a mana bar", () => {
     render(
-      <FightView round={1} fight={fightOf("class-mage")} onDone={() => {}} />,
+      <FightView
+        round={1}
+        fight={fightOf("autob-class-mage")}
+        onDone={() => {}}
+      />,
     );
 
     const bars = document.querySelectorAll(".bar.mana");
