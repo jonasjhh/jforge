@@ -323,10 +323,10 @@ creatures get and char shows (the Viper is immune to poison).
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers, Talons, Piercing Arrow: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
-Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep: shadow. Fireball, Meteor,
+Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest: shadow. Fireball, Meteor,
 Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
-demon. Bone Priest, Skeleton Guard: undead. Stone Golem, Boulder: stone.
+demon. Bone Priest, Skeleton Guard, Skeleton: undead. Stone Golem, Boulder: stone.
 
 ### Skills, as data
 
@@ -949,8 +949,14 @@ speed 13, bow, dagger and light armour, with **Hunter's Mark** (6 MP, an
 expose on one foe past cover for 300 game time: it takes x1.5),
 **Piercing Arrow** (7 MP, a strike x0.8 down the aimed column) and
 **Call Falcon** (8 MP, summons a Falcon: 18 HP, attack 22, speed 18,
-flying talons that strike at full power from its back rows). None is in a
-game yet. The second level's Fighter, Archer, Mage and Healer are
+flying talons that strike at full power from its back rows). The fourth
+is the **Necromancer** (from Summoner and Enchanter; `necromancer.ts`): a
+slow back-row caster of shadow, 85 HP, 40 MP, magic 18, speed 9, shadow
+resistance x0.5, with **Raise Skeleton** (9 MP, summons an undead
+Skeleton: 60 HP, attack 14, defence 12, speed 8, sword, to hold the
+front), **Wither** (6 MP, shadow damage over time on one foe past cover:
+0.3 x magic every 50 game time, 5 ticks) and **Soul Harvest** (8 MP,
+shadow magic x0.6 on a plus that drains 25%). None is in a game yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

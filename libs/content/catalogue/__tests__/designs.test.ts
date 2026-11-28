@@ -84,6 +84,27 @@ describe("starterLibrary's class graph", () => {
     expect(falcon?.weapon.flying).toBe(true);
   });
 
+  it("given the starter library, when the Necromancer is read, then it comes from the Summoner and the Enchanter and its Skeleton is an undead summon", () => {
+    const library = starterLibrary();
+
+    const necromancer = library.archetypes.find(
+      (a) => a.id === "class-necromancer",
+    );
+    const skeleton = library.archetypes.find((a) => a.id === "summon-skeleton");
+
+    expect(necromancer?.comesFrom).toEqual([
+      "class-summoner",
+      "class-enchanter",
+    ]);
+    expect(necromancer?.skills).toEqual([
+      "raise-skeleton",
+      "wither",
+      "soul-harvest",
+    ]);
+    expect(skeleton?.kind).toBe("summon");
+    expect(skeleton?.traits).toEqual(["undead"]);
+  });
+
   it("given the starter library, when it is saved and read back, then it parses", () => {
     const library = starterLibrary();
 
