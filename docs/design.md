@@ -1110,8 +1110,9 @@ manner of a solo trial against the house. It reuses only units: its
 content's classes (stats, weapon, skills) and what they summon; it has
 no enemy types. Its board and fights are its own; **it imports nothing
 of melee or battle**, and neither is changed for it: its own position,
-power estimate (`power.ts`, a copy of battle's threat estimate that only
-ranks price tiers), defence constant and random. autob has no threat or
+power estimate (`power.ts`: the strength estimate of rules, shared with
+battle's threat, with autob's own tuning; it only ranks price tiers),
+defence constant and random. autob has no threat or
 aggro. The rules are pure functions in `shared/` (`run.ts` the run,
 `fight.ts` the engine).
 

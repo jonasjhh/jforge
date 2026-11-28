@@ -8,6 +8,12 @@ export { TRAIT_RESISTANCES, resistancesFor } from "./traits";
 export { STRENGTH_DEFAULTS, strengthsOf, type Strengths } from "./strengths";
 export { isCreature } from "./creature";
 export { tune } from "./tune";
+export {
+  durabilityOf,
+  estimatePower,
+  offenseOf,
+  type PowerTuning,
+} from "./power";
 export { POISON } from "./statuses";
 export {
   applyBonuses,

@@ -95,7 +95,9 @@ Threat is jrpg's and battle's. autob has none: it measures a team's
 **encounter strength** in gold instead (`docs/design.md`).
 
 A unit's threat estimates how dangerous it is:
-`0.023 × √(offence × durability)`, at least 1.
+`0.023 × √(offence × durability)`, at least 1. The formula is
+`libs/rules/core/power.ts`, shared with autob's power estimate; each
+passes its own numbers (scale, defence constant, damage over time).
 
 - **Offence:** stats, weapon reach and area skills.
 - **Durability:** HP, defence and spirit, with bonuses for support and
