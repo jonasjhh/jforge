@@ -309,7 +309,7 @@ export const pinningShot: Skill = {
   mpCost: 5,
   target: "enemy",
   area: "single",
-  effect: { type: "strike", power: 0.7, pin: true },
+  effect: { type: "strike", power: 0.7, leaves: "pin" },
 };
 
 /** Archer: a light shot for half a turn, so the Archer acts again soon. */
@@ -333,7 +333,7 @@ export const fireArrow: Skill = {
   mpCost: 6,
   target: "enemy",
   area: "single",
-  effect: { type: "strike", power: 0.8, ignite: true },
+  effect: { type: "strike", power: 0.8, leaves: "ignite" },
 };
 
 /** Mage: a bolt of lightning through the target and the unit behind it. */
@@ -450,7 +450,7 @@ export const rend: Skill = {
   mpCost: 5,
   target: "enemy",
   area: "single",
-  effect: { type: "strike", power: 0.8, bleed: true },
+  effect: { type: "strike", power: 0.8, leaves: "bleed" },
 };
 
 /**

@@ -288,9 +288,13 @@ function strikeExtra(
       : 0;
   return (
     staggered +
-    (effect.pin ? pinValue(victim, amount) : 0) +
-    (effect.ignite ? statusValue(p, unit, victim, IGNITE_BURN, false) : 0) +
-    (effect.bleed ? statusValue(p, unit, victim, BLEED, false) : 0) +
+    (effect.leaves === "pin" ? pinValue(victim, amount) : 0) +
+    (effect.leaves === "ignite"
+      ? statusValue(p, unit, victim, IGNITE_BURN, false)
+      : 0) +
+    (effect.leaves === "bleed"
+      ? statusValue(p, unit, victim, BLEED, false)
+      : 0) +
     (effect.weaken ? statusValue(p, unit, victim, WEAKEN_STATUS, false) : 0) +
     (isCoated(unit) ? statusValue(p, unit, victim, POISON, false) : 0)
   );

@@ -69,6 +69,16 @@ describe("effectSummary", () => {
       withEffect({ type: "restoreMp", amount: 3 }),
       "restores 3 MP",
     ],
+    [
+      "a strike that leaves a burn",
+      withEffect({ type: "strike", power: 0.8, leaves: "ignite" }),
+      "weapon strike ×0.8, sets burning",
+    ],
+    [
+      "a strike that leaves a bleed",
+      withEffect({ type: "strike", power: 0.8, leaves: "bleed" }),
+      "weapon strike ×0.8, bleeds",
+    ],
   ])(
     "given %s, when it is summed up, then it reads as said",
     (_, skill, text) => {
@@ -82,9 +92,7 @@ describe("effectSummary", () => {
     const skill = strike({
       advance: true,
       push: 2,
-      pin: true,
-      ignite: true,
-      bleed: true,
+      leaves: "pin",
       weaken: 0.5,
       stagger: 0.25,
       armourPierce: 0.4,
@@ -95,7 +103,7 @@ describe("effectSummary", () => {
     const summary = effectSummary(skill);
 
     expect(summary).toBe(
-      "charging weapon strike ×1, pushes 2, pins, sets burning, bleeds, " +
+      "charging weapon strike ×1, pushes 2, pins, " +
         "weakens to ×0.5, staggers 25%, ignores 40% defence, " +
         "×2 below 30% HP, heals the most-hurt ally 30% of the damage",
     );

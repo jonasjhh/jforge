@@ -545,8 +545,13 @@ function applySkill(
         }
         poisonOnHit(state, unit, target, hit.amount, events);
         if (to && isAlive(target)) moveBy(target, to, events);
-        if (effect.pin && isAlive(target) && !target.obstacle) {
-          applyModifier(state, target, PIN_SLOW, events);
+        if (effect.leaves && isAlive(target) && !target.obstacle) {
+          if (effect.leaves === "pin") {
+            applyModifier(state, target, PIN_SLOW, events);
+          } else {
+            const left = effect.leaves === "ignite" ? IGNITE_BURN : BLEED;
+            applyStatus(state, unit, target, left, events);
+          }
         }
         if (effect.weaken && isAlive(target) && !target.obstacle) {
           applyStatus(
@@ -559,12 +564,6 @@ function applySkill(
         }
         if (effect.stagger && isAlive(target) && !target.obstacle) {
           stagger(state, target, effect.stagger, events);
-        }
-        if (effect.ignite && isAlive(target) && !target.obstacle) {
-          applyStatus(state, unit, target, IGNITE_BURN, events);
-        }
-        if (effect.bleed && isAlive(target) && !target.obstacle) {
-          applyStatus(state, unit, target, BLEED, events);
         }
         break;
       }

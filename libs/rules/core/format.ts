@@ -158,6 +158,13 @@ export interface StatusDef {
 }
 
 /** What a skill does to each unit it hits. More effect types arrive later. */
+/**
+ * What a strike leaves on a target that survives it: "pin" slows it (see
+ * pin.ts), "ignite" sets it burning (ignite.ts), "bleed" leaves it
+ * bleeding (bleed.ts).
+ */
+export type StrikeMark = "pin" | "ignite" | "bleed";
+
 export type SkillEffect =
   | {
       type: "status";
@@ -195,19 +202,15 @@ export type SkillEffect =
    * still holds).
    * `advance` first runs the attacker to the front row of its column (the
    * way there must be clear, and it must not be there already), and it
-   * strikes from there (see charge.ts). `pin` slows a target that
-   * survives the hit (see pin.ts);
-   * `ignite` sets it burning (see ignite.ts); `bleed` leaves it
-   * bleeding (see bleed.ts).
+   * strikes from there (see charge.ts). `leaves` names what a target
+   * that survives the hit is left with (StrikeMark).
    */
   | {
       type: "strike";
       power: number;
       push?: number;
       advance?: boolean;
-      pin?: boolean;
-      ignite?: boolean;
-      bleed?: boolean;
+      leaves?: StrikeMark;
       /** Share of the target's defence ignored (Armour Pierce: 0.5). */
       armourPierce?: number;
       /**

@@ -1,8 +1,8 @@
 import type { BattleEvent, StatusDef, Unit } from "./types";
 
 // A rending hit (the Fighter's Rend) leaves its target bleeding: slash
-// damage over time that worsens each time the bleeding unit acts. Built
-// into the strike, as with Fire Arrow's burn.
+// damage over time that worsens each time the bleeding unit acts. A strike's
+// `leaves: "bleed"`, as Fire Arrow's burn is its `leaves: "ignite"`.
 
 /** What a rending hit leaves on a target that survives it. */
 export const BLEED: StatusDef = {

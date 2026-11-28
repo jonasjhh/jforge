@@ -61,11 +61,11 @@ function skillDamage(def: Creature, skill: Skill, t: PowerTuning): number {
   let damage: number;
   if (effect.type === "strike") {
     damage = def.stats.attack * effect.power;
-    if (effect.ignite) {
+    if (effect.leaves === "ignite") {
       damage +=
         ON_HIT_SHARE * t.ignite.power * t.ignite.ticks * def.stats.attack;
     }
-    if (effect.bleed) {
+    if (effect.leaves === "bleed") {
       damage += ON_HIT_SHARE * t.bleed.power * t.bleed.ticks * def.stats.attack;
     }
   } else if (effect.type === "damage" || effect.type === "shatter") {

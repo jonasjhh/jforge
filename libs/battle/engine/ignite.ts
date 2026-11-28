@@ -1,8 +1,8 @@
 import type { StatusDef } from "./types";
 
 // A burning hit (the Archer's Fire Arrow) sets its target alight: fire
-// damage over time on top of the strike's own damage. Built into the
-// strike, not a general second effect, as with Pinning Shot's pin.
+// damage over time on top of the strike's own damage. A strike's
+// `leaves: "ignite"`, as Pinning Shot's pin is its `leaves: "pin"`.
 
 /** What a burning hit leaves on a target that survives it. */
 export const IGNITE_BURN: StatusDef = {

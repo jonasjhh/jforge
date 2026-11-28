@@ -337,7 +337,7 @@ Expose without new code.
   hits and strikes only; spells use magic.
 - **Rend** (Fighter, its sixth skill): a sword strike at x0.8 that leaves
   a target it doesn't knock out **bleeding**: slash damage over time,
-  0.15 x attack every 30 game time, 5 ticks (`bleed` on a strike, the
+  0.15 x attack every 30 game time, 5 ticks (`leaves: "bleed"` on a strike, the
   "Bleeding" status in bleed.ts), 5 MP. Each time the bleeding unit
   attacks, uses a skill or moves, every later tick deals half the first
   tick's amount more (`worsens` on a status: 1x, 1.5x, 2x, ...);
@@ -428,15 +428,15 @@ Expose without new code.
   Fireball does. Like Aimed Shot it can't be used from the front row.
 - **Pinning Shot** (Archer): a bow strike at x0.7 that **pins** a target
   it doesn't knock out: speed x0.7 for 120 game time (the "Pinned"
-  modifier, `pin` on a strike, see pin.ts), 5 MP. It is built into the
-  strike, not a general second effect. Pinned stacks with Slow. The AI
+  modifier, `leaves: "pin"` on a strike, see pin.ts), 5 MP. A strike
+  leaves at most one such mark (`StrikeMark`: pin, ignite or bleed). Pinned stacks with Slow. The AI
   values the pin like a slow, and nothing on a target already pinned.
 - **Quick Shot** (Archer): a bow strike at x0.6 that costs only **half a
   turn** (`halfTurn`, as Shadowstep), 3 MP. The AI counts a half-turn
   skill's value double, for the gauge it saves.
 - **Fire Arrow** (Archer): a bow strike at x0.8 with the bow's **pierce**
   that sets a target it doesn't knock out **burning**: fire damage over
-  time, 0.15 x attack every 30 game time, 5 ticks (`ignite` on a strike,
+  time, 0.15 x attack every 30 game time, 5 ticks (`leaves: "ignite"` on a strike,
   the "Burning" status in ignite.ts), 6 MP. Fire resistance applies to
   the burn only. Built into the strike, as the pin is; a second Fire
   Arrow restarts the burn. The AI values the burn as a damage status;
@@ -812,10 +812,6 @@ to five from the roster (kept in roster order) instead of every class.
 
 Ideas to build in small steps, roughly in this order when they fit:
 
-- **One "leaves a status" field on strikes**: replace the per-effect
-  flags (`ignite`, `bleed`, ...) with one field naming the status a
-  strike leaves, before more signature effects (sunder, corrode) arrive.
-  Touches the existing skills and their checks in `libs/rules/core`.
 - **Signature effects** for the other types (puncture, sunder, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
