@@ -132,6 +132,42 @@ describe("effectSummary", () => {
         "burns 4 MP, chills, row",
     );
   });
+
+  it("given a spell that jumps twice, when it is summed up, then it says how often and how hard", () => {
+    const skill = withEffect({
+      type: "damage",
+      kind: "magical",
+      element: "lightning",
+      power: 1,
+      chain: 0.6,
+      jumps: 2,
+    });
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toBe(
+      "lightning damage ×1, jumps 2 times to the weakest neighbour at 60%",
+    );
+  });
+
+  it("given a staggering front-row spell, when it is summed up, then the stagger and the front row are named", () => {
+    const skill = withEffect(
+      {
+        type: "damage",
+        kind: "magical",
+        element: "lightning",
+        power: 0.6,
+        stagger: 0.25,
+      },
+      { area: "row", frontRow: true },
+    );
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toBe(
+      "lightning damage ×0.6, staggers 25%, row, enemy front row",
+    );
+  });
 });
 
 describe("skillProblems", () => {
@@ -156,6 +192,14 @@ describe("skillProblems", () => {
           harmful: false,
         },
       }),
+    ],
+    [
+      "A jump needs a single target.",
+      withEffect({ ...EFFECT.damage, chain: 0.5 }, { area: "plus" }),
+    ],
+    [
+      "A front-row skill targets an enemy.",
+      withEffect(EFFECT.damage, { target: "ally", frontRow: true }),
     ],
   ])(
     "given a skill that breaks a rule, when it is checked, then it reports: %s",

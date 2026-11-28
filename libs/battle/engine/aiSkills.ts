@@ -38,6 +38,7 @@ import {
 import {
   burnValue,
   chillValue,
+  staggerValue,
   strikeExtra,
   mendValue,
 } from "./aiStrikeValues";
@@ -113,6 +114,34 @@ function silenceValue(state: BattleState, foe: Unit): number {
   return (usable ? SUPPORT_VALUE : 0) + castWorth(state, foe);
 }
 
+/** How many times a strike (once) or a spell (`jumps`, default 1) jumps. */
+function jumpsOf(effect: Skill["effect"]): number {
+  return effect.type === "damage" ? (effect.jumps ?? 1) : 1;
+}
+
+/** What `jumps` jumps from `victim` at `share` of the power are worth. */
+function jumpValue(
+  state: BattleState,
+  unit: Unit,
+  skill: Skill,
+  victim: Unit,
+  share: number,
+  jumps: number,
+): number {
+  const hit = new Set([victim]);
+  let from = victim;
+  let value = 0;
+  for (let i = 0; i < jumps; i++) {
+    const next = chainTarget(state, from, hit);
+    if (!next) break;
+    const amount = (previewDamage(unit, next, skill, 1)?.amount ?? 0) * share;
+    value += hitValue(unit.targeting, unit, next, amount);
+    hit.add(next);
+    from = next;
+  }
+  return value;
+}
+
 /** What the skill's effect on one victim is worth to the caster's side. */
 function victimValue(
   state: BattleState,
@@ -134,7 +163,9 @@ function victimValue(
       const amount = previewDamage(unit, victim, skill, shared)?.amount ?? 0;
       const extra =
         effect.type === "damage"
-          ? burnValue(victim, effect) + chillValue(victim, effect, amount)
+          ? burnValue(victim, effect) +
+            chillValue(victim, effect, amount) +
+            staggerValue(victim, effect.stagger, amount)
           : effect.type === "strike"
             ? strikeExtra(p, unit, victim, effect, amount)
             : 0;
@@ -147,20 +178,12 @@ function victimValue(
         effect.type === "strike" && effect.drain
           ? healValue(unit, Math.min(amount, victim.hp) * effect.drain)
           : 0;
-      // A jump hurts the weakest foe around the victim too.
-      const next =
-        effect.type === "strike" && effect.chain && !friend
-          ? chainTarget(state, victim)
-          : undefined;
+      // A jump hurts the weakest foes around the victim too.
       const jump =
-        next && effect.type === "strike" && effect.chain
-          ? hitValue(
-              p,
-              unit,
-              next,
-              (previewDamage(unit, next, skill, shared)?.amount ?? 0) *
-                effect.chain,
-            )
+        (effect.type === "strike" || effect.type === "damage") &&
+        effect.chain &&
+        !friend
+          ? jumpValue(state, unit, skill, victim, effect.chain, jumpsOf(effect))
           : 0;
       return (
         -sign * (hitValue(p, unit, victim, amount) + extra) +

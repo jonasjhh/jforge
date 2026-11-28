@@ -360,8 +360,13 @@ function applySkill(
           effect.element,
         );
         const suffered = applyDamage(state, target, hit, events);
+        if (effect.chain)
+          chainSpell(state, unit, target, effect, ambush, events);
         if (effect.chill && isAlive(target) && !target.obstacle) {
           applyModifier(state, target, CHILL_SLOW, events);
+        }
+        if (effect.stagger && isAlive(target) && !target.obstacle) {
+          stagger(state, target, effect.stagger, events);
         }
         if (effect.burnMp && isAlive(target) && target.mp > 0) {
           const amount = Math.min(target.mp, effect.burnMp);
@@ -382,6 +387,35 @@ function applySkill(
     }
   }
   burnAttacker(state, unit, shield, events);
+}
+
+/**
+ * A spell's jumps from `target`: each to the weakest foe around the last
+ * one hit that wasn't hit yet, at the chain's share of the power.
+ */
+function chainSpell(
+  state: BattleState,
+  unit: Unit,
+  target: Unit,
+  effect: Extract<SkillEffect, { type: "damage" }>,
+  ambush: number,
+  events: BattleEvent[],
+): void {
+  const hit = new Set([target]);
+  let from = target;
+  for (let i = 0; i < (effect.jumps ?? 1); i++) {
+    const next = chainTarget(state, from, hit);
+    if (!next) return;
+    const power = spellPower(effect, next, 1) * (effect.chain ?? 0) * ambush;
+    applyDamage(
+      state,
+      next,
+      magicalHit(state, unit, next, power, effect.element),
+      events,
+    );
+    hit.add(next);
+    from = next;
+  }
 }
 
 /** Back on its feet with `amount` HP (at least 1), its turn starting over. */

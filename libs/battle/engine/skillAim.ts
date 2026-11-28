@@ -114,6 +114,9 @@ export function validateSkill(
     return null;
   }
   if (skill.target === "any") return null;
+  if (skill.frontRow && (cell.side === unit.side || cell.row !== 0)) {
+    return `${skill.name} is aimed at the enemy front row`;
+  }
 
   const target = unitAt(state, cell);
   if (!target) return `${skill.name} needs a target in that cell`;

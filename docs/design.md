@@ -271,6 +271,16 @@ which must be empty or its own, and strikes from there past cover
 (`blink.ts`). A strike blinks or charges, not both, and both blinks and
 jumps need a single target.
 
+A damage spell can jump too (`chain: share`, single target only), and
+more than once (`jumps`, default 1): each jump goes from the last one
+hit to the weakest around it not hit yet, a magical hit at the chain's
+share (Chain Lightning: x0.6, twice). The AI counts every jump, as it
+counts a strike's. A damage spell can also **stagger** (`stagger:
+share`), as Staggering Thrust does, each victim it doesn't knock out,
+and the AI values it the same way.
+A skill with `frontRow` may only be aimed at the enemy front row
+(Thunderclap, a row spell).
+
 A **Fire Shield** (`flameShield` status) multiplies its holder's defence
 (its `defence` strength, 1.3 by default) and burns every melee attacker
 that hits the holder, weapon attack or strike skill, for its amount
@@ -334,7 +344,7 @@ creatures get and char shows (the Viper is immune to poison).
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
 Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest: shadow. Fireball, Meteor,
-Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
+Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard, Skeleton: undead. Stone Golem, Boulder: stone.
 
@@ -983,8 +993,14 @@ resistance x0.5, with four skills, all single-target: **Rejuvenation**
 on an ally for 300 game time: melee attackers take 0.5 x the Druid's
 magic in pierce), **Barkskin** (6 MP, an ally's defence x1.3 and rooted
 for 300 game time) and **Bear Form** (8 MP, half a turn: claws, max HP
-x1.5, attack x1.6, defence x1.5 until it changes back). None is in a game
-yet. The second level's Fighter, Archer, Mage and Healer are
+x1.5, attack x1.6, defence x1.5 until it changes back). The sixth is the
+**Stormcaller** (from Mage and Enchanter; `stormcaller.ts`): a back-row
+caster of lightning, 80 HP, 40 MP, magic 19, speed 12, lightning
+resistance x0.5, with **Chain Lightning** (9 MP, lightning x1.0 on one
+foe that jumps twice at x0.6), **Storm Cloud** (8 MP, lightning damage
+over time on a plus: 0.2 x magic every 50 game time, 4 ticks) and
+**Thunderclap** (7 MP, lightning x0.6 on the whole enemy front row; each
+foe hit loses a quarter of its gauge). None is in a game yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

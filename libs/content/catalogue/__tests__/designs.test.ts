@@ -119,6 +119,21 @@ describe("starterLibrary's class graph", () => {
     ]);
   });
 
+  it("given the starter library, when the Stormcaller is read, then it comes from the Mage and the Enchanter with three skills", () => {
+    const library = starterLibrary();
+
+    const stormcaller = library.archetypes.find(
+      (a) => a.id === "class-stormcaller",
+    );
+
+    expect(stormcaller?.comesFrom).toEqual(["class-mage", "class-enchanter"]);
+    expect(stormcaller?.skills).toEqual([
+      "chain-lightning",
+      "storm-cloud",
+      "thunderclap",
+    ]);
+  });
+
   it("given the starter library, when it is saved and read back, then it parses", () => {
     const library = starterLibrary();
 

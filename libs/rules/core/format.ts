@@ -301,6 +301,20 @@ export type SkillEffect =
       split?: number;
       /** Slows a target that survives the hit a little (see chill.ts). */
       chill?: boolean;
+      /**
+       * Jumps from the target to the enemy with the least HP among the
+       * eight cells around it, at this share of the power, then on from
+       * there, never to one already hit (Chain Lightning: 0.6, see
+       * chain.ts).
+       */
+      chain?: number;
+      /** How many times a chain jumps (default 1; Chain Lightning: 2). */
+      jumps?: number;
+      /**
+       * Share of a full gauge each surviving target loses, unless casting
+       * (Thunderclap: 0.25, see stagger.ts).
+       */
+      stagger?: number;
     }
   /**
    * Puts `creature` in the aimed cell on the caster's own side, controlled
@@ -430,6 +444,8 @@ export interface Skill {
    * bow does; a strike also reaches past cover (Aimed Shot, Volley).
    */
   ignoreCover?: boolean;
+  /** May only be aimed at the enemy front row (Thunderclap). */
+  frontRow?: boolean;
 }
 
 /**

@@ -18,10 +18,11 @@ const LEFT: Record<StrikeMark, string> = {
 };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
+const jumpCount = (jumps: number) => (jumps === 1 ? "once" : `${jumps} times`);
 
 /** One line on what a skill does, from its data: "Fire damage x1.2, plus". */
 export function effectSummary(skill: Skill): string {
-  return `${effectText(skill)}${skill.ignoreCover ? ", past cover" : ""}`;
+  return `${effectText(skill)}${skill.ignoreCover ? ", past cover" : ""}${skill.frontRow ? ", enemy front row" : ""}`;
 }
 
 function effectText(skill: Skill): string {
@@ -29,7 +30,7 @@ function effectText(skill: Skill): string {
   const shape = skill.area === "single" ? "" : `, ${skill.area}`;
   switch (effect.type) {
     case "damage":
-      return `${effect.element} damage ×${effect.power}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${shape}`;
+      return `${effect.element} damage ×${effect.power}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${shape}`;
     case "strike":
       return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}weapon strike ×${effect.power}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${shape}`;
     case "heal":
@@ -153,6 +154,12 @@ export function skillProblems(skill: Skill, library?: Library): string[] {
     skill.area !== "single"
   ) {
     problems.push("A blink or a jump needs a single target.");
+  }
+  if (effect.type === "damage" && effect.chain && skill.area !== "single") {
+    problems.push("A jump needs a single target.");
+  }
+  if (skill.frontRow && skill.target !== "enemy") {
+    problems.push("A front-row skill targets an enemy.");
   }
   if (effect.type === "strike" && effect.blink && effect.advance) {
     problems.push("A strike can blink or charge, not both.");

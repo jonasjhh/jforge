@@ -46,6 +46,21 @@ export function chillValue(
 }
 
 /**
+ * Knocking `share` of a gauge off a foe the hit doesn't knock out is
+ * worth the gauge lost, as a gauge effect is; nothing on one casting.
+ */
+export function staggerValue(
+  victim: Unit,
+  share: number | undefined,
+  amount: number,
+): number {
+  if (!share || victim.casting || amount >= victim.hp) return 0;
+  return (
+    (GAUGE_WEIGHT * (victim.gauge - staggeredGauge(victim, share))) / GAUGE_FULL
+  );
+}
+
+/**
  * What a strike leaves behind on a foe it doesn't knock out: a stagger
  * (worth the gauge lost, as a gauge effect is), a pin, a burn (worth its
  * damage over time, as a status is).
@@ -58,14 +73,8 @@ export function strikeExtra(
   amount: number,
 ): number {
   if (amount >= victim.hp) return 0;
-  const staggered =
-    effect.stagger && !victim.casting
-      ? (GAUGE_WEIGHT *
-          (victim.gauge - staggeredGauge(victim, effect.stagger))) /
-        GAUGE_FULL
-      : 0;
   return (
-    staggered +
+    staggerValue(victim, effect.stagger, amount) +
     (effect.leaves === "pin" ? pinValue(victim, amount) : 0) +
     (effect.leaves === "ignite"
       ? statusValue(p, unit, victim, IGNITE_BURN, false)
