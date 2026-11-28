@@ -24,7 +24,7 @@ export const ROUNDS_PER_STAGE = 5;
 /** Gold the house spends on the first round's team... */
 export const BASE_BUDGET = 2;
 /** ...and how much more on each round after. */
-export const BUDGET_PER_ROUND = 2.5;
+export const BUDGET_PER_ROUND = 2.65;
 /**
  * Experience the house gains each round, the player's own per round (it
  * buys none): its level is how many units it fields.

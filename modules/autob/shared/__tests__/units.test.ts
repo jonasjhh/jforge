@@ -53,12 +53,18 @@ describe("costTiers", () => {
     );
   });
 
-  it("given the starter library, when tiers are set, then the Archer is cheaper than the Geomancer", () => {
+  it("given the starter library, when tiers are set, then the Fighter costs more than the Mage", () => {
     const tiers = costTiers(library, characters);
 
-    expect(tiers["autob-class-archer"]).toBeLessThan(
-      tiers["autob-class-geomancer"]!,
+    expect(tiers["autob-class-fighter"]).toBeGreaterThan(
+      tiers["autob-class-mage"]!,
     );
+  });
+
+  it("given a class missing from the fixed tiers, when tiers are set, then it is placed by power", () => {
+    const tiers = costTiers(library, characters, {});
+
+    expect(new Set(Object.values(tiers)).size).toBe(TIERS);
   });
 
   it("given no characters, when tiers are set, then there are none", () => {

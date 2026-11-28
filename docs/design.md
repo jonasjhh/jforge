@@ -1138,9 +1138,14 @@ of one at the same star merge at once into one a star higher, up to 3★,
 keeping the place of the first (board before bench). Stars multiply max
 HP, attack and magic by 1 / 1.8 / 3.24; **units grow stronger only by
 their stars** (or a class's or skill's own mechanic), never by the
-round. Each character has a **price tier** 1–3: for now the characters
-ranked by the power estimate at 1★ and cut into thirds, ties by id,
-until prices are balanced on their own; the tier is its price in gold.
+round. Each character has a **price tier** 1–3, set by hand per class
+(`AUTOB_TIERS` in `@jforge/content/autob`) from how well the class does
+in 3v3 duels: the strongest (Fighter, Lancer, Rogue, Paladin) cost 3,
+the middle (Archer, Knight, Geomancer, Healer) 2 and the weakest (Sage,
+Warlock, Chronomancer, Mage) 1, so a weak class is a cheap pick rather
+than a bad one. A class missing from the table is placed by the power
+estimate at 1★, cut into thirds, ties by id. The tier is its price in
+gold.
 Selling pays back what its copies cost. A unit's **encounter strength**
 is its gold cost: price × copies (1★ 1, 2★ 3, 3★ 9); gear adds nothing
 to it, since only the house's teams are measured and they wear none.
@@ -1176,7 +1181,7 @@ round is a fight against a team of the house's, after TFT: made of the
 same characters the player buys, drawn the same way (`drawFromPool`, by
 the house's level's odds) from a **pool of the house's own**, as full as
 the player's at the start and drawn anew each round. The house spends a
-**budget** of gold that goes up every round (2 + 2.5 per round after the
+**budget** of gold that goes up every round (2 + 2.65 per round after the
 first). Its **level** grows as the player's would with no experience
 bought (2 a round) and is how many units it fields. It draws units while
 the budget pays for the one drawn and its level has room, then spends
@@ -1241,8 +1246,8 @@ unit acts in order:
 **Balance.** A simple bot (`bot.ts`: buys copies of what it owns first,
 keeps 10 gold for interest, levels when rich, fields its strongest units
 by their preferred rows, puts stashed gear on the first fielded unit
-with that slot free) lives through about 16 rounds on average and wins
-one run in eight; a test keeps it past the third stage on average, short of
+with that slot free) lives through about 17 rounds on average and wins
+one run in four; a test keeps it past the third stage on average, short of
 the end, winning at most a quarter of its runs.
 
 Not yet: traits and synergies, a choice between rewards after

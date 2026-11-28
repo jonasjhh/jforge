@@ -34,6 +34,26 @@ export const AUTOB_SKILLS: Record<string, string[]> = {
 };
 
 /**
+ * Each class's price tier in autob's shop, by class id: the strongest
+ * classes in 3v3 duels cost the most, so a weak class is a cheap pick
+ * rather than a bad one. A class missing here is priced by its power.
+ */
+export const AUTOB_TIERS: Record<string, number> = {
+  "class-fighter": 3,
+  "class-lancer": 3,
+  "class-rogue": 3,
+  "class-paladin": 3,
+  "class-archer": 2,
+  "class-knight": 2,
+  "class-geomancer": 2,
+  "class-healer": 2,
+  "class-sage": 1,
+  "class-warlock": 1,
+  "class-chronomancer": 1,
+  "class-mage": 1,
+};
+
+/**
  * The gear autob drops after each round: the world's gear. Units start
  * with none, so the basic gear is left out.
  */

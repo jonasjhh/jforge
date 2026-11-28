@@ -6,6 +6,7 @@ import {
   type StatName,
   type Stats,
 } from "@jforge/rules/core";
+import { AUTOB_TIERS } from "@jforge/content/autob";
 import { estimatePower } from "./power";
 import type { UnitDef } from "./types";
 
@@ -64,21 +65,24 @@ export function characterPower(library: Library, character: Character): number {
 }
 
 /**
- * Each character's price tier, by character id: the characters ranked by
- * power, cut into TIERS equal shares, weakest first (ties by id). For now,
- * until prices are balanced on their own.
+ * Each character's price tier, by character id: its class's tier in
+ * `fixed` (AUTOB_TIERS), set by how well the class fights. A class not
+ * in it takes its place among the characters ranked by power, cut into
+ * TIERS equal shares, weakest first (ties by id).
  */
 export function costTiers(
   library: Library,
   characters: Character[],
+  fixed: Record<string, number> = AUTOB_TIERS,
 ): Record<string, number> {
   const ranked = characters
-    .map((c) => ({ id: c.id, power: characterPower(library, c) }))
-    .sort((a, b) => a.power - b.power || a.id.localeCompare(b.id));
+    .map((c) => ({ c, power: characterPower(library, c) }))
+    .sort((a, b) => a.power - b.power || a.c.id.localeCompare(b.c.id));
   return Object.fromEntries(
-    ranked.map((c, i) => [
+    ranked.map(({ c }, i) => [
       c.id,
-      1 + Math.floor((i * TIERS) / Math.max(ranked.length, 1)),
+      fixed[c.archetypeId] ??
+        1 + Math.floor((i * TIERS) / Math.max(ranked.length, 1)),
     ]),
   );
 }
