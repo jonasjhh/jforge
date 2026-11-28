@@ -12,7 +12,34 @@ import { STARTER_UNITS } from "../picks";
  */
 export const AUTOB_ARCHETYPES: string[] = [...STARTER_UNITS];
 
+/**
+ * The one skill each class casts in autob, by class id, so a unit is
+ * read at a glance. The Geomancer alone has two: Raise Boulder puts a
+ * boulder by its target and Shatter blows it up, a combo that is one
+ * move in two casts.
+ */
+export const AUTOB_SKILLS: Record<string, string[]> = {
+  "class-fighter": ["cleave"],
+  "class-lancer": ["skewer"],
+  "class-archer": ["volley"],
+  "class-mage": ["fireball"],
+  "class-healer": ["heal"],
+  "class-chronomancer": ["haste"],
+  "class-warlock": ["drain"],
+  "class-rogue": ["coupDeGrace"],
+  "class-paladin": ["aegis"],
+  "class-geomancer": ["raise-boulder", "shatter"],
+  "class-knight": ["shield-wall"],
+  "class-sage": ["arcane-wave"],
+};
+
 /** autob's content: its archetypes and their characters. */
 export function autobLibrary(): Library {
-  return select(catalogue(), AUTOB_ARCHETYPES);
+  const library = select(catalogue(), AUTOB_ARCHETYPES);
+  return {
+    ...library,
+    archetypes: library.archetypes.map((a) =>
+      AUTOB_SKILLS[a.id] ? { ...a, skills: AUTOB_SKILLS[a.id]! } : a,
+    ),
+  };
 }

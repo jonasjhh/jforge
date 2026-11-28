@@ -727,3 +727,94 @@ describe("skills", () => {
     ]);
   });
 });
+
+describe("boulders", () => {
+  const boulder = unit({
+    id: "boulder",
+    name: "Boulder",
+    obstacle: true,
+    stats: { ...unit().stats, maxHp: 40, speed: 0 },
+  });
+  const raise = skill(
+    { type: "summon", creature: boulder, limit: 2, anySide: true },
+    { id: "raise", name: "Raise Boulder", target: "any" },
+  );
+  const shatter = skill(
+    { type: "shatter", power: 2, element: "impact" },
+    { id: "shatter", name: "Shatter", target: "any", area: "plus" },
+  );
+  const geomancer = unit({
+    id: "g",
+    name: "Geomancer",
+    weapon: bow,
+    skills: [raise, shatter],
+  });
+  const foe = unit({
+    id: "e",
+    name: "Foe",
+    stats: { ...unit().stats, speed: 1 },
+  });
+
+  /** The geomancer behind the front, a slow foe in its reach, mana full. */
+  const setUp = () => {
+    const fight = createFight(
+      [
+        at(geomancer, "player", { col: 3, row: 5 }),
+        at(foe, "enemy", { col: 3, row: 3 }),
+      ],
+      1,
+    );
+    fight.fighters[0]!.mana = 1000;
+    return fight;
+  };
+  const bouldersIn = (fight: Fight) =>
+    fight.fighters.filter((f) => f.def.obstacle && f.hp > 0);
+
+  it("given a geomancer with the mana, when it casts Raise Boulder, then a boulder of its side stands next to its target", () => {
+    const fight = setUp();
+
+    const next = after(fight, attackTicks(10));
+
+    const [raised] = bouldersIn(next);
+    const target = next.fighters.find((f) => f.id.includes("-e"))!;
+    expect(raised?.side).toBe("player");
+    expect(distance(raised!.hex, target.hex)).toBe(1);
+  });
+
+  it("given a boulder next to its target, when the geomancer casts Shatter, then the target is hit and the boulder is gone", () => {
+    const raised = after(setUp(), attackTicks(10));
+    raised.fighters[0]!.mana = 1000;
+    const before = raised.fighters.find((f) => f.id.includes("-e"))!.hp;
+
+    const next = after(raised, attackTicks(10));
+
+    const target = next.fighters.find((f) => f.id.includes("-e"))!;
+    expect(bouldersIn(next)).toHaveLength(0);
+    expect(target.hp).toBeLessThan(before);
+    expect(next.fighters[0]!.skillIndex).toBe(2);
+  });
+
+  it("given a geomancer due to Shatter with no boulder, when it acts, then it attacks and Raise Boulder comes next", () => {
+    const fight = setUp();
+    fight.fighters[0]!.skillIndex = 1;
+
+    const next = after(fight, attackTicks(10));
+
+    expect(bouldersIn(next)).toHaveLength(0);
+    expect(next.fighters[0]!.skillIndex).toBe(2);
+  });
+
+  it("given a side with only a boulder left, when the fight is judged, then that side has lost", () => {
+    const fight = createFight(
+      [
+        at(unit(), "player", { col: 3, row: 4 }),
+        at(boulder, "enemy", { col: 0, row: 0 }),
+      ],
+      1,
+    );
+
+    const next = step(fight);
+
+    expect(next.winner).toBe("player");
+  });
+});

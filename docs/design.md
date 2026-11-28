@@ -1150,7 +1150,7 @@ round is a fight against a team of the house's, after TFT: made of the
 same characters the player buys, drawn the same way (`drawFromPool`, by
 the house's level's odds) from a **pool of the house's own**, as full as
 the player's at the start and drawn anew each round. The house spends a
-**budget** of gold that goes up every round (2 + 3 per round after the
+**budget** of gold that goes up every round (2 + 2 per round after the
 first). Its **level** grows as the player's would with no experience
 bought (2 a round) and is how many units it fields. It draws units while
 the budget pays for the one drawn and its level has room, then spends
@@ -1196,15 +1196,26 @@ unit acts in order:
   help.
 - **Effects that work**: strike (power, armour pierce, finisher), magical
   damage (power, element, drain), heal (by magic or max HP), timed stat
-  modifiers, and heal / damage over time and shields. Any other effect
-  makes a skill one autob doesn't cast.
+  modifiers, heal / damage over time and shields, summons (the
+  Geomancer's boulder) and Shatter. Any other effect makes a skill one
+  autob doesn't cast.
+- **One skill per class** (`AUTOB_SKILLS` in `@jforge/content/autob`), so
+  a unit reads at a glance: Fighter Cleave, Lancer Skewer, Archer Volley,
+  Mage Fireball, Healer Heal, Chronomancer Haste, Warlock Drain, Rogue
+  Coup de Grâce, Paladin Aegis, Knight Shield Wall, Sage Arcane Wave.
+  The **Geomancer** alone has two, a combo: **Raise Boulder** puts a
+  boulder on a free hex next to its target, nearest the caster (two at
+  most, a third crumbles the oldest), and **Shatter** blows up its oldest
+  boulder for magic impact damage to everyone next to it, friend or foe;
+  with no boulder it raises one first. A boulder takes up its hex, can
+  be attacked and never acts; a side of boulders alone has lost.
 - A side with nobody standing loses; both at once, or still fighting
   after 30 s, is a draw.
 
 **Balance.** A simple bot (`bot.ts`: buys copies of what it owns first,
 keeps 10 gold for interest, levels when rich, fields its strongest units
-by their preferred rows) lives through about 18 rounds on average and
-rarely wins; a test keeps it past the third stage on average, short of
+by their preferred rows) lives through about 17 rounds on average and
+wins a quarter of its runs; a test keeps it past the third stage on average, short of
 the end, winning at most a quarter of its runs.
 
 Not yet: traits and synergies, items, a choice between rewards after

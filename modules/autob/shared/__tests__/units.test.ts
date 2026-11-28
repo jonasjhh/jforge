@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { autobLibrary } from "@jforge/content/autob";
+import { castable } from "../fight";
 import {
   STAR_POWER,
   TIERS,
@@ -191,5 +192,22 @@ describe("unitDef", () => {
     });
 
     expect(def).toBeNull();
+  });
+});
+
+describe("autob's class skills", () => {
+  it("given every class autob sells, when its skills are compiled, then each is one autob's fight casts", () => {
+    const defs = characters.map((c) =>
+      unitDef(library, characters, { uid: c.id, characterId: c.id, stars: 1 })!,
+    );
+
+    const uncast = defs.flatMap((def) =>
+      (def.skills ?? [])
+        .filter((s) => !castable(def).includes(s))
+        .map((s) => `${def.name}: ${s.name}`),
+    );
+
+    expect(uncast).toEqual([]);
+    expect(defs.every((def) => (def.skills ?? []).length > 0)).toBe(true);
   });
 });

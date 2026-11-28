@@ -47,6 +47,8 @@ const SUPPORTED: SkillEffect["type"][] = [
   "heal",
   "modify",
   "status",
+  "summon",
+  "shatter",
 ];
 const SUPPORTED_STATUSES = ["heal", "damage", "shield"];
 
@@ -90,6 +92,8 @@ export interface Fighter {
   skillIndex: number;
   modifiers: TimedModifier[];
   ticking: Ticking[];
+  /** A summon's caster, by id (the Geomancer's boulders). */
+  ownerId?: string;
 }
 
 export type FightEvent =
@@ -172,6 +176,8 @@ export const manaCost = (skill: Skill) =>
   MANA_BASE + MANA_PER_MP * skill.mpCost;
 
 const alive = (f: Fighter) => f.hp > 0;
+/** A boulder: it takes up its hex and can be hit, but is no fighter. */
+const isObstacle = (f: Fighter) => !!f.def.obstacle;
 
 /** A fight, worked on in place within one tick. */
 interface Work {
@@ -193,7 +199,10 @@ const byId = (w: Work, id: string | null) =>
 const enemiesOf = (w: Work, f: Fighter) =>
   w.fighters.filter((o) => o.side !== f.side && alive(o));
 const alliesOf = (w: Work, f: Fighter) =>
-  w.fighters.filter((o) => o.side === f.side && alive(o));
+  w.fighters.filter((o) => o.side === f.side && alive(o) && !isObstacle(o));
+/** The living boulders `f` raised, oldest first. */
+const bouldersOf = (w: Work, f: Fighter) =>
+  w.fighters.filter((o) => o.ownerId === f.id && alive(o));
 
 /**
  * The nearest of `among` to `f`; a tie is drawn from the fight's seed, so
@@ -278,6 +287,13 @@ function attack(w: Work, f: Fighter, target: Fighter) {
 
 /** Who a skill hits, centred on `target`. */
 function area(w: Work, f: Fighter, skill: Skill, target: Fighter): Fighter[] {
+  if (skill.effect.type === "shatter") {
+    // Friend or foe: everyone next to the boulder.
+    return w.fighters.filter(
+      (o) => alive(o) && o !== target && distance(o.hex, target.hex) === 1,
+    );
+  }
+  if (skill.effect.type === "summon") return [target];
   const side = w.fighters.filter((o) => o.side === target.side && alive(o));
   switch (skill.area) {
     case "plus":
@@ -306,6 +322,8 @@ const helps = (effect: SkillEffect) =>
 
 /** Whom a skill aims at; undefined when there is nobody to aim at. */
 function aimOf(w: Work, f: Fighter, skill: Skill): Fighter | undefined {
+  // Shatter blows up the oldest of its caster's boulders.
+  if (skill.effect.type === "shatter") return bouldersOf(w, f)[0];
   if (skill.target === "self") return f;
   const friendly =
     skill.target === "ally" || (skill.target === "any" && helps(skill.effect));
@@ -359,6 +377,9 @@ function apply(w: Work, f: Fighter, skill: Skill, target: Fighter) {
       ];
       return;
     }
+    case "shatter":
+      magical(w, f, target, effect.power, effect.element);
+      return;
     case "status": {
       const s = effect.status;
       const amount = s.power * statOf(f, s.stat);
@@ -391,12 +412,73 @@ function tryCast(w: Work, f: Fighter): boolean {
   const skill = skills[f.skillIndex % skills.length]!;
   if (f.mana < manaCost(skill)) return false;
   const target = aimOf(w, f, skill);
-  if (!target) return false;
+  if (!target) {
+    // With no boulder to shatter, it raises one first.
+    if (skill.effect.type === "shatter") f.skillIndex += 1;
+    return false;
+  }
+  if (skill.effect.type === "summon") {
+    const hex = boulderHex(w, f, target);
+    if (!hex) return false;
+    w.events.push({ kind: "cast", source: f.id, skill: skill.name });
+    f.mana = 0;
+    f.skillIndex += 1;
+    raise(w, f, skill.effect, hex);
+    return true;
+  }
   w.events.push({ kind: "cast", source: f.id, skill: skill.name });
   f.mana = 0;
   f.skillIndex += 1;
   for (const hit of area(w, f, skill, target)) apply(w, f, skill, hit);
+  if (skill.effect.type === "shatter") {
+    target.hp = 0;
+    w.events.push({ kind: "fall", target: target.id });
+  }
   return true;
+}
+
+type Summon = Extract<SkillEffect, { type: "summon" }>;
+
+/**
+ * Where a boulder goes: a free hex next to the caster's target, nearest
+ * the caster, so a Shatter catches the target. Null when none is free.
+ */
+function boulderHex(w: Work, f: Fighter, target: Fighter): Hex | null {
+  const free = neighbours(target.hex).filter(
+    (h) => !w.fighters.some((o) => alive(o) && sameHex(o.hex, h)),
+  );
+  if (free.length === 0) return null;
+  return free.reduce((best, h) =>
+    distance(f.hex, h) < distance(f.hex, best) ? h : best,
+  );
+}
+
+/** Puts the summon in; past its limit, the oldest crumbles. */
+function raise(w: Work, f: Fighter, effect: Summon, hex: Hex) {
+  const mine = bouldersOf(w, f);
+  if (mine.length >= (effect.limit ?? 1)) {
+    mine[0]!.hp = 0;
+    w.events.push({ kind: "fall", target: mine[0]!.id });
+  }
+  const def = effect.creature;
+  w.fighters.push({
+    id: `${f.id}-${def.id}-${w.tick}`,
+    name: def.name,
+    side: f.side,
+    def,
+    hex: { ...hex },
+    hp: def.stats.maxHp,
+    mana: 0,
+    shield: 0,
+    resistances: resistancesFor(def),
+    attackAt: Number.POSITIVE_INFINITY,
+    moveAt: Number.POSITIVE_INFINITY,
+    targetId: null,
+    skillIndex: 0,
+    modifiers: [],
+    ticking: [],
+    ownerId: f.id,
+  });
 }
 
 /**
@@ -471,8 +553,9 @@ function tickOver(w: Work, f: Fighter) {
 }
 
 function winnerOf(fighters: Fighter[], tick: number): Fight["winner"] {
+  // Boulders alone hold nothing.
   const standing = (side: Side) =>
-    fighters.some((f) => f.side === side && alive(f));
+    fighters.some((f) => f.side === side && alive(f) && !isObstacle(f));
   const player = standing("player");
   const enemy = standing("enemy");
   if (player && enemy) return tick >= FIGHT_TICKS ? "draw" : null;
@@ -496,7 +579,8 @@ export function step(fight: Fight): Fight {
     events: [],
   };
   for (const f of w.fighters) tickOver(w, f);
-  for (const f of w.fighters) act(w, f);
+  // Boulders raised this tick act from the next.
+  for (const f of [...w.fighters]) act(w, f);
   return {
     tick: w.tick,
     fighters: w.fighters,
