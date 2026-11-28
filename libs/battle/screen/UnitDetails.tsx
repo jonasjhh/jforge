@@ -66,7 +66,7 @@ function statusText(status: Status, speed: number): string {
     case "bless":
       return `Blessed: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}.`;
     case "flameShield":
-      return `Fire Shield: defence ×${status.defence ?? 1}; melee attackers take ${status.amount} ${status.damageType ?? "fire"} damage.`;
+      return `${status.name}: ${status.defence && status.defence !== 1 ? `defence ×${status.defence}; ` : ""}melee attackers take ${status.amount} ${status.damageType ?? "fire"} damage.`;
     case "bomb":
       return `Explodes when time runs out or it falls: ${status.amount} ${status.damageType ?? ""} damage to it and its neighbours.`;
   }

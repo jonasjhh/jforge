@@ -124,6 +124,10 @@ export function describeEvent(
       return `${name(event.unitId)} waits`;
     case "knockedOut":
       return `${name(event.unitId)} is knocked out`;
+    case "shifted":
+      return `${name(event.unitId)} takes ${event.form}`;
+    case "shiftedBack":
+      return `${name(event.unitId)} leaves ${event.form}`;
     case "exploded":
       return `${name(event.unitId)}'s ${event.name} explodes!`;
     case "modifierExpired":

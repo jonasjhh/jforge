@@ -356,7 +356,24 @@ export type SkillEffect =
    * The caster regains `amount` MP, never above its max (Mana Tap, paid
    * for with HP). Not while its MP is full.
    */
-  | { type: "restoreMp"; amount: number };
+  | { type: "restoreMp"; amount: number }
+  /**
+   * The caster takes a beast's form (Bear Form) until it uses the skill
+   * again, for free, or is knocked out: `weapon` replaces its own and its
+   * base max HP, attack and defence are multiplied, healing it by the max
+   * HP gained. In a form it uses no other skill. Going back gives up that
+   * max HP and as much HP, never below 1 (see shapeshift.ts).
+   */
+  | {
+      type: "shapeshift";
+      form: {
+        name: string;
+        weapon: Weapon;
+        maxHp: number;
+        attack: number;
+        defence: number;
+      };
+    };
 
 /**
  * Which cells a skill hits around the aimed cell. The two grids form one

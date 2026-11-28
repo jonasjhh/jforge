@@ -5,6 +5,7 @@ import { nextRandom } from "./rng";
 import { dropReady, vanish } from "./units";
 import { stanceFactor } from "./stance";
 import { effectiveStat } from "./stats";
+import { shiftBack } from "./shapeshift";
 import type { BattleEvent, BattleState, DamageType, Unit } from "./types";
 
 /** Higher K means defence matters less. */
@@ -284,6 +285,7 @@ export function knockOutIfDown(
   target.gauge = 0;
   target.defending = undefined;
   target.statuses = [];
+  shiftBack(target, events);
   if (target.casting) {
     events.push({
       type: "castFizzled",

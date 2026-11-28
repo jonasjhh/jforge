@@ -277,6 +277,16 @@ that hits the holder, weapon attack or strike skill, for its amount
 (power x the caster's magic, fixed when cast) of its damage type, after
 resistances: once per attack, however many shielded units the attack
 hits (`flameShield.ts`). Ranged attacks and spells don't set it off.
+The Druid's **Thorns** is the same status on an ally, of pierce, with
+defence x1.
+
+A **shapeshift** (`shapeshift` effect, the Druid's **Bear Form**) puts
+the caster in a form until it uses the skill again, which is free, or is
+knocked out: the form's weapon replaces its own and its base max HP,
+attack and defence are multiplied, healing it by the max HP gained. In a
+form it uses no other skill. Going back gives up that max HP and as much
+HP, never below 1 (`shapeshift.ts`). Bear Form costs half a turn either
+way. The AI doesn't shift yet.
 
 **Weapon families** (primary type): swords, glaives, scythes, whips,
 claws: slash. Rapiers, daggers, spears, pikes, lances, tridents,
@@ -322,7 +332,7 @@ creatures get and char shows (the Viper is immune to poison).
 | armoured  | slash/pierce x0.75, chop/crush/lightning x1.25, acid x1.5     |
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
-Fangs, Daggers, Talons, Piercing Arrow: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
+Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
 Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest: shadow. Fireball, Meteor,
 Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
@@ -956,7 +966,16 @@ resistance x0.5, with **Raise Skeleton** (9 MP, summons an undead
 Skeleton: 60 HP, attack 14, defence 12, speed 8, sword, to hold the
 front), **Wither** (6 MP, shadow damage over time on one foe past cover:
 0.3 x magic every 50 game time, 5 ticks) and **Soul Harvest** (8 MP,
-shadow magic x0.6 on a plus that drains 25%). None is in a game yet. The second level's Fighter, Archer, Mage and Healer are
+shadow magic x0.6 on a plus that drains 25%). The fifth is the
+**Druid** (from Hunter and Healer; `druid.ts`): a middle-row keeper of
+one ally at a time, 100 HP, 34 MP, attack 10, magic 15, poison
+resistance x0.5, with four skills, all single-target: **Rejuvenation**
+(7 MP, heals 0.3 x magic every 50 game time, 8 ticks), **Thorns** (7 MP,
+on an ally for 300 game time: melee attackers take 0.5 x the Druid's
+magic in pierce), **Barkskin** (6 MP, an ally's defence x1.3 and rooted
+for 300 game time) and **Bear Form** (8 MP, half a turn: claws, max HP
+x1.5, attack x1.6, defence x1.5 until it changes back). None is in a game
+yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

@@ -67,6 +67,10 @@ function effectText(skill: Skill): string {
       return `gives back the HP lost since its last turn${shape}`;
     case "restoreMp":
       return `restores ${effect.amount} MP${shape}`;
+    case "shapeshift": {
+      const f = effect.form;
+      return `becomes a ${f.name} until used again: ${f.weapon.name}, max HP ×${f.maxHp}, attack ×${f.attack}, defence ×${f.defence}, no other skills`;
+    }
   }
 }
 
@@ -112,7 +116,7 @@ function statusSummary(st: StatusDef): string {
     case "petrify":
       return `petrifies ${lasts}: can't act, takes ×${s.taken}`;
     case "flameShield":
-      return `fire shield: defence ×${s.defence}, burns melee attackers for ${st.damageType ?? ""} damage ×${st.power} ${st.stat} ${lasts}`;
+      return `${s.defence !== 1 ? `defence ×${s.defence}, ` : ""}melee attackers take ${st.damageType ?? "fire"} damage ×${st.power} ${st.stat} ${lasts}`;
   }
 }
 
@@ -170,6 +174,9 @@ export function skillProblems(skill: Skill, library?: Library): string[] {
   }
   if (effect.type === "heave" && effect.rows < 1) {
     problems.push("Heave at least one row.");
+  }
+  if (effect.type === "shapeshift" && skill.target !== "self") {
+    problems.push("A shapeshift targets its caster.");
   }
   if (effect.type === "restoreMp" && effect.amount <= 0) {
     problems.push("Restore at least 1 MP.");

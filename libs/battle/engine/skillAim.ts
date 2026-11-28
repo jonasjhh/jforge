@@ -7,6 +7,7 @@ import { guardianOf } from "./guard";
 import { rescueBlock } from "./rescue";
 import { waveCells } from "./wave";
 import { tauntBlock } from "./taunt";
+import { formBlock, mpPrice } from "./shapeshift";
 import {
   GRID_COLUMNS,
   GRID_ROWS,
@@ -24,7 +25,12 @@ import type { BattleState, Cell, Skill, Unit } from "./types";
 
 /** Enough MP, and more HP than an HP cost (it may never be fatal). */
 export function canAfford(unit: Unit, skill: Skill): boolean {
-  return unit.mp >= skill.mpCost && unit.hp > (skill.hpCost ?? 0);
+  return unit.mp >= mpPrice(unit, skill) && unit.hp > (skill.hpCost ?? 0);
+}
+
+/** Affordable, and not locked out by a form (Bear Form). */
+export function canUseNow(unit: Unit, skill: Skill): boolean {
+  return canAfford(unit, skill) && !formBlock(unit, skill);
 }
 
 /** Why `unit` cannot aim `skill` at `cell` right now, or null if it can. */
@@ -38,7 +44,9 @@ export function validateSkill(
   if (unit.statuses.some((s) => s.effect === "silence")) {
     return `${unit.name} is silenced`;
   }
-  if (unit.mp < skill.mpCost) return `Not enough MP for ${skill.name}`;
+  const locked = formBlock(unit, skill);
+  if (locked) return locked;
+  if (unit.mp < mpPrice(unit, skill)) return `Not enough MP for ${skill.name}`;
   if (!canAfford(unit, skill)) return `Not enough HP for ${skill.name}`;
   if (!isCellOnGrid(cell)) return "That cell is off the battlefield";
   if (skill.effect.type === "teleport") {

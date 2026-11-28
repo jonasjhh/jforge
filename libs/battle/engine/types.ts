@@ -178,6 +178,17 @@ export interface Unit {
   /** 0..GAUGE_FULL; the unit acts when it is full. */
   gauge: number;
   modifiers: Modifier[];
+  /**
+   * In a form (Bear Form): the skill that made it, the form's name and
+   * what it goes back to (see shapeshift.ts).
+   */
+  shifted?: {
+    skillId: string;
+    name: string;
+    base: Stats;
+    weapon: Weapon;
+    hpGained: number;
+  };
 }
 
 type Phase =
@@ -323,6 +334,10 @@ export type BattleEvent =
   | { type: "defended"; unitId: string }
   | { type: "waited"; unitId: string }
   | { type: "knockedOut"; unitId: string }
+  /** Took a form (Bear Form), with its HP after. */
+  | { type: "shifted"; unitId: string; form: string; hp: number }
+  /** Left its form, with its HP after. */
+  | { type: "shiftedBack"; unitId: string; form: string; hp: number }
   /** A bomb the unit carried went off; its damage events follow. */
   | { type: "exploded"; unitId: string; name: string }
   | { type: "modifierExpired"; unitId: string; source: string }

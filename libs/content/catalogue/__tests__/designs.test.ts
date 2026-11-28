@@ -105,6 +105,20 @@ describe("starterLibrary's class graph", () => {
     expect(skeleton?.traits).toEqual(["undead"]);
   });
 
+  it("given the starter library, when the Druid is read, then it comes from the Hunter and the Healer with four skills", () => {
+    const library = starterLibrary();
+
+    const druid = library.archetypes.find((a) => a.id === "class-druid");
+
+    expect(druid?.comesFrom).toEqual(["class-hunter", "class-healer"]);
+    expect(druid?.skills).toEqual([
+      "rejuvenation",
+      "thorns",
+      "barkskin",
+      "bear-form",
+    ]);
+  });
+
   it("given the starter library, when it is saved and read back, then it parses", () => {
     const library = starterLibrary();
 

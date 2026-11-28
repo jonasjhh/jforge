@@ -1,5 +1,5 @@
 import {
-  canAfford,
+  canUseNow,
   skillVictims,
   type BattleState,
   type Command,
@@ -87,7 +87,7 @@ export function TurnCommands({
                 key={skill.id}
                 type="button"
                 className="skill-option"
-                disabled={!canAfford(active, skill)}
+                disabled={!canUseNow(active, skill)}
                 onClick={() => choose({ kind: "skill", skill, aim: null })}
               >
                 <span className="skill-head">

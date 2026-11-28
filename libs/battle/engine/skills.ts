@@ -16,6 +16,7 @@ import { PIN_SLOW } from "./pin";
 import { stagger } from "./stagger";
 import { WEAKEN_STATUS } from "./weaken";
 import { rescue } from "./rescue";
+import { mpPrice, shapeshift } from "./shapeshift";
 import { unitAt } from "./grid";
 import { applyModifier, applyStatus, cleanse, spellPower } from "./status";
 import { GAUGE_FULL } from "./timeline";
@@ -63,7 +64,7 @@ export function castSkill(
   cell: Cell,
   events: BattleEvent[],
 ): void {
-  unit.mp -= skill.mpCost;
+  unit.mp -= mpPrice(unit, skill);
   if (skill.hpCost) {
     unit.hp -= skill.hpCost;
     events.push({
@@ -177,6 +178,10 @@ function applySkill(
   }
   if (skill.effect.type === "rescue") {
     if (aimedAt && isAlive(aimedAt)) rescue(state, unit, aimedAt, events);
+    return;
+  }
+  if (skill.effect.type === "shapeshift") {
+    shapeshift(unit, skill, skill.effect.form, events);
     return;
   }
   if (skill.effect.type === "sacrifice") {

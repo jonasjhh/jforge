@@ -175,6 +175,10 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "piercing-arrow": {},
   wither: {},
   "soul-harvest": {},
+  rejuvenation: {},
+  thorns: {},
+  barkskin: {},
+  "bear-form": {},
 };
 
 /** Numbers that stay whole as they grow; the rest keep two decimals. */

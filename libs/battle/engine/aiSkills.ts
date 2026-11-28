@@ -218,6 +218,7 @@ function victimValue(
     case "summon":
     case "teleport":
     case "revive":
+    case "shapeshift":
       return 0;
   }
 }
