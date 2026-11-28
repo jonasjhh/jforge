@@ -45,11 +45,11 @@ export function unitAt(state: BattleState, cell: Cell): Unit | undefined {
 
 // The battlefield is one field 6 rows deep: enemy back row (0) through the
 // enemy front (2), then the player front (3) through the player back (5).
-function depthOf({ side, row }: Cell): number {
+export function depthOf({ side, row }: Cell): number {
   return side === "enemy" ? GRID_ROWS - 1 - row : GRID_ROWS + row;
 }
 
-function cellAtDepth(depth: number, col: number): Cell | null {
+export function cellAtDepth(depth: number, col: number): Cell | null {
   if (depth < 0 || depth >= GRID_ROWS * 2) return null;
   const cell: Cell =
     depth < GRID_ROWS
@@ -60,7 +60,7 @@ function cellAtDepth(depth: number, col: number): Cell | null {
 
 /** The cells an area covers around `center`, clipped to the battlefield. */
 const AREA_OFFSETS: Record<
-  Exclude<SkillArea, "single" | "line" | "row" | "reach">,
+  Exclude<SkillArea, "single" | "line" | "row" | "reach" | "wave">,
   [number, number][]
 > = {
   // [depth, column] offsets from the aimed cell.
@@ -76,8 +76,11 @@ const AREA_OFFSETS: Record<
   ),
 };
 
-/** Areas fixed by shape alone; "reach" depends on the caster (see skills). */
-type ShapeArea = Exclude<SkillArea, "reach">;
+/**
+ * Areas fixed by shape alone; "reach" and "wave" depend on the caster (see
+ * skillAim.ts and wave.ts).
+ */
+type ShapeArea = Exclude<SkillArea, "reach" | "wave">;
 
 export function areaCells(center: Cell, area: ShapeArea): Cell[] {
   if (area === "single") return [center];

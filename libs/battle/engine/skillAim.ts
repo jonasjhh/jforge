@@ -4,6 +4,7 @@ import { isPetrified } from "./petrify";
 import { chargeBlock, charged } from "./charge";
 import { guardianOf } from "./guard";
 import { rescueBlock } from "./rescue";
+import { waveCells } from "./wave";
 import { tauntBlock } from "./taunt";
 import {
   GRID_COLUMNS,
@@ -164,6 +165,7 @@ export function validateSkill(
   }
   if (
     skill.effect.type === "strike" &&
+    skill.area !== "wave" &&
     !canReach(state, striker, target, {
       ignoreCover: skill.ignoreCover,
     })
@@ -211,7 +213,8 @@ export function skillCells(
 
 /**
  * The cells `unit`'s skill aimed at `cell` covers. A "reach" area is every
- * enemy the unit's weapon can reach right now.
+ * enemy the unit's weapon can reach right now; a "wave" rolls forward from
+ * the unit (wave.ts).
  */
 export function skillArea(
   state: BattleState,
@@ -224,6 +227,7 @@ export function skillArea(
       ignoreCover: skill.ignoreCover,
     }).map(cellOf);
   }
+  if (skill.area === "wave") return waveCells(unit);
   return areaCells(cell, skill.area);
 }
 

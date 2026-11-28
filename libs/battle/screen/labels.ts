@@ -119,6 +119,7 @@ export function previewLabel(p: DamagePreview): string {
 export function aimHint(skill: Skill): string {
   if (skill.effect.type === "shatter") return "tap one of your boulders to aim";
   if (skill.area === "reach") return "tap a highlighted enemy to aim";
+  if (skill.area === "wave") return "tap yourself to aim";
   return "tap any cell to aim";
 }
 

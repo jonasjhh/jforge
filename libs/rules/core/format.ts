@@ -235,6 +235,20 @@ export type SkillEffect =
        * (Judgment: 0.5, see judgment.ts).
        */
       mend?: number;
+      /** Deals this type instead of the weapon's (Shadow Edge: shadow). */
+      element?: DamageType;
+      /** Share of the damage dealt that heals the striker (Shadow Edge). */
+      drain?: number;
+      /**
+       * Share of the power that is magic against spirit; the rest is
+       * attack against defence (Umbral Sweep: 0.5, see strikeHit.ts).
+       */
+      magicShare?: number;
+      /**
+       * Grows with the target's missing HP: power x (1 + wounded x the
+       * share of its max HP it has lost) (Umbral Sweep: 1.5).
+       */
+      wounded?: number;
     }
   | {
       type: "heal";
@@ -329,9 +343,13 @@ export type SkillEffect =
  * battlefield 5 wide and 6 deep, front rows touching, so an area can spill
  * across the front line onto the other side. "row" is the aimed cell's whole
  * row on its own side. "reach" ignores the aimed cell's surroundings: it
- * covers every enemy the caster's weapon can reach.
+ * covers every enemy the caster's weapon can reach. "wave" is aimed at the
+ * caster: its column and both neighbours, from the row in front of it to
+ * the enemy back row, friend or foe, each row WAVE_FADE of the one before
+ * (see wave.ts).
  */
-export type SkillArea = "single" | "plus" | "square" | "line" | "row" | "reach";
+export type SkillArea =
+  "single" | "plus" | "square" | "line" | "row" | "reach" | "wave";
 
 /** A skill is plain data, so char can design new ones later. */
 export interface Skill {
@@ -405,3 +423,6 @@ export interface Creature {
 
 /** Below this share of max HP a target counts as badly hurt (a finisher's default). */
 export const FINISH_BELOW = 0.3;
+
+/** A wave's damage on each row after its first, times the row before. */
+export const WAVE_FADE = 0.75;

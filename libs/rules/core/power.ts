@@ -43,6 +43,7 @@ const AREA_REACH: Record<SkillArea, number> = {
   square: 4,
   row: 2.5,
   reach: 2,
+  wave: 3,
 };
 /** A skill it can cast this many times on its MP counts in full. */
 const FULL_CASTS = 4;
@@ -60,7 +61,9 @@ function skillDamage(def: Creature, skill: Skill, t: PowerTuning): number {
   const { effect } = skill;
   let damage: number;
   if (effect.type === "strike") {
-    damage = def.stats.attack * effect.power;
+    const magic = effect.magicShare ?? 0;
+    damage =
+      (def.stats.attack * (1 - magic) + def.stats.magic * magic) * effect.power;
     if (effect.leaves === "ignite") {
       damage +=
         ON_HIT_SHARE * t.ignite.power * t.ignite.ticks * def.stats.attack;

@@ -143,7 +143,13 @@ Monsters don't use either yet.
 
 Area effects are **targeting shapes** (`SkillArea`): single, plus (the
 cell and its four neighbours), square (3x3), line (the target and the
-unit behind it), row, and reach (whatever the weapon reaches).
+unit behind it), row, reach (whatever the weapon reaches) and wave. A
+**wave** is aimed at its caster and rolls forward from the row in front
+of it, three columns wide (the caster's and its neighbours), to the
+enemy back row. From the middle or back row it first runs over the
+caster's own rows in front, hitting allies there. It loses a quarter of
+its strength per row after the first it hits (`WAVE_FADE`, `wave.ts`),
+and its hit ignores the row factor (the fade stands in for it).
 
 ### Time
 
@@ -246,7 +252,12 @@ Later: **sonic** (instruments, a future Bard) and psychic.
 
 **Drain is not a type** but a property of a hit: heal the attacker by a
 share of the damage dealt (the Warlock's Drain is shadow type with
-drain).
+drain). Strikes can drain too.
+
+A strike can name its own **element**, its damage type in place of the
+weapon's, and a **magic share**: that share of its power scales with
+magic and lands as a magical hit (against spirit), the rest with attack
+as a physical one.
 
 **Weapon families** (primary type): swords, glaives, scythes, whips,
 claws: slash. Rapiers, daggers, spears, pikes, lances, tridents,
@@ -293,7 +304,7 @@ creatures get and char shows (the Viper is immune to poison).
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
-Blade: holy. Grimoire, Drain, Blood Bolt: shadow. Fireball, Meteor,
+Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep: shadow. Fireball, Meteor,
 Firebolt: fire. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard: undead. Stone Golem, Boulder: stone.
@@ -546,6 +557,9 @@ Expose without new code.
   strike; `finishBelow` sets the threshold per skill, 30% by default in
   `finisher.ts`). The preview and the AI
   see the finishing hit; the threat estimate counts the base x1.0.
+  A strike can instead grow with the target's **missing HP**
+  (`wounded: w`): x(1 + w x missing share), x(1 + w) on a target at
+  none.
 - **Drain / Blood Bolt / Summon Imp** (Warlock): damage effects can
   **drain** (heal the caster by a share of the damage dealt; nothing from
   an immune target). Skills can cost **HP**, refused unless the caster has
@@ -897,7 +911,14 @@ the catalogue: Squire to **Warrior** (tank), **Fighter**
 pet); Apprentice to **Mage** (offensive magic), **Healer**, **Enchanter**
 (buffs, debuffs and control) and **Summoner**. Second-level names stay
 generic; specialised names (Guardian, Lancer, Beastmaster, Cleric) are
-for the third level, which is not designed yet. The second level's Fighter, Archer, Mage and Healer are
+for the **third level**, designed one class at a time. The first is the
+**Eldritch Knight** (from Fighter and Mage; `eldritchKnight.ts`): a
+front-line swordsman of shadow magic, 115 HP, attack 20, magic 14,
+shadow resistance x0.5, with **Shadow Edge** (6 MP, a shadow strike
+x1.2 that drains 30%), **Umbral Sweep** (10 MP, a shadow wave x0.4, half
+from magic, up to x2.5 on the wounded with `wounded: 1.5`) and **Blood
+Pact** (2 MP and 15 HP, attack x1.4 for 150 game time). It is in no game
+yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

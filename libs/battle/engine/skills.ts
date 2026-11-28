@@ -1,8 +1,8 @@
-import { applyDamage, magicalHit, physicalHit } from "./damage";
+import { applyDamage, magicalHit } from "./damage";
 import { COLLISION_POWER, moveBy, pushBlocker, pushDestination } from "./push";
 import { breakStealth } from "./stealth";
 import { poisonOnHit } from "./coat";
-import { finisherFactor } from "./finisher";
+import { drainInto, strikeHit, strikePower, strikeType } from "./strikeHit";
 import { mendMostHurt } from "./judgment";
 import { isRooted } from "./stoneSkin";
 import { charge } from "./charge";
@@ -276,22 +276,25 @@ function applySkill(
           });
         }
         const power =
-          effect.power *
+          strikePower(unit, target, skill, effect) *
           (blocked ? COLLISION_POWER : 1) *
-          finisherFactor(effect, target) *
           ambush;
-        const hit = physicalHit(
+        const hit = strikeHit(
           state,
           unit,
           target,
+          skill,
+          effect,
           power,
           // A crash into something is impact damage.
-          blocked ? "impact" : unit.weapon.damageType,
-          1 - (effect.armourPierce ?? 0),
+          blocked ? "impact" : strikeType(unit, effect),
         );
         const suffered = applyDamage(state, target, hit, events);
         if (effect.mend && isAlive(unit)) {
           mendMostHurt(state, unit, suffered.lost, effect.mend, events);
+        }
+        if (effect.drain && isAlive(unit)) {
+          drainInto(unit, suffered.lost, effect.drain, events);
         }
         poisonOnHit(state, unit, target, hit.amount, events);
         if (to && isAlive(target)) moveBy(target, to, events);
@@ -341,13 +344,7 @@ function applySkill(
         }
         if (effect.drain && isAlive(unit)) {
           // Only damage that got through (not into a shield) is drained.
-          const amount = restoreHp(
-            unit,
-            Math.floor(suffered.lost * effect.drain),
-          );
-          if (amount > 0) {
-            events.push({ type: "heal", unitId: unit.id, amount, hp: unit.hp });
-          }
+          drainInto(unit, suffered.lost, effect.drain, events);
         }
         break;
       }

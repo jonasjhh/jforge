@@ -165,6 +165,9 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   firebolt: {},
   regrow: {},
   "pinning-web": {},
+  "shadow-edge": {},
+  "umbral-sweep": {},
+  "blood-pact": {},
 };
 
 /** Numbers that stay whole as they grow; the rest keep two decimals. */

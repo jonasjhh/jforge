@@ -1,5 +1,5 @@
 import { charged } from "./charge";
-import { finisherFactor } from "./finisher";
+import { strikePower, strikeType } from "./strikeHit";
 import { expectedDamage, resistance, wouldKnockOut } from "./damage";
 import { ambushPower } from "./stealth";
 import { spellPower } from "./status";
@@ -36,8 +36,8 @@ export function previewDamage(
   else if (effect.type === "strike") {
     hit = [
       "physical",
-      effect.power * finisherFactor(effect, target) * ambush,
-      attacker.weapon.damageType,
+      strikePower(attacker, target, skill!, effect) * ambush,
+      strikeType(attacker, effect),
     ];
   } else if (effect.type === "damage") {
     hit = [
@@ -55,14 +55,23 @@ export function previewDamage(
   // A charge strikes from the front row it runs to.
   const from =
     effect?.type === "strike" && effect.advance ? charged(attacker) : attacker;
-  const amount = expectedDamage(
-    from,
-    target,
-    delivery,
-    power,
-    damageType,
-    defenceShare,
-  );
+  // Part of a strike may be magic (Umbral Sweep); a wave fades by its
+  // rows instead of melee row scaling.
+  const magic = effect?.type === "strike" ? (effect.magicShare ?? 0) : 0;
+  const byRow = skill?.area !== "wave";
+  const amount =
+    expectedDamage(
+      from,
+      target,
+      delivery,
+      power * (1 - magic),
+      damageType,
+      defenceShare,
+      byRow,
+    ) +
+    (magic > 0
+      ? expectedDamage(from, target, "magical", power * magic, damageType)
+      : 0);
   return {
     amount,
     multiplier: resistance(target, damageType),

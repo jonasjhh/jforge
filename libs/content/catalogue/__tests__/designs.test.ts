@@ -24,8 +24,9 @@ describe("starterLibrary's class graph", () => {
   it("given the starter library, when its second-level classes are read, then only the starter ones have skills", () => {
     const library = starterLibrary();
 
+    const bases = ["class-squire", "class-scout", "class-apprentice"];
     const second = library.archetypes.filter((a) =>
-      (a.comesFrom ?? []).some((id) => id.startsWith("class-")),
+      (a.comesFrom ?? []).some((id) => bases.includes(id)),
     );
 
     expect(second).toHaveLength(11);
@@ -35,6 +36,24 @@ describe("starterLibrary's class graph", () => {
       "Healer",
       "Mage",
     ]);
+  });
+
+  it("given the starter library, when the Eldritch Knight is read, then it comes from the Fighter and the Mage with three skills of its own", () => {
+    const library = starterLibrary();
+
+    const knight = library.archetypes.find(
+      (a) => a.id === "class-eldritch-knight",
+    );
+
+    expect(knight?.comesFrom).toEqual(["class-fighter", "class-mage"]);
+    expect(knight?.skills).toEqual([
+      "shadow-edge",
+      "umbral-sweep",
+      "blood-pact",
+    ]);
+    expect(
+      knight?.skills.every((id) => library.skills.some((s) => s.id === id)),
+    ).toBe(true);
   });
 
   it("given the starter library, when it is saved and read back, then it parses", () => {

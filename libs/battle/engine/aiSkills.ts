@@ -141,7 +141,12 @@ function victimValue(
         effect.type === "strike" && effect.mend && !friend
           ? mendValue(state, unit, Math.min(amount, victim.hp) * effect.mend)
           : 0;
-      return -sign * (hitValue(p, unit, victim, amount) + extra) + mend;
+      // A drain heals the striker, whoever it hits.
+      const drain =
+        effect.type === "strike" && effect.drain
+          ? healValue(unit, Math.min(amount, victim.hp) * effect.drain)
+          : 0;
+      return -sign * (hitValue(p, unit, victim, amount) + extra) + mend + drain;
     }
     case "heal":
       return sign * healValue(victim, healAmount(unit, victim, effect));

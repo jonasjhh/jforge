@@ -92,7 +92,8 @@ export function rowFactor(attacker: Unit, target: Unit): number {
 /**
  * A hit without the random spread: weapon hits (physical, scaled by rows)
  * use attack against defence, spells (magical) magic against spirit.
- * `defenceShare` is how much of the defence counts (Armour Pierce: 0.5).
+ * `defenceShare` is how much of the defence counts (Armour Pierce: 0.5);
+ * `byRow` whether melee rows scale a physical hit.
  */
 export function expectedDamage(
   attacker: Unit,
@@ -101,13 +102,14 @@ export function expectedDamage(
   power: number,
   damageType: DamageType,
   defenceShare = 1,
+  byRow = true,
 ): number {
   const multiplier = resistance(target, damageType);
   if (multiplier === 0) return 0;
   const raw =
     delivery === "physical"
       ? effectiveStat(attacker, "attack") *
-        rowFactor(attacker, target) *
+        (byRow ? rowFactor(attacker, target) : 1) *
         defenceFactor(effectiveStat(target, "defence") * defenceShare)
       : effectiveStat(attacker, "magic") *
         defenceFactor(effectiveStat(target, "spirit"));
@@ -143,11 +145,13 @@ export function physicalHit(
   damageType: DamageType = attacker.weapon.damageType,
   /** How much of the target's defence counts (Armour Pierce: 0.5). */
   defenceShare = 1,
+  /** Whether melee rows scale it (a wave fades its own way instead). */
+  byRow = true,
 ): Hit {
   return mitigate(
     state,
     effectiveStat(attacker, "attack") *
-      rowFactor(attacker, target) *
+      (byRow ? rowFactor(attacker, target) : 1) *
       power *
       dealtFactor(attacker),
     effectiveStat(target, "defence") * defenceShare,
