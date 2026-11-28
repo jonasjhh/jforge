@@ -5,6 +5,6 @@ export const meta: ModuleMeta = {
   title: "Char",
   description:
     "The codex: every class, enemy, skill and piece of gear in jforge, and what each game uses.",
-  themeColor: "#0f1416",
+  themeColor: "#111118",
   devPort: 5183,
 };

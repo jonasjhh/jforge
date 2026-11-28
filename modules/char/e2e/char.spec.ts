@@ -20,10 +20,12 @@ test("follows a class to a skill and back to who knows it", async ({
 }) => {
   await page.goto("/char/");
   await page.getByRole("button", { name: /^Sage / }).click();
-  const skills = page.getByRole("list", { name: "Skills" });
-  const first = (await skills.getByRole("button").first().textContent())!;
+  const first = page
+    .getByRole("list", { name: "Skills" })
+    .getByRole("button")
+    .first();
 
-  await skills.getByRole("button", { name: `Open ${first}` }).click();
+  await first.click();
 
   await expect(page.getByRole("tab", { name: "Skills" })).toHaveAttribute(
     "aria-selected",

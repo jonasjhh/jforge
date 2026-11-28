@@ -6,25 +6,29 @@ import {
   type Character,
   type Library,
   type Resistances,
+  type Stats,
 } from "@jforge/rules/core";
 import { ClassPaths } from "./ClassPaths";
+import { Hero } from "./Hero";
 import { Links } from "./Links";
 import { KINDS, ROW_NAMES } from "./labels";
+import { skillCost } from "./skillCost";
 import { StatsTable } from "./StatsTable";
+import { UnitIcon } from "./UnitIcon";
 import { WeaponLine } from "./WeaponLine";
 
 /** Its own resistances in words: "immune to poison", "takes 2× fire". */
-function resistanceText(resistances: Resistances | undefined): string {
-  return Object.entries(resistances ?? {})
-    .map(([type, taken]) =>
-      taken === 0 ? `immune to ${type}` : `takes ${taken}× ${type}`,
-    )
-    .join(", ");
+function resistances(of: Resistances | undefined): string[] {
+  return Object.entries(of ?? {}).map(([type, taken]) =>
+    taken === 0 ? `immune to ${type}` : `takes ${taken}× ${type}`,
+  );
 }
 
 interface ArchetypeViewProps {
   archetype: Archetype;
   library: Library;
+  /** Each stat's full bar. */
+  scale: Stats;
   onOpenSkill: (id: string) => void;
   onOpenClass: (id: string) => void;
   onOpenCharacter: (character: Character) => void;
@@ -37,6 +41,7 @@ interface ArchetypeViewProps {
 export function ArchetypeView({
   archetype,
   library,
+  scale,
   onOpenSkill,
   onOpenClass,
   onOpenCharacter,
@@ -51,39 +56,43 @@ export function ArchetypeView({
   const characters = library.characters.filter(
     (c) => c.archetypeId === archetype.id,
   );
-  const traits = archetype.traits.join(", ");
-  const resists = resistanceText(archetype.resistances);
   const uses = archetype.proficiencies?.map((p) => GEAR_CATEGORY_NAMES[p]);
   return (
     <>
-      <h2>{archetype.name}</h2>
-      <p className="muted">
-        {KINDS[archetype.kind].label} · prefers the{" "}
-        {ROW_NAMES[archetype.preferredRow]?.toLowerCase() ?? "front"} row
-        {archetype.obstacle ? " · an obstacle: never acts" : ""}
-        {traits ? ` · ${traits}` : ""}
-        {resists ? ` · ${resists}` : ""}
-      </p>
-      <StatsTable stats={archetype.baseStats} />
-      <WeaponLine weapon={archetype.weapon} />
-      {isClass && (
-        <p>
-          Uses{" "}
-          {uses === undefined
-            ? "any gear"
-            : uses.length === 0
-              ? "only gear anyone can use"
-              : uses.join(", ")}
-          .
-        </p>
-      )}
+      <Hero
+        name={archetype.name}
+        icon={<UnitIcon archetype={archetype} />}
+        foe={archetype.kind === "enemy"}
+        badges={[
+          KINDS[archetype.kind].label,
+          `${ROW_NAMES[archetype.preferredRow] ?? "Front"} row`,
+          archetype.obstacle ? "obstacle: never acts" : "",
+          ...archetype.traits,
+          ...resistances(archetype.resistances),
+        ]}
+      />
+      <StatsTable stats={archetype.baseStats} scale={scale} />
+      <div className="facts">
+        <WeaponLine weapon={archetype.weapon} />
+        {isClass && (
+          <p className="fact">
+            <span className="fact-label">Uses</span>{" "}
+            {uses === undefined
+              ? "any gear"
+              : uses.length === 0
+                ? "only gear anyone can use"
+                : uses.join(", ")}
+          </p>
+        )}
+      </div>
       <fieldset className="group">
         <legend>Skills</legend>
         <Links
           label="Skills"
           items={archetypeSkills(library, archetype)}
-          none="None."
+          none="No skills yet."
           note={effectSummary}
+          aside={skillCost}
           onOpen={(s) => onOpenSkill(s.id)}
         />
       </fieldset>
@@ -102,6 +111,7 @@ export function ArchetypeView({
             items={summonedBy}
             none="No skill here."
             note={effectSummary}
+            aside={skillCost}
             onOpen={(s) => onOpenSkill(s.id)}
           />
         </fieldset>
@@ -112,6 +122,7 @@ export function ArchetypeView({
             label="Characters"
             items={characters}
             none="None."
+            icon={() => <UnitIcon archetype={archetype} />}
             onOpen={onOpenCharacter}
           />
         </fieldset>

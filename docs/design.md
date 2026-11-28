@@ -17,7 +17,7 @@ rules                      (nothing)
 look                       (nothing)
 content  <- rules
 battle   <- rules, look
-char     <- rules, content
+char     <- rules, content, look
 melee    <- battle, content, rules, look
 jrpg     <- battle, content, rules, look
 autob    <- content, rules, look
@@ -40,6 +40,8 @@ look**: it
 accepts plain data (a party and an encounter of creatures) and adds what
 its battle needs, how a unit picks targets and how dangerous it counts.
 Those are each game's, never the design's. **No package imports char**.
+**A library that is only look (`look`: pictures, colours, fonts, styles)
+may be used by any package**, since it holds no rules or content.
 ESLint enforces it.
 
 ## Battle engine (`libs/battle`)
@@ -854,6 +856,12 @@ enemy types, summons, characters, skills and gear, either all of it
 (**Everything**) or what one game uses. Each item links to those it
 names (a class to its skills, a skill to who knows it and what it puts
 in, a summon to the skills that put it in, gear to who wears it). It saves only the tab and the game picked, on this device.
+Each list is grouped (classes by their step in the class graph, enemy
+types by row, characters by side, skills by whom they aim at, gear by
+slot) and shows each type's portrait from `look`. An item's page opens
+with its portrait, name and short facts (kind, row, traits,
+resistances); its stats are bars against the strongest in the codex, a
+character's gear share in a second colour.
 
 **The content knows no levels or progression**: classes, enemy types and
 skills are at level 1. How they grow, when skills are learned and what

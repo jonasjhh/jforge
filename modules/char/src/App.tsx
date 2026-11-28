@@ -10,12 +10,23 @@ import { meta } from "../meta";
 import { ArchetypeView } from "./ArchetypeView";
 import { CharacterView } from "./CharacterView";
 import { Collection } from "./Collection";
+import { gearBonuses } from "./bonuses";
 import { GearView } from "./GearView";
+import {
+  characterGroups,
+  classGroups,
+  gearGroups,
+  rowGroups,
+  skillGroups,
+} from "./groups";
 import { PathsView } from "./PathsView";
 import { SkillView } from "./SkillView";
-import { KINDS, count } from "./labels";
+import { KINDS, ROW_NAMES, count } from "./labels";
+import { statScale } from "./scale";
+import { skillCost } from "./skillCost";
 import { loadTab, loadView, saveTab, saveView } from "./storage";
 import { TABS, type Tab } from "./tabs";
+import { UnitIcon } from "./UnitIcon";
 
 /**
  * Char, the codex: jforge's content, read-only, all of it or what one game
@@ -28,6 +39,16 @@ export function App() {
   const [selected, setSelected] = useState<Partial<Record<Tab, string>>>({});
   const view = VIEWS.find((v) => v.id === viewId) ?? VIEWS[0]!;
   const library = useMemo(() => view.library(), [view]);
+  const scale = useMemo(() => statScale(library), [library]);
+  const sizes: Record<Tab, number> = {
+    Classes: library.archetypes.filter((a) => a.kind === "class").length,
+    Paths: 0,
+    Enemies: library.archetypes.filter((a) => a.kind === "enemy").length,
+    Summons: library.archetypes.filter((a) => a.kind === "summon").length,
+    Characters: library.characters.length,
+    Skills: library.skills.length,
+    Gear: library.gear.length,
+  };
 
   const setView = (next: ContentView["id"]) => {
     setViewIdState(next);
@@ -56,15 +77,33 @@ export function App() {
       noun={KINDS[kind].noun}
       {...selection(KINDS[kind].tab)}
       items={library.archetypes.filter((a) => a.kind === kind)}
+      icon={(a) => <UnitIcon archetype={a} />}
+      grouping={
+        kind === "class"
+          ? classGroups(library)
+          : kind === "enemy"
+            ? rowGroups
+            : undefined
+      }
       note={(a) => {
         const from = sourcesOf(library, a).map((s) => s.name);
-        return `${a.baseStats.maxHp} HP · ${count(a.skills.length, "skill")}${from.length > 0 ? ` · from ${from.join(", ")}` : ""}`;
+        return [
+          kind === "enemy" ? "" : `${ROW_NAMES[a.preferredRow] ?? "Front"} row`,
+          `${a.baseStats.maxHp} HP`,
+          a.skills.length > 0
+            ? count(a.skills.length, "skill")
+            : "no skills yet",
+          from.length > 0 ? `from ${from.join(" or ")}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
       }}
     >
       {(archetype) => (
         <ArchetypeView
           archetype={archetype}
           library={library}
+          scale={scale}
           onOpenSkill={(id) => open("Skills", id)}
           onOpenClass={(id) => open("Classes", id)}
           onOpenCharacter={(c) => open("Characters", c.id)}
@@ -75,13 +114,15 @@ export function App() {
 
   return (
     <main className="page">
-      <a className="back" href="/">
-        ← jforge
-      </a>
-      <h1>{meta.title}</h1>
-      <p className="muted">{meta.description}</p>
+      <header className="top">
+        <a className="back" href="/">
+          ← jforge
+        </a>
+        <h1>{meta.title}</h1>
+        <p className="muted small tagline">{meta.description}</p>
+      </header>
 
-      <div className="segmented" role="radiogroup" aria-label="Game">
+      <div className="segmented games" role="radiogroup" aria-label="Game">
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -96,7 +137,7 @@ export function App() {
         ))}
       </div>
 
-      <div className="segmented" role="tablist" aria-label="Section">
+      <div className="tab-strip" role="tablist" aria-label="Section">
         {TABS.map((name) => (
           <button
             key={name}
@@ -107,6 +148,11 @@ export function App() {
             onClick={() => setTab(name)}
           >
             {name}
+            {sizes[name] > 0 && (
+              <span className="tab-count" aria-hidden="true">
+                {sizes[name]}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -125,12 +171,18 @@ export function App() {
           noun="character"
           {...selection("Characters")}
           items={library.characters}
+          grouping={characterGroups(library)}
+          icon={(c) => {
+            const a = archetypeOf(library, c);
+            return a ? <UnitIcon archetype={a} /> : null;
+          }}
           note={(c) => archetypeOf(library, c)?.name ?? "?"}
         >
           {(character) => (
             <CharacterView
               character={character}
               library={library}
+              scale={scale}
               onOpenArchetype={openArchetype}
               onOpenGear={(id) => open("Gear", id)}
             />
@@ -142,7 +194,8 @@ export function App() {
           noun="skill"
           {...selection("Skills")}
           items={library.skills}
-          note={effectSummary}
+          grouping={skillGroups}
+          note={(s) => `${skillCost(s)} · ${effectSummary(s)}`}
         >
           {(skill) => (
             <SkillView
@@ -158,9 +211,8 @@ export function App() {
           noun="gear"
           {...selection("Gear")}
           items={library.gear}
-          note={(g) =>
-            `${g.slot} · ${count(g.bonuses.length, "bonus", "bonuses")}`
-          }
+          grouping={gearGroups}
+          note={gearBonuses}
         >
           {(gear) => (
             <GearView

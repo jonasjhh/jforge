@@ -6,8 +6,10 @@ import {
   type Gear,
   type Library,
 } from "@jforge/rules/core";
+import { Hero } from "./Hero";
 import { Links } from "./Links";
-import { STAT_LABELS } from "./labels";
+import { bonus } from "./bonuses";
+import { UnitIcon } from "./UnitIcon";
 import { WeaponLine } from "./WeaponLine";
 
 interface GearViewProps {
@@ -16,9 +18,6 @@ interface GearViewProps {
   onOpenArchetype: (archetype: Archetype) => void;
   onOpenCharacter: (character: Character) => void;
 }
-
-const bonus = (b: Gear["bonuses"][number]) =>
-  `${STAT_LABELS[b.stat]} ${b.op === "mul" ? `×${b.value}` : b.value < 0 ? b.value : `+${b.value}`}`;
 
 /** A piece of gear: its slot, bonuses, and who can and does wear it. */
 export function GearView({
@@ -33,26 +32,46 @@ export function GearView({
   const wearers = library.characters.filter((c) =>
     Object.values(c.gear).includes(gear.id),
   );
+  const archetypeOf = (c: Character) =>
+    library.archetypes.find((a) => a.id === c.archetypeId);
   return (
     <>
-      <h2>{gear.name}</h2>
-      <p className="muted">
-        {gear.slot}
-        {gear.category ? ` · ${GEAR_CATEGORY_NAMES[gear.category]}` : ""}
-      </p>
-      <p>
-        <strong>Gives:</strong>{" "}
-        {gear.bonuses.length > 0
-          ? gear.bonuses.map(bonus).join(", ")
-          : "nothing"}
-      </p>
-      {gear.weapon && <WeaponLine weapon={gear.weapon} />}
+      <Hero
+        name={gear.name}
+        badges={[
+          gear.slot,
+          gear.category ? GEAR_CATEGORY_NAMES[gear.category] : "",
+        ]}
+      />
+      <div className="callout">
+        <span className="fact-label">Gives:</span>{" "}
+        {gear.bonuses.length > 0 ? (
+          <ul className="bonuses" aria-label="Bonuses">
+            {gear.bonuses.map((b) => (
+              <li
+                key={`${b.stat}-${b.op}`}
+                className={`bonus ${b.value < 0 || (b.op === "mul" && b.value < 1) ? "bad" : "good"}`}
+              >
+                {bonus(b)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          "nothing"
+        )}
+      </div>
+      {gear.weapon && (
+        <div className="facts">
+          <WeaponLine weapon={gear.weapon} />
+        </div>
+      )}
       <fieldset className="group">
         <legend>Usable by</legend>
         <Links
           label="Usable by"
           items={users}
           none="No class here."
+          icon={(a) => <UnitIcon archetype={a} />}
           onOpen={onOpenArchetype}
         />
       </fieldset>
@@ -62,6 +81,10 @@ export function GearView({
           label="Worn by"
           items={wearers}
           none="No one here."
+          icon={(c) => {
+            const a = archetypeOf(c);
+            return a ? <UnitIcon archetype={a} /> : null;
+          }}
           onOpen={onOpenCharacter}
         />
       </fieldset>

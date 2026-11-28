@@ -5,7 +5,10 @@ import {
   type Library,
   type Skill,
 } from "@jforge/rules/core";
+import { Hero } from "./Hero";
 import { Links } from "./Links";
+import { skillCost } from "./skillCost";
+import { UnitIcon } from "./UnitIcon";
 
 interface SkillViewProps {
   skill: Skill;
@@ -15,10 +18,6 @@ interface SkillViewProps {
 
 /** A skill: what it costs, whom it aims at, what it does and who has it. */
 export function SkillView({ skill, library, onOpenArchetype }: SkillViewProps) {
-  const costs = [
-    skill.mpCost > 0 ? `${skill.mpCost} MP` : "",
-    skill.hpCost ? `${skill.hpCost} HP` : "",
-  ].filter(Boolean);
   const problems = skillProblems(skill, library);
   const { effect } = skill;
   const summon =
@@ -27,14 +26,17 @@ export function SkillView({ skill, library, onOpenArchetype }: SkillViewProps) {
       : undefined;
   return (
     <>
-      <h2>{skill.name}</h2>
-      {skill.description && <p>{skill.description}</p>}
-      <p className="muted">
-        {costs.length > 0 ? costs.join(" and ") : "Free"} · aims at{" "}
-        {skill.target} · {skill.area}
-      </p>
-      <p>
-        <strong>Does:</strong> {effectSummary(skill)}
+      <Hero
+        name={skill.name}
+        badges={[
+          skillCost(skill),
+          `aims at ${skill.target}`,
+          skill.area === "single" ? "" : skill.area,
+        ]}
+      />
+      {skill.description && <p className="description">{skill.description}</p>}
+      <p className="callout">
+        <span className="fact-label">Does:</span> {effectSummary(skill)}
       </p>
       {summon && (
         <fieldset className="group">
@@ -43,12 +45,13 @@ export function SkillView({ skill, library, onOpenArchetype }: SkillViewProps) {
             label="Puts in"
             items={[summon]}
             none="Nothing."
+            icon={(a) => <UnitIcon archetype={a} />}
             onOpen={onOpenArchetype}
           />
         </fieldset>
       )}
       {problems.length > 0 && (
-        <ul className="bad" aria-label="Problems">
+        <ul className="bad problems" aria-label="Problems">
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -60,6 +63,7 @@ export function SkillView({ skill, library, onOpenArchetype }: SkillViewProps) {
           label="Known by"
           items={library.archetypes.filter((a) => a.skills.includes(skill.id))}
           none="No one here."
+          icon={(a) => <UnitIcon archetype={a} />}
           onOpen={onOpenArchetype}
         />
       </fieldset>

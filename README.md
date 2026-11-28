@@ -16,7 +16,7 @@ credentials, deploys and secrets are set up once, not per module.
 | ------- | --------- | ------------------------------------ | ------------------------------------------- |
 | `melee` | `/melee/` | `battle`, `content`, `rules`, `look` | The arena: tries the battle on test units   |
 | `jrpg`  | `/jrpg/`  | `battle`, `rules`, `content`, `look` | Runs through levels of encounters           |
-| `char`  | `/char/`  | `rules`, `content`                   | Codex: all content, read-only, and per game |
+| `char`  | `/char/`  | `rules`, `content`, `look`           | Codex: all content, read-only, and per game |
 | `autob` | `/autob/` | `rules`, `content`, `look`           | Autobattler: shop, bench, hex board         |
 
 And four libraries, which are packages but no apps:
@@ -83,8 +83,12 @@ the `exports` field of its `package.json`. The concerns are kept apart:
   targeting or threat: each game adds its own where it takes a design,
   with `tune(design, changes)` (melee's test units add both).
   A saved library carries `LIBRARY_VERSION`.
-- **char only shows.** It reads `@jforge/content` and `@jforge/rules` and
-  saves nothing but which tab and game were open. No app imports char.
+- **char only shows.** It reads `@jforge/content` and `@jforge/rules`,
+  takes its portraits and base styles from `@jforge/look`, and saves
+  nothing but which tab and game were open. No app imports char.
+- **A library that is only look may be used by any package.** `look`
+  holds pictures, colours, fonts and styles and no rules or content, so
+  any module or library may import it; it imports nothing of jforge's.
 - **Games read their content from `@jforge/content/<game>`** and its
   rules from `@jforge/rules`. `jrpg` fights with `@jforge/battle` and
   shows its screen (`@jforge/battle/screen`), with its own units compiled

@@ -13,10 +13,12 @@ import { ArchetypeView } from "../ArchetypeView";
 import { CharacterView } from "../CharacterView";
 import { GearView } from "../GearView";
 import { SkillView } from "../SkillView";
+import { statScale } from "../scale";
 
 afterEach(cleanup);
 
 const library = catalogue();
+const scale = statScale(library);
 
 describe("CharacterView", () => {
   it("given a character in gear, when it shows, then its stats with gear show beside its base", () => {
@@ -27,6 +29,7 @@ describe("CharacterView", () => {
       <CharacterView
         character={character}
         library={library}
+        scale={scale}
         onOpenArchetype={vi.fn()}
         onOpenGear={vi.fn()}
       />,
@@ -46,6 +49,7 @@ describe("CharacterView", () => {
       <CharacterView
         character={orphan}
         library={library}
+        scale={scale}
         onOpenArchetype={vi.fn()}
         onOpenGear={vi.fn()}
       />,
@@ -106,6 +110,7 @@ describe("ArchetypeView", () => {
       <ArchetypeView
         archetype={viper}
         library={library}
+        scale={scale}
         onOpenSkill={vi.fn()}
         onOpenClass={vi.fn()}
         onOpenCharacter={vi.fn()}
@@ -122,6 +127,7 @@ describe("ArchetypeView", () => {
       <ArchetypeView
         archetype={wolf}
         library={library}
+        scale={scale}
         onOpenSkill={vi.fn()}
         onOpenClass={vi.fn()}
         onOpenCharacter={vi.fn()}
@@ -148,6 +154,7 @@ describe("summons", () => {
       <ArchetypeView
         archetype={imp}
         library={library}
+        scale={scale}
         onOpenSkill={onOpenSkill}
         onOpenClass={vi.fn()}
         onOpenCharacter={vi.fn()}
@@ -160,7 +167,9 @@ describe("summons", () => {
       ),
     );
 
-    expect(screen.getByText(/^Summon ·/)).toBeTruthy();
+    expect(
+      within(screen.getByRole("list", { name: "About" })).getByText("Summon"),
+    ).toBeTruthy();
     expect(onOpenSkill).toHaveBeenCalledWith(summonImp.id);
   });
 

@@ -332,6 +332,9 @@ importers:
       '@jforge/content':
         specifier: workspace:*
         version: link:../../libs/content
+      '@jforge/look':
+        specifier: workspace:*
+        version: link:../../libs/look
       '@jforge/rules':
         specifier: workspace:*
         version: link:../../libs/rules

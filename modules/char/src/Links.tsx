@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 interface Linked {
   id: string;
   name: string;
@@ -9,33 +11,46 @@ interface LinksProps<T extends Linked> {
   items: T[];
   /** Shown when the list is empty. */
   none: string;
-  /** A short note after a name. */
+  /** A short note under a name; with notes, the list is one per row. */
   note?: (item: T) => string;
+  /** A picture before a name. */
+  icon?: (item: T) => ReactNode;
+  /** Something on the far right of a row: a cost. */
+  aside?: (item: T) => string;
   onOpen: (item: T) => void;
 }
 
-/** A list of other content, each opening where it is shown. */
+/**
+ * A list of other content, each opening where it is shown: rows with
+ * notes, or chips without.
+ */
 export function Links<T extends Linked>({
   label,
   items,
   none,
   note,
+  icon,
+  aside,
   onOpen,
 }: LinksProps<T>) {
   if (items.length === 0) return <p className="muted small">{none}</p>;
   return (
-    <ul className="known" aria-label={label}>
+    <ul className={note ? "link-rows" : "link-chips"} aria-label={label}>
       {items.map((item) => (
-        <li key={item.id} className="known-skill path">
+        <li key={item.id}>
           <button
             type="button"
-            className="link-button"
+            className={note ? "link-row" : "link-chip"}
             aria-label={`Open ${item.name}`}
             onClick={() => onOpen(item)}
           >
-            {item.name}
+            {icon && <span className="link-icon">{icon(item)}</span>}
+            <span className="link-text">
+              <span className="link-name">{item.name}</span>
+              {note && <span className="link-note">{note(item)}</span>}
+            </span>
+            {aside && <span className="link-aside">{aside(item)}</span>}
           </button>
-          {note && <span className="muted small"> {note(item)}</span>}
         </li>
       ))}
     </ul>
