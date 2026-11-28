@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type ApiHealth<T> =
+type ApiHealth<T> =
   | { state: "loading" }
   | { state: "ok"; body: T }
   | { state: "error"; message: string };

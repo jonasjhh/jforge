@@ -44,7 +44,7 @@ export const regrow: Skill = {
 };
 
 /** Giant Spider: a light bite that pins its prey in web. */
-export const pinningWeb: Skill = {
+const pinningWeb: Skill = {
   id: "pinning-web",
   name: "Pinning Web",
   description:

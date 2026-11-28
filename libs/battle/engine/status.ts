@@ -195,7 +195,7 @@ function tick(
  * Empowered: casting, or with a helpful status (Regen, a shield) or a
  * helpful modifier (Haste, Iron Stance). Rebuke hits such a unit harder.
  */
-export function isEmpowered(unit: Unit): boolean {
+function isEmpowered(unit: Unit): boolean {
   return (
     !!unit.casting ||
     unit.statuses.some((s) => !s.harmful) ||

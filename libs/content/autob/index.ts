@@ -18,7 +18,7 @@ export const AUTOB_ARCHETYPES: string[] = [...STARTER_UNITS];
  * boulder by its target and Shatter blows it up, a combo that is one
  * move in two casts.
  */
-export const AUTOB_SKILLS: Record<string, string[]> = {
+const AUTOB_SKILLS: Record<string, string[]> = {
   "class-fighter": ["cleave"],
   "class-lancer": ["skewer"],
   "class-archer": ["volley"],
@@ -58,7 +58,7 @@ export const AUTOB_TIERS: Record<string, number> = {
  * The gear autob drops after each round: the world's gear. Units start
  * with none, so the basic gear is left out.
  */
-export const AUTOB_GEAR: string[] = WORLD_GEAR.map((g) => g.id);
+const AUTOB_GEAR: string[] = WORLD_GEAR.map((g) => g.id);
 
 /** autob's content: its archetypes, their characters and its gear. */
 export function autobLibrary(): Library {

@@ -1,4 +1,4 @@
-export type Mode = "attack" | "skills" | "move";
+type Mode = "attack" | "skills" | "move";
 
 const MODES: [Mode, string][] = [
   ["attack", "Attack"],

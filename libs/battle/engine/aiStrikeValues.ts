@@ -82,7 +82,7 @@ export function strikeExtra(
  * Pinning a unit is worth SUPPORT_VALUE, as a slowing modifier is, unless
  * the hit knocks it out or it is already pinned.
  */
-export function pinValue(victim: Unit, amount: number): number {
+function pinValue(victim: Unit, amount: number): number {
   if (amount >= victim.hp) return 0;
   return victim.modifiers.some((m) => m.source === PIN_SLOW.name)
     ? 0

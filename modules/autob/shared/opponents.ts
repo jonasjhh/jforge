@@ -24,12 +24,12 @@ export const ROUNDS_PER_STAGE = 5;
 /** Gold the house spends on the first round's team... */
 export const BASE_BUDGET = 2;
 /** ...and how much more on each round after. */
-export const BUDGET_PER_ROUND = 2.65;
+const BUDGET_PER_ROUND = 2.65;
 /**
  * Experience the house gains each round, the player's own per round (it
  * buys none): its level is how many units it fields.
  */
-export const HOUSE_XP_PER_ROUND = XP_PER_ROUND;
+const HOUSE_XP_PER_ROUND = XP_PER_ROUND;
 
 export const stageOf = (round: number) => Math.ceil(round / ROUNDS_PER_STAGE);
 
@@ -95,16 +95,6 @@ export function teamUnits(
   }
   return team;
 }
-
-/** A team's encounter strength: the gold cost of its units. */
-export const teamStrength = (
-  tiers: Record<string, number>,
-  units: OwnedUnit[],
-) =>
-  units.reduce(
-    (sum, u) => sum + strengthOf(tiers[u.characterId] ?? 1, u.stars),
-    0,
-  );
 
 /** The row a unit stands in: its own, or by weapon (ranged behind). */
 const rowFor = (def: UnitDef) =>

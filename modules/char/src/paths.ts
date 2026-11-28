@@ -1,7 +1,7 @@
 import { sourcesOf, type Archetype, type Library } from "@jforge/rules/core";
 
 /** The classes by how many steps they are from a base class. */
-export interface PathColumns {
+interface PathColumns {
   /** Column n holds the classes n steps from a base class. */
   columns: Archetype[][];
   /** Base classes nothing leads on from, and that come from nothing. */

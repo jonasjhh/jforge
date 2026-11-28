@@ -43,7 +43,7 @@ import type { UnitDef } from "./types";
 export const RUN_STORAGE_KEY = "jforge.autob.run";
 export const START_LIVES = 3;
 
-export interface BoardUnit {
+interface BoardUnit {
   unit: OwnedUnit;
   /** On the player's side of the board (see hex.ts). */
   position: Position;

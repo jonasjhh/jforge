@@ -9,15 +9,26 @@ import {
   roundBudget,
   roundTeam,
   stageOf,
-  teamStrength,
   teamUnits,
 } from "../opponents";
 import { randomFrom } from "../random";
-import { autobCharacters, costTiers } from "../units";
+import {
+  autobCharacters,
+  costTiers,
+  strengthOf,
+  type OwnedUnit,
+} from "../units";
 
 const library = autobLibrary();
 const characters = autobCharacters(library);
 const tiers = costTiers(characters);
+
+/** A team's encounter strength: the gold cost of its units. */
+const teamStrength = (units: OwnedUnit[]) =>
+  units.reduce(
+    (sum, u) => sum + strengthOf(tiers[u.characterId] ?? 1, u.stars),
+    0,
+  );
 
 describe("stageOf", () => {
   it.each([
@@ -69,7 +80,7 @@ describe("teamUnits", () => {
 
       expect(team.length).toBeGreaterThan(0);
       expect(team.length).toBeLessThanOrEqual(houseLevel(round));
-      expect(teamStrength(tiers, team)).toBeLessThanOrEqual(roundBudget(round));
+      expect(teamStrength(team)).toBeLessThanOrEqual(roundBudget(round));
     },
   );
 

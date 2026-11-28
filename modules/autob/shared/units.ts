@@ -32,7 +32,7 @@ export const MERGE_COPIES = 3;
 /** What a star multiplies STAR_STATS by: 1★, 2★, 3★. */
 export const STAR_POWER = [1, 1.8, 3.24] as const;
 /** The stats stars raise; the rest stay the class's own. */
-export const STAR_STATS: StatName[] = ["maxHp", "attack", "magic"];
+const STAR_STATS: StatName[] = ["maxHp", "attack", "magic"];
 /** Cost tiers: the shop's prices, from 1 (cheapest) to TIERS. */
 export const TIERS = 3;
 

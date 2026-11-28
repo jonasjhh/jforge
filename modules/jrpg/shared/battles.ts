@@ -23,15 +23,15 @@ import { currentEncounter, moveOn } from "./level";
 /** Kinds of enemy in one battle, at most. */
 export const MAX_PACK_KINDS = 3;
 /** Levels the enemies of a tougher battle have on ordinary ones. */
-export const RANK_LEVELS: Record<BattleRank, number> = {
+const RANK_LEVELS: Record<BattleRank, number> = {
   normal: 0,
   elite: 2,
   boss: 3,
 };
 /** Experience per point of enemy threat, shared out over the party. */
-export const XP_PER_THREAT = 40;
+const XP_PER_THREAT = 40;
 /** Levels every enemy gains per level of the run after the first. */
-export const ENEMY_LEVELS_PER_DEPTH = 1;
+const ENEMY_LEVELS_PER_DEPTH = 1;
 /**
  * The enemies' total threat as a share of the party's own estimated
  * threat, so encounters keep pace with levels, gear and party size.

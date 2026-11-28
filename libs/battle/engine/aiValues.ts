@@ -25,9 +25,9 @@ export const OVER_TIME = 0.6;
 /** A delayed skill may land on an empty cell; it is worth this much. */
 export const CAST_DISCOUNT = 0.75;
 /** Spending all of its MP costs the AI this much score; less, pro rata. */
-export const MP_WEIGHT = 0.5;
+const MP_WEIGHT = 0.5;
 /** Paying all of its current HP would cost this much score. */
-export const HP_WEIGHT = 2;
+const HP_WEIGHT = 2;
 /** A full gauge given to an ally (or taken from a foe). */
 export const GAUGE_WEIGHT = 1.2;
 /** A summoned creature; an obstacle (a boulder) is worth less. */
