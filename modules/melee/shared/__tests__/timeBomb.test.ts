@@ -10,7 +10,7 @@ import {
 } from "../content";
 import { knockOutIfDown } from "@jforge/battle/engine/damage.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
-import { offenseOf } from "@jforge/battle/engine/threat.ts";
+import { offenceOf } from "@jforge/battle/engine/threat.ts";
 import type {
   BattleEvent,
   BattleState,
@@ -174,8 +174,8 @@ describe("Time Bomb", () => {
   it("given the Chronomancer with and without Time Bomb, when its offense is weighed, then the bomb counts as damage", () => {
     const without = { ...chronomancer, skills: [haste, slow, quicken, rewind] };
 
-    const offense = offenseOf(chronomancer);
+    const offense = offenceOf(chronomancer);
 
-    expect(offense).toBeGreaterThan(offenseOf(without));
+    expect(offense).toBeGreaterThan(offenceOf(without));
   });
 });

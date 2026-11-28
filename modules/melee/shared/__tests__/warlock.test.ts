@@ -6,7 +6,7 @@ import {
   validateCommand,
 } from "@jforge/battle/engine/battle.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
-import { offenseOf } from "@jforge/battle/engine/threat.ts";
+import { offenceOf } from "@jforge/battle/engine/threat.ts";
 import {
   bloodBolt,
   curse,
@@ -292,9 +292,9 @@ describe("Curse", () => {
     const without = { ...warlock, skills: [drain, bloodBolt, summonImp] };
     const withCurse = { ...without, skills: [...without.skills, curse] };
 
-    const offense = offenseOf(withCurse);
+    const offense = offenceOf(withCurse);
 
-    expect(offense).toBe(offenseOf(without));
+    expect(offense).toBe(offenceOf(without));
   });
 });
 

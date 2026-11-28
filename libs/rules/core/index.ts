@@ -11,7 +11,7 @@ export { tune } from "./tune";
 export {
   durabilityOf,
   estimatePower,
-  offenseOf,
+  offenceOf,
   type PowerTuning,
 } from "./power";
 export { POISON } from "./statuses";

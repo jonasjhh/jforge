@@ -18,7 +18,7 @@ import {
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { reachableTargets } from "@jforge/battle/engine/reach.ts";
 import { skillVictims } from "@jforge/battle/engine/skillAim.ts";
-import { offenseOf } from "@jforge/battle/engine/threat.ts";
+import { offenceOf } from "@jforge/battle/engine/threat.ts";
 import { POISON } from "@jforge/battle/engine/poison.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import type { BattleState, Cell, Skill } from "@jforge/battle/engine/types.ts";
@@ -155,12 +155,12 @@ describe("Poison Blade", () => {
   });
 
   it("given the Rogue with and without Poison Blade, when its offense is weighed, then the blade adds threat", () => {
-    const without = offenseOf({
+    const without = offenceOf({
       ...rogue,
       skills: [vanish, shadowstep, smokeBomb],
     });
 
-    const offense = offenseOf(rogue);
+    const offense = offenceOf(rogue);
 
     expect(offense).toBeGreaterThan(without);
   });

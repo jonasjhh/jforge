@@ -1123,8 +1123,6 @@ manner of a solo trial against the house. It reuses only units: its
 content's classes (stats, weapon, skills) and what they summon; it has
 no enemy types. Its board and fights are its own; **it imports nothing
 of melee or battle**, and neither is changed for it: its own position,
-power estimate (`power.ts`: the strength estimate of rules, shared with
-battle's threat, with autob's own tuning; it only ranks price tiers),
 defence constant and random. autob has no threat or
 aggro. The rules are pure functions in `shared/` (`run.ts` the run,
 `fight.ts` the engine, with `fighter.ts`, `fightWork.ts` and
@@ -1145,8 +1143,8 @@ round. Each character has a **price tier** 1–3, set by hand per class
 in 3v3 duels: the strongest (Fighter, Lancer, Rogue, Paladin) cost 3,
 the middle (Archer, Knight, Geomancer, Healer) 2 and the weakest (Sage,
 Warlock, Chronomancer, Mage) 1, so a weak class is a cheap pick rather
-than a bad one. A class missing from the table is placed by the power
-estimate at 1★, cut into thirds, ties by id. The tier is its price in
+than a bad one. Every shop class must be in the table (a test checks);
+one missing would take the middle tier, 2. The tier is its price in
 gold.
 Selling pays back what its copies cost. A unit's **encounter strength**
 is its gold cost: price × copies (1★ 1, 2★ 3, 3★ 9); gear adds nothing

@@ -4,7 +4,7 @@ import {
   MIN_THREAT,
   durabilityOf,
   estimateThreat,
-  offenseOf,
+  offenceOf,
 } from "@jforge/battle/engine/threat.ts";
 import type { CombatantDef } from "@jforge/battle/engine/types.ts";
 import { def } from "./helpers";
@@ -73,29 +73,29 @@ describe("estimateThreat", () => {
   });
 });
 
-describe("offenseOf", () => {
+describe("offenceOf", () => {
   it("given a caster who can afford Fireball, when its offense is weighed, then the spell counts", () => {
     const caster = def("c", { magic: 30, maxMp: 100, attack: 5 }, sword);
 
-    const offense = offenseOf({ ...caster, skills: [fireball] });
+    const offense = offenceOf({ ...caster, skills: [fireball] });
 
-    expect(offense).toBeGreaterThan(offenseOf(caster));
+    expect(offense).toBeGreaterThan(offenceOf(caster));
   });
 
   it("given a caster who can never pay for Fireball, when its offense is weighed, then the spell doesn't count", () => {
     const caster = def("c", { magic: 30, maxMp: 1, attack: 5 }, sword);
 
-    const offense = offenseOf({ ...caster, skills: [fireball] });
+    const offense = offenceOf({ ...caster, skills: [fireball] });
 
-    expect(offense).toBe(offenseOf(caster));
+    expect(offense).toBe(offenceOf(caster));
   });
 
   it("given a healer, when its offense is weighed, then the support skill adds a bonus", () => {
     const healer = def("h", { magic: 10, maxMp: 50 }, sword);
 
-    const offense = offenseOf({ ...healer, skills: [heal] });
+    const offense = offenceOf({ ...healer, skills: [heal] });
 
-    expect(offense).toBeGreaterThan(offenseOf(healer));
+    expect(offense).toBeGreaterThan(offenceOf(healer));
   });
 });
 

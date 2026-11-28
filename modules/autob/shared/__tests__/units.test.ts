@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { autobLibrary } from "@jforge/content/autob";
+import { AUTOB_TIERS, autobLibrary } from "@jforge/content/autob";
 import { castable } from "../fighter";
 import {
+  DEFAULT_TIER,
   STAR_POWER,
   TIERS,
   copiesIn,
@@ -45,7 +46,7 @@ describe("autobCharacters", () => {
 
 describe("costTiers", () => {
   it("given the starter library, when tiers are set, then every tier has characters", () => {
-    const tiers = costTiers(library, characters);
+    const tiers = costTiers(characters);
 
     const used = new Set(Object.values(tiers));
     expect([...used].sort()).toEqual(
@@ -54,21 +55,27 @@ describe("costTiers", () => {
   });
 
   it("given the starter library, when tiers are set, then the Fighter costs more than the Mage", () => {
-    const tiers = costTiers(library, characters);
+    const tiers = costTiers(characters);
 
     expect(tiers["autob-class-fighter"]).toBeGreaterThan(
       tiers["autob-class-mage"]!,
     );
   });
 
-  it("given a class missing from the fixed tiers, when tiers are set, then it is placed by power", () => {
-    const tiers = costTiers(library, characters, {});
+  it("given the starter library, when the shop's classes are listed, then each has a tier of its own in AUTOB_TIERS", () => {
+    const classes = shopClasses(library);
 
-    expect(new Set(Object.values(tiers)).size).toBe(TIERS);
+    expect(classes.filter((a) => !(a.id in AUTOB_TIERS))).toEqual([]);
+  });
+
+  it("given a class missing from the fixed tiers, when tiers are set, then it takes the default tier", () => {
+    const tiers = costTiers(characters, {});
+
+    expect(new Set(Object.values(tiers))).toEqual(new Set([DEFAULT_TIER]));
   });
 
   it("given no characters, when tiers are set, then there are none", () => {
-    const tiers = costTiers(library, []);
+    const tiers = costTiers([]);
 
     expect(tiers).toEqual({});
   });

@@ -16,7 +16,7 @@ import {
 } from "../content";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
-import { offenseOf } from "@jforge/battle/engine/threat.ts";
+import { offenceOf } from "@jforge/battle/engine/threat.ts";
 import type {
   BattleEvent,
   BattleState,
@@ -132,9 +132,9 @@ describe("Mana Tap", () => {
   );
 
   it("given the Mage with and without Mana Tap, when its offense is weighed, then the tap adds nothing", () => {
-    const without = offenseOf({ ...mage, skills: mage.skills!.slice(0, 3) });
+    const without = offenceOf({ ...mage, skills: mage.skills!.slice(0, 3) });
 
-    const withTap = offenseOf({ ...mage, skills: mage.skills!.slice(0, 4) });
+    const withTap = offenceOf({ ...mage, skills: mage.skills!.slice(0, 4) });
 
     expect(withTap).toBeCloseTo(without);
   });

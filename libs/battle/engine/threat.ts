@@ -5,7 +5,7 @@ import { BLEED } from "./bleed";
 import {
   durabilityOf as durability,
   estimatePower,
-  offenseOf as offense,
+  offenceOf as offense,
   type PowerTuning,
 } from "@jforge/rules/core";
 import type { CombatantDef } from "./types";
@@ -35,7 +35,7 @@ const THREAT: PowerTuning = {
 };
 
 /** Damage per game time: its best action times its speed. */
-export const offenseOf = (def: CombatantDef): number => offense(def, THREAT);
+export const offenceOf = (def: CombatantDef): number => offense(def, THREAT);
 
 /** How much damage it takes to bring down. */
 export const durabilityOf = (def: CombatantDef): number =>

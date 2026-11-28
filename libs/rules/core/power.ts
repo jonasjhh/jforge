@@ -98,7 +98,7 @@ function skillDamage(def: Creature, skill: Skill, t: PowerTuning): number {
 }
 
 /** Damage per game time: its best action times its speed. */
-export function offenseOf(def: Creature, t: PowerTuning): number {
+export function offenceOf(def: Creature, t: PowerTuning): number {
   const { stats, weapon } = def;
   let weaponDamage = stats.attack;
   const onHit = weapon.onHit;
@@ -157,6 +157,6 @@ export function durabilityOf(def: Creature, t: PowerTuning): number {
 
 /** The estimate, rounded to a tenth, at least `t.min`. */
 export function estimatePower(def: Creature, t: PowerTuning): number {
-  const raw = t.scale * Math.sqrt(offenseOf(def, t) * durabilityOf(def, t));
+  const raw = t.scale * Math.sqrt(offenceOf(def, t) * durabilityOf(def, t));
   return Math.max(t.min, Math.round(raw * 10) / 10);
 }

@@ -7,7 +7,6 @@ import {
   type Stats,
 } from "@jforge/rules/core";
 import { AUTOB_TIERS } from "@jforge/content/autob";
-import { estimatePower } from "./power";
 import type { UnitDef } from "./types";
 
 // The units of autob are characters it makes of char's classes at the
@@ -58,32 +57,22 @@ export function autobCharacters(library: Library): Character[] {
   }));
 }
 
-/** A character's power at 1★, which sets its price tier. */
-export function characterPower(library: Library, character: Character): number {
-  const def = toCreature(library, character);
-  return def ? estimatePower(def) : 0;
-}
+/** The tier of a class missing from AUTOB_TIERS: the middle one. */
+export const DEFAULT_TIER = 2;
 
 /**
  * Each character's price tier, by character id: its class's tier in
- * `fixed` (AUTOB_TIERS), set by how well the class fights. A class not
- * in it takes its place among the characters ranked by power, cut into
- * TIERS equal shares, weakest first (ties by id).
+ * `fixed` (AUTOB_TIERS), set by how well the class fights; DEFAULT_TIER
+ * for a class not in it (a test keeps every class in it).
  */
 export function costTiers(
-  library: Library,
   characters: Character[],
   fixed: Record<string, number> = AUTOB_TIERS,
 ): Record<string, number> {
-  const ranked = characters
-    .map((c) => ({ c, power: characterPower(library, c) }))
-    .sort((a, b) => a.power - b.power || a.c.id.localeCompare(b.c.id));
   return Object.fromEntries(
-    ranked.map(({ c }, i) => [
-      c.id,
-      fixed[c.archetypeId] ??
-        1 + Math.floor((i * TIERS) / Math.max(ranked.length, 1)),
-    ]),
+    [...characters]
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map((c) => [c.id, fixed[c.archetypeId] ?? DEFAULT_TIER]),
   );
 }
 

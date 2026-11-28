@@ -17,7 +17,7 @@ import { autobCharacters, costTiers } from "../units";
 
 const library = autobLibrary();
 const characters = autobCharacters(library);
-const tiers = costTiers(library, characters);
+const tiers = costTiers(characters);
 
 describe("stageOf", () => {
   it.each([

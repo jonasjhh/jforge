@@ -31,7 +31,7 @@ import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import { skillArea } from "@jforge/battle/engine/skillAim.ts";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
 import { cleanse, spellPower } from "@jforge/battle/engine/status.ts";
-import { offenseOf } from "@jforge/battle/engine/threat.ts";
+import { offenceOf } from "@jforge/battle/engine/threat.ts";
 import type {
   BattleEvent,
   BattleState,
@@ -851,8 +851,8 @@ describe("Arcane Wave", () => {
       ],
     };
 
-    const wave = offenseOf({ ...sage, skills: [arcaneWave] });
+    const wave = offenceOf({ ...sage, skills: [arcaneWave] });
 
-    expect(wave).toBeCloseTo(offenseOf(single));
+    expect(wave).toBeCloseTo(offenceOf(single));
   });
 });

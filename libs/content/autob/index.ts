@@ -36,7 +36,8 @@ export const AUTOB_SKILLS: Record<string, string[]> = {
 /**
  * Each class's price tier in autob's shop, by class id: the strongest
  * classes in 3v3 duels cost the most, so a weak class is a cheap pick
- * rather than a bad one. A class missing here is priced by its power.
+ * rather than a bad one. Every shop class must be here
+ * (a test checks); one missing would take the middle tier.
  */
 export const AUTOB_TIERS: Record<string, number> = {
   "class-fighter": 3,

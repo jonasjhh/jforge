@@ -109,7 +109,7 @@ function rolled(run: Run): Run {
 export function startRun(source: Library | null, seed: number): Run {
   const library = structuredClone(runLibrary(source));
   const characters = autobCharacters(library);
-  const tiers = costTiers(library, characters);
+  const tiers = costTiers(characters);
   return rolled({
     version: SAVE_VERSION,
     seed,
