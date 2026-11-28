@@ -90,8 +90,8 @@ members it couldn't single out because of cover show the same shield.
 Areas show none, as they land on covered units anyway.
 
 A weapon is data (`columns`, `depth`), so equipment can swap it and char
-can design new ones. Until units can move, a melee unit with no enemy in
-range attacks the nearest occupied column instead.
+can design new ones. A melee unit with no enemy in range may attack the
+nearest occupied column instead (`reach.ts`).
 
 **Moving** (done): a unit may step to an adjacent empty cell on its own
 side (knocked-out units still block their cell). It costs half a turn: the
@@ -125,7 +125,7 @@ bow's late start) is left as it is, and a unit busy casting is not
 affected. A ready unit knocked below full leaves the ready queue. The AI
 values the gauge lost the way a gauge effect is valued.
 
-**Weakening Strike** (Lancer): a spear strike at x0.8 that **weakens** a
+**Weakening Strike** (Lancer, and jrpg's Viper): a weapon strike at x0.8 that **weakens** a
 target it doesn't knock out: for 150 game time every hit it deals, weapon,
 skill or spell, is x0.75 (`weaken: 0.75` on the strike, the "Weakened" status in
 weaken.ts, its `dealt` strength), 5 MP. It is the mirror of
@@ -141,8 +141,9 @@ nothing and keeps three quarters of the gauge, so the unit acts again soon:
 a way to let an ally go first or to wait for an enemy to come into reach.
 Monsters don't use either yet.
 
-Area effects are **targeting shapes**:
-single, row, column, line, cross, 3x3 blast, whole side, N random.
+Area effects are **targeting shapes** (`SkillArea`): single, plus (the
+cell and its four neighbours), square (3x3), line (the target and the
+unit behind it), row, and reach (whatever the weapon reaches).
 
 ### Time
 
@@ -157,7 +158,8 @@ unit is ready, a modifier expires) instead of ticking frame by frame.
   animations (the UI simply doesn't call `advance` until it is done).
 - Monsters (AI) act immediately when ready.
 - Units ready at the same moment act by speed, then by ID.
-- Haste, slow and stop are speed modifiers (x1.5, x0.5, x0).
+- Haste and Slow are speed modifiers (x1.5, x0.5); Petrify stops a
+  gauge filling.
 - Durations are in game time, not turns: haste gives more actions during a
   poison, but does not make it end sooner.
 - If no unit can ever act again (everyone stopped), the battle ends in a
@@ -177,13 +179,14 @@ unit is ready, a modifier expires) instead of ticking frame by frame.
 
 ### Stats and modifiers
 
-For now a fixed set of combat stats: `maxHp`, `maxMp`, `attack`, `magic`,
-`defence`, `spirit`, `speed`. Character attributes and equipment come later
-and plug in as modifiers.
+A fixed set of combat stats: `maxHp`, `maxMp`, `attack`, `magic`,
+`defence`, `spirit`, `speed`. Character attributes come later.
 
 A modifier is `{ stat, op: add | mul, value, source, expiresAt? }`.
 Effective stat = (base + sum of adds) x product of muls, never below 0.
-Statuses, buffs and (later) equipment are all modifiers.
+Statuses and buffs are modifiers. Gear is applied before the battle, the
+same way (`libs/rules/core/gear.ts`), so a unit enters with its gear in
+its stats.
 
 ### Damage
 
@@ -616,21 +619,14 @@ Effect = damage { kind, element, power, stat } | heal { power } | drain
 Skills are built from a fixed set of effect blocks, no scripting. Saved
 data is validated and carries a version (`SAVE_VERSION`); a save of any
 other version is dropped (see "Saved data" under the roadmap rules).
-char computes a **power budget** per skill to flag overpowered designs.
+Not yet: a **power budget** per skill to flag overpowered designs.
 
 ### Starting types
 
-Generic types, kept as presets in melee so it can set up fights on its own
-(char later turns them into class templates):
-
-| Type    | Role                       |
-| ------- | -------------------------- |
-| Fighter | Melee damage, front row    |
-| Archer  | Ranged damage, ignores row |
-| Mage    | Magic damage, area attacks |
-| Healer  | Healing and support        |
-
-Monsters use the same combatant definition plus AI.
+The twelve starter classes (`libs/content/starter`, see "Class roster
+plan") are the types every module starts from; melee fields them as its
+test units (`modules/melee/shared/content.ts`). Monsters use the same
+combatant definition plus AI.
 
 ### Enemy AI
 
@@ -685,6 +681,10 @@ price); moving costs half a turn, so it acts again soon. So melee units
 step out of the back rows and frail ranged units get out of melee reach.
 
 ### Monsters
+
+Melee's own monsters, the world's Slime, Wolf and Viper tuned to melee's
+stats, targeting and hand-set threat, with no skills (jrpg's enemies are
+under "The world" in The run):
 
 | Monster | Role                                  | Traits         | Notes            | Threat |
 | ------- | ------------------------------------- | -------------- | ---------------- | ------ |
@@ -825,16 +825,17 @@ Ideas to build in small steps, roughly in this order when they fit:
 reviewed like any code; char shows it and changes nothing. A library of
 four lists, all plain data (types in `libs/rules/core/types.ts`):
 
-- **Skills**: melee's own `Skill` type.
+- **Skills**: the rules' `Skill` type.
 - **Gear**: a slot (weapon, armour, accessory) and stat bonuses (`add` or
-  `mul`). A weapon also says how it attacks (melee's `Weapon`). Weapons
+  `mul`). A weapon also says how it attacks (the rules' `Weapon`). Weapons
   and armour can have a **category**: blade, polearm, dagger, bow, staff or
   focus; heavy armour, light armour or robe. Accessories have none.
 - **Types**: a class, an enemy type or a summon. Stats at level 1, an unarmed
   attack, traits, an icon, and the skills it has. An enemy's threat is
-  not written in: it is estimated from the compiled character (stats,
-  weapon, skills), so stronger stats or better gear mean fewer of it per
-  encounter. The codex shows it.
+  not written in: the game that fields it estimates it from the compiled
+  character (stats, weapon, skills; jrpg at the enemy's level), so
+  stronger stats or better gear mean fewer of it per encounter. The codex
+  doesn't show it, as it is a game's number, not the content's.
 - **Characters**: a type wearing gear. Characters of a class form a
   party; characters of an enemy type a monster pool. A summon has none: a
   skill puts it in.
@@ -846,7 +847,7 @@ leaving the catalogue as it is. jrpg and autob read their own
 (`@jforge/content/jrpg`, `@jforge/content/autob`) when a run starts, so
 autob's shop sells only the classes autob picks. A summon a game leaves
 out falls back to the creature saved in the skill.
-Melee keeps its own content and needs none of this.
+Melee takes its units from the whole catalogue and needs no folder.
 
 **The codex** shows, on tabs, the classes, the class graph (**Paths**),
 enemy types, summons, characters, skills and gear, either all of it
@@ -952,7 +953,8 @@ of the catalogue (`class-fighter`, ...), so each can be geared and used
 by jrpg and autob. Melee has no classes of its own: it instantiates
 these as test units for the battle engine
 (`modules/melee/shared/content.ts`), and tunes its Slime, Wolf and Viper
-(the world's designs) to its own stats, targeting and threat.
+(the world's designs) to its own stats, targeting and threat, without
+the skills jrpg gives them.
 Their proficiencies (`STARTER_PROFICIENCIES`) include their own weapon's
 category:
 
@@ -1036,10 +1038,7 @@ members stand in their class's preferred row, filling from the middle.
 The formation is kept for the rest of the run and locked once the party
 has acted in a battle.
 
-Every level has an ally, gear and training, plus two more finds drawn at
-random (gear, forks, another ally or training), between the first and
-last battle and never two in a row. Between encounters gear can be
-swapped with the bag. A cleared level leads to the next, deeper one.
+Between encounters gear can be swapped with the bag.
 
 **The world**: the run plays with jrpg's content (`@jforge/content/jrpg`),
 copied when the run starts so later changes don't break it. Besides the starter classes and heroes, jrpg picks the world's content from the
@@ -1093,7 +1092,7 @@ Whoever doesn't set out can be met as an ally.
   path: power, a status's power or ticks, MP cost, ...). Every row is
   empty for now: skills grow only through the caster's stats, so a level-5
   Hedge Witch's Fireball does more than a level-1 one through her magic.
-- **Summons** match their summoner's level, grown by their enemy type's
+- **Summons** match their summoner's level, grown by their summon's
   row.
 - **Skills learned** (`LEARNING_ORDER`): each class learns its skills in
   its own order, two at level 1 and one more every level after, until it
@@ -1113,9 +1112,7 @@ encounter, with `SAVE_VERSION`; a run of another version is dropped.
 
 Not yet: shops.
 
-Still to come: a live damage preview and power budget in the skill
-designer, the remaining effect types (statuses, summons), resistances per
-type, AI targeting profiles, IndexedDB or cloud saves.
+Still to come: IndexedDB or cloud saves.
 
 ## The autobattler (`modules/autob`)
 
@@ -1133,8 +1130,8 @@ aggro. The rules are pure functions in `shared/` (`run.ts` the run,
 
 **Characters, units and stars** (`units.ts`). At the start of a run autob
 makes a **character** of each class of the run's library (the classes
-autob picks, `@jforge/content/autob`), as char's class makes it, in no
-gear; the library and the characters are copied into the run so later
+autob picks, `@jforge/content/autob`), wearing nothing (gear is put on
+during the run, see **Gear**); the library and the characters are copied into the run so later
 changes can't break it. The shop sells the characters and the house's
 teams are made of them. A bought copy is a 1★ unit of a character; three
 of one at the same star merge at once into one a star higher, up to 3★,
@@ -1259,10 +1256,14 @@ stages, the remaining skill effects.
    resistances, statuses, skills as data, the 4 types' skills, monsters.
 3. **melee screens**: battle screen (playable: you control the party, AI
    the enemies), sandbox, auto-battle, simulation.
-4. **char**: character builder, storage, export/import, Test in melee.
-5. **Skill designer**: form editor, validation, power budget.
-6. **jrpg**: wired to char's roster and melee battles.
-7. **autob**: a bootstrap autobattler on char's classes.
+4. **char** (done): first a character builder, now a read-only codex of
+   `libs/content`.
+5. **Skill designer**: dropped with the builder; content is written as
+   code.
+6. **jrpg** (done): runs on its content and the battle library.
+7. **autob** (done): an autobattler on its content's classes.
 
-Later: equipment, character attributes, levels and growth, more classes,
-multi-cell bosses, editable monster AI, cloud saves.
+Done since: gear, levels and growth (jrpg), more classes.
+
+Later: character attributes, multi-cell bosses, editable monster AI,
+cloud saves.

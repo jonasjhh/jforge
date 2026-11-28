@@ -7,7 +7,7 @@ import type { CombatantDef } from "@jforge/battle";
 // the battle engine on. The weapons and skills are the starter designs as
 // they are; each unit is compiled from its archetype in the catalogue and
 // tuned here to melee's own version (its id, and for the monsters their
-// stats, targeting and threat). No game fields these: each takes its own
+// stats, targeting and threat, and no skills: jrpg's enemies have some). No game fields these: each takes its own
 // versions from the catalogue.
 
 export * from "@jforge/content/starter";
@@ -65,6 +65,7 @@ export const playerTypes = [
 /** Clumsy: mostly flails at whatever is in reach. Tougher, slower to hit. */
 export const slime = unit("enemy-slime", {
   id: "slime",
+  skills: [],
   stats: {
     maxHp: 60,
     maxMp: 0,
@@ -81,6 +82,7 @@ export const slime = unit("enemy-slime", {
 /** A finisher: goes for the wounded and the kill. */
 export const wolf = unit("enemy-wolf", {
   id: "wolf",
+  skills: [],
   stats: {
     maxHp: 50,
     maxMp: 0,
@@ -97,6 +99,7 @@ export const wolf = unit("enemy-wolf", {
 /** Fast and frail; its bite poisons. Likes soft targets. */
 export const viper = unit("enemy-viper", {
   id: "viper",
+  skills: [],
   stats: {
     maxHp: 40,
     maxMp: 0,
