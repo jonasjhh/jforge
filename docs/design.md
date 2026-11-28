@@ -989,7 +989,8 @@ modifiers: `(stat + adds) x muls`, rounded.
 ## The run (`modules/jrpg`)
 
 Jrpg is a run through **levels**, each a **map** generated from the run's
-seed (`shared/run.ts`, pure like the engine): 12 to 15 rows of stops,
+seed (`shared/level.ts`, pure like the engine; `run.ts` holds the run,
+`battles.ts` its fights, `finds.ts` its finds): 12 to 15 rows of stops,
 travelled first to last. The first and last row have one stop; the rows
 between have two or three, on up to three lanes. A stop's roads lead to
 the stops of the next row on its own or a neighbouring lane, and every

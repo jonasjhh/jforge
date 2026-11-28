@@ -106,7 +106,7 @@ A unit's threat estimates how dangerous it is:
 Threat decides how many enemies make up an encounter and how much
 experience they pay.
 
-## 5. A run (`modules/jrpg/shared/run.ts`)
+## 5. A run (`modules/jrpg/shared/run.ts`, `battles.ts`, `finds.ts`)
 
 ### What the party gains
 
