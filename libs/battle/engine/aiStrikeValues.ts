@@ -7,7 +7,7 @@ import { BLEED } from "./bleed";
 import { GARROTE } from "./garrote";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
-import { staggeredGauge } from "./stagger";
+import { staggeredGauge, strikeStagger } from "./stagger";
 import { stolenMp } from "./steal";
 import { WEAKEN_STATUS } from "./weaken";
 import { effectiveStat } from "./stats";
@@ -78,7 +78,7 @@ export function strikeExtra(
 ): number {
   if (amount >= victim.hp) return 0;
   return (
-    staggerValue(victim, effect.stagger, amount) +
+    staggerValue(victim, strikeStagger(unit, effect), amount) +
     (effect.leaves === "pin" ? modifierValue(victim, PIN_SLOW.name) : 0) +
     (effect.leaves === "sunder"
       ? modifierValue(victim, SUNDER_DEFENCE.name)

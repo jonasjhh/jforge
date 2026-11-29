@@ -10,6 +10,7 @@ import type {
   BattleEvent,
   BattleState,
   DamageType,
+  StatName,
   Status,
   Unit,
 } from "./types";
@@ -102,7 +103,8 @@ export function rowFactor(attacker: Unit, target: Unit): number {
  * A hit without the random spread: weapon hits (physical, scaled by rows)
  * use attack against defence, spells (magical) magic against spirit.
  * `defenceShare` is how much of the defence counts (Armour Pierce: 0.5);
- * `byRow` whether melee rows scale a physical hit.
+ * `byRow` whether melee rows scale a physical hit; `stat` what a physical
+ * hit counts in place of attack (Shield Slam: defence).
  */
 export function expectedDamage(
   attacker: Unit,
@@ -112,12 +114,13 @@ export function expectedDamage(
   damageType: DamageType,
   defenceShare = 1,
   byRow = true,
+  stat: StatName = "attack",
 ): number {
   const multiplier = resistance(target, damageType);
   if (multiplier === 0) return 0;
   const raw =
     delivery === "physical"
-      ? effectiveStat(attacker, "attack") *
+      ? effectiveStat(attacker, stat) *
         (byRow ? rowFactor(attacker, target) : 1) *
         defenceFactor(effectiveStat(target, "defence") * defenceShare)
       : effectiveStat(attacker, "magic") *
@@ -156,10 +159,12 @@ export function physicalHit(
   defenceShare = 1,
   /** Whether melee rows scale it (a wave fades its own way instead). */
   byRow = true,
+  /** What it counts in place of attack (Shield Slam: defence). */
+  stat: StatName = "attack",
 ): Hit {
   return mitigate(
     state,
-    effectiveStat(attacker, "attack") *
+    effectiveStat(attacker, stat) *
       (byRow ? rowFactor(attacker, target) : 1) *
       power *
       dealtFactor(attacker),
@@ -186,14 +191,18 @@ export function magicalHit(
   );
 }
 
-/** Takes HP off a unit and knocks it out at 0. */
+/**
+ * Takes HP off a unit and knocks it out at 0. `pierce` goes past shields
+ * and Mana Shield (Execute).
+ */
 export function applyDamage(
   state: BattleState,
   target: Unit,
   hit: Hit,
   events: BattleEvent[],
+  pierce = false,
 ): Suffered {
-  const suffered = sufferDamage(target, hit.amount);
+  const suffered = sufferDamage(target, hit.amount, pierce);
   events.push({
     type: "damage",
     unitId: target.id,
@@ -224,14 +233,19 @@ export const MANA_SHIELD_RATIO = 2;
 
 /**
  * The one place damage meets a unit: a shield absorbs first, then a Mana
- * Shield pays in MP, the rest comes off HP, and a lifeline keeps a lethal blow at 1 HP. Every source
- * (weapons, spells, collisions, poison) goes through here.
+ * Shield pays in MP, the rest comes off HP, and a lifeline keeps a lethal
+ * blow at 1 HP. Every source (weapons, spells, collisions, poison) goes
+ * through here. `pierce` skips the shield and the Mana Shield (Execute).
  */
-export function sufferDamage(target: Unit, amount: number): Suffered {
+export function sufferDamage(
+  target: Unit,
+  amount: number,
+  pierce = false,
+): Suffered {
   let rest = amount;
   let absorbed = 0;
   let shieldBroken = false;
-  const shield = target.statuses.find(isShield);
+  const shield = pierce ? undefined : target.statuses.find(isShield);
   if (shield && rest > 0) {
     absorbed = Math.min(shield.amount, rest);
     shield.amount -= absorbed;
@@ -241,7 +255,9 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
       shieldBroken = true;
     }
   }
-  const manaShield = target.statuses.find((s) => s.effect === "manaShield");
+  const manaShield = pierce
+    ? undefined
+    : target.statuses.find((s) => s.effect === "manaShield");
   let mpSpent = 0;
   if (manaShield && rest > 0 && target.mp > 0) {
     mpSpent = Math.min(target.mp, Math.ceil(rest / MANA_SHIELD_RATIO));

@@ -45,18 +45,13 @@ describe("withLearnedSkills", () => {
   it("given a level-1 fighter, when its skills are learned, then it knows the first two", () => {
     const learned = names(1);
 
-    expect(learned).toEqual(["Cleave", "Provoke"]);
+    expect(learned).toEqual(["Cleave", "Mighty Swing"]);
   });
 
   it("given a level-3 fighter, when its skills are learned, then it knows four, in the order learned", () => {
     const learned = names(3);
 
-    expect(learned).toEqual([
-      "Cleave",
-      "Provoke",
-      "Iron Stance",
-      "Second Wind",
-    ]);
+    expect(learned).toEqual(["Cleave", "Mighty Swing", "Rend", "War Cry"]);
   });
 
   it.each([5, 20])(
@@ -73,7 +68,7 @@ describe("withLearnedSkills", () => {
 
     const learned = withLearnedSkills(shuffled, FIGHTER, 1).skills!;
 
-    expect(learned.map((s) => s.name)).toEqual(["Cleave", "Provoke"]);
+    expect(learned.map((s) => s.name)).toEqual(["Cleave", "Mighty Swing"]);
   });
 
   it("given a class with no learning order, when its skills are learned, then it knows every skill it has", () => {

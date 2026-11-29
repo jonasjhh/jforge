@@ -1,7 +1,10 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { sword } from "./weapons";
 
-// The Fighter: its skills, then the class as a creature.
+// The Fighter: its skills, then the class as a creature. The Fighter is
+// the attacker of the front line: wide swings, bleeding cuts, a rally, a
+// slow crushing blow and an execution. Holding the line (Provoke, Iron
+// Stance, Second Wind) is the Warrior's (../warrior.ts).
 
 /** Fighter: one wide swing through every enemy the sword can reach. */
 export const cleave: Skill = {
@@ -28,68 +31,6 @@ export const rend: Skill = {
   effect: { type: "strike", power: 0.8, leaves: "bleed" },
 };
 
-/**
- * Fighter: for a while, enemies that single out a target must pick the
- * Fighter while they can reach it. Area attacks still go where they like.
- */
-export const provoke: Skill = {
-  id: "provoke",
-  name: "Provoke",
-  category: "skill",
-  description:
-    "Dares the enemies: for a while, any enemy that can single you out must target you.",
-  mpCost: 5,
-  target: "self",
-  area: "single",
-  effect: {
-    type: "status",
-    status: {
-      id: "taunt",
-      name: "Provoke",
-      effect: "taunt",
-      harmful: false,
-      stat: "attack",
-      power: 0,
-      interval: 150,
-      ticks: 1,
-    },
-  },
-};
-
-/** Fighter: braces for a while; its own defence doubles. */
-export const ironStance: Skill = {
-  id: "iron-stance",
-  name: "Iron Stance",
-  category: "skill",
-  description: "Brace yourself: your defence x2 for a while.",
-  mpCost: 4,
-  target: "self",
-  area: "single",
-  effect: {
-    type: "modify",
-    modifier: {
-      name: "Iron Stance",
-      stat: "defence",
-      op: "mul",
-      value: 2,
-      duration: 150,
-      harmful: false,
-    },
-  },
-};
-
-/** Fighter: catches its breath and heals a quarter of its max HP. */
-export const secondWind: Skill = {
-  id: "second-wind",
-  name: "Second Wind",
-  category: "skill",
-  description: "Catch your breath: heal a quarter of your max HP.",
-  mpCost: 6,
-  target: "self",
-  area: "single",
-  effect: { type: "heal", power: 0.25, of: "maxHp" },
-};
-
 /** Fighter: rallies its row; it and every ally in it hit harder. */
 export const warCry: Skill = {
   id: "war-cry",
@@ -113,19 +54,52 @@ export const warCry: Skill = {
   },
 };
 
+/**
+ * Fighter: winds up (castTime 40), then lands a crushing blow (x2.2): the
+ * Squire's Power Strike grown slow and huge.
+ */
+export const mightySwing: Skill = {
+  id: "mighty-swing",
+  name: "Mighty Swing",
+  category: "skill",
+  description:
+    "Wind up, then bring your weapon down with everything you have (x2.2). Takes a moment to swing.",
+  mpCost: 6,
+  target: "enemy",
+  area: "single",
+  castTime: 40,
+  effect: { type: "strike", power: 2.2 },
+};
+
+/**
+ * Fighter: finishes a foe below a fifth of its max HP, whatever its shield
+ * (see execute.ts). Never a boss; a lifeline still holds.
+ */
+export const execute: Skill = {
+  id: "execute",
+  name: "Execute",
+  category: "skill",
+  description:
+    "Finish a foe below 20% of its max HP: it falls, shield or not. Bosses are too mighty, and a lifeline still holds.",
+  mpCost: 6,
+  target: "enemy",
+  area: "single",
+  effect: { type: "strike", power: 1, execute: 0.2 },
+};
+
 export const fighter: Creature = {
   id: "fighter",
   name: "Fighter",
   stats: {
     maxHp: 120,
-    maxMp: 10,
-    attack: 22,
+    maxMp: 14,
+    attack: 25,
     magic: 4,
-    defence: 18,
+    defence: 15,
     spirit: 8,
     speed: 10,
   },
   weapon: sword,
-  skills: [cleave, provoke, ironStance, secondWind, warCry, rend],
+  skills: [cleave, rend, warCry, mightySwing, execute],
   preferredRow: 0,
 };

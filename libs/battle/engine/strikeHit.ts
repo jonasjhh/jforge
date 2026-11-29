@@ -65,6 +65,7 @@ export function strikeHit(
     damageType,
     defenceShare,
     byRow,
+    effect.byDefence ? "defence" : "attack",
   );
   if (magic === 0) return physical;
   const magical = magicalHit(state, unit, target, power * magic, damageType);

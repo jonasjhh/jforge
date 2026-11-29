@@ -6,6 +6,7 @@ import { strikePower, strikeType } from "./strikeHit";
 import { expectedDamage, resistance, wouldKnockOut } from "./damage";
 import { ambushPower } from "./stealth";
 import { spellPower } from "./status";
+import { executePreview } from "./execute";
 import type { Cell, DamageType, Skill, Unit } from "./types";
 
 /** What a hit on one target would likely do, for the targeting UI. */
@@ -37,6 +38,9 @@ export function previewDamage(
   const ambush = ambushPower(attacker);
   const effect = skill?.effect;
   let hit: ["physical" | "magical", number, DamageType];
+  if (effect?.type === "strike" && effect.execute) {
+    return executePreview(target, strikeType(attacker, effect));
+  }
   if (!effect) hit = ["physical", ambush, attacker.weapon.damageType];
   else if (effect.type === "strike") {
     hit = [
@@ -87,6 +91,7 @@ export function previewDamage(
       damageType,
       defenceShare,
       byRow,
+      effect?.type === "strike" && effect.byDefence ? "defence" : "attack",
     ) +
     (magic > 0
       ? expectedDamage(from, target, "magical", power * magic, damageType)

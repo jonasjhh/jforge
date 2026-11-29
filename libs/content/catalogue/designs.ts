@@ -13,6 +13,7 @@ import { MONK_SKILLS, monk } from "./monk";
 import { ELEMENTALIST_SKILLS, elementalist } from "./elementalist";
 import { DRAGOON_SKILLS, dragoon } from "./dragoon";
 import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
+import { WARRIOR_SKILLS } from "./warrior";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -62,6 +63,7 @@ export function designs(): Library {
       ...ELEMENTALIST_SKILLS,
       ...DRAGOON_SKILLS,
       ...BASE_SKILLS,
+      ...WARRIOR_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -266,9 +268,10 @@ const renamed = (weapon: Archetype["weapon"], name: string) => ({
 
 /**
  * The class graph's second level (see docs/progression.md, section 6):
- * one class per broad role, each coming from its base. Like the bases these
- * have no skills yet and no game uses them yet; the level's Fighter,
- * Archer, Mage and Healer are the starter classes (classes.ts).
+ * one class per broad role, each coming from its base. The Warrior has its
+ * skills (warrior.ts); the rest have none yet and no game uses them yet.
+ * The level's Fighter, Archer, Mage and Healer are the starter classes
+ * (classes.ts).
  */
 function secondClasses(): Archetype[] {
   const from =
@@ -280,20 +283,23 @@ function secondClasses(): Archetype[] {
   const apprentice = from("class-apprentice");
   return [
     // Squire: the front line.
-    squire("class-warrior", "Warrior", "warrior", {
-      baseStats: {
-        maxHp: 130,
-        maxMp: 14,
-        attack: 16,
-        magic: 4,
-        defence: 24,
-        spirit: 12,
-        speed: 8,
-      },
-      weapon: sword,
-      preferredRow: 0,
-      proficiencies: ["blade", "polearm", "heavy"],
-    }),
+    {
+      ...squire("class-warrior", "Warrior", "warrior", {
+        baseStats: {
+          maxHp: 130,
+          maxMp: 14,
+          attack: 16,
+          magic: 4,
+          defence: 24,
+          spirit: 12,
+          speed: 8,
+        },
+        weapon: sword,
+        preferredRow: 0,
+        proficiencies: ["blade", "polearm", "heavy"],
+      }),
+      skills: WARRIOR_SKILLS.map((s) => s.id),
+    },
     squire("class-spearman", "Spearman", "spearman", {
       baseStats: {
         maxHp: 105,

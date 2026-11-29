@@ -43,7 +43,7 @@ const row = ([
  * decides how often a unit acts, so it barely moves.
  */
 export const STAT_GROWTH: Record<string, Stats> = {
-  [starterClassId(c.fighter.id)]: row([9.6, 0.8, 1.76, 0.32, 1.44, 0.64, 0.2]),
+  [starterClassId(c.fighter.id)]: row([9.6, 1.12, 2, 0.32, 1.2, 0.64, 0.2]),
   [starterClassId(c.lancer.id)]: row([8.4, 1.28, 1.6, 0.32, 1.12, 0.64, 0.22]),
   [starterClassId(c.archer.id)]: row([7.2, 1.6, 1.44, 0.48, 0.8, 0.8, 0.24]),
   [starterClassId(c.mage.id)]: row([5.6, 4.8, 0.48, 1.92, 0.48, 1.44, 0.18]),
@@ -77,6 +77,7 @@ export const STAT_GROWTH: Record<string, Stats> = {
   "class-squire": row([9.6, 0.8, 1.76, 0.32, 1.44, 0.64, 0.2]),
   "class-scout": row([6.4, 1.6, 1.52, 0.32, 0.72, 0.72, 0.3]),
   "class-apprentice": row([6, 4.4, 0.56, 1.6, 0.56, 1.52, 0.2]),
+  "class-warrior": row([10.4, 1.12, 1.28, 0.32, 1.92, 0.96, 0.16]),
   "summon-falcon": row([1.44, 0, 1.76, 0, 0.24, 0.24, 0.36]),
   "summon-skeleton": row([4.8, 0, 1.12, 0, 0.96, 0.32, 0.16]),
   "enemy-wolf": row([5, 0, 1.6, 0, 0.5, 0.4, 0.5]),
@@ -125,6 +126,10 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "second-wind": {},
   "war-cry": {},
   rend: {},
+  "mighty-swing": {},
+  execute: {},
+  "heavy-blow": {},
+  "shield-slam": {},
   skewer: {},
   hook: {},
   "armour-pierce": {},

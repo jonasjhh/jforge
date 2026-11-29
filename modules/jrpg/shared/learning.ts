@@ -14,11 +14,10 @@ export const FIRST_LEVEL_SKILLS = 2;
 export const LEARNING_ORDER: Record<string, string[]> = {
   [starterClassId(c.fighter.id)]: [
     c.cleave.id,
-    c.provoke.id,
-    c.ironStance.id,
-    c.secondWind.id,
-    c.warCry.id,
+    c.mightySwing.id,
     c.rend.id,
+    c.warCry.id,
+    c.execute.id,
   ],
   [starterClassId(c.archer.id)]: [
     c.aimedShot.id,
@@ -102,6 +101,14 @@ export const LEARNING_ORDER: Record<string, string[]> = {
   "class-squire": ["power-strike", "brace"],
   "class-scout": ["throwing-knife", "focus"],
   "class-apprentice": ["magic-missile", "mend"],
+  // The designed second-level classes of the class graph.
+  "class-warrior": [
+    "heavy-blow",
+    "iron-stance",
+    "provoke",
+    "shield-slam",
+    "second-wind",
+  ],
   // The third-level classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
   "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],

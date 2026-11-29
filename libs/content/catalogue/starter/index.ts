@@ -5,15 +5,7 @@
 // One file per class, holding its skills, the class as a creature and
 // what it summons; weapons.ts holds every weapon.
 
-import {
-  cleave,
-  rend,
-  provoke,
-  ironStance,
-  secondWind,
-  warCry,
-  fighter,
-} from "./fighter";
+import { cleave, rend, warCry, mightySwing, execute, fighter } from "./fighter";
 import {
   armourPierce,
   staggeringThrust,
@@ -116,10 +108,9 @@ export const skills = [
   cure,
   cleave,
   rend,
-  provoke,
-  ironStance,
-  secondWind,
   warCry,
+  mightySwing,
+  execute,
   aimedShot,
   volley,
   pinningShot,

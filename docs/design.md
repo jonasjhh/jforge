@@ -390,30 +390,39 @@ strike's `weaken` is the dealt factor it applies, and its `finishBelow`
 the finisher threshold. So char can make a lesser Blessing or a deeper
 Expose without new code.
 
+- **Provoke** (Warrior; the Fighter's until the Warrior came): a
+  **taunt** status on the Warrior itself (150 game time, 5 MP). While it
+  lasts, an enemy that singles out a target (a weapon attack, or a skill
+  with a `single` area aimed at an enemy) must pick a taunting unit among
+  those it could pick: for attacks and strikes, those in reach; for other
+  skills, every exposed enemy (every visible one with `ignoreCover`). An
+  enemy that can't reach the Warrior is free; area skills are free;
+  stealth wins over taunt (a hidden taunter binds no one). The AI casts
+  it only with allies to cover, and less the more the Warrior is hurt.
+- **Iron Stance** (Warrior): its own defence x2 for 150 game time, 4 MP:
+  the Squire's Brace made stronger. With Provoke it soaks the weapon hits
+  it draws; it stacks with Shield Wall.
+- **Second Wind** (Warrior): heals the Warrior by a quarter of its max
+  HP, 6 MP. A heal `of` max HP, so it doesn't depend on poor magic; the
+  AI casts it only when hurt.
 - **Cleave** (Fighter): a slash strike at x0.7 on **every enemy the
   sword can reach** (the `reach` area: whatever the weapon could attack
   right now, so covered units are safe and the aimed cell only picks the
   swing), 5 MP. Reusable for any weapon: a spear's reach is deeper, a
   bow's covers every column.
-- **Provoke** (Fighter): a **taunt** status on the Fighter itself (150
-  game time, 5 MP). While it lasts, an enemy that singles out a target (a
-  weapon attack, or a skill with a `single` area aimed at an enemy) must
-  pick a taunting unit among those it could pick: for attacks and
-  strikes, those in reach; for other skills, every exposed enemy (every
-  visible one with `ignoreCover`). An enemy that
-  can't reach the Fighter is free; area skills are free; stealth wins
-  over taunt (a hidden taunter binds no one). The AI casts it only with
-  allies to cover, and less the more the Fighter is hurt.
-- **Iron Stance** (Fighter): the Fighter's own defence x2 for 150 game
-  time, 4 MP. With Provoke it soaks the weapon hits it draws; it stacks
-  with Shield Wall.
-- **Second Wind** (Fighter): heals the Fighter by a quarter of its max HP,
-  6 MP. A heal `of` max HP, so it doesn't depend on the Fighter's poor
-  magic; the AI casts it only when hurt.
+- **Mighty Swing** (Fighter): the Squire's Power Strike grown slow and
+  huge: a wind-up (`castTime` 40), then a sword strike at x2.2, 6 MP.
+- **Execute** (Fighter, its fifth skill): aimed only at a foe below 20%
+  of its max HP (`execute: 0.2` on a strike, see execute.ts), never at a
+  boss (`boss` on a unit: jrpg's boss battles set it on their enemies) or
+  at one turned to stone, 6 MP. It deals all the HP the foe has left,
+  past shields and Mana Shield, so it always kills, except that a
+  lifeline (Last Rites) still holds it at 1 HP and immunity to the
+  sword's type stops it. The AI values it as a sure knock-out.
 - **War Cry** (Fighter): a `self` skill with the row area: the Fighter and
   every ally in its row get attack x1.3 for 150 game time, 5 MP. Weapon
   hits and strikes only; spells use magic.
-- **Rend** (Fighter, its sixth skill): a sword strike at x0.8 that leaves
+- **Rend** (Fighter): a sword strike at x0.8 that leaves
   a target it doesn't knock out **bleeding**: slash damage over time,
   0.15 x attack every 30 game time, 5 ticks (`leaves: "bleed"` on a strike, the
   "Bleeding" status in bleed.ts), 5 MP. Each time the bleeding unit
@@ -899,14 +908,14 @@ skill may break one for a reason worth stating.
   should either do something else as well or be cheap: at most a quarter
   of its class's max MP, so it can be cast at least four times a battle
   (the same line threat counts a skill in full at, `FULL_CASTS`).
-  Skills that don't follow it yet, to revisit one at a time: Provoke,
-  Iron Stance and War Cry (Fighter), Shield Wall and Guard (Knight),
+  Skills that don't follow it yet, to revisit one at a time: Provoke and
+  Iron Stance (Warrior), War Cry (Fighter), Shield Wall and Guard (Knight),
   Vanish (Rogue), Aegis and Last Rites (Paladin). Each is revisited in
   its own way; there is no general "second effect" to bolt on.
 
 ### Class roster plan (12 archetypes)
 
-Existing (12): **Fighter** (melee, front; both damage and tank: Cleave hits all in reach, Provoke draws single-target attacks, Iron Stance doubles its defence, Second Wind heals it, War Cry raises its row's attack, Rend leaves a bleed that worsens as its target acts), **Archer** (ranged, starts late; Aimed Shot takes aim, ignores cover, not from the front row; Volley rains on a 3x3; Pinning Shot slows its target; Quick Shot costs half a turn; Fire Arrow burns), **Mage**
+Existing (12): **Fighter** (melee, front; the front line's attacker, attack 25, defence 15, 14 MP: Cleave hits all in reach, Rend leaves a bleed that worsens as its target acts, War Cry raises its row's attack, Mighty Swing winds up a x2.2 blow, Execute finishes a foe below 20% HP; holding the line is the Warrior's), **Archer** (ranged, starts late; Aimed Shot takes aim, ignores cover, not from the front row; Volley rains on a 3x3; Pinning Shot slows its target; Quick Shot costs half a turn; Fire Arrow burns), **Mage**
 (a plain arcane damage dealer; Arcane Blast ramps up cast after cast, Arcane Explosion hits a plus, Mana Shield pays for blows in MP, Evocation and Mana Tap refill it), **Healer** (support), **Lancer** (spear: reaches behind the
 front unit; Skewer hits a line of two, Hook pulls an enemy forward, Armour Pierce halves defence, Staggering Thrust delays a turn, Weakening Strike makes its target deal less), **Chronomancer** (time control:
 Haste, Slow, and Quicken to give an ally its turn now; Time Bomb explodes on an enemy and its neighbours, Rewind gives an ally back the HP it lost since its last turn), **Warlock** (spends its own HP:
@@ -1148,17 +1157,26 @@ Breath** (7 MP, fire x1.1 on the target and the unit behind it) and its
 signature, **Dragon Roar** (7 MP, on the whole enemy front row: Cowed,
 deals x0.8 for 300 game time, and staggers 15%: `stagger` on a status
 effect). The second level's Fighter, Archer, Mage and Healer are
-the starter classes of those names, with their skills (below); the
-rest of the second level has no skills yet and is in no game yet. The other eight starter classes are on the third level, with
+the starter classes of those names, with their skills (below). The
+**Warrior** (from the Squire; `warrior.ts`) is the front line's wall,
+130 HP, 14 MP, attack 16, defence 24, speed 8, with a sword, blades,
+polearms and heavy armour, and five skills: **Iron Stance**, **Provoke**
+and **Second Wind** (the Fighter's until now, below), **Heavy Blow** (5
+MP, a strike x1.5: the Squire's Power Strike made stronger) and **Shield
+Slam** (5 MP, a strike x1.0 that counts the Warrior's defence instead of
+its attack, `byDefence`, and knocks 1% of a full gauge off the target
+per point of defence, up to half, `staggerPerDefence: 0.01` and
+`DEFENCE_STAGGER_MAX`; Iron Stance makes it hit and stagger harder).
+The rest of the second level has no skills yet and is in no game yet. The other eight starter classes are on the third level, with
 their starter stats and skills until each gets its own pass: the
 **Lancer** from the Spearman, the **Knight** from the Warrior and the
 Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Thief, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Hunter. The three bases and the thirteen designed third-level
-classes are in jrpg, each with a hero (`CLASS_HEROES` in `classes.ts`,
-`hero-squire`, ...: Gareth, Linnet and Pip; Thorne, Selka, Rook, Morwen,
+the Hunter. The three bases, the Warrior and the thirteen designed
+third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in
+`classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 
@@ -1370,7 +1388,7 @@ one per depth. The **threat budget** of a battle is a share of the
 party's own estimated threat (Easy 0.52, Normal 0.76, Hard 0.8), so
 encounters keep pace with levels, gear and party size, and the share
 grows 6% per depth, so deeper levels are harder. Auto-played parties win
-about 98% / 84% / 65% of the first level's battles (every battle counted,
+about 98% / 85% / 70% of the first level's battles (every battle counted,
 not only those of parties that got that far); a test keeps the first
 level in its bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.

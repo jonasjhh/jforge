@@ -13,6 +13,9 @@ export const BASE_SET: string[] = [
   "class-apprentice",
 ];
 
+/** The designed second-level classes of the class graph, which jrpg uses. */
+export const SECOND_LEVEL_SET: string[] = ["class-warrior"];
+
 /** The third-level classes of the class graph jrpg uses, and their summons. */
 export const THIRD_LEVEL_SET: string[] = [
   "class-eldritch-knight",
@@ -33,12 +36,13 @@ export const THIRD_LEVEL_SET: string[] = [
 ];
 
 /**
- * The archetypes jrpg uses: the starter set, the base and third-level
- * classes and the world's enemies.
+ * The archetypes jrpg uses: the starter set, the base, designed
+ * second-level and third-level classes and the world's enemies.
  */
 export const JRPG_ARCHETYPES: string[] = [
   ...STARTER_SET,
   ...BASE_SET,
+  ...SECOND_LEVEL_SET,
   ...THIRD_LEVEL_SET,
   ...WORLD_ENEMY_IDS,
 ];

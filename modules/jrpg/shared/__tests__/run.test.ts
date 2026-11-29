@@ -659,6 +659,22 @@ describe("battleFor", () => {
     },
   );
 
+  it.each([
+    ["a boss battle", "boss", true],
+    ["an elite battle", "elite", false],
+  ] as const)(
+    "given a run at %s, when the battle is set up, then its enemies are bosses: %s",
+    (_, rank, bosses) => {
+      const setup = battleFor(at([{ ...battle, rank }]))!;
+
+      const enemies = setup.placements.filter((p) => p.side === "enemy");
+      const party = setup.placements.filter((p) => p.side === "player");
+
+      expect(enemies.every((p) => (p.def.boss ?? false) === bosses)).toBe(true);
+      expect(party.some((p) => p.def.boss)).toBe(false);
+    },
+  );
+
   it("given a run, when the enemies of a higher rank are pooled, then they are stronger", () => {
     const run = at([battle]);
 

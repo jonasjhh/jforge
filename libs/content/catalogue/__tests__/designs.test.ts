@@ -81,7 +81,7 @@ describe("starterLibrary's class graph", () => {
     expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
-  it("given the starter library, when its second-level classes are read, then only the starter ones have skills", () => {
+  it("given the starter library, when its second-level classes are read, then the starter ones and the Warrior have skills", () => {
     const library = starterLibrary();
 
     const bases = ["class-squire", "class-scout", "class-apprentice"];
@@ -95,6 +95,22 @@ describe("starterLibrary's class graph", () => {
       "Fighter",
       "Healer",
       "Mage",
+      "Warrior",
+    ]);
+  });
+
+  it("given the starter library, when the Warrior is read, then it comes from the Squire with its five skills", () => {
+    const library = starterLibrary();
+
+    const warrior = library.archetypes.find((a) => a.id === "class-warrior");
+
+    expect(warrior?.comesFrom).toEqual(["class-squire"]);
+    expect(warrior?.skills).toEqual([
+      "iron-stance",
+      "provoke",
+      "second-wind",
+      "heavy-blow",
+      "shield-slam",
     ]);
   });
 

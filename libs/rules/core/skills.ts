@@ -1,4 +1,5 @@
 import {
+  DEFENCE_STAGGER_MAX,
   FINISH_BELOW,
   type Skill,
   type StatusDef,
@@ -40,7 +41,10 @@ function effectText(skill: Skill): string {
     case "damage":
       return `${effect.element} damage ×${effect.power}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.charge ? `, charges: +${pct(effect.charge.bonus)} power and +${effect.charge.cost} MP per charge, up to ${effect.charge.max}` : ""}${effect.edge !== undefined ? `, ×${effect.edge} off the aimed cell` : ""}${shape}`;
     case "strike":
-      return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}${effect.thrown ? "thrown " : ""}weapon strike ×${effect.power}${effect.hits ? `, ${effect.hits} hits` : ""}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.stealMp ? `, steals ${effect.stealMp} MP` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.bleedOut ? `, bleeds out a garrote at ×${effect.bleedOut}` : ""}${shape}`;
+      if (effect.execute) {
+        return `executes a foe below ${pct(effect.execute)} HP (not a boss): all its HP, past shields${shape}`;
+      }
+      return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}${effect.thrown ? "thrown " : ""}weapon strike ×${effect.power}${effect.byDefence ? " by defence" : ""}${effect.hits ? `, ${effect.hits} hits` : ""}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.staggerPerDefence ? `, staggers ${pct(effect.staggerPerDefence)} per defence (up to ${pct(DEFENCE_STAGGER_MAX)})` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.stealMp ? `, steals ${effect.stealMp} MP` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.bleedOut ? `, bleeds out a garrote at ×${effect.bleedOut}` : ""}${shape}`;
     case "heal":
       return `heals ×${effect.power} ${effect.of === "maxHp" ? "max HP" : "magic"}${shape}`;
     case "modify": {
@@ -184,6 +188,15 @@ export function skillProblems(skill: Skill, library?: Library): string[] {
     (effect.blink || effect.advance)
   ) {
     problems.push("A thrown strike can't blink or charge.");
+  }
+  if (
+    effect.type === "strike" &&
+    effect.execute !== undefined &&
+    (skill.area !== "single" || effect.execute <= 0 || effect.execute >= 1)
+  ) {
+    problems.push(
+      "An execution needs a single target and a share of HP between 0 and 1.",
+    );
   }
   if (
     (effect.type === "modify" || effect.type === "sacrifice") &&

@@ -132,7 +132,12 @@ export function battleFor(run: Run): BattleSetup | null {
     const def = memberDef(run.library, member);
     return def ? [{ def, side: "player", position: cells[member.id]! }] : [];
   });
-  return { placements: [...party, ...drawn.placements] };
+  // A boss battle's enemies are bosses: Execute can't finish them.
+  const enemies =
+    encounter.rank === "boss"
+      ? drawn.placements.map((p) => ({ ...p, def: { ...p.def, boss: true } }))
+      : drawn.placements;
+  return { placements: [...party, ...enemies] };
 }
 
 /**

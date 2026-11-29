@@ -5,6 +5,7 @@ import { isPetrified } from "./petrify";
 import { chargeBlock, charged } from "./charge";
 import { blinkBlock, blinkTargets, blinked } from "./blink";
 import { thrown } from "./thrown";
+import { executeBlock } from "./execute";
 import { guardianOf } from "./guard";
 import { rescueBlock } from "./rescue";
 import { waveCells } from "./wave";
@@ -138,6 +139,10 @@ export function validateSkill(
     return `${skill.name} targets an enemy`;
   }
   if (!isAlive(target)) return "Target is knocked out";
+  if (skill.effect.type === "strike" && skill.effect.execute) {
+    const block = executeBlock(skill.effect.execute, target);
+    if (block) return block;
+  }
   if (skill.target === "self" && target.id !== unit.id) {
     return `${skill.name} can only target its caster`;
   }

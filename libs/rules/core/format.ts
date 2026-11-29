@@ -313,6 +313,21 @@ export type SkillEffect =
        * and given to the striker up to its max MP (Lancet: 5).
        */
       stealMp?: number;
+      /** Counts the striker's defence instead of its attack (Shield Slam). */
+      byDefence?: boolean;
+      /**
+       * Share of a full gauge a surviving target loses per point of the
+       * striker's defence, up to DEFENCE_STAGGER_MAX (Shield Slam: 0.01,
+       * see stagger.ts).
+       */
+      staggerPerDefence?: number;
+      /**
+       * An execution: aimed only at a foe below this share of its max HP,
+       * never a boss or one turned to stone, it deals all the HP the foe
+       * has left, past shields and Mana Shield; a lifeline still holds and
+       * immunity to its type still stops it (Execute: 0.2, see execute.ts).
+       */
+      execute?: number;
       /** Strikes this many times in a row (Dual Strike: 2). */
       hits?: number;
       /**
@@ -545,6 +560,9 @@ export interface Creature {
 
 /** Below this share of max HP a target counts as badly hurt (a finisher's default). */
 export const FINISH_BELOW = 0.3;
+
+/** The most of a gauge a stagger by defence knocks off (Shield Slam). */
+export const DEFENCE_STAGGER_MAX = 0.5;
 
 /** A wave's damage on each row after its first, times the row before. */
 export const WAVE_FADE = 0.75;

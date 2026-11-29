@@ -120,6 +120,8 @@ export interface CombatantDef extends Creature {
   targeting?: TargetingProfile;
   /** How dangerous a monster is, for building encounters to a budget. */
   threat?: number;
+  /** A boss: it can't be executed (Execute). */
+  boss?: boolean;
 }
 
 /** Puts a combatant on the grid for one battle. */
@@ -165,6 +167,8 @@ export interface Unit {
   summonedBy?: string;
   /** An obstacle (boulder): never acts, can't be helped by ally skills. */
   obstacle?: boolean;
+  /** A boss: it can't be executed (Execute). */
+  boss?: boolean;
   /** A summon that is gone: off the grid, no body. */
   vanished?: boolean;
   hp: number;

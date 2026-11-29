@@ -16,7 +16,8 @@ import { BLEED } from "./bleed";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
 import { GARROTE, GARROTE_SILENCE, bleedOut } from "./garrote";
-import { stagger } from "./stagger";
+import { stagger, strikeStagger } from "./stagger";
+import { executeHit } from "./execute";
 import { stealMp } from "./steal";
 import { WEAKEN_STATUS } from "./weaken";
 import { rescue } from "./rescue";
@@ -282,6 +283,12 @@ function applySkill(
         }
         break;
       case "strike": {
+        if (effect.execute) {
+          shield ??= shieldAgainst(unit, target);
+          const hit = executeHit(target, strikeType(unit, effect));
+          applyDamage(state, target, hit, events, true);
+          break;
+        }
         // Decide the move first: a blocked push hits harder instead, and
         // the crash is reported before the blow it causes.
         // Stone Skin holds its ground: no move, and no crash either.
@@ -380,8 +387,9 @@ function applySkill(
             events,
           );
         }
-        if (effect.stagger && isAlive(target) && !target.obstacle) {
-          stagger(state, target, effect.stagger, events);
+        const staggered = strikeStagger(unit, effect);
+        if (staggered > 0 && isAlive(target) && !target.obstacle) {
+          stagger(state, target, staggered, events);
         }
         if (effect.stealMp && isAlive(target)) {
           stealMp(unit, target, effect.stealMp, events);

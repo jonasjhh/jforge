@@ -66,7 +66,7 @@ Char's classes and enemy types have their level-1 stats.
 
   | Class                                  | Level 1            | Level 3            | Level 10            |
   | -------------------------------------- | ------------------ | ------------------ | ------------------- |
-  | Fighter: HP / attack / defence / speed | 120 / 22 / 18 / 10 | 139 / 26 / 21 / 10 | 206 / 38 / 31 / 12  |
+  | Fighter: HP / attack / defence / speed | 120 / 25 / 15 / 10 | 139 / 29 / 17 / 10 | 206 / 43 / 26 / 12  |
   | Mage: HP / MP / magic / spirit         | 70 / 60 / 24 / 18  | 81 / 70 / 28 / 21  | 120 / 103 / 41 / 31 |
 
   Growth is linear, but defence and spirit give diminishing returns, so

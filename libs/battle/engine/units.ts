@@ -42,6 +42,7 @@ export function makeUnit(
     gauge: def.weapon.startGauge ?? 0,
     modifiers: modifiers.map((m) => ({ ...m })),
     ...(def.obstacle ? { obstacle: true } : {}),
+    ...(def.boss ? { boss: true } : {}),
     ...(def.portrait ? { portrait: def.portrait } : {}),
   };
 }

@@ -41,13 +41,14 @@ export const STARTER_HEROES: Record<string, string> = {
 };
 
 /**
- * A hero of each base and third-level class of the class graph, by class
- * id.
+ * A hero of each base, designed second-level and third-level class of the
+ * class graph, by class id.
  */
 export const CLASS_HEROES: Record<string, string> = {
   "class-squire": "Gareth",
   "class-scout": "Linnet",
   "class-apprentice": "Pip",
+  "class-warrior": "Ulric",
   "class-eldritch-knight": "Thorne",
   "class-spellblade": "Selka",
   "class-ranger": "Rook",

@@ -42,6 +42,16 @@ describe("effectSummary", () => {
     ["a steal", strike({ stealMp: 5 }), "weapon strike ×1, steals 5 MP"],
     ["a throw", strike({ thrown: true }), "thrown weapon strike ×1"],
     [
+      "a slam by defence",
+      strike({ byDefence: true, staggerPerDefence: 0.01 }),
+      "weapon strike ×1 by defence, staggers 1% per defence (up to 50%)",
+    ],
+    [
+      "an execution",
+      strike({ execute: 0.2 }),
+      "executes a foe below 20% HP (not a boss): all its HP, past shields",
+    ],
+    [
       "a finisher under half HP",
       strike({ finisher: 3, finishBelow: 0.5 }),
       "weapon strike ×1, ×3 below 50% HP",
@@ -301,6 +311,10 @@ describe("skillProblems", () => {
     [
       "A thrown strike can't blink or charge.",
       withEffect({ type: "strike", power: 1, thrown: true, advance: true }),
+    ],
+    [
+      "An execution needs a single target and a share of HP between 0 and 1.",
+      withEffect({ type: "strike", power: 1, execute: 1.5 }),
     ],
     [
       "A weapon strike must target an enemy.",
