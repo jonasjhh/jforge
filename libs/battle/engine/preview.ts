@@ -5,7 +5,7 @@ import { strikePower, strikeType } from "./strikeHit";
 import { expectedDamage, resistance, wouldKnockOut } from "./damage";
 import { ambushPower } from "./stealth";
 import { spellPower } from "./status";
-import type { DamageType, Skill, Unit } from "./types";
+import type { Cell, DamageType, Skill, Unit } from "./types";
 
 /** What a hit on one target would likely do, for the targeting UI. */
 export interface DamagePreview {
@@ -22,13 +22,15 @@ export interface DamagePreview {
  * skill on `target`, or null for skills that deal no damage. Leaves out
  * the random spread and collisions from pushes. A charge is previewed from
  * the front row. `shared` is how many units the skill hits, for a split
- * spell. Dual Strike counts every hit, Bleed Out its burst too.
+ * spell, and `aim` the aimed cell, for a spell weaker off it. Dual Strike
+ * counts every hit, Bleed Out its burst too.
  */
 export function previewDamage(
   attacker: Unit,
   target: Unit,
   skill?: Skill,
   shared = 1,
+  aim?: Cell,
 ): DamagePreview | null {
   // The first damaging action out of stealth is an ambush.
   const ambush = ambushPower(attacker);
@@ -44,7 +46,7 @@ export function previewDamage(
   } else if (effect.type === "damage") {
     hit = [
       "magical",
-      spellPower(effect, target, shared) * ambush,
+      spellPower(effect, target, shared, attacker, aim) * ambush,
       effect.element,
     ];
   } else if (effect.type === "shatter") {

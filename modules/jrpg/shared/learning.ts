@@ -28,11 +28,11 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.fireArrow.id,
   ],
   [starterClassId(c.mage.id)]: [
-    c.fireball.id,
-    c.meteor.id,
-    c.lightningBolt.id,
+    c.arcaneBlast.id,
+    c.manaShield.id,
+    c.evocation.id,
+    c.arcaneExplosion.id,
     c.manaTap.id,
-    c.frostLance.id,
   ],
   [starterClassId(c.healer.id)]: [
     c.heal.id,
@@ -82,6 +82,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.upheaval.id,
     c.stoneSkin.id,
     c.petrifySkill.id,
+    c.meteor.id,
   ],
   [starterClassId(c.knight.id)]: [
     c.shieldWall.id,

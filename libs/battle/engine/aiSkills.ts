@@ -163,6 +163,7 @@ function victimValue(
   skill: Skill,
   victim: Unit,
   shared: number,
+  aim: Cell,
 ): number {
   // Obstacles don't fight: hurting or helping them changes nothing.
   if (victim.obstacle) return 0;
@@ -174,7 +175,8 @@ function victimValue(
     case "strike":
     case "damage":
     case "shatter": {
-      const amount = previewDamage(unit, victim, skill, shared)?.amount ?? 0;
+      const amount =
+        previewDamage(unit, victim, skill, shared, aim)?.amount ?? 0;
       const extra =
         effect.type === "damage"
           ? burnValue(victim, effect) +
@@ -280,7 +282,7 @@ export function skillValue(
   } else if (effect.type !== "teleport") {
     const victims = skillVictims(state, unit, skill, cell);
     for (const victim of victims) {
-      value += victimValue(state, unit, skill, victim, victims.length);
+      value += victimValue(state, unit, skill, victim, victims.length, cell);
     }
   }
   if (skill.castTime) value *= CAST_DISCOUNT;

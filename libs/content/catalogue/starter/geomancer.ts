@@ -114,6 +114,30 @@ export const upheaval: Skill = {
 };
 
 /**
+ * Geomancer: a rock from the sky, a 3x3 blast that lands after a delay.
+ * The aimed cell takes the full blow, the rest of the zone less; everyone
+ * in it at impact is hit, so allies can step out while it falls.
+ */
+export const meteor: Skill = {
+  id: "meteor",
+  name: "Meteor",
+  category: "spell",
+  description:
+    "After a delay, crushes a 3x3 area: x2.0 on the aimed cell, x1.2 around it. Clear the zone in time.",
+  mpCost: 20,
+  target: "any",
+  area: "square",
+  effect: {
+    type: "damage",
+    kind: "magical",
+    element: "impact",
+    power: 2,
+    edge: 0.6,
+  },
+  castTime: 60,
+};
+
+/**
  * Shapes the battlefield: raises boulders for cover and blocking, shatters
  * them on crowds, and heaves units (or boulders) back a row.
  */
@@ -130,6 +154,6 @@ export const geomancer: Creature = {
     speed: 10,
   },
   weapon: rod,
-  skills: [raiseBoulder, shatter, upheaval, stoneSkin, petrifySkill],
+  skills: [raiseBoulder, shatter, upheaval, stoneSkin, petrifySkill, meteor],
   preferredRow: 1,
 };

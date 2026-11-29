@@ -183,6 +183,8 @@ export interface Unit {
    * In a form (Bear Form): the skill that made it, the form's name and
    * what it goes back to (see shapeshift.ts).
    */
+  /** Arcane charges held, for a charging spell (see charge.ts). */
+  charges?: number;
   shifted?: {
     skillId: string;
     name: string;

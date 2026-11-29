@@ -1,74 +1,81 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { staff } from "./weapons";
 
-// The Mage: its skills, then the class as a creature.
+// The Mage: a plain arcane damage dealer, its skills, then the class as a
+// creature. Arcane Blast grows with each cast in a row, Arcane Explosion
+// hits an area, Mana Shield pays for blows in MP, and Evocation and Mana
+// Tap refill it.
 
-/**
- * Hits the aimed cell and the four next to it, on either side. Aimed at the
- * enemy front row, the blast crosses the line onto your own front row.
- */
-export const fireball: Skill = {
-  id: "fireball",
-  name: "Fireball",
-  category: "spell",
-  description: "Burns a plus-shaped area. Mind your own front line.",
-  mpCost: 12,
-  target: "any",
-  area: "plus",
-  effect: { type: "damage", kind: "magical", element: "fire", power: 1.2 },
-};
-
-/**
- * Fireball's big brother: a 3x3 blast that lands after a delay. Everyone in
- * the zone at impact is hit, so allies can step out while it falls.
- */
-export const meteor: Skill = {
-  id: "meteor",
-  name: "Meteor",
-  category: "spell",
-  description: "After a delay, crushes a 3x3 area. Clear the zone in time.",
-  mpCost: 24,
-  target: "any",
-  area: "square",
-  effect: { type: "damage", kind: "magical", element: "fire", power: 2 },
-  castTime: 60,
-};
-
-/** Mage: a bolt of lightning through the target and the unit behind it. */
-export const lightningBolt: Skill = {
-  id: "lightning-bolt",
-  name: "Lightning Bolt",
+/** Mage: an arcane bolt that hits harder, and costs more, cast after cast. */
+export const arcaneBlast: Skill = {
+  id: "arcane-blast",
+  name: "Arcane Blast",
   category: "spell",
   description:
-    "Lightning (x0.9) through one enemy and the unit right behind it.",
-  mpCost: 10,
-  target: "enemy",
-  area: "line",
-  effect: {
-    type: "damage",
-    kind: "magical",
-    element: "lightning",
-    power: 0.9,
-  },
-};
-
-/** Mage: a shard of ice at one enemy, which slows it a little. */
-export const frostLance: Skill = {
-  id: "frost-lance",
-  name: "Frost Lance",
-  category: "spell",
-  description:
-    "Cold damage (x1.1) to one enemy, which is chilled: speed x0.85 for a short while.",
-  mpCost: 6,
+    "Arcane damage (x0.9) to one enemy. Each cast in a row adds a charge: +25% damage and +1 MP each, up to 4. Doing anything else ends the charges.",
+  mpCost: 5,
   target: "enemy",
   area: "single",
   effect: {
     type: "damage",
     kind: "magical",
-    element: "cold",
-    power: 1.1,
-    chill: true,
+    element: "arcane",
+    power: 0.9,
+    charge: { bonus: 0.25, max: 4, cost: 1 },
   },
+};
+
+/**
+ * Hits the aimed cell and the four next to it, on either side. Aimed at the
+ * enemy front row, the blast crosses the line onto your own front row.
+ */
+export const arcaneExplosion: Skill = {
+  id: "arcane-explosion",
+  name: "Arcane Explosion",
+  category: "spell",
+  description:
+    "Arcane damage (x1.0) on a plus-shaped area. Mind your own front line.",
+  mpCost: 11,
+  target: "any",
+  area: "plus",
+  effect: { type: "damage", kind: "magical", element: "arcane", power: 1 },
+};
+
+/** Mage: for a while, blows drain its MP instead of its HP. */
+export const manaShield: Skill = {
+  id: "mana-shield",
+  name: "Mana Shield",
+  category: "spell",
+  description:
+    "For a while, damage drains your MP instead of your HP: 1 MP per 2 damage. Once MP runs out, HP takes the rest.",
+  mpCost: 4,
+  target: "self",
+  area: "single",
+  effect: {
+    type: "status",
+    status: {
+      id: "manaShield",
+      name: "Mana Shield",
+      effect: "manaShield",
+      harmful: false,
+      stat: "magic",
+      power: 0,
+      interval: 300,
+      ticks: 1,
+    },
+  },
+};
+
+/** Mage: spends its turn gathering MP. */
+export const evocation: Skill = {
+  id: "evocation",
+  name: "Evocation",
+  category: "spell",
+  description: "Spend your turn gathering magic: regain 25 MP.",
+  mpCost: 0,
+  target: "self",
+  area: "single",
+  effect: { type: "restoreMp", amount: 25 },
 };
 
 /** Mage: turns its own life into MP, to keep the big spells coming. */
@@ -97,6 +104,6 @@ export const mage: Creature = {
     speed: 9,
   },
   weapon: staff,
-  skills: [fireball, meteor, lightningBolt, manaTap, frostLance],
+  skills: [arcaneBlast, manaShield, evocation, arcaneExplosion, manaTap],
   preferredRow: 2,
 };

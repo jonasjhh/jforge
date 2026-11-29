@@ -5,6 +5,7 @@ import {
   wouldKnockOut,
 } from "./damage";
 import { farness } from "./grid";
+import { mpPrice } from "./shapeshift";
 import { effectiveStat } from "./stats";
 import type { Skill, TargetingProfile, Unit } from "./types";
 
@@ -77,7 +78,7 @@ export function frailer(ally: Unit, protector: Unit): number {
 /** The score a skill's price costs: a share of MP left and of HP. */
 export function skillCost(unit: Unit, skill: Skill): number {
   const maxMp = unit.base.maxMp;
-  const mp = maxMp > 0 ? (MP_WEIGHT * skill.mpCost) / maxMp : 0;
+  const mp = maxMp > 0 ? (MP_WEIGHT * mpPrice(unit, skill)) / maxMp : 0;
   const hp = skill.hpCost ? (HP_WEIGHT * skill.hpCost) / unit.hp : 0;
   return mp + hp;
 }

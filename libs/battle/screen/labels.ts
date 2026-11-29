@@ -43,11 +43,14 @@ export function unitName(state: BattleState, id: string): string {
   return state.units.find((u) => u.id === id)?.name ?? id;
 }
 
-/** "15 HP" for Blood Bolt, "24 MP · delayed" for Meteor. */
-export function skillCost(skill: Skill): string {
+/**
+ * "15 HP" for Blood Bolt, "24 MP · delayed" for Meteor; `mp` is the price
+ * now, if it differs (an Arcane Blast with charges).
+ */
+export function skillCost(skill: Skill, mp = skill.mpCost): string {
   return [
     skill.hpCost ? `${skill.hpCost} HP` : "",
-    skill.mpCost || !skill.hpCost ? `${skill.mpCost} MP` : "",
+    mp || !skill.hpCost ? `${mp} MP` : "",
     skill.castTime ? "delayed" : "",
   ]
     .filter(Boolean)

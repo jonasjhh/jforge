@@ -7,6 +7,7 @@ import {
   type Status,
   type Unit,
 } from "../engine";
+import { MANA_SHIELD_RATIO } from "../engine/damage";
 import { Portrait } from "@jforge/look";
 import { TIME_SCALE } from "./useBattle";
 
@@ -43,6 +44,8 @@ function statusText(status: Status, speed: number): string {
       return `Hidden: single-target attacks and skills can't pick it. Its next attack deals ×${status.ambush ?? 1}.`;
     case "shield":
       return `Absorbs the next ${status.amount} damage.`;
+    case "manaShield":
+      return `Damage drains MP instead of HP, ${MANA_SHIELD_RATIO} damage per MP.`;
     case "lifeline":
       return "Can't be knocked out: a fatal hit leaves 1 HP.";
     case "taunt":
@@ -175,6 +178,7 @@ export function UnitDetails({ unit, time, speed, onClose }: UnitDetailsProps) {
         {(unit.statuses.length > 0 ||
           timed.length > 0 ||
           unit.casting ||
+          unit.charges ||
           unit.defending) && (
           <ul className="details-list">
             {unit.defending && (
@@ -189,6 +193,13 @@ export function UnitDetails({ unit, time, speed, onClose }: UnitDetailsProps) {
                 {seconds(unit.casting.readyAt - time, speed)}.
               </li>
             )}
+            {unit.charges ? (
+              <li>
+                <strong>Arcane Charge ×{unit.charges}</strong> — its charging
+                spell hits harder and costs more{" "}
+                <span className="muted">until it does anything else.</span>
+              </li>
+            ) : null}
             {unit.statuses.map((s) => (
               <li key={s.id}>
                 <strong>{s.name}</strong> {statusText(s, speed)}{" "}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { meteor } from "../content";
 import { areaCells } from "@jforge/battle/engine/grid.ts";
+import { spellPower } from "@jforge/battle/engine/status.ts";
 import type {
   BattleEvent,
   BattleState,
@@ -119,6 +120,30 @@ describe("Meteor", () => {
     });
     expect(next.time).toBe(100);
   });
+
+  it.each([
+    ["on the aimed cell", 1, 2],
+    ["next to it", 0, 2 * 0.6],
+  ])(
+    "given a foe %s, when Meteor's power on it is taken, then it is %s",
+    (_, row, expected) => {
+      const { state } = startCast(at("enemy", 2, 1), [
+        place(sturdy("foe"), "enemy", 2, row),
+      ]);
+      const foe = state.units.find((u) => u.id === `enemy-2-${row}`)!;
+      if (meteor.effect.type !== "damage") throw new Error("not damage");
+
+      const power = spellPower(
+        meteor.effect,
+        foe,
+        1,
+        undefined,
+        at("enemy", 2, 1),
+      );
+
+      expect(power).toBeCloseTo(expected);
+    },
+  );
 
   it("given an ally that steps out of the zone before impact, when Meteor lands, then the ally is not hit", () => {
     // The zone around player 0,1 covers columns 0-1; one step right clears it.

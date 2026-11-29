@@ -13,7 +13,7 @@ export const DIFFICULTIES: Difficulty[] = ["easy", "normal", "hard"];
  */
 export const THREAT_BUDGET: Record<Difficulty, number> = {
   easy: 15,
-  normal: 21,
+  normal: 22,
   hard: 27,
 };
 

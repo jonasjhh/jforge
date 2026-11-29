@@ -1,3 +1,4 @@
+import { chargeCost } from "./arcaneCharge";
 import type { BattleEvent, Skill, SkillEffect, Unit } from "./types";
 
 // Bear Form (Druid): a shapeshift skill. The caster takes the form's
@@ -13,9 +14,12 @@ function shiftsBack(unit: Unit, skill: Skill): boolean {
   return !!unit.shifted && unit.shifted.skillId === skill.id;
 }
 
-/** The MP `unit` pays to use `skill` now: going back is free. */
+/**
+ * The MP `unit` pays to use `skill` now: going back is free, and arcane
+ * charges add to a charging spell's price.
+ */
 export function mpPrice(unit: Unit, skill: Skill): number {
-  return shiftsBack(unit, skill) ? 0 : skill.mpCost;
+  return shiftsBack(unit, skill) ? 0 : skill.mpCost + chargeCost(unit, skill);
 }
 
 /** Why a form stops `unit` using `skill`, or null if it doesn't. */

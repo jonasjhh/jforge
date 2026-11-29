@@ -8,12 +8,14 @@ import {
   sufferDamage,
 } from "./damage";
 import { explode } from "./bomb";
-import { cellOf } from "./grid";
+import { chargePower } from "./arcaneCharge";
+import { cellOf, sameCell } from "./grid";
 import { effectiveStat, isAlive } from "./stats";
 import { restoreHp } from "./units";
 import type {
   BattleEvent,
   BattleState,
+  Cell,
   SkillEffect,
   StatusDef,
   Unit,
@@ -166,6 +168,7 @@ function tick(
     case "petrify":
     case "flameShield":
     case "frostArmour":
+    case "manaShield":
       // Nothing happens on their single tick: they just end.
       break;
     case "bomb":
@@ -225,18 +228,30 @@ function isEmpowered(unit: Unit): boolean {
 
 /**
  * A damage spell's power on `target`, one of `shared` units it hits, with
- * its split and bonus if they apply.
+ * its split, bonus and charges if they apply, and its edge if `target`
+ * stands off the aimed cell `aim`.
  */
 export function spellPower(
   effect: Extract<SkillEffect, { type: "damage" }>,
   target: Unit,
   shared = 1,
+  caster?: Unit,
+  aim?: Cell,
 ): number {
+  const edge =
+    effect.edge !== undefined && aim && !sameCell(cellOf(target), aim)
+      ? effect.edge
+      : 1;
   const base = effect.split
     ? Math.min(effect.power, effect.split / Math.max(1, shared))
     : effect.power;
   const bonus = effect.vsEmpowered && isEmpowered(target);
-  return base * (bonus ? effect.vsEmpowered! : 1);
+  return (
+    base *
+    (bonus ? effect.vsEmpowered! : 1) *
+    chargePower(caster, effect) *
+    edge
+  );
 }
 
 /**

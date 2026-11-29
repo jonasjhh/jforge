@@ -123,6 +123,9 @@ export interface StatusDef {
    * its `defence` strength, and chills each melee attacker that hits the
    * unit; when the shield is spent the whole armour shatters (see
    * flameShield.ts).
+   * manaShield: damage left after any shield comes off MP instead of HP,
+   * MANA_SHIELD_RATIO damage per MP, the rest off HP once MP runs out
+   * (see damage.ts).
    */
   effect:
     | "heal"
@@ -142,7 +145,8 @@ export interface StatusDef {
     | "stoneSkin"
     | "petrify"
     | "flameShield"
-    | "frostArmour";
+    | "frostArmour"
+    | "manaShield";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
   /** For damage ticks: the type resistances apply to. */
@@ -336,6 +340,17 @@ export type SkillEffect =
        * (Thunderclap: 0.25, see stagger.ts).
        */
       stagger?: number;
+      /**
+       * Each cast gives the caster a charge, up to `max`; each charge held
+       * adds `bonus` to the power and `cost` to the MP price, and any other
+       * action ends them (Arcane Blast: 0.25, 4, 1; see arcaneCharge.ts).
+       */
+      charge?: { bonus: number; max: number; cost: number };
+      /**
+       * Power multiplier on everyone hit outside the aimed cell, so the
+       * centre takes the full blow (Meteor: 0.6).
+       */
+      edge?: number;
     }
   /**
    * Puts `creature` in the aimed cell on the caster's own side, controlled

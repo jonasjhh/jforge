@@ -177,7 +177,7 @@ unit is ready, a modifier expires) instead of ticking frame by frame.
   5 turns at today's speeds, a caster's after its spell lands. Expiring
   modifiers, Quicken, half turns and knockouts can change it.
 - Above the commands, a caption keeps the **latest action and its result**
-  ("Wolf attacks Fighter — 12", "Mage casts Meteor at Slime A — 3 hit,
+  ("Wolf attacks Fighter — 12", "Geomancer casts Meteor at Slime A — 3 hit,
   Slime A KO") until the next action, so enemy turns aren't missed.
 - The player can **pause** (header button, or P / Space; tap the overlay or
   Escape to resume). Leaving the app pauses too, so the battle doesn't carry
@@ -349,8 +349,8 @@ creatures get and char shows (the Viper is immune to poison).
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: blunt. Blessed
-Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball, Meteor,
-Firebolt, Fire Shield: fire. Frost Lance, Frost Blade, Frost Nova: cold. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
+Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball,
+Firebolt, Fire Shield: fire. Frost Lance, Frost Blade, Frost Nova: cold. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Arcane Blast, Arcane Explosion, Mana Burn, Rebuke, Arcane Wave: arcane. Shatter, Meteor and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard, Skeleton: undead. Stone Golem, Boulder: stone.
 
@@ -518,24 +518,42 @@ Expose without new code.
   threat counts it the way a weapon's poison is counted.
 - **Heal** (Healer): one living ally, restores power x magic HP, never
   above max.
-- **Fireball** (Mage): any cell, hits a **plus** (the cell and its four
+- **Arcane Blast** (Mage): arcane at x0.9 on one enemy, 5 MP, the first
+  **charging** spell (`charge` on a damage effect, see arcaneCharge.ts).
+  Each cast gives the caster an Arcane Charge, up to 4; each charge held
+  adds +25% power and +1 MP to the next blast, so casting it turn after
+  turn ramps up (x1.8 for 9 MP at four). Any other action (attack,
+  move, defend, wait, another skill) ends the charges. The MP price
+  shown and checked counts the charges (`mpPrice`); unit details name
+  them.
+- **Mana Shield** (Mage): 4 MP, on itself for 300 game time (the
+  `manaShield` status): damage drains its MP instead of its HP, 1 MP per
+  2 damage (`MANA_SHIELD_RATIO`), after any shield; once its MP runs out,
+  HP takes the rest. The AI's knockout check counts the MP.
+- **Evocation** (Mage): 0 MP, spends its turn to regain 25 MP
+  (`restoreMp`), not at full MP.
+- **Arcane Explosion** (Mage): arcane at x1.0 on a **plus** around any
+  cell, 11 MP, the way Fireball hits.
+- **Fireball** (Elementalist): any cell, hits a **plus** (the cell and its four
   neighbours). The two grids form one battlefield 5 wide and 6 deep with
   the front rows touching, so a blast aimed at the enemy front row also
   burns your unit standing opposite. Aiming takes two taps: preview the
   area (allies caught in it are flagged), then cast.
-- **Meteor** (Mage): a **delayed** spell. Any cell, hits a 3x3 **square**,
-  power 2 fire, 24 MP. A skill with a `castTime` is paid for at once, then
+- **Meteor** (Geomancer): a **delayed** spell. Any cell, hits a 3x3
+  **square** of impact, 20 MP: x2 on the aimed cell and x1.2 on the rest
+  of the zone (`edge: 0.6` on a damage effect, power on everyone hit off
+  the aimed cell). A skill with a `castTime` is paid for at once, then
   the caster is busy (its gauge waits and shows the cast instead) until the
   impact, which hits whoever stands in the marked zone at that moment, so
   allies can step out. If the caster is knocked out first, it fizzles.
-- **Lightning Bolt** (Mage): lightning at x0.9 on one enemy and the unit
+- **Lightning Bolt** (Elementalist): lightning at x0.9 on one enemy and the unit
   right behind it (the **line** area), 10 MP. Constructs and armoured foes
   take more from lightning.
 - **Mana Tap** (Mage): pays 10 HP to regain 15 MP, never above max, no MP
   (`restoreMp` effect). Not allowed at full MP. The AI taps only once it
   can't afford any of its other spells; threat ignores it (it is not
   support for allies).
-- **Frost Lance** (Mage): cold at x1.1 on one enemy that also **chills**
+- **Frost Lance** (Elementalist): cold at x1.1 on one enemy that also **chills**
   a target it doesn't knock out: speed x0.85 for 90 game time (the
   "Chilled" modifier, `chill` on a damage effect, see chill.ts), 6 MP.
   Built into the spell, as the pin is; it stacks with Pinned and Slow.
@@ -793,7 +811,7 @@ Done. `randomEncounter(seed, difficulty)` builds a battle from the existing
 types and monsters; the same seed gives the same encounter. The party
 stands in each type's `preferredRow` in random columns. Monsters are drawn
 until a **threat budget** is spent (Slime 2, Wolf 3, Viper 2; Easy 15,
-Normal 21, Hard 27, about 30% more than Normal). At most **two thirds**
+Normal 22, Hard 27, about 25% more than Normal). At most **two thirds**
 of them are **back-liners** (a ranged weapon or a preferred row past the
 front; `isBackLiner`): one is drawn only while there are at most two per
 front-liner after it, so the first is always a front-liner. A pool with
@@ -869,7 +887,7 @@ skill may break one for a reason worth stating.
 ### Class roster plan (12 archetypes)
 
 Existing (12): **Fighter** (melee, front; both damage and tank: Cleave hits all in reach, Provoke draws single-target attacks, Iron Stance doubles its defence, Second Wind heals it, War Cry raises its row's attack, Rend leaves a bleed that worsens as its target acts), **Archer** (ranged, starts late; Aimed Shot takes aim, ignores cover, not from the front row; Volley rains on a 3x3; Pinning Shot slows its target; Quick Shot costs half a turn; Fire Arrow burns), **Mage**
-(area magic; Lightning Bolt hits a line of two, Mana Tap trades HP for MP, Frost Lance chills), **Healer** (support), **Lancer** (spear: reaches behind the
+(a plain arcane damage dealer; Arcane Blast ramps up cast after cast, Arcane Explosion hits a plus, Mana Shield pays for blows in MP, Evocation and Mana Tap refill it), **Healer** (support), **Lancer** (spear: reaches behind the
 front unit; Skewer hits a line of two, Hook pulls an enemy forward, Armour Pierce halves defence, Staggering Thrust delays a turn, Weakening Strike makes its target deal less), **Chronomancer** (time control:
 Haste, Slow, and Quicken to give an ally its turn now; Time Bomb explodes on an enemy and its neighbours, Rewind gives an ally back the HP it lost since its last turn), **Warlock** (spends its own HP:
 Blood Bolt costs HP, Drain wins it back, Summon Imp puts a player-controlled
@@ -881,7 +899,7 @@ an ally, Last Rites keeps an ally from being knocked out, Consecrate
 burns a crowd with holy damage over time, Judgment heals the most-hurt
 ally with its strikes, Blessing makes an ally hit harder and take less), **Geomancer** (blunt
 and impact; raises boulders, shatters them on crowds, heaves units back, Stone Skin roots an ally, Petrify
-freezes a foe),
+freezes a foe, Meteor crushes a zone after a delay),
 **Knight** (protector of the line: heavy and slow, with a lance; Shield
 Wall hardens its whole row, Guard takes the hits meant for an ally next
 to it, Shield Bash knocks an enemy a row back, Charge runs it back into the
@@ -905,6 +923,9 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Signature effects** for the other types (puncture, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
+- **Spellbreaker**: a later third-level class that fights magic users,
+  apart from the Mage, which stays a plain arcane damage dealer.
+- The **Elementalist's signature spell**.
 - **Armour tiers**: cloth, leather, mail and plate in place of robe,
   light and heavy, each class wearing up to a tier.
 - **More equipment slots**: head, neck, shoulders, body, hands, belt,
@@ -1085,7 +1106,12 @@ it: **Hundred Fists** (5 MP, four strikes x0.35 on one foe: `hits: 4`),
 column, as Assassinate does, and kicks past cover x1.0, pushing the
 target back a row), **Meditate** (4 MP, on itself for 300 game time:
 deals x1.3) and **Golden Bell** (4 MP, on itself for 300 game time:
-takes x0.7, speed x0.8). The second level's Fighter, Archer, Mage and Healer are
+takes x0.7, speed x0.8). The twelfth is the **Elementalist** (from
+Mage; `elementalist.ts`): the master of fire, cold and lightning, back
+row, 76 HP, 55 MP, magic 21, with an Elemental Staff (fire). It holds the
+elemental spells the Mage gave up for arcane ones, **Fireball**, **Frost
+Lance** and **Lightning Bolt** (below); its own signature spell is still
+to come. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with
@@ -1099,7 +1125,7 @@ the Hunter. A third-level class can also be **placed** before it is
 designed: in the graph with its stats, row and weapon but no skills,
 and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
 the **Dragoon** (from Spearman and Duelist; front
-row, Dragon Lance, pierce) and the **Elementalist** (from Mage; back row, Elemental Staff, fire).
+row, Dragon Lance, pierce).
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A
@@ -1431,7 +1457,7 @@ unit acts in order:
   autob doesn't cast.
 - **One skill per class** (`AUTOB_SKILLS` in `@jforge/content/autob`), so
   a unit reads at a glance: Fighter Cleave, Lancer Skewer, Archer Volley,
-  Mage Fireball, Healer Heal, Chronomancer Haste, Warlock Drain, Rogue
+  Mage Arcane Explosion, Healer Heal, Chronomancer Haste, Warlock Drain, Rogue
   Coup de Grâce, Paladin Aegis, Knight Shield Wall, Sage Arcane Wave.
   The **Geomancer** alone has two, a combo: **Raise Boulder** puts a
   boulder on a free hex next to its target, nearest the caster (two at

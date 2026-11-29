@@ -214,12 +214,17 @@ interface Suffered {
   absorbed: number;
   shieldName?: string;
   shieldBroken: boolean;
+  /** MP a Mana Shield paid in HP's place. */
+  mpSpent: number;
   lifelineName?: string;
 }
 
+/** Damage a Mana Shield soaks per MP it spends. */
+export const MANA_SHIELD_RATIO = 2;
+
 /**
- * The one place damage meets a unit: a shield absorbs first, the rest
- * comes off HP, and a lifeline keeps a lethal blow at 1 HP. Every source
+ * The one place damage meets a unit: a shield absorbs first, then a Mana
+ * Shield pays in MP, the rest comes off HP, and a lifeline keeps a lethal blow at 1 HP. Every source
  * (weapons, spells, collisions, poison) goes through here.
  */
 export function sufferDamage(target: Unit, amount: number): Suffered {
@@ -236,6 +241,15 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
       shieldBroken = true;
     }
   }
+  const manaShield = target.statuses.find((s) => s.effect === "manaShield");
+  let mpSpent = 0;
+  if (manaShield && rest > 0 && target.mp > 0) {
+    mpSpent = Math.min(target.mp, Math.ceil(rest / MANA_SHIELD_RATIO));
+    const soaked = Math.min(rest, mpSpent * MANA_SHIELD_RATIO);
+    target.mp -= mpSpent;
+    absorbed += soaked;
+    rest -= soaked;
+  }
   const lifeline = target.statuses.find((s) => s.effect === "lifeline");
   const saved = lifeline !== undefined && rest >= target.hp && target.hp > 0;
   const lost = saved ? target.hp - 1 : Math.min(target.hp, rest);
@@ -244,6 +258,7 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
     lost,
     absorbed,
     shieldBroken,
+    mpSpent,
     ...(shield ? { shieldName: shield.name } : {}),
     ...(saved && lifeline ? { lifelineName: lifeline.name } : {}),
   };
@@ -260,6 +275,14 @@ export function reportDefences(
   suffered: Suffered,
   events: BattleEvent[],
 ): void {
+  if (suffered.mpSpent > 0) {
+    events.push({
+      type: "mpBurned",
+      unitId: target.id,
+      amount: suffered.mpSpent,
+      mp: target.mp,
+    });
+  }
   if (suffered.shieldBroken && suffered.shieldName) {
     events.push({
       type: "shieldBroken",
@@ -278,12 +301,15 @@ export function reportDefences(
 
 /**
  * Whether an expected hit of `amount` would knock `target` out: its shield
- * soaks part of it first, and a lifeline means it can't be finished.
+ * and Mana Shield soak part of it first, and a lifeline means it can't be finished.
  */
 export function wouldKnockOut(target: Unit, amount: number): boolean {
   const shield = target.statuses.find(isShield)?.amount ?? 0;
+  const mana = target.statuses.some((s) => s.effect === "manaShield")
+    ? target.mp * MANA_SHIELD_RATIO
+    : 0;
   const held = target.statuses.some((s) => s.effect === "lifeline");
-  return !held && amount > 0 && amount - shield >= target.hp;
+  return !held && amount > 0 && amount - shield - mana >= target.hp;
 }
 
 /** At 0 HP: clear the unit's turn, statuses and cast, and report it. */

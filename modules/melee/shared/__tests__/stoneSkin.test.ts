@@ -7,6 +7,7 @@ import {
   shatter,
   stoneSkin,
   upheaval,
+  meteor,
 } from "../content";
 import { applyStatus } from "@jforge/battle/engine/status.ts";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
@@ -117,7 +118,7 @@ describe("Stone Skin", () => {
     expect(hit(pushed.events)).toBe(hit(plain.events));
   });
 
-  it("given the Geomancer, when its skills are listed, then Stone Skin is the fourth of five", () => {
+  it("given the Geomancer, when its skills are listed, then Stone Skin is the fourth of six", () => {
     const skills = geomancer.skills;
 
     expect(skills).toEqual([
@@ -126,6 +127,7 @@ describe("Stone Skin", () => {
       upheaval,
       stoneSkin,
       petrifySkill,
+      meteor,
     ]);
   });
 });

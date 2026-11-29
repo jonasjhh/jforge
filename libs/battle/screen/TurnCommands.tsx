@@ -5,6 +5,7 @@ import {
   type Command,
   type Unit,
 } from "../engine";
+import { mpPrice } from "../engine/shapeshift";
 import { rowHint, skillCost } from "./labels";
 import { ModeTabs } from "./ModeTabs";
 import { SkillPrompt } from "./SkillPrompt";
@@ -92,7 +93,9 @@ export function TurnCommands({
               >
                 <span className="skill-head">
                   <span className="skill-name">{skill.name}</span>
-                  <span className="skill-cost">{skillCost(skill)}</span>
+                  <span className="skill-cost">
+                    {skillCost(skill, mpPrice(active, skill))}
+                  </span>
                 </span>
                 <span className="skill-description">{skill.description}</span>
               </button>

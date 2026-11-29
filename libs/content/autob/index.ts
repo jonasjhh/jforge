@@ -22,7 +22,7 @@ const AUTOB_SKILLS: Record<string, string[]> = {
   "class-fighter": ["cleave"],
   "class-lancer": ["skewer"],
   "class-archer": ["volley"],
-  "class-mage": ["fireball"],
+  "class-mage": ["arcane-explosion"],
   "class-healer": ["heal"],
   "class-chronomancer": ["haste"],
   "class-warlock": ["drain"],

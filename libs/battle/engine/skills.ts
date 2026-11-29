@@ -381,7 +381,7 @@ function applySkill(
           state,
           unit,
           target,
-          spellPower(effect, target, victims.length) * ambush,
+          spellPower(effect, target, victims.length, unit, cell) * ambush,
           effect.element,
         );
         const suffered = applyDamage(state, target, hit, events);
@@ -431,7 +431,8 @@ function chainSpell(
   for (let i = 0; i < (effect.jumps ?? 1); i++) {
     const next = chainTarget(state, from, hit);
     if (!next) return;
-    const power = spellPower(effect, next, 1) * (effect.chain ?? 0) * ambush;
+    const power =
+      spellPower(effect, next, 1, unit) * (effect.chain ?? 0) * ambush;
     applyDamage(
       state,
       next,

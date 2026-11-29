@@ -1,6 +1,7 @@
 import { poisonOnHit } from "./coat";
 import { chooseCommand } from "./ai";
 import { dropReady, findSkill, makeUnit } from "./units";
+import { afterAction } from "./arcaneCharge";
 import { applyDamage, physicalHit } from "./damage";
 import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
@@ -213,6 +214,21 @@ function resolve(
   events: BattleEvent[],
 ): void {
   dropGuard(unit);
+  resolveCommand(state, unit, command, events);
+  // After the action, so a charging spell pays and hits with the charges
+  // it had.
+  afterAction(
+    unit,
+    command.type === "skill" ? findSkill(unit, command.skillId) : undefined,
+  );
+}
+
+function resolveCommand(
+  state: BattleState,
+  unit: Unit,
+  command: Command,
+  events: BattleEvent[],
+): void {
   if (command.type === "defend") {
     resolveDefend(state, unit, events);
     return;

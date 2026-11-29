@@ -31,13 +31,14 @@ import {
   archer,
 } from "./archer";
 import {
-  fireball,
-  meteor,
-  lightningBolt,
-  frostLance,
+  arcaneBlast,
+  manaShield,
+  evocation,
+  arcaneExplosion,
   manaTap,
   mage,
 } from "./mage";
+import { fireball, lightningBolt, frostLance } from "./elements";
 import { heal, revive, regen, smite, cure, healer } from "./healer";
 import {
   haste,
@@ -78,6 +79,7 @@ import {
   stoneSkin,
   petrifySkill,
   upheaval,
+  meteor,
   geomancer,
 } from "./geomancer";
 import {
@@ -95,6 +97,7 @@ export * from "./fighter";
 export * from "./lancer";
 export * from "./archer";
 export * from "./mage";
+export * from "./elements";
 export * from "./healer";
 export * from "./chronomancer";
 export * from "./warlock";
@@ -122,8 +125,12 @@ export const skills = [
   pinningShot,
   quickShot,
   fireArrow,
-  lightningBolt,
+  arcaneBlast,
+  manaShield,
+  evocation,
+  arcaneExplosion,
   manaTap,
+  lightningBolt,
   frostLance,
   armourPierce,
   staggeringThrust,

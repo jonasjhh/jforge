@@ -212,6 +212,39 @@ describe("effectSummary", () => {
     );
   });
 
+  it("given a charging spell, when it is summed up, then the charge's power, cost and cap are named", () => {
+    const skill = withEffect({
+      type: "damage",
+      kind: "magical",
+      element: "arcane",
+      power: 0.9,
+      charge: { bonus: 0.25, max: 4, cost: 1 },
+    });
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toBe(
+      "arcane damage ×0.9, charges: +25% power and +1 MP per charge, up to 4",
+    );
+  });
+
+  it("given a square spell weaker off its aim, when it is summed up, then the edge is named", () => {
+    const skill = withEffect(
+      {
+        type: "damage",
+        kind: "magical",
+        element: "impact",
+        power: 2,
+        edge: 0.6,
+      },
+      { area: "square" },
+    );
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toBe("impact damage ×2, ×0.6 off the aimed cell, square");
+  });
+
   it("given a staggering front-row spell, when it is summed up, then the stagger and the front row are named", () => {
     const skill = withEffect(
       {

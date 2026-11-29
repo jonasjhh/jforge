@@ -10,6 +10,7 @@ import { BERSERKER_SKILLS, berserker } from "./berserker";
 import { ASSASSIN_SKILLS, assassin } from "./assassin";
 import { FROSTGUARD_SKILLS, frostguard } from "./frostguard";
 import { MONK_SKILLS, monk } from "./monk";
+import { ELEMENTALIST_SKILLS, elementalist } from "./elementalist";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -20,7 +21,6 @@ const {
   bow,
   cleave,
   daggers,
-  fireball,
   firebolt,
   grimoire,
   heal,
@@ -36,8 +36,8 @@ const {
  * base classes and the rest of its second level, and its third-level
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
  * its Falcon, the Necromancer with its Skeleton, the Druid, the
- * Stormcaller, the Cleric, the Berserker, the Assassin, the Frostguard
- * and the Monk), and
+ * Stormcaller, the Cleric, the Berserker, the Assassin, the Frostguard,
+ * the Monk and the Elementalist), and
  * third-level classes placed in the graph but not designed yet.
  */
 export function designs(): Library {
@@ -46,7 +46,6 @@ export function designs(): Library {
     skills: [
       cleave,
       firebolt,
-      fireball,
       heal,
       ...ELDRITCH_KNIGHT_SKILLS,
       ...SPELLBLADE_SKILLS,
@@ -59,6 +58,7 @@ export function designs(): Library {
       ...ASSASSIN_SKILLS,
       ...FROSTGUARD_SKILLS,
       ...MONK_SKILLS,
+      ...ELEMENTALIST_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -154,6 +154,7 @@ export function designs(): Library {
       assassin(),
       frostguard(),
       monk(),
+      elementalist(),
       ...thirdPlaceholders(),
     ],
     characters: [
@@ -406,19 +407,5 @@ function thirdPlaceholders(): Archetype[] {
         proficiencies: ["polearm", "heavy", "light"],
       },
     ),
-    placed("class-mage")("class-elementalist", "Elementalist", "mage", {
-      baseStats: {
-        maxHp: 76,
-        maxMp: 55,
-        attack: 6,
-        magic: 21,
-        defence: 7,
-        spirit: 17,
-        speed: 10,
-      },
-      weapon: { ...staff, name: "Elemental Staff", damageType: "fire" },
-      preferredRow: 2,
-      proficiencies: ["staff", "focus", "robe"],
-    }),
   ];
 }

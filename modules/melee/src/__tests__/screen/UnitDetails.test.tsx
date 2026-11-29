@@ -145,6 +145,7 @@ describe("UnitDetails", () => {
       "Poison: absorbs the next 4 damage; defence ×1; chills melee attackers.",
     ],
     ["bomb", "Explodes when time runs out or it falls: 4 poison damage"],
+    ["manaShield", "Damage drains MP instead of HP, 2 damage per MP."],
   ] as const)(
     "given a %s status, when the details show, then it is explained",
     (effect, explained) => {
@@ -155,6 +156,14 @@ describe("UnitDetails", () => {
       expect(text()).toContain(explained);
     },
   );
+
+  it("given a unit holding three arcane charges, when the details show, then the charges are named", () => {
+    const unit: Unit = { ...base(), charges: 3 };
+
+    show(unit);
+
+    expect(text()).toContain("Arcane Charge ×3");
+  });
 
   it("given a blessing that leaves the damage dealt alone, when the details show, then only the damage taken is named", () => {
     const warded = status({
