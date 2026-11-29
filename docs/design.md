@@ -1027,7 +1027,7 @@ defence 12, speed 11, with a two-handed Greatsword (slash), light armour only, a
 **Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
 **Sunder** (5 MP, a strike x1.0 that **sunders** a survivor: `leaves:
 "sunder"`, defence x0.7 for 150 game time, `sunder.ts`; the AI values it
-as a harmful modifier, as a pin), **Bloodletting Chop** (6 MP, a strike
+as a harmful modifier, as a pin), **Bloodletting Strike** (6 MP, a strike
 x1.2 that drains 30% and leaves a bleed) and **Frenzy** (4 MP, on
 itself for 300 game time: deals x1.4, takes x1.25, speed x1.5). The
 ninth is the **Assassin** (from Thief and Duelist; `assassin.ts`): a

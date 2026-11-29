@@ -3,7 +3,7 @@ import { sword } from "./starter";
 
 // The Berserker, a third-level class from the Warrior and the Fighter: a
 // front-line swordsman in leather who trades safety for damage. Whirlwind sweeps the
-// enemy front row, Sunder splits armour, Bloodletting Chop feeds on the
+// enemy front row, Sunder splits armour, Bloodletting Strike feeds on the
 // wounds it opens, and Frenzy makes it faster and deadlier but easier to
 // hurt.
 
@@ -32,9 +32,9 @@ export const sunder: Skill = {
 };
 
 /** Berserker: a deep cut that bleeds the target and heals the Berserker. */
-export const bloodlettingChop: Skill = {
-  id: "bloodletting-chop",
-  name: "Bloodletting Chop",
+export const bloodlettingStrike: Skill = {
+  id: "bloodletting-strike",
+  name: "Bloodletting Strike",
   description:
     "A deep cut (x1.2) that heals you by 30% of the damage and leaves its target bleeding if it survives.",
   mpCost: 6,
@@ -71,7 +71,7 @@ export const frenzy: Skill = {
 };
 
 /** The Berserker's skills. */
-export const BERSERKER_SKILLS = [whirlwind, sunder, bloodlettingChop, frenzy];
+export const BERSERKER_SKILLS = [whirlwind, sunder, bloodlettingStrike, frenzy];
 
 /** The Berserker: a front-line swordsman in leather, all attack and little defence. */
 export function berserker(): Archetype {

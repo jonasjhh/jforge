@@ -190,7 +190,7 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   torment: {},
   whirlwind: {},
   sunder: {},
-  "bloodletting-chop": {},
+  "bloodletting-strike": {},
   frenzy: {},
   garrote: {},
   "bleed-out": {},

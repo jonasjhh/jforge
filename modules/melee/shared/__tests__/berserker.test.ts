@@ -17,13 +17,13 @@ const skill = (id: string): Skill =>
   catalogue().skills.find((s) => s.id === id)!;
 const whirlwind = skill("whirlwind");
 const sunder = skill("sunder");
-const bloodlettingChop = skill("bloodletting-chop");
+const bloodlettingStrike = skill("bloodletting-strike");
 const frenzy = skill("frenzy");
 
 /** A fast Berserker with its skills and plenty of MP. */
 const berserker: CombatantDef = {
   ...def("berserker", { maxHp: 200, maxMp: 100, attack: 30, speed: 50 }),
-  skills: [whirlwind, sunder, bloodlettingChop, frenzy],
+  skills: [whirlwind, sunder, bloodlettingStrike, frenzy],
 };
 
 /** A slow, harmless unit with plenty of HP. */
@@ -102,7 +102,7 @@ describe("Sunder", () => {
   });
 });
 
-describe("Bloodletting Chop", () => {
+describe("Bloodletting Strike", () => {
   it("given a wounded Berserker, when it chops a foe, then it heals by 30% of the damage and the foe bleeds", () => {
     const wounded = structuredClone(
       berserkerTurn([place(dummy("foe"), "enemy", 2, 0)]),
@@ -111,7 +111,7 @@ describe("Bloodletting Chop", () => {
 
     const after = act(wounded, {
       type: "skill",
-      skillId: bloodlettingChop.id,
+      skillId: bloodlettingStrike.id,
       cell: enemyCell(2, 0),
     }).state;
 
