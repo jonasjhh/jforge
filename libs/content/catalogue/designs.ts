@@ -7,6 +7,7 @@ import { DRUID_SKILLS, druid } from "./druid";
 import { STORMCALLER_SKILLS, stormcaller } from "./stormcaller";
 import { CLERIC_SKILLS, cleric } from "./cleric";
 import { BERSERKER_SKILLS, berserker } from "./berserker";
+import { ASSASSIN_SKILLS, assassin } from "./assassin";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -33,8 +34,8 @@ const {
  * base classes and the rest of its second level, and its third-level
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
  * its Falcon, the Necromancer with its Skeleton, the Druid, the
- * Stormcaller, the Cleric and the Berserker), and third-level classes placed in the
- * graph but not designed yet.
+ * Stormcaller, the Cleric, the Berserker and the Assassin), and
+ * third-level classes placed in the graph but not designed yet.
  */
 export function designs(): Library {
   return {
@@ -52,6 +53,7 @@ export function designs(): Library {
       ...STORMCALLER_SKILLS,
       ...CLERIC_SKILLS,
       ...BERSERKER_SKILLS,
+      ...ASSASSIN_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -144,6 +146,7 @@ export function designs(): Library {
       stormcaller(),
       cleric(),
       berserker(),
+      assassin(),
       ...thirdPlaceholders(),
     ],
     characters: [
@@ -429,25 +432,6 @@ function thirdPlaceholders(): Archetype[] {
       preferredRow: 0,
       proficiencies: ["light"],
     }),
-    placed("class-thief", "class-duelist")(
-      "class-assassin",
-      "Assassin",
-      "rogue",
-      {
-        baseStats: {
-          maxHp: 80,
-          maxMp: 20,
-          attack: 22,
-          magic: 4,
-          defence: 8,
-          spirit: 8,
-          speed: 18,
-        },
-        weapon: { ...daggers, name: "Venom Daggers", damageType: "poison" },
-        preferredRow: 1,
-        proficiencies: ["dagger", "light"],
-      },
-    ),
     placed("class-mage")("class-elementalist", "Elementalist", "mage", {
       baseStats: {
         maxHp: 76,

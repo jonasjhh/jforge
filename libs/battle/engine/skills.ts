@@ -14,6 +14,7 @@ import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
+import { GARROTE, GARROTE_SILENCE, bleedOut, isCaster } from "./garrote";
 import { stagger } from "./stagger";
 import { WEAKEN_STATUS } from "./weaken";
 import { rescue } from "./rescue";
@@ -306,6 +307,22 @@ function applySkill(
         );
         shield ??= shieldAgainst(unit, target);
         const suffered = applyDamage(state, target, hit, events);
+        // Dual Strike: the same blow again while the target stands.
+        for (let i = 1; i < (effect.hits ?? 1) && isAlive(target); i++) {
+          const again = strikeHit(
+            state,
+            unit,
+            target,
+            skill,
+            effect,
+            power,
+            strikeType(unit, effect),
+          );
+          suffered.lost += applyDamage(state, target, again, events).lost;
+        }
+        if (effect.bleedOut && isAlive(target)) {
+          bleedOut(state, target, effect.bleedOut, events);
+        }
         if (effect.chain) {
           const next = chainTarget(state, target);
           if (next) {
@@ -335,6 +352,11 @@ function applySkill(
             applyModifier(state, target, PIN_SLOW, events);
           } else if (effect.leaves === "sunder") {
             applyModifier(state, target, SUNDER_DEFENCE, events);
+          } else if (effect.leaves === "garrote") {
+            applyStatus(state, unit, target, GARROTE, events);
+            if (isCaster(target)) {
+              applyStatus(state, unit, target, GARROTE_SILENCE, events);
+            }
           } else {
             const left = effect.leaves === "ignite" ? IGNITE_BURN : BLEED;
             applyStatus(state, unit, target, left, events);

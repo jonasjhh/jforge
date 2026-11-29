@@ -72,6 +72,9 @@ function skillDamage(def: Creature, skill: Skill, t: PowerTuning): number {
     if (effect.leaves === "bleed") {
       damage += ON_HIT_SHARE * t.bleed.power * t.bleed.ticks * def.stats.attack;
     }
+    // Dual Strike: every hit. A Garrote's share of max HP depends on the
+    // target, so it is left out.
+    damage *= effect.hits ?? 1;
   } else if (effect.type === "damage" || effect.type === "shatter") {
     damage = def.stats.magic * effect.power;
   } else if (effect.type === "status" && effect.status.effect === "damage") {

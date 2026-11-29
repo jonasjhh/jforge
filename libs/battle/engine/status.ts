@@ -41,10 +41,7 @@ export function applyStatus(
     def.effect === "damage" || def.effect === "bomb"
       ? strengthOn(caster, "dealt")
       : 1;
-  const amount = Math.max(
-    1,
-    Math.round(def.power * effectiveStat(caster, def.stat) * dealt),
-  );
+  const amount = statusAmount(caster, target, def, dealt);
   target.statuses = target.statuses.filter((s) => s.id !== def.id);
   target.statuses.push({
     id: def.id,
@@ -79,6 +76,24 @@ export function applyStatus(
     });
     target.casting = undefined;
   }
+}
+
+/**
+ * A status's amount per tick from `caster` on `target`: power x the
+ * caster's stat, plus its share of the target's max HP, times `dealt`.
+ * At least 1.
+ */
+export function statusAmount(
+  caster: Unit,
+  target: Unit,
+  def: StatusDef,
+  dealt = 1,
+): number {
+  const ofHp = (def.maxHpShare ?? 0) * effectiveStat(target, "maxHp");
+  return Math.max(
+    1,
+    Math.round((def.power * effectiveStat(caster, def.stat) + ofHp) * dealt),
+  );
 }
 
 /** Game time until the next status tick on any living unit. */

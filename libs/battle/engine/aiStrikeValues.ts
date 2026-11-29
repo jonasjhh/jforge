@@ -4,6 +4,7 @@ import { mostHurtAlly } from "./judgment";
 import { POISON } from "./poison";
 import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
+import { GARROTE } from "./garrote";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
 import { staggeredGauge } from "./stagger";
@@ -63,8 +64,9 @@ export function staggerValue(
 
 /**
  * What a strike leaves behind on a foe it doesn't knock out: a stagger
- * (worth the gauge lost, as a gauge effect is), a pin, a burn (worth its
- * damage over time, as a status is).
+ * (worth the gauge lost, as a gauge effect is), a pin, a burn, a bleed or
+ * a Garrote (worth its damage over time, as a status is). A Garrote's
+ * silence is valued with the other silences (aiSkills.ts).
  */
 export function strikeExtra(
   p: TargetingProfile,
@@ -85,6 +87,9 @@ export function strikeExtra(
       : 0) +
     (effect.leaves === "bleed"
       ? statusValue(p, unit, victim, BLEED, false)
+      : 0) +
+    (effect.leaves === "garrote"
+      ? statusValue(p, unit, victim, GARROTE, false)
       : 0) +
     (effect.weaken ? statusValue(p, unit, victim, WEAKEN_STATUS, false) : 0) +
     (isCoated(unit) ? statusValue(p, unit, victim, POISON, false) : 0)

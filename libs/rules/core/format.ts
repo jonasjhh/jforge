@@ -144,8 +144,13 @@ export interface StatusDef {
   damageType?: DamageType;
   /** Which of the applier's stats scales it. */
   stat: "attack" | "magic";
-  /** Per tick: power x the applier's `stat`, worked out when applied. */
+  /**
+   * Per tick: power x the applier's `stat`, plus `maxHpShare` of the
+   * target's max HP, worked out when applied.
+   */
   power: number;
+  /** Share of the target's max HP added to each tick (Garrote: 0.012). */
+  maxHpShare?: number;
   interval: number;
   ticks: number;
   /**
@@ -170,9 +175,11 @@ export interface StatusDef {
 /**
  * What a strike leaves on a target that survives it: "pin" slows it (see
  * pin.ts), "ignite" sets it burning (ignite.ts), "bleed" leaves it
- * bleeding (bleed.ts), "sunder" lowers its defence (sunder.ts).
+ * bleeding (bleed.ts), "sunder" lowers its defence (sunder.ts),
+ * "garrote" leaves a long bleed by its max HP and silences a caster
+ * (garrote.ts).
  */
-export type StrikeMark = "pin" | "ignite" | "bleed" | "sunder";
+export type StrikeMark = "pin" | "ignite" | "bleed" | "sunder" | "garrote";
 
 export type SkillEffect =
   | {
@@ -270,6 +277,13 @@ export type SkillEffect =
        * (Blink Strike, see blink.ts).
        */
       blink?: boolean;
+      /** Strikes this many times in a row (Dual Strike: 2). */
+      hits?: number;
+      /**
+       * Ends the target's Garrote, dealing all its ticks left at once at
+       * this many times (Bleed Out: 1.5, see garrote.ts).
+       */
+      bleedOut?: number;
     }
   | {
       type: "heal";

@@ -1,4 +1,5 @@
 import { resistance } from "./damage";
+import { statusAmount } from "./status";
 import { blastCells } from "./bomb";
 import { cellOf, unitAt } from "./grid";
 import { effectiveStat, isAlive } from "./stats";
@@ -24,10 +25,7 @@ export function statusValue(
 ): number {
   // Refreshing a running status adds little; the AI leaves it be.
   if (target.statuses.some((s) => s.id === status.id)) return 0;
-  const perTick = Math.max(
-    1,
-    Math.round(status.power * effectiveStat(unit, status.stat)),
-  );
+  const perTick = statusAmount(unit, target, status);
   const total = perTick * status.ticks;
   const sign = friend ? 1 : -1;
   if (status.effect === "damage") {

@@ -1,5 +1,6 @@
 import { expectedPhysicalDamage } from "./damage";
 import { previewDamage } from "./preview";
+import { isCaster } from "./garrote";
 import { isRooted } from "./stoneSkin";
 import { chainTarget } from "./chain";
 import { isPetrified } from "./petrify";
@@ -114,6 +115,17 @@ function silenceValue(state: BattleState, foe: Unit): number {
   return (usable ? SUPPORT_VALUE : 0) + castWorth(state, foe);
 }
 
+/** A Garrote's silence on a caster it doesn't knock out, as a silence is. */
+function garroteSilenceValue(
+  state: BattleState,
+  victim: Unit,
+  effect: Extract<Skill["effect"], { type: "strike" }>,
+  amount: number,
+): number {
+  if (effect.leaves !== "garrote" || amount >= victim.hp) return 0;
+  return isCaster(victim) ? silenceValue(state, victim) : 0;
+}
+
 /** How many times a strike (once) or a spell (`jumps`, default 1) jumps. */
 function jumpsOf(effect: Skill["effect"]): number {
   return effect.type === "damage" ? (effect.jumps ?? 1) : 1;
@@ -167,7 +179,8 @@ function victimValue(
             chillValue(victim, effect, amount) +
             staggerValue(victim, effect.stagger, amount)
           : effect.type === "strike"
-            ? strikeExtra(p, unit, victim, effect, amount)
+            ? strikeExtra(p, unit, victim, effect, amount) +
+              garroteSilenceValue(state, victim, effect, amount)
             : 0;
       const mend =
         effect.type === "strike" && effect.mend && !friend

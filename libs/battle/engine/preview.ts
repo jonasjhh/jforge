@@ -1,5 +1,6 @@
 import { charged } from "./charge";
 import { blinked } from "./blink";
+import { bleedOutAmount } from "./garrote";
 import { strikePower, strikeType } from "./strikeHit";
 import { expectedDamage, resistance, wouldKnockOut } from "./damage";
 import { ambushPower } from "./stealth";
@@ -21,7 +22,7 @@ export interface DamagePreview {
  * skill on `target`, or null for skills that deal no damage. Leaves out
  * the random spread and collisions from pushes. A charge is previewed from
  * the front row. `shared` is how many units the skill hits, for a split
- * spell.
+ * spell. Dual Strike counts every hit, Bleed Out its burst too.
  */
 export function previewDamage(
   attacker: Unit,
@@ -65,7 +66,13 @@ export function previewDamage(
   // rows instead of melee row scaling.
   const magic = effect?.type === "strike" ? (effect.magicShare ?? 0) : 0;
   const byRow = skill?.area !== "wave";
-  const amount =
+  const hits = effect?.type === "strike" ? (effect.hits ?? 1) : 1;
+  // Bleed Out adds its target's Garrote, all at once.
+  const burst =
+    effect?.type === "strike" && effect.bleedOut
+      ? bleedOutAmount(target, effect.bleedOut)
+      : 0;
+  const perHit =
     expectedDamage(
       from,
       target,
@@ -78,6 +85,7 @@ export function previewDamage(
     (magic > 0
       ? expectedDamage(from, target, "magical", power * magic, damageType)
       : 0);
+  const amount = perHit * hits + burst;
   return {
     amount,
     multiplier: resistance(target, damageType),

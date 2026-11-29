@@ -84,6 +84,21 @@ describe("effectSummary", () => {
       withEffect({ type: "strike", power: 1, leaves: "sunder" }),
       "weapon strike ×1, sunders defence",
     ],
+    [
+      "a strike that garrotes",
+      withEffect({ type: "strike", power: 0.3, leaves: "garrote" }),
+      "weapon strike ×0.3, garrotes (bleeds by max HP, silences casters)",
+    ],
+    [
+      "a strike that bleeds out a garrote",
+      withEffect({ type: "strike", power: 0.8, bleedOut: 1.5 }),
+      "weapon strike ×0.8, bleeds out a garrote at ×1.5",
+    ],
+    [
+      "a strike that hits twice",
+      withEffect({ type: "strike", power: 0.6, hits: 2 }),
+      "weapon strike ×0.6, 2 hits",
+    ],
   ])(
     "given %s, when it is summed up, then it reads as said",
     (_, skill, text) => {

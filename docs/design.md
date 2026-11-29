@@ -484,7 +484,7 @@ Expose without new code.
 - **Pinning Shot** (Archer): a bow strike at x0.7 that **pins** a target
   it doesn't knock out: speed x0.7 for 120 game time (the "Pinned"
   modifier, `leaves: "pin"` on a strike, see pin.ts), 5 MP. A strike
-  leaves at most one such mark (`StrikeMark`: pin, ignite or bleed). Pinned stacks with Slow. The AI
+  leaves at most one such mark (`StrikeMark`: pin, ignite, bleed, sunder or garrote). Pinned stacks with Slow. The AI
   values the pin like a slow, and nothing on a target already pinned.
 - **Quick Shot** (Archer): a bow strike at x0.6 that costs only **half a
   turn** (`halfTurn`, as Shadowstep), 3 MP. The AI counts a half-turn
@@ -1030,7 +1030,23 @@ defence 12, speed 11, with a two-handed Greatsword (slash), light armour only, a
 as a harmful modifier, as a pin), **Bloodletting Chop** (6 MP, a strike
 x1.2 that drains 30% and leaves a bleed) and **Frenzy** (4 MP, on
 itself for 300 game time: deals x1.4, takes x1.25, speed x1.5). The
-second level's Fighter, Archer, Mage and Healer are
+ninth is the **Assassin** (from Thief and Duelist; `assassin.ts`): a
+middle-row dagger fighter, 80 HP, 30 MP, attack 22, defence 8, speed
+18, with plain Daggers (pierce) and four skills: **Garrote** (6 MP, a
+strike x0.3 that leaves a long slash bleed on a survivor: `leaves:
+"garrote"`, each of its 10 ticks every 60 game time is 0.1 x attack
+plus 1.2% of the target's max HP, so it hurts big foes most; a caster,
+one whose base magic is above its base attack, is also silenced for 90
+game time; `garrote.ts`), **Bleed Out** (5 MP, a strike x0.8 that ends
+the target's Garrote and deals all its ticks left at once at x1.5:
+`bleedOut: 1.5`; not a hit, so it sets off nothing a hit does, such as
+a coated blade's poison), **Assassinate** (8 MP, blinks past cover and
+strikes x1.0, x3 below 30% HP) and **Dual Strike** (3 MP, two strikes
+x0.6, one with each hand: `hits: 2`). A status's `maxHpShare` adds that
+share of its target's max HP to each tick; the AI and the damage
+preview count it, Dual Strike's every hit and Bleed Out's burst; the
+power estimate counts the hits but not the share of max HP, which
+depends on the target. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with
@@ -1046,8 +1062,7 @@ and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
 the **Frostguard** (from Warrior and Mage; front-row tank,
 Frost Blade, cold), the **Dragoon** (from Spearman and Duelist; front
 row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
-front row, Fists, blunt, no weapon gear), the **Assassin** (from
-Thief and Duelist; middle row, Venom Daggers, poison) and the
+front row, Fists, blunt, no weapon gear) and the
 **Elementalist** (from Mage; back row, Elemental Staff, fire).
 
 **Paths** shows the graph in columns by depth: the base classes, then
