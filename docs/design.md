@@ -1075,7 +1075,17 @@ chills: `leaves: "chill"`; the AI values the chill at half a slow, as
 Frost Lance's), **Frost Armour** (8 MP, a spell, on itself for 300 game
 time: a shield of 2.5 x magic, defence x1.3, chills melee attackers,
 shatters with its shield) and **Frost Nova** (8 MP, a spell: cold x0.7
-on the whole enemy front row). The second level's Fighter, Archer, Mage and Healer are
+on the whole enemy front row). The eleventh is the **Monk** (from
+Warrior and Duelist; `monk.ts`): an unarmed front-row fighter, 105 HP,
+20 MP, attack 20, defence 13, speed 15, with Fists (blunt), no weapon
+gear and five skills, all skills and no spells, so silence never stops
+it: **Hundred Fists** (5 MP, four strikes x0.35 on one foe: `hits: 4`),
+**Koppo Strike** (5 MP, a strike x1.1 that ignores half of defence),
+**Flying Kick** (6 MP, blinks to its own front-row cell in the target's
+column, as Assassinate does, and kicks past cover x1.0, pushing the
+target back a row), **Meditate** (4 MP, on itself for 300 game time:
+deals x1.3) and **Horse Stance** (4 MP, on itself for 300 game time:
+takes x0.7, speed x0.8). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with
@@ -1089,9 +1099,7 @@ the Hunter. A third-level class can also be **placed** before it is
 designed: in the graph with its stats, row and weapon but no skills,
 and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
 the **Dragoon** (from Spearman and Duelist; front
-row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
-front row, Fists, blunt, no weapon gear) and the
-**Elementalist** (from Mage; back row, Elemental Staff, fire).
+row, Dragon Lance, pierce) and the **Elementalist** (from Mage; back row, Elemental Staff, fire).
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A

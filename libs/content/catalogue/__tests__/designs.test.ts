@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { nextClasses } from "@jforge/rules/core";
 import { parseLibrary } from "@jforge/rules/core";
 import { catalogue as starterLibrary } from "..";
+import { designs } from "../designs";
+import { STARTER_SUMMONS } from "../classes";
+import { playerTypes } from "../starter";
 
 const names = (ids: { name: string }[]) => ids.map((a) => a.name).sort();
 
@@ -56,11 +59,11 @@ describe("starterLibrary's class graph", () => {
 
   it("given the starter library, when its placed but undesigned third-level classes are read, then none has skills", () => {
     const library = starterLibrary();
-    const ids = ["class-dragoon", "class-monk", "class-elementalist"];
+    const ids = ["class-dragoon", "class-elementalist"];
 
     const placed = library.archetypes.filter((a) => ids.includes(a.id));
 
-    expect(placed).toHaveLength(3);
+    expect(placed).toHaveLength(2);
     expect(placed.every((a) => a.skills.length === 0)).toBe(true);
     expect(placed.every((a) => (a.comesFrom ?? []).length > 0)).toBe(true);
   });
@@ -200,5 +203,23 @@ describe("starterLibrary's class graph", () => {
     const parsed = parseLibrary(JSON.stringify(library));
 
     expect(parsed).toEqual(library);
+  });
+});
+
+describe("designs' skills beside the starter classes'", () => {
+  it("given the designs and the starter classes, when their skills share an id, then they are the same skill, so no design replaces a starter class's skill", () => {
+    const starter = new Map(
+      [...playerTypes, ...STARTER_SUMMONS]
+        .flatMap((d) => d.skills ?? [])
+        .map((s) => [s.id, s]),
+    );
+
+    const clashes = designs().skills.filter(
+      (s) =>
+        starter.has(s.id) &&
+        JSON.stringify(s) !== JSON.stringify(starter.get(s.id)),
+    );
+
+    expect(clashes.map((s) => s.id)).toEqual([]);
   });
 });
