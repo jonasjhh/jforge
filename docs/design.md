@@ -1084,7 +1084,7 @@ it: **Hundred Fists** (5 MP, four strikes x0.35 on one foe: `hits: 4`),
 **Flying Kick** (6 MP, blinks to its own front-row cell in the target's
 column, as Assassinate does, and kicks past cover x1.0, pushing the
 target back a row), **Meditate** (4 MP, on itself for 300 game time:
-deals x1.3) and **Horse Stance** (4 MP, on itself for 300 game time:
+deals x1.3) and **Golden Bell** (4 MP, on itself for 300 game time:
 takes x0.7, speed x0.8). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no

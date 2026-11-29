@@ -17,13 +17,13 @@ const hundredFists = skill("hundred-fists");
 const koppoStrike = skill("koppo-strike");
 const flyingKick = skill("flying-kick");
 const meditate = skill("meditate");
-const horseStance = skill("horse-stance");
+const goldenBell = skill("golden-bell");
 const fists = library.archetypes.find((a) => a.id === "class-monk")!.weapon;
 
 /** A fast Monk with its skills and plenty of MP. */
 const monk: CombatantDef = {
   ...def("monk", { maxHp: 200, maxMp: 100, attack: 30, speed: 50 }, fists),
-  skills: [hundredFists, koppoStrike, flyingKick, meditate, horseStance],
+  skills: [hundredFists, koppoStrike, flyingKick, meditate, goldenBell],
 };
 
 /** A slow, harmless unit. */
@@ -117,15 +117,15 @@ describe("Meditate", () => {
   });
 });
 
-describe("Horse Stance", () => {
-  it("given the Monk, when it takes Horse Stance, then it takes x0.7 damage and its speed drops to x0.8", () => {
+describe("Golden Bell", () => {
+  it("given the Monk, when it rings Golden Bell, then it takes x0.7 damage and its speed drops to x0.8", () => {
     const state = monkTurn([place(dummy("foe"), "enemy", 2, 0)]);
     const before = effectiveStat(unit(state, MONK), "speed");
 
-    const after = use(state, horseStance.id, SELF).state;
+    const after = use(state, goldenBell.id, SELF).state;
 
     const status = unit(after, MONK).statuses.find(
-      (s) => s.id === "horseStance",
+      (s) => s.id === "goldenBell",
     );
     expect(status).toMatchObject({ taken: 0.7 });
     expect(effectiveStat(unit(after, MONK), "speed")).toBeCloseTo(before * 0.8);

@@ -5,7 +5,8 @@ import { sword } from "./starter";
 // unarmed fighter of punches and kicks, all skills, so silence never stops
 // it. Hundred Fists rains blows on one foe, Koppo Strike breaks through
 // defence, Flying Kick leaps to another column and kicks its target back,
-// Meditate gathers its strength and Horse Stance roots it against blows.
+// Meditate gathers its strength and Golden Bell hardens its body
+// against blows.
 
 /** Monk: a whirlwind of punches on one foe. */
 export const hundredFists: Skill = {
@@ -71,21 +72,21 @@ export const meditate: Skill = {
   },
 };
 
-/** Monk: a rooted stance that takes less damage but moves slower. */
-export const horseStance: Skill = {
-  id: "horse-stance",
-  name: "Horse Stance",
+/** Monk: a hardened body that takes less damage but moves slower. */
+export const goldenBell: Skill = {
+  id: "golden-bell",
+  name: "Golden Bell",
   category: "skill",
   description:
-    "Root yourself for a while: take x0.7 damage, but move at x0.8 speed.",
+    "Harden your body like a bronze bell for a while: take x0.7 damage, but move at x0.8 speed.",
   mpCost: 4,
   target: "self",
   area: "single",
   effect: {
     type: "status",
     status: {
-      id: "horseStance",
-      name: "Horse Stance",
+      id: "goldenBell",
+      name: "Golden Bell",
       effect: "bless",
       harmful: false,
       stat: "attack",
@@ -105,7 +106,7 @@ export const MONK_SKILLS = [
   koppoStrike,
   flyingKick,
   meditate,
-  horseStance,
+  goldenBell,
 ];
 
 /** The Monk: a quick, unarmoured front-liner who fights with fists and feet. */
