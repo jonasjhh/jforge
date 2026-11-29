@@ -98,6 +98,10 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.rebuke.id,
     c.arcaneWave.id,
   ],
+  // The base classes of the class graph: both skills at level 1.
+  "class-squire": ["power-strike", "brace"],
+  "class-scout": ["throwing-knife", "focus"],
+  "class-apprentice": ["magic-missile", "mend"],
   // The third-level classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
   "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],

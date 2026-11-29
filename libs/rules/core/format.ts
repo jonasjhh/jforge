@@ -303,6 +303,12 @@ export type SkillEffect =
        */
       blink?: boolean;
       /**
+       * Thrown: reaches as a bow does (any column, the front-most unit in
+       * each) whatever the weapon, and melee rows don't scale it (Throwing
+       * Knife, see thrown.ts).
+       */
+      thrown?: boolean;
+      /**
        * MP taken from a target that survives the hit, as much as it has,
        * and given to the striker up to its max MP (Lancet: 5).
        */

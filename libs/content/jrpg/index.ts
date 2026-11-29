@@ -6,6 +6,13 @@ import { STARTER_SET } from "../picks";
 // rebalanced for jrpg alone by replacing it here with a changed copy
 // (`{ ...it, baseStats: { ... } }`), leaving the catalogue as it is.
 
+/** The base classes of the class graph, which jrpg uses. */
+export const BASE_SET: string[] = [
+  "class-squire",
+  "class-scout",
+  "class-apprentice",
+];
+
 /** The third-level classes of the class graph jrpg uses, and their summons. */
 export const THIRD_LEVEL_SET: string[] = [
   "class-eldritch-knight",
@@ -26,11 +33,12 @@ export const THIRD_LEVEL_SET: string[] = [
 ];
 
 /**
- * The archetypes jrpg uses: the starter set, the third-level classes and
- * the world's enemies.
+ * The archetypes jrpg uses: the starter set, the base and third-level
+ * classes and the world's enemies.
  */
 export const JRPG_ARCHETYPES: string[] = [
   ...STARTER_SET,
+  ...BASE_SET,
   ...THIRD_LEVEL_SET,
   ...WORLD_ENEMY_IDS,
 ];

@@ -57,6 +57,21 @@ describe("starterLibrary's class graph", () => {
     },
   );
 
+  it.each([
+    ["class-squire", ["power-strike", "brace"]],
+    ["class-scout", ["throwing-knife", "focus"]],
+    ["class-apprentice", ["magic-missile", "mend"]],
+  ])(
+    "given the starter library, when the base %s is read, then it has its two skills %j",
+    (id, expected) => {
+      const library = starterLibrary();
+
+      const base = library.archetypes.find((a) => a.id === id);
+
+      expect(base?.skills).toEqual(expected);
+    },
+  );
+
   it("given the starter library, when the Dragoon is read, then it comes from the Spearman and the Duelist with its three skills", () => {
     const library = starterLibrary();
 

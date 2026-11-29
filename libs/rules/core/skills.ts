@@ -40,7 +40,7 @@ function effectText(skill: Skill): string {
     case "damage":
       return `${effect.element} damage ×${effect.power}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.charge ? `, charges: +${pct(effect.charge.bonus)} power and +${effect.charge.cost} MP per charge, up to ${effect.charge.max}` : ""}${effect.edge !== undefined ? `, ×${effect.edge} off the aimed cell` : ""}${shape}`;
     case "strike":
-      return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}weapon strike ×${effect.power}${effect.hits ? `, ${effect.hits} hits` : ""}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.stealMp ? `, steals ${effect.stealMp} MP` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.bleedOut ? `, bleeds out a garrote at ×${effect.bleedOut}` : ""}${shape}`;
+      return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}${effect.thrown ? "thrown " : ""}weapon strike ×${effect.power}${effect.hits ? `, ${effect.hits} hits` : ""}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.stealMp ? `, steals ${effect.stealMp} MP` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.bleedOut ? `, bleeds out a garrote at ×${effect.bleedOut}` : ""}${shape}`;
     case "heal":
       return `heals ×${effect.power} ${effect.of === "maxHp" ? "max HP" : "magic"}${shape}`;
     case "modify": {
@@ -177,6 +177,13 @@ export function skillProblems(skill: Skill, library?: Library): string[] {
   }
   if (effect.type === "strike" && effect.blink && effect.advance) {
     problems.push("A strike can blink or charge, not both.");
+  }
+  if (
+    effect.type === "strike" &&
+    effect.thrown &&
+    (effect.blink || effect.advance)
+  ) {
+    problems.push("A thrown strike can't blink or charge.");
   }
   if (
     (effect.type === "modify" || effect.type === "sacrifice") &&

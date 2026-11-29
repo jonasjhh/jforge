@@ -269,8 +269,11 @@ never an obstacle) takes a strike at that share of the power, against
 its own defences (`chain.ts`). A strike can **blink** (`blink`): the
 striker first moves to its own front-row cell in the target's column,
 which must be empty or its own, and strikes from there past cover
-(`blink.ts`). A strike blinks or charges, not both, and both blinks and
-jumps need a single target.
+(`blink.ts`). A strike can be **thrown** (`thrown`): it reaches as a
+bow does, any column but only the front-most unit in each, whatever the
+weapon, and melee rows don't scale it (Throwing Knife, `thrown.ts`). A
+strike blinks or charges, not both, a thrown one neither, and both
+blinks and jumps need a single target.
 
 A damage spell can jump too (`chain: share`, single target only), and
 more than once (`jumps`, default 1): each jump goes from the last one
@@ -1023,7 +1026,14 @@ armour), **Scout** (agility: speed and attack, middle row, daggers, bows
 and light armour) and **Apprentice** (magic: magic, spirit and MP, back
 row, staves, foci and robes; it is to fork into offensive and defensive
 magic). Their stats are close to the starter Fighter, Rogue, and Mage and
-Healer. Each base leads to a **second level** of broad roles, linked in
+Healer. Each has two plain skills (`bases.ts`), weaker than what the
+second level does with the same idea, both learned at level 1 in jrpg:
+the Squire **Power Strike** (4 MP, a strike x1.4) and **Brace** (3 MP,
+on itself: defence x1.5 for 150 game time); the Scout **Throwing
+Knife** (3 MP, a thrown strike x0.8) and **Focus** (4 MP, on itself:
+attack x1.3 for 150); the Apprentice **Magic Missile** (4 MP, arcane
+magic x0.9 on one exposed foe) and **Mend** (6 MP, heals one ally x1.2
+magic, where Heal is x1.6). Each base leads to a **second level** of broad roles, linked in
 the catalogue: Squire to **Warrior** (tank), **Fighter**
 (two-handed fighter) and **Spearman**; Scout to **Thief**, **Archer**,
 **Duelist** (agile front-line fighter) and **Hunter** (fights with a
@@ -1139,18 +1149,18 @@ signature, **Dragon Roar** (7 MP, on the whole enemy front row: Cowed,
 deals x0.8 for 300 game time, and staggers 15%: `stagger` on a status
 effect). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
-bases and the rest of the second level have no skills yet and are in no
-game yet. The other eight starter classes are on the third level, with
+rest of the second level has no skills yet and is in no game yet. The other eight starter classes are on the third level, with
 their starter stats and skills until each gets its own pass: the
 **Lancer** from the Spearman, the **Knight** from the Warrior and the
 Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Thief, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Hunter. The thirteen designed third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in `classes.ts`,
-`hero-eldritch-knight`, ...: Thorne, Selka, Rook, Morwen, Elowen,
-Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven) in basic
-armour; melee uses them as before.
+the Hunter. The three bases and the thirteen designed third-level
+classes are in jrpg, each with a hero (`CLASS_HEROES` in `classes.ts`,
+`hero-squire`, ...: Gareth, Linnet and Pip; Thorne, Selka, Rook, Morwen,
+Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
+in basic armour; melee uses them as before.
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A
@@ -1360,7 +1370,7 @@ one per depth. The **threat budget** of a battle is a share of the
 party's own estimated threat (Easy 0.52, Normal 0.76, Hard 0.8), so
 encounters keep pace with levels, gear and party size, and the share
 grows 6% per depth, so deeper levels are harder. Auto-played parties win
-about 98% / 85% / 72% of the first level's battles (every battle counted,
+about 98% / 84% / 65% of the first level's battles (every battle counted,
 not only those of parties that got that far); a test keeps the first
 level in its bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.

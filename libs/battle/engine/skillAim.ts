@@ -4,6 +4,7 @@ import { isHidden } from "./stealth";
 import { isPetrified } from "./petrify";
 import { chargeBlock, charged } from "./charge";
 import { blinkBlock, blinkTargets, blinked } from "./blink";
+import { thrown } from "./thrown";
 import { guardianOf } from "./guard";
 import { rescueBlock } from "./rescue";
 import { waveCells } from "./wave";
@@ -173,13 +174,16 @@ export function validateSkill(
       return `${target.name} is already ready`;
   }
   // A charge reaches from the front row it runs to, a blink from the
-  // front-row cell in its target's column, past cover.
+  // front-row cell in its target's column, past cover, and a throw as a
+  // bow does.
   const strike = skill.effect.type === "strike" ? skill.effect : undefined;
   const striker = strike?.advance
     ? charged(unit)
     : strike?.blink
       ? blinked(unit, target)
-      : unit;
+      : strike?.thrown
+        ? thrown(unit)
+        : unit;
   const blocked = strike?.advance
     ? chargeBlock(state, unit)
     : strike?.blink

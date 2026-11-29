@@ -42,7 +42,8 @@ export function strikePower(
 /**
  * A strike's hit on `target`: attack against defence, and `magicShare` of
  * the power as magic against spirit, added up, all of `damageType`. A
- * wave fades by its rows, so melee row scaling doesn't apply to it.
+ * wave fades by its rows, so melee row scaling doesn't apply to it, nor
+ * to a throw.
  */
 export function strikeHit(
   state: BattleState,
@@ -55,7 +56,7 @@ export function strikeHit(
 ): Hit {
   const magic = effect.magicShare ?? 0;
   const defenceShare = 1 - (effect.armourPierce ?? 0);
-  const byRow = skill.area !== "wave";
+  const byRow = skill.area !== "wave" && !effect.thrown;
   const physical = physicalHit(
     state,
     unit,

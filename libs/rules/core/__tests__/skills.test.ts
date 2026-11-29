@@ -40,6 +40,7 @@ describe("effectSummary", () => {
     ["a loss of 5", add(-5), "defence -5 for 50"],
     ["a pull", strike({ push: -1 }), "weapon strike ×1, pulls 1"],
     ["a steal", strike({ stealMp: 5 }), "weapon strike ×1, steals 5 MP"],
+    ["a throw", strike({ thrown: true }), "thrown weapon strike ×1"],
     [
       "a finisher under half HP",
       strike({ finisher: 3, finishBelow: 0.5 }),
@@ -297,6 +298,10 @@ describe("skillProblems", () => {
     ["Give the skill a name.", withEffect(EFFECT.damage, { name: " " })],
     ["MP cost can't be negative.", withEffect(EFFECT.damage, { mpCost: -1 })],
     ["Power must be above 0.", withEffect({ type: "heal", power: 0 })],
+    [
+      "A thrown strike can't blink or charge.",
+      withEffect({ type: "strike", power: 1, thrown: true, advance: true }),
+    ],
     [
       "A weapon strike must target an enemy.",
       withEffect({ type: "strike", power: 1 }, { target: "ally" }),

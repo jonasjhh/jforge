@@ -12,6 +12,7 @@ import { FROSTGUARD_SKILLS, frostguard } from "./frostguard";
 import { MONK_SKILLS, monk } from "./monk";
 import { ELEMENTALIST_SKILLS, elementalist } from "./elementalist";
 import { DRAGOON_SKILLS, dragoon } from "./dragoon";
+import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -60,6 +61,7 @@ export function designs(): Library {
       ...MONK_SKILLS,
       ...ELEMENTALIST_SKILLS,
       ...DRAGOON_SKILLS,
+      ...BASE_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -171,8 +173,8 @@ export function designs(): Library {
 
 /**
  * The base classes of the class graph (see docs/progression.md, section 6):
- * strength, agility and magic, where every path starts. They have no skills
- * yet and no game uses them yet; their stats are close to the starter
+ * strength, agility and magic, where every path starts. Each has two plain
+ * skills (bases.ts) and jrpg uses them; their stats are close to the starter
  * Fighter, Rogue, and Mage and Healer.
  */
 function baseClasses(): Archetype[] {
@@ -181,7 +183,10 @@ function baseClasses(): Archetype[] {
     name: string,
     portrait: string,
     rest: ClassShape,
-  ): Archetype => skillless(id, name, portrait, rest);
+  ): Archetype => ({
+    ...skillless(id, name, portrait, rest),
+    skills: (BASE_CLASS_SKILLS[id] ?? []).map((s) => s.id),
+  });
   return [
     base("class-squire", "Squire", "squire", {
       baseStats: {

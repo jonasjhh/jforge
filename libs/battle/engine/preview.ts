@@ -1,4 +1,5 @@
 import { charged } from "./charge";
+import { thrown } from "./thrown";
 import { blinked } from "./blink";
 import { bleedOutAmount } from "./garrote";
 import { strikePower, strikeType } from "./strikeHit";
@@ -57,13 +58,16 @@ export function previewDamage(
   const defenceShare =
     effect?.type === "strike" ? 1 - (effect.armourPierce ?? 0) : 1;
   // A charge strikes from the front row it runs to, a blink from the
-  // front-row cell in the target's column.
+  // front-row cell in the target's column, and a throw as a ranged
+  // weapon, which rows don't scale.
   const from =
     effect?.type === "strike" && effect.advance
       ? charged(attacker)
       : effect?.type === "strike" && effect.blink
         ? blinked(attacker, target)
-        : attacker;
+        : effect?.type === "strike" && effect.thrown
+          ? thrown(attacker)
+          : attacker;
   // Part of a strike may be magic (Umbral Sweep); a wave fades by its
   // rows instead of melee row scaling.
   const magic = effect?.type === "strike" ? (effect.magicShare ?? 0) : 0;
