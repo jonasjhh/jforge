@@ -81,7 +81,7 @@ export function stormcaller(): Archetype {
     id: "class-stormcaller",
     name: "Stormcaller",
     kind: "class",
-    portrait: "mage",
+    portrait: "stormcaller",
     baseStats: {
       maxHp: 80,
       maxMp: 40,

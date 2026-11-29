@@ -4,6 +4,7 @@ import {
   type Archetype,
   type Character,
   type Gear,
+  type GearCategory,
   type GearSlot,
   type Library,
   type StatBonus,
@@ -30,12 +31,29 @@ export function applyBonuses(stats: Stats, bonuses: StatBonus[]): Stats {
   return result;
 }
 
+/** The armour categories from lightest to heaviest. */
+export const ARMOUR_TIERS: GearCategory[] = ["robe", "light", "heavy"];
+
+/**
+ * Whether proficiency in `has` covers gear of `category`: its own, and for
+ * armour every lighter tier too (heavy covers light and robes, light
+ * covers robes).
+ */
+function covers(has: GearCategory, category: GearCategory): boolean {
+  const worn = ARMOUR_TIERS.indexOf(has);
+  return (
+    has === category ||
+    (worn > 0 && ARMOUR_TIERS.slice(0, worn).includes(category))
+  );
+}
+
 /** Whether characters of `type` can use `gear`. */
 export function canUse(type: Archetype | undefined, gear: Gear): boolean {
+  const { category } = gear;
   return (
-    gear.category === undefined ||
+    category === undefined ||
     type?.proficiencies === undefined ||
-    type.proficiencies.includes(gear.category)
+    type.proficiencies.some((has) => covers(has, category))
   );
 }
 

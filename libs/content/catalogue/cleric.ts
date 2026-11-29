@@ -125,7 +125,7 @@ export function cleric(): Archetype {
     id: "class-cleric",
     name: "Cleric",
     kind: "class",
-    portrait: "healer",
+    portrait: "cleric",
     baseStats: {
       maxHp: 88,
       maxMp: 48,

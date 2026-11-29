@@ -40,6 +40,23 @@ export const STARTER_HEROES: Record<string, string> = {
   sage: "Mira",
 };
 
+/** A hero of each third-level class of the class graph, by class id. */
+export const CLASS_HEROES: Record<string, string> = {
+  "class-eldritch-knight": "Thorne",
+  "class-spellblade": "Selka",
+  "class-ranger": "Rook",
+  "class-necromancer": "Morwen",
+  "class-druid": "Elowen",
+  "class-stormcaller": "Tavish",
+  "class-cleric": "Seraphine",
+  "class-berserker": "Grimm",
+  "class-assassin": "Nyx",
+  "class-frostguard": "Halvard",
+  "class-monk": "Jun",
+  "class-elementalist": "Ember",
+  "class-dragoon": "Draven",
+};
+
 /**
  * What each starter class can use. Fighters and lancers take blades and
  * polearms and any armour but robes; archers and rogues bows and daggers
@@ -90,6 +107,16 @@ export const BASIC_ARMOUR: Gear[] = [
     category: "light",
     bonuses: [
       { stat: "defence", op: "add", value: 3 },
+      { stat: "maxHp", op: "add", value: 8 },
+    ],
+  },
+  {
+    id: "armour-travellers-mail",
+    name: "Traveller's Mail",
+    slot: "armour",
+    category: "heavy",
+    bonuses: [
+      { stat: "defence", op: "add", value: 5 },
       { stat: "maxHp", op: "add", value: 8 },
     ],
   },
@@ -172,8 +199,8 @@ export function basicGear(): Gear[] {
 
 /**
  * `character` in basic gear, in the slots they have empty: their starter
- * class's own weapon, and a robe if their class's magic beats its attack
- * (a jerkin if not), or whichever of the two the class can use. Only gear
+ * class's own weapon, and a robe if their class's magic beats its attack;
+ * if not, the heaviest basic armour the class can wear. Only gear
  * `library` has and the class can use is given.
  */
 export function starterKit(library: Library, character: Character): Character {
@@ -181,8 +208,16 @@ export function starterKit(library: Library, character: Character): Character {
   if (!type || type.kind !== "class") return character;
   const caster = type.baseStats.magic > type.baseStats.attack;
   const armour = caster
-    ? ["armour-travellers-robe", "armour-travellers-jerkin"]
-    : ["armour-travellers-jerkin", "armour-travellers-robe"];
+    ? [
+        "armour-travellers-robe",
+        "armour-travellers-jerkin",
+        "armour-travellers-mail",
+      ]
+    : [
+        "armour-travellers-mail",
+        "armour-travellers-jerkin",
+        "armour-travellers-robe",
+      ];
   const wanted = [
     content.playerTypes
       .filter((def) => starterClassId(def.id) === type.id)
@@ -223,6 +258,34 @@ export function withCreatureSource(skill: Skill): Skill {
       ...effect,
       source: { archetypeId: starterSummonId(effect.creature.id) },
     },
+  };
+}
+
+/**
+ * `library` with a hero of each class in CLASS_HEROES it has, in basic
+ * armour (`hero-<class>`). Heroes it already has are kept as they are.
+ */
+export function withClassHeroes(library: Library): Library {
+  const people = new Set(library.characters.map((c) => c.id));
+  const heroes = Object.entries(CLASS_HEROES)
+    .map(([archetypeId, name]) => ({
+      id: starterHeroId(archetypeId.replace(/^class-/, "")),
+      name,
+      archetypeId,
+      gear: {},
+    }))
+    .filter(
+      (hero) =>
+        !people.has(hero.id) &&
+        library.archetypes.some((a) => a.id === hero.archetypeId),
+    );
+  if (heroes.length === 0) return library;
+  return {
+    ...library,
+    characters: [
+      ...library.characters,
+      ...heroes.map((hero) => starterKit(library, hero)),
+    ],
   };
 }
 

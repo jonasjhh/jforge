@@ -77,7 +77,7 @@ export function spellblade(): Archetype {
     id: "class-spellblade",
     name: "Spellblade",
     kind: "class",
-    portrait: "fighter",
+    portrait: "spellblade",
     baseStats: {
       maxHp: 95,
       maxMp: 30,

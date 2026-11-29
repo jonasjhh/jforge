@@ -46,7 +46,7 @@ export function elementalist(): Archetype {
     id: "class-elementalist",
     name: "Elementalist",
     kind: "class",
-    portrait: "mage",
+    portrait: "elementalist",
     baseStats: {
       maxHp: 76,
       maxMp: 55,

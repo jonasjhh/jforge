@@ -106,7 +106,7 @@ export function necromancer(): Archetype {
     id: "class-necromancer",
     name: "Necromancer",
     kind: "class",
-    portrait: "warlock",
+    portrait: "necromancer",
     baseStats: {
       maxHp: 85,
       maxMp: 40,

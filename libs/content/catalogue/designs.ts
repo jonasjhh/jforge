@@ -117,7 +117,7 @@ export function designs(): Library {
         id: "enemy-goblin",
         name: "Goblin",
         kind: "enemy",
-        portrait: "wolf",
+        portrait: "goblin",
         baseStats: {
           maxHp: 45,
           maxMp: 0,
@@ -182,7 +182,7 @@ function baseClasses(): Archetype[] {
     rest: ClassShape,
   ): Archetype => skillless(id, name, portrait, rest);
   return [
-    base("class-squire", "Squire", "fighter", {
+    base("class-squire", "Squire", "squire", {
       baseStats: {
         maxHp: 120,
         maxMp: 10,
@@ -196,7 +196,7 @@ function baseClasses(): Archetype[] {
       preferredRow: 0,
       proficiencies: ["blade", "polearm", "heavy", "light"],
     }),
-    base("class-scout", "Scout", "rogue", {
+    base("class-scout", "Scout", "scout", {
       baseStats: {
         maxHp: 80,
         maxMp: 20,
@@ -210,7 +210,7 @@ function baseClasses(): Archetype[] {
       preferredRow: 1,
       proficiencies: ["dagger", "bow", "light"],
     }),
-    base("class-apprentice", "Apprentice", "mage", {
+    base("class-apprentice", "Apprentice", "apprentice", {
       baseStats: {
         maxHp: 75,
         maxMp: 55,
@@ -274,7 +274,7 @@ function secondClasses(): Archetype[] {
   const apprentice = from("class-apprentice");
   return [
     // Squire: the front line.
-    squire("class-warrior", "Warrior", "knight", {
+    squire("class-warrior", "Warrior", "warrior", {
       baseStats: {
         maxHp: 130,
         maxMp: 14,
@@ -288,7 +288,7 @@ function secondClasses(): Archetype[] {
       preferredRow: 0,
       proficiencies: ["blade", "polearm", "heavy"],
     }),
-    squire("class-spearman", "Spearman", "lancer", {
+    squire("class-spearman", "Spearman", "spearman", {
       baseStats: {
         maxHp: 105,
         maxMp: 16,
@@ -303,7 +303,7 @@ function secondClasses(): Archetype[] {
       proficiencies: ["polearm", "heavy", "light"],
     }),
     // Scout: speed and reach.
-    scout("class-thief", "Thief", "rogue", {
+    scout("class-thief", "Thief", "thief", {
       baseStats: {
         maxHp: 78,
         maxMp: 20,
@@ -317,7 +317,7 @@ function secondClasses(): Archetype[] {
       preferredRow: 1,
       proficiencies: ["dagger", "light"],
     }),
-    scout("class-duelist", "Duelist", "rogue", {
+    scout("class-duelist", "Duelist", "duelist", {
       baseStats: {
         maxHp: 90,
         maxMp: 16,
@@ -331,7 +331,7 @@ function secondClasses(): Archetype[] {
       preferredRow: 0,
       proficiencies: ["blade", "dagger", "light"],
     }),
-    scout("class-hunter", "Hunter", "wolf", {
+    scout("class-hunter", "Hunter", "hunter", {
       baseStats: {
         maxHp: 92,
         maxMp: 24,
@@ -346,7 +346,7 @@ function secondClasses(): Archetype[] {
       proficiencies: ["dagger", "bow", "light"],
     }),
     // Apprentice: magic, to hurt, heal, bend or call.
-    apprentice("class-enchanter", "Enchanter", "sage", {
+    apprentice("class-enchanter", "Enchanter", "enchanter", {
       baseStats: {
         maxHp: 75,
         maxMp: 55,
@@ -360,7 +360,7 @@ function secondClasses(): Archetype[] {
       preferredRow: 2,
       proficiencies: ["staff", "focus", "robe"],
     }),
-    apprentice("class-summoner", "Summoner", "warlock", {
+    apprentice("class-summoner", "Summoner", "summoner", {
       baseStats: {
         maxHp: 78,
         maxMp: 50,
@@ -380,7 +380,7 @@ function secondClasses(): Archetype[] {
 /**
  * Third-level classes placed in the class graph but not designed yet
  * (docs/design.md, "Class graph"): like the bases they have no skills
- * yet and no game uses them yet. Each gets its skills in its own pass.
+ * yet; jrpg uses them as they are. Each gets its skills in its own pass.
  */
 function thirdPlaceholders(): Archetype[] {
   const placed =
@@ -391,7 +391,7 @@ function thirdPlaceholders(): Archetype[] {
     placed("class-spearman", "class-duelist")(
       "class-dragoon",
       "Dragoon",
-      "lancer",
+      "dragoon",
       {
         baseStats: {
           maxHp: 110,

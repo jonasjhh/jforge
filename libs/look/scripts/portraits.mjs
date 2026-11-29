@@ -27,10 +27,42 @@ const PORTRAITS = {
   wolf: ["wolf-head", "Lorc"],
   viper: ["snake", "Lorc"],
   imp: ["imp", "Lorc"],
-  skeleton: ["skull-shield", "Lorc"],
+  "skeleton-guard": ["skull-shield", "Lorc"],
+  skeleton: ["skeletal-hand", "Lorc"],
   spider: ["spider-alt", "Lorc"],
   cultist: ["cultist", "Lorc"],
   boulder: ["stone-block", "Lorc"],
+  falcon: ["falcon-moon", "Lorc"],
+  squire: ["checked-shield", "Lorc"],
+  scout: ["spyglass", "Lorc"],
+  apprentice: ["scroll-unfurled", "Lorc"],
+  warrior: ["crossed-swords", "Lorc"],
+  spearman: ["thrown-spear", "Lorc"],
+  thief: ["domino-mask", "Lorc"],
+  duelist: ["fencer", "Delapouite"],
+  hunter: ["wolf-trap", "Lorc"],
+  enchanter: ["magic-swirl", "Lorc"],
+  summoner: ["pentacle", "Lorc"],
+  dragoon: ["dragon-spiral", "Lorc"],
+  "eldritch-knight": ["rune-sword", "Lorc"],
+  spellblade: ["sword-spin", "Lorc"],
+  ranger: ["high-shot", "Lorc"],
+  necromancer: ["raise-skeleton", "Lorc"],
+  druid: ["bear-head", "Delapouite"],
+  stormcaller: ["lightning-storm", "Lorc"],
+  cleric: ["holy-symbol", "Lorc"],
+  berserker: ["battle-axe", "Lorc"],
+  assassin: ["hooded-assassin", "Lorc"],
+  frostguard: ["frozen-orb", "Lorc"],
+  monk: ["meditation", "Lorc"],
+  elementalist: ["fire-spell-cast", "Lorc"],
+  goblin: ["dripping-knife", "Lorc"],
+  "imp-enemy": ["imp-laugh", "Lorc"],
+  witch: ["witch-flight", "Lorc"],
+  priest: ["skull-staff", "Lorc"],
+  golem: ["golem-head", "Delapouite"],
+  bandit: ["crossbow", "Lorc"],
+  raider: ["barbute", "Lorc"],
 };
 
 const entries = Object.entries(PORTRAITS).map(([id, [icon, author]]) => {
@@ -39,7 +71,8 @@ const entries = Object.entries(PORTRAITS).map(([id, [icon, author]]) => {
   if (paths.length !== 1) throw new Error(`${icon}: expected a single path`);
   const d = paths[0].match(/ d="([^"]+)"/)?.[1];
   if (!d) throw new Error(`${icon}: no path data`);
-  return `  // ${icon} by ${author}\n  ${id}: "${d}",`;
+  const key = /^[a-z]+$/.test(id) ? id : JSON.stringify(id);
+  return `  // ${icon} by ${author}\n  ${key}: "${d}",`;
 });
 const authors = [...new Set(Object.values(PORTRAITS).map(([, a]) => a))];
 

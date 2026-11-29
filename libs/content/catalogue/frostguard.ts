@@ -67,7 +67,7 @@ export function frostguard(): Archetype {
     id: "class-frostguard",
     name: "Frostguard",
     kind: "class",
-    portrait: "knight",
+    portrait: "frostguard",
     baseStats: {
       maxHp: 135,
       maxMp: 30,

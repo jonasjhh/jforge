@@ -111,7 +111,7 @@ export function ranger(): Archetype {
     id: "class-ranger",
     name: "Ranger",
     kind: "class",
-    portrait: "archer",
+    portrait: "ranger",
     baseStats: {
       maxHp: 92,
       maxMp: 30,

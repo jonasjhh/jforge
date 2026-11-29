@@ -38,7 +38,7 @@ const ENEMY_LEVELS_PER_DEPTH = 1;
  */
 export const BUDGET_SHARE: Record<Difficulty, number> = {
   easy: 0.52,
-  normal: 0.68,
+  normal: 0.76,
   hard: 0.8,
 };
 

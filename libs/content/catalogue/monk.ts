@@ -115,7 +115,7 @@ export function monk(): Archetype {
     id: "class-monk",
     name: "Monk",
     kind: "class",
-    portrait: "fighter",
+    portrait: "monk",
     baseStats: {
       maxHp: 105,
       maxMp: 20,

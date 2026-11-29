@@ -10,7 +10,7 @@ import * as c from "@jforge/content/starter";
 /** Skills learned at level 1. */
 export const FIRST_LEVEL_SKILLS = 2;
 
-/** The order each of the starter classes learns its skills in, by class id. */
+/** The order each class learns its skills in, by class id. */
 export const LEARNING_ORDER: Record<string, string[]> = {
   [starterClassId(c.fighter.id)]: [
     c.cleave.id,
@@ -97,6 +97,37 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.manaBurn.id,
     c.rebuke.id,
     c.arcaneWave.id,
+  ],
+  // The third-level classes of the class graph (the Dragoon has no skills).
+  "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
+  "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],
+  "class-ranger": ["hunters-mark", "piercing-arrow", "release-falcon"],
+  "class-necromancer": ["raise-skeleton", "wither", "soul-harvest"],
+  "class-druid": ["rejuvenation", "thorns", "barkskin", "bear-form"],
+  "class-stormcaller": ["chain-lightning", "thunderclap", "storm-cloud"],
+  "class-cleric": [
+    "ward",
+    "atonement",
+    "prayer",
+    "grace",
+    "torment",
+    "rebirth",
+  ],
+  "class-berserker": ["sunder", "whirlwind", "bloodletting-strike", "frenzy"],
+  "class-assassin": ["garrote", "dual-strike", "bleed-out", "assassinate"],
+  "class-frostguard": ["freezing-strike", "frost-armour", "frost-nova"],
+  "class-monk": [
+    "hundred-fists",
+    "koppo-strike",
+    "flying-kick",
+    "meditate",
+    "golden-bell",
+  ],
+  "class-elementalist": [
+    "fireball",
+    "frost-lance",
+    "lightning-bolt",
+    "firewall",
   ],
 };
 

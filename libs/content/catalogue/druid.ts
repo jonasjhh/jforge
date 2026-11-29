@@ -119,7 +119,7 @@ export function druid(): Archetype {
     id: "class-druid",
     name: "Druid",
     kind: "class",
-    portrait: "healer",
+    portrait: "druid",
     baseStats: {
       maxHp: 100,
       maxMp: 34,

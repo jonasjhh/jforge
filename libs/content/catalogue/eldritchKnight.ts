@@ -75,7 +75,7 @@ export function eldritchKnight(): Archetype {
     id: "class-eldritch-knight",
     name: "Eldritch Knight",
     kind: "class",
-    portrait: "knight",
+    portrait: "eldritch-knight",
     baseStats: {
       maxHp: 115,
       maxMp: 26,

@@ -58,7 +58,7 @@ Char's classes and enemy types have their level-1 stats.
 - **Stats at a level:** base + growth × (level − 1), rounded, before
   gear. Levels run from 1 to 50 (`MAX_LEVEL`).
 - **Stat growth** (`STAT_GROWTH`): one table with a row per class and
-  enemy type. The starter classes and creatures grow 8% of their level-1
+  enemy type. The classes and their creatures grow 8% of their level-1
   stats per level, speed 2%; the world's enemies have their own rows. A
   designed type with no row grows by those same shares
   (`DEFAULT_GROWTH`, `DEFAULT_SPEED_GROWTH`). The starter classes have
@@ -136,7 +136,7 @@ party size` (`XP_PER_THREAT`, `xpFor`).
   battle of a level adds 3 (`RANK_LEVELS`).
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
   enemies is the party's own total threat × a share (`BUDGET_SHARE`: Easy
-  0.52, Normal 0.68, Hard 0.8) × 1.06 per depth (`DEPTH_GROWTH`).
+  0.52, Normal 0.76, Hard 0.8) × 1.06 per depth (`DEPTH_GROWTH`).
 
 ### What follows from this
 

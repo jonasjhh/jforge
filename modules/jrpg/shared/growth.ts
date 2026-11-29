@@ -38,7 +38,7 @@ const row = ([
 ]: StatRow): Stats => ({ maxHp, maxMp, attack, magic, defence, spirit, speed });
 
 /**
- * Stat growth per level, by class or enemy type id. The starter classes and
+ * Stat growth per level, by class or enemy type id. The classes and their
  * creatures grow 8% of their level-1 stats per level, speed 2%: speed
  * decides how often a unit acts, so it barely moves.
  */
@@ -61,6 +61,21 @@ export const STAT_GROWTH: Record<string, Stats> = {
   [starterClassId(c.sage.id)]: row([6, 3.6, 0.48, 1.44, 0.56, 1.6, 0.22]),
   [starterSummonId(c.imp.id)]: row([2.4, 0.96, 0.96, 0.96, 0.48, 0.64, 0.28]),
   [starterSummonId(c.boulder.id)]: row([3.2, 0, 0, 0, 4.8, 4.8, 0]),
+  "class-eldritch-knight": row([9.2, 2.08, 1.6, 1.12, 1.2, 0.56, 0.2]),
+  "class-spellblade": row([7.6, 2.4, 1.36, 1.28, 0.8, 0.8, 0.28]),
+  "class-ranger": row([7.36, 2.4, 1.52, 0.64, 0.72, 0.72, 0.26]),
+  "class-necromancer": row([6.8, 3.2, 0.48, 1.44, 0.56, 0.96, 0.18]),
+  "class-druid": row([8, 2.72, 0.8, 1.2, 0.8, 0.96, 0.22]),
+  "class-stormcaller": row([6.4, 3.2, 0.48, 1.52, 0.56, 0.96, 0.24]),
+  "class-cleric": row([7.04, 3.84, 0.64, 1.36, 0.72, 1.52, 0.2]),
+  "class-berserker": row([10, 2.4, 1.92, 0.32, 0.96, 0.64, 0.22]),
+  "class-assassin": row([6.4, 2.4, 1.76, 0.32, 0.64, 0.64, 0.36]),
+  "class-frostguard": row([10.8, 2.4, 1.2, 0.96, 1.76, 1.12, 0.16]),
+  "class-monk": row([8.4, 1.6, 1.6, 0.48, 1.04, 1.04, 0.3]),
+  "class-elementalist": row([6.08, 4.4, 0.48, 1.68, 0.56, 1.36, 0.2]),
+  "class-dragoon": row([8.8, 1.28, 1.76, 0.32, 1.12, 0.72, 0.28]),
+  "summon-falcon": row([1.44, 0, 1.76, 0, 0.24, 0.24, 0.36]),
+  "summon-skeleton": row([4.8, 0, 1.12, 0, 0.96, 0.32, 0.16]),
   "enemy-wolf": row([5, 0, 1.6, 0, 0.5, 0.4, 0.5]),
   "enemy-slime": row([10, 0, 1, 0, 1, 0.8, 0.1]),
   "enemy-viper": row([4, 0, 1.2, 0, 0.3, 0.4, 0.5]),
@@ -140,6 +155,8 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   drain: {},
   "blood-bolt": {},
   "skill-summon-imp": {},
+  "release-falcon": {},
+  "raise-skeleton": {},
   curse: {},
   sacrifice: {},
   vanish: {},

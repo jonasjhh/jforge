@@ -1078,8 +1078,7 @@ game time), **Atonement** (7 MP, holy x1.0 on one foe that drains
 100%), **Prayer** (10 MP, heals x1.0 on a square of nine cells, foes in
 it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
 revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
-one foe past cover: 0.35 x magic every 50 game time, 6 ticks). None is
-in a game yet. The eighth is the **Berserker** (from Warrior and
+one foe past cover: 0.35 x magic every 50 game time, 6 ticks). The eighth is the **Berserker** (from Warrior and
 Fighter; `berserker.ts`): a front-line swordsman in leather, 125 HP, 30 MP, attack 24,
 defence 12, speed 11, with a two-handed Greatsword (slash), light armour only, and four skills:
 **Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
@@ -1138,9 +1137,13 @@ Spearman, the **Paladin** from the Warrior and the Healer, the
 the Mage and the Summoner and the **Geomancer** from the Summoner and
 the Hunter. A third-level class can also be **placed** before it is
 designed: in the graph with its stats, row and weapon but no skills,
-and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
-the **Dragoon** (from Spearman and Duelist; front
-row, Dragon Lance, pierce).
+and in no game but jrpg (`thirdPlaceholders` in `designs.ts`). Placed
+so far: the **Dragoon** (from Spearman and Duelist; front row, Dragon
+Lance, pierce). The twelve designed third-level classes and the Dragoon
+are in jrpg, each with a hero (`CLASS_HEROES` in `classes.ts`,
+`hero-eldritch-knight`, ...: Thorne, Selka, Rook, Morwen, Elowen,
+Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven) in basic
+armour; melee uses them as before.
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A
@@ -1156,7 +1159,10 @@ Fighter's).
 **Gear restrictions** (`canUse`, `canWear` in `libs/rules/core/gear.ts`): a type
 can list the categories it is **proficient** with. Its characters can use
 gear of those categories and gear with no category; a type without a list
-uses anything. Gear a character can't use is worn in name only:
+uses anything. Armour comes in tiers, robe, light and heavy
+(`ARMOUR_TIERS`): a type that can wear one tier can wear the lighter
+ones too, so a Rogue (light) wears leather or a robe and a Knight
+(heavy) wears anything. Gear a character can't use is worn in name only:
 `equippedGear` leaves it out, so it adds no stats and no weapon, and the
 codex marks it "(can't use)".
 
@@ -1214,12 +1220,13 @@ category:
 (`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
 Cade, Sable, Lucan, Aldric, Mira) and basic gear: each class's own weapon as a piece
 (`weapon-fighter`, "Fighter's Sword", +3 to the class's best of
-attack, magic and spirit) and two armours (Traveller's Jerkin, Traveller's
-Robe: `armour-travellers-jerkin`, `armour-travellers-robe`). Basic gear has no drawbacks. `starterKit` fills a character's
+attack, magic and spirit) and an armour of each tier (Traveller's
+Robe, Jerkin and Mail: `armour-travellers-robe`, `-jerkin`, `-mail`;
+the Mail +5 defence and +8 HP). Basic gear has no drawbacks. `starterKit` fills a character's
 empty slots with it: their starter class's weapon, and the robe if the
-class's magic beats its attack, the jerkin if not, or the other when the
-class can't wear that one (designed classes get armour only). Every hero
-starts in their kit.
+class's magic beats its attack, the heaviest armour the class can wear
+if not (designed classes get armour only). Every hero starts in their
+kit.
 
 **Stats**: the stats before gear (the type's own, or what a game passes
 in, such as jrpg's levelled stats), then gear the way melee applies
@@ -1311,7 +1318,8 @@ others are the starter skills. The world's Imp enemy is not the
 Warlock's Imp summon.
 
 **The player chooses the party**: two of the heroes (every class
-character in jrpg's content: the starter heroes for now), both at
+character in jrpg's content: the starter heroes and the third-level
+classes' heroes), both at
 level 1 (`START_LEVEL`). The start screen preselects two drawn by
 the run's seed and can draw again; choosing a third lets go of the first.
 Whoever doesn't set out can be met as an ally.
@@ -1324,7 +1332,7 @@ Whoever doesn't set out can be met as an ally.
   it pays for.
 - **Stat growth** (`STAT_GROWTH`): one table, a row per class and enemy
   type, of what each level above 1 adds to each stat:
-  `round(base + growth x (level - 1))`, before gear. The starter classes and creatures grow 8% of their level-1 stats per level (speed 2%); the
+  `round(base + growth x (level - 1))`, before gear. The classes and their creatures grow 8% of their level-1 stats per level (speed 2%); the
   world's enemies have their own rows. A designed type with no row grows
   by those same shares.
 - **Skill growth** (`SKILL_GROWTH`): one table, a row per skill, of what
@@ -1342,10 +1350,10 @@ Whoever doesn't set out can be met as an ally.
 
 Enemies start at level 1 and gain the party's average levels gained plus
 one per depth. The **threat budget** of a battle is a share of the
-party's own estimated threat (Easy 0.52, Normal 0.68, Hard 0.8), so
+party's own estimated threat (Easy 0.52, Normal 0.76, Hard 0.8), so
 encounters keep pace with levels, gear and party size, and the share
 grows 6% per depth, so deeper levels are harder. Auto-played parties win
-about 96% / 74% / 60% of the first level's battles (every battle counted,
+about 98% / 86% / 72% of the first level's battles (every battle counted,
 not only those of parties that got that far); a test keeps the first
 level in its bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.

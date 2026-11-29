@@ -10,6 +10,7 @@ import {
   BASIC_ARMOUR,
   STARTER_SUMMONS,
   STARTER_HEROES,
+  CLASS_HEROES,
   STARTER_PROFICIENCIES,
   basicGear,
   basicWeapon,
@@ -19,6 +20,7 @@ import {
   starterHeroId,
   starterWeaponId,
   starterKit,
+  withClassHeroes,
   withStarterClasses,
   starterSummonId,
 } from "../classes";
@@ -167,14 +169,14 @@ describe("starterKit", () => {
   const type = (id: string) =>
     library.archetypes.find((a) => a.id === starterClassId(id))!;
 
-  it("given a bare fighter, when it gets its starter kit, then it wears its own weapon and a jerkin", () => {
+  it("given a bare fighter, when it gets its starter kit, then it wears its own weapon and mail", () => {
     const bare = blankCharacter("a", type("fighter"));
 
     const kitted = starterKit(library, bare);
 
     expect(kitted.gear).toEqual({
       weapon: starterWeaponId("fighter"),
-      armour: "armour-travellers-jerkin",
+      armour: "armour-travellers-mail",
     });
   });
 
@@ -273,5 +275,38 @@ describe("starter proficiencies", () => {
     )!;
 
     expect(archer.gear.armour).toBe("armour-travellers-jerkin");
+  });
+});
+
+describe("third-level heroes", () => {
+  it("given the catalogue, when its heroes are listed, then each class in CLASS_HEROES has its named hero in basic armour", () => {
+    const library = starterLibrary();
+
+    const heroes = Object.entries(CLASS_HEROES).map(([classId, name]) =>
+      library.characters.find(
+        (c) => c.archetypeId === classId && c.name === name,
+      ),
+    );
+
+    for (const hero of heroes) {
+      expect(hero?.id).toMatch(/^hero-/);
+      expect(hero?.gear.armour).toMatch(/^armour-travellers-/);
+    }
+  });
+
+  it("given the Frostguard, who wears heavy armour, when its hero is kitted, then it wears the Traveller's Mail", () => {
+    const library = starterLibrary();
+
+    const hero = library.characters.find((c) => c.id === "hero-frostguard");
+
+    expect(hero?.gear.armour).toBe("armour-travellers-mail");
+  });
+
+  it("given a library without a hero's class, when the class heroes are added, then that hero is left out", () => {
+    const library = withStarterClasses(emptyLibrary());
+
+    const added = withClassHeroes(library);
+
+    expect(added).toBe(library);
   });
 });

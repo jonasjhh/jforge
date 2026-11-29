@@ -83,7 +83,7 @@ export function berserker(): Archetype {
     id: "class-berserker",
     name: "Berserker",
     kind: "class",
-    portrait: "fighter",
+    portrait: "berserker",
     baseStats: {
       maxHp: 125,
       maxMp: 30,

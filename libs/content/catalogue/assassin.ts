@@ -68,7 +68,7 @@ export function assassin(): Archetype {
     id: "class-assassin",
     name: "Assassin",
     kind: "class",
-    portrait: "rogue",
+    portrait: "assassin",
     baseStats: {
       maxHp: 80,
       maxMp: 30,

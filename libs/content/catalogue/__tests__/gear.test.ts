@@ -182,6 +182,36 @@ describe("gear restrictions", () => {
     expect(usable).toBe(true);
   });
 
+  it.each([
+    ["heavy", "heavy", true],
+    ["heavy", "light", true],
+    ["heavy", "robe", true],
+    ["light", "light", true],
+    ["light", "robe", true],
+    ["light", "heavy", false],
+    ["robe", "light", false],
+    ["robe", "heavy", false],
+  ] as const)(
+    "given a class proficient with %s armour, when %s armour is checked, then it is usable: %s",
+    (has, category, allowed) => {
+      const type = {
+        ...library.archetypes.find((a) => a.id === "type-squire")!,
+        proficiencies: [has],
+      };
+      const armour: Gear = {
+        id: "a",
+        name: "A",
+        slot: "armour",
+        category,
+        bonuses: [],
+      };
+
+      const usable = canUse(type, armour);
+
+      expect(usable).toBe(allowed);
+    },
+  );
+
   it("given no class, when a bow is checked, then it can be used", () => {
     const usable = canUse(undefined, gear("weapon-bow"));
 

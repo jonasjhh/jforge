@@ -6,8 +6,34 @@ import { STARTER_SET } from "../picks";
 // rebalanced for jrpg alone by replacing it here with a changed copy
 // (`{ ...it, baseStats: { ... } }`), leaving the catalogue as it is.
 
-/** The archetypes jrpg uses: the starter set and the world's enemies. */
-export const JRPG_ARCHETYPES: string[] = [...STARTER_SET, ...WORLD_ENEMY_IDS];
+/** The third-level classes of the class graph jrpg uses, and their summons. */
+export const THIRD_LEVEL_SET: string[] = [
+  "class-eldritch-knight",
+  "class-spellblade",
+  "class-ranger",
+  "summon-falcon",
+  "class-necromancer",
+  "summon-skeleton",
+  "class-druid",
+  "class-stormcaller",
+  "class-cleric",
+  "class-berserker",
+  "class-assassin",
+  "class-frostguard",
+  "class-monk",
+  "class-elementalist",
+  "class-dragoon",
+];
+
+/**
+ * The archetypes jrpg uses: the starter set, the third-level classes and
+ * the world's enemies.
+ */
+export const JRPG_ARCHETYPES: string[] = [
+  ...STARTER_SET,
+  ...THIRD_LEVEL_SET,
+  ...WORLD_ENEMY_IDS,
+];
 
 /** Names for travellers of classes without a hero, and when the list runs out. */
 export const TRAVELLER_NAMES = [
