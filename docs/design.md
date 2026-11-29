@@ -343,7 +343,7 @@ creatures get and char shows (the Viper is immune to poison).
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
-Blade: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest: shadow. Fireball, Meteor,
+Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball, Meteor,
 Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard, Skeleton: undead. Stone Golem, Boulder: stone.
@@ -569,7 +569,9 @@ Expose without new code.
   spells, damage over time, bombs): its `dealt` 1.2 and `taken` 0.8
   strengths. Taken is folded into `resistance`, as Expose is; dealt
   multiplies with Weaken's in `dealtFactor`, and a blessed caster's
-  damage-over-time statuses and bombs are set x1.2 when applied.
+  damage-over-time statuses and bombs are set x1.2 when applied. The
+  Cleric's **Ward** is the same status with `dealt` 1 and `taken` 0.4:
+  the ally takes x0.4 of every kind, x0.32 with a Blessing too.
 - **Vanish / Shadowstep** (Rogue): **Stealth** is a timed status (one
   silent tick that just ends it). A stealthed unit can't be picked by
   enemies for weapon attacks or single-target skills (areas and poison
@@ -601,7 +603,8 @@ Expose without new code.
   none.
 - **Drain / Blood Bolt / Summon Imp** (Warlock): damage effects can
   **drain** (heal the caster by a share of the damage dealt; nothing from
-  an immune target). Skills can cost **HP**, refused unless the caster has
+  an immune target). The AI counts a spell's drain as healing the
+  caster, as it does a strike's. Skills can cost **HP**, refused unless the caster has
   more HP than the cost. A `summon` effect puts a creature (data) in an
   empty cell on the caster's side, controlled like the caster; one per
   caster, and summoning again replaces the old one (even in its cell). The
@@ -1000,7 +1003,16 @@ resistance x0.5, with **Chain Lightning** (9 MP, lightning x1.0 on one
 foe that jumps twice at x0.6), **Storm Cloud** (8 MP, lightning damage
 over time on a plus: 0.2 x magic every 50 game time, 4 ticks) and
 **Thunderclap** (7 MP, lightning x0.6 on the whole enemy front row; each
-foe hit loses a quarter of its gauge). None is in a game yet. The second level's Fighter, Archer, Mage and Healer are
+foe hit loses a quarter of its gauge). The seventh is the **Cleric**
+(from Healer and Enchanter; `cleric.ts`): a back-row priest, 88 HP, 48
+MP, magic 17, spirit 19, speed 10, holy resistance x0.5, with six
+skills: **Ward** (7 MP, an ally takes x0.4 damage of every type for 150
+game time), **Atonement** (7 MP, holy x1.0 on one foe that drains
+100%), **Prayer** (10 MP, heals x1.0 on a square of nine cells, foes in
+it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
+revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
+one foe past cover: 0.35 x magic every 50 game time, 6 ticks). None is
+in a game yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are not placed in the graph

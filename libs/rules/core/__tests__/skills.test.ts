@@ -133,6 +133,23 @@ describe("effectSummary", () => {
     );
   });
 
+  it("given a blessing that leaves the damage dealt alone, when it is summed up, then it wards", () => {
+    const skill = withEffect({
+      type: "status",
+      status: {
+        ...(EFFECT.status as Extract<Skill["effect"], { type: "status" }>)
+          .status,
+        effect: "bless",
+        dealt: 1,
+        taken: 0.4,
+      },
+    });
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toMatch(/^wards: takes ×0\.4 for /);
+  });
+
   it("given a spell that jumps twice, when it is summed up, then it says how often and how hard", () => {
     const skill = withEffect({
       type: "damage",

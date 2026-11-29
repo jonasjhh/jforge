@@ -105,7 +105,7 @@ function statusSummary(st: StatusDef): string {
     case "coat":
       return `coats the blade: weapon hits poison ${lasts}`;
     case "bless":
-      return `blesses: deals ×${s.dealt}, takes ×${s.taken} ${lasts}`;
+      return `${s.dealt === 1 ? "wards:" : `blesses: deals ×${s.dealt},`} takes ×${s.taken} ${lasts}`;
     case "stoneSkin":
       return `stone skin: defence ×${s.defence}, unpushable ${lasts}`;
     case "expose":

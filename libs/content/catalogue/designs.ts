@@ -5,6 +5,7 @@ import { RANGER_SKILLS, falconSummon, ranger } from "./ranger";
 import { NECROMANCER_SKILLS, necromancer, skeletonSummon } from "./necromancer";
 import { DRUID_SKILLS, druid } from "./druid";
 import { STORMCALLER_SKILLS, stormcaller } from "./stormcaller";
+import { CLERIC_SKILLS, cleric } from "./cleric";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -30,8 +31,8 @@ const {
  * and gear lifted from the starter content, the goblin, the class graph's
  * base classes and the rest of its second level, and its third-level
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
- * its Falcon, the Necromancer with its Skeleton, the Druid and the
- * Stormcaller).
+ * its Falcon, the Necromancer with its Skeleton, the Druid, the
+ * Stormcaller and the Cleric).
  */
 export function designs(): Library {
   return {
@@ -47,6 +48,7 @@ export function designs(): Library {
       ...NECROMANCER_SKILLS,
       ...DRUID_SKILLS,
       ...STORMCALLER_SKILLS,
+      ...CLERIC_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -137,6 +139,7 @@ export function designs(): Library {
       skeletonSummon(),
       druid(),
       stormcaller(),
+      cleric(),
     ],
     characters: [
       {

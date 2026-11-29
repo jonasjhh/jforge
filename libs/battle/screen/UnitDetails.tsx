@@ -64,7 +64,10 @@ function statusText(status: Status, speed: number): string {
     case "petrify":
       return `Petrified: can't act, takes ×${status.taken ?? 1} damage.`;
     case "bless":
-      return `Blessed: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}.`;
+      // A blessing that leaves the damage dealt alone is a ward (Cleric).
+      return status.dealt === 1
+        ? `${status.name}: takes ×${status.taken ?? 1} damage.`
+        : `Blessed: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}.`;
     case "flameShield":
       return `${status.name}: ${status.defence && status.defence !== 1 ? `defence ×${status.defence}; ` : ""}melee attackers take ${status.amount} ${status.damageType ?? "fire"} damage.`;
     case "bomb":

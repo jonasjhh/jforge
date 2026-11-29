@@ -134,6 +134,22 @@ describe("starterLibrary's class graph", () => {
     ]);
   });
 
+  it("given the starter library, when the Cleric is read, then it comes from the Healer and the Enchanter with six skills", () => {
+    const library = starterLibrary();
+
+    const cleric = library.archetypes.find((a) => a.id === "class-cleric");
+
+    expect(cleric?.comesFrom).toEqual(["class-healer", "class-enchanter"]);
+    expect(cleric?.skills).toEqual([
+      "ward",
+      "atonement",
+      "prayer",
+      "grace",
+      "rebirth",
+      "torment",
+    ]);
+  });
+
   it("given the starter library, when it is saved and read back, then it parses", () => {
     const library = starterLibrary();
 

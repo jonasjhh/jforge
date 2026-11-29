@@ -152,6 +152,20 @@ describe("UnitDetails", () => {
     },
   );
 
+  it("given a blessing that leaves the damage dealt alone, when the details show, then only the damage taken is named", () => {
+    const warded = status({
+      effect: "bless",
+      name: "Ward",
+      dealt: 1,
+      taken: 0.4,
+    });
+    const unit = { ...base(), statuses: [warded] };
+
+    show(unit);
+
+    expect(text()).toContain("Ward: takes ×0.4 damage.");
+  });
+
   it("given a summon, when its details show, then it is named a summon", () => {
     const summon = { ...base(), summonedBy: "player-1-0" };
 

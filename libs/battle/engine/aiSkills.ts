@@ -173,9 +173,9 @@ function victimValue(
         effect.type === "strike" && effect.mend && !friend
           ? mendValue(state, unit, Math.min(amount, victim.hp) * effect.mend)
           : 0;
-      // A drain heals the striker, whoever it hits.
+      // A drain heals the striker or caster, whoever it hits.
       const drain =
-        effect.type === "strike" && effect.drain
+        (effect.type === "strike" || effect.type === "damage") && effect.drain
           ? healValue(unit, Math.min(amount, victim.hp) * effect.drain)
           : 0;
       // A jump hurts the weakest foes around the victim too.
