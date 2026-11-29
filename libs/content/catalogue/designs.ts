@@ -11,6 +11,7 @@ import { ASSASSIN_SKILLS, assassin } from "./assassin";
 import { FROSTGUARD_SKILLS, frostguard } from "./frostguard";
 import { MONK_SKILLS, monk } from "./monk";
 import { ELEMENTALIST_SKILLS, elementalist } from "./elementalist";
+import { DRAGOON_SKILLS, dragoon } from "./dragoon";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -37,8 +38,7 @@ const {
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
  * its Falcon, the Necromancer with its Skeleton, the Druid, the
  * Stormcaller, the Cleric, the Berserker, the Assassin, the Frostguard,
- * the Monk and the Elementalist), and
- * third-level classes placed in the graph but not designed yet.
+ * the Monk, the Elementalist and the Dragoon).
  */
 export function designs(): Library {
   return {
@@ -59,6 +59,7 @@ export function designs(): Library {
       ...FROSTGUARD_SKILLS,
       ...MONK_SKILLS,
       ...ELEMENTALIST_SKILLS,
+      ...DRAGOON_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -155,7 +156,7 @@ export function designs(): Library {
       frostguard(),
       monk(),
       elementalist(),
-      ...thirdPlaceholders(),
+      dragoon(),
     ],
     characters: [
       {
@@ -374,38 +375,5 @@ function secondClasses(): Archetype[] {
       preferredRow: 2,
       proficiencies: ["staff", "focus", "robe"],
     }),
-  ];
-}
-
-/**
- * Third-level classes placed in the class graph but not designed yet
- * (docs/design.md, "Class graph"): like the bases they have no skills
- * yet; jrpg uses them as they are. Each gets its skills in its own pass.
- */
-function thirdPlaceholders(): Archetype[] {
-  const placed =
-    (...comesFrom: string[]) =>
-    (id: string, name: string, portrait: string, shape: ClassShape) =>
-      skillless(id, name, portrait, { ...shape, comesFrom });
-  return [
-    placed("class-spearman", "class-duelist")(
-      "class-dragoon",
-      "Dragoon",
-      "dragoon",
-      {
-        baseStats: {
-          maxHp: 110,
-          maxMp: 16,
-          attack: 22,
-          magic: 4,
-          defence: 14,
-          spirit: 9,
-          speed: 14,
-        },
-        weapon: renamed(spear, "Dragon Lance"),
-        preferredRow: 0,
-        proficiencies: ["polearm", "heavy", "light"],
-      },
-    ),
   ];
 }

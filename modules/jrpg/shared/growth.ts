@@ -73,7 +73,7 @@ export const STAT_GROWTH: Record<string, Stats> = {
   "class-frostguard": row([10.8, 2.4, 1.2, 0.96, 1.76, 1.12, 0.16]),
   "class-monk": row([8.4, 1.6, 1.6, 0.48, 1.04, 1.04, 0.3]),
   "class-elementalist": row([6.08, 4.4, 0.48, 1.68, 0.56, 1.36, 0.2]),
-  "class-dragoon": row([8.8, 1.28, 1.76, 0.32, 1.12, 0.72, 0.28]),
+  "class-dragoon": row([8.8, 2.4, 1.76, 0.32, 1.12, 0.72, 0.28]),
   "summon-falcon": row([1.44, 0, 1.76, 0, 0.24, 0.24, 0.36]),
   "summon-skeleton": row([4.8, 0, 1.12, 0, 0.96, 0.32, 0.16]),
   "enemy-wolf": row([5, 0, 1.6, 0, 0.5, 0.4, 0.5]),
@@ -226,6 +226,9 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "flying-kick": {},
   meditate: {},
   "golden-bell": {},
+  lancet: {},
+  "dragon-breath": {},
+  "dragon-roar": {},
 };
 
 /** Numbers that stay whole as they grow; the rest keep two decimals. */

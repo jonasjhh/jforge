@@ -98,7 +98,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.rebuke.id,
     c.arcaneWave.id,
   ],
-  // The third-level classes of the class graph (the Dragoon has no skills).
+  // The third-level classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
   "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],
   "class-ranger": ["hunters-mark", "piercing-arrow", "release-falcon"],
@@ -123,6 +123,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     "meditate",
     "golden-bell",
   ],
+  "class-dragoon": ["lancet", "dragon-breath", "dragon-roar"],
   "class-elementalist": [
     "fireball",
     "frost-lance",

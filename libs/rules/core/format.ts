@@ -195,6 +195,11 @@ export type SkillEffect =
   | {
       type: "status";
       status: StatusDef;
+      /**
+       * Share of a full gauge each target loses, unless casting
+       * (Dragon Roar: 0.15, see stagger.ts).
+       */
+      stagger?: number;
     }
   /**
    * Lays a lasting effect on the ground of the aimed row (area "row", any
@@ -297,6 +302,11 @@ export type SkillEffect =
        * (Blink Strike, see blink.ts).
        */
       blink?: boolean;
+      /**
+       * MP taken from a target that survives the hit, as much as it has,
+       * and given to the striker up to its max MP (Lancet: 5).
+       */
+      stealMp?: number;
       /** Strikes this many times in a row (Dual Strike: 2). */
       hits?: number;
       /**

@@ -278,9 +278,10 @@ hit to the weakest around it not hit yet, a magical hit at the chain's
 share (Chain Lightning: x0.6, twice). The AI counts every jump, as it
 counts a strike's. A damage spell can also **stagger** (`stagger:
 share`), as Staggering Thrust does, each victim it doesn't knock out,
-and the AI values it the same way.
+and the AI values it the same way; so can a status effect, each living
+foe it lands on (Dragon Roar: 15%).
 A skill with `frontRow` may only be aimed at the enemy front row
-(Thunderclap and Frost Nova, row spells).
+(Thunderclap, Frost Nova and Dragon Roar, row skills).
 
 A **Fire Shield** (`flameShield` status) multiplies its holder's defence
 (its `defence` strength, 1.3 by default) and burns every melee attacker
@@ -1125,7 +1126,18 @@ Mage; `elementalist.ts`): the master of fire, cold and lightning, back
 row, 76 HP, 55 MP, magic 21, with an Elemental Staff (fire). It holds the
 elemental spells the Mage gave up for arcane ones, **Fireball**, **Frost
 Lance** and **Lightning Bolt**, and its signature, **Firewall**, which
-sets an enemy row alight (below). The second level's Fighter, Archer, Mage and Healer are
+sets an enemy row alight (below). The thirteenth is the **Dragoon**
+(from Spearman and Duelist; `dragoon.ts`): a front-row lancer of
+dragons, 110 HP, 30 MP, attack 22, defence 14, speed 14, with a Dragon
+Lance (pierce), polearms, heavy and light armour, and three skills:
+**Lancet** (6 MP, a strike x1.0 that steals 5 MP: `stealMp: 5`, see
+`steal.ts`; the target loses as much as it has, up to 5, and the
+Dragoon gains what it took, up to its max MP; the AI values the loss as
+a burn and the gain against the Dragoon's own MP bar), **Dragon
+Breath** (7 MP, fire x1.1 on the target and the unit behind it) and its
+signature, **Dragon Roar** (7 MP, on the whole enemy front row: Cowed,
+deals x0.8 for 300 game time, and staggers 15%: `stagger` on a status
+effect). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with
@@ -1135,12 +1147,7 @@ Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Thief, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Hunter. A third-level class can also be **placed** before it is
-designed: in the graph with its stats, row and weapon but no skills,
-and in no game but jrpg (`thirdPlaceholders` in `designs.ts`). Placed
-so far: the **Dragoon** (from Spearman and Duelist; front row, Dragon
-Lance, pierce). The twelve designed third-level classes and the Dragoon
-are in jrpg, each with a hero (`CLASS_HEROES` in `classes.ts`,
+the Hunter. The thirteen designed third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in `classes.ts`,
 `hero-eldritch-knight`, ...: Thorne, Selka, Rook, Morwen, Elowen,
 Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven) in basic
 armour; melee uses them as before.
@@ -1353,7 +1360,7 @@ one per depth. The **threat budget** of a battle is a share of the
 party's own estimated threat (Easy 0.52, Normal 0.76, Hard 0.8), so
 encounters keep pace with levels, gear and party size, and the share
 grows 6% per depth, so deeper levels are harder. Auto-played parties win
-about 98% / 86% / 72% of the first level's battles (every battle counted,
+about 98% / 85% / 72% of the first level's battles (every battle counted,
 not only those of parties that got that far); a test keeps the first
 level in its bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.

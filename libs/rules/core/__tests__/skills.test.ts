@@ -39,6 +39,7 @@ describe("effectSummary", () => {
     ["a gain of 5", add(5), "defence +5 for 50"],
     ["a loss of 5", add(-5), "defence -5 for 50"],
     ["a pull", strike({ push: -1 }), "weapon strike ×1, pulls 1"],
+    ["a steal", strike({ stealMp: 5 }), "weapon strike ×1, steals 5 MP"],
     [
       "a finisher under half HP",
       strike({ finisher: 3, finishBelow: 0.5 }),
@@ -469,4 +470,18 @@ describe("skillProblems at the edges", () => {
       expect(problems).toEqual(expected);
     },
   );
+});
+
+describe("effectSummary of a staggering status", () => {
+  it("given a status that also staggers 15%, when it is summed up, then it says so", () => {
+    const status = EFFECT.status as Extract<
+      Skill["effect"],
+      { type: "status" }
+    >;
+    const skill = withEffect({ ...status, stagger: 0.15 });
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toContain(", staggers 15%");
+  });
 });

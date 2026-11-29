@@ -225,7 +225,10 @@ function victimValue(
       if (effect.status.effect === "bomb") {
         return -sign * bombValue(state, p, unit, victim, effect.status);
       }
-      return statusValue(p, unit, victim, effect.status, friend);
+      return (
+        statusValue(p, unit, victim, effect.status, friend) +
+        (friend ? 0 : staggerValue(victim, effect.stagger, 0))
+      );
     case "modify": {
       const { modifier } = effect;
       if (victim.modifiers.some((m) => m.source === modifier.name)) return 0;

@@ -57,15 +57,13 @@ describe("starterLibrary's class graph", () => {
     },
   );
 
-  it("given the starter library, when its placed but undesigned third-level classes are read, then none has skills", () => {
+  it("given the starter library, when the Dragoon is read, then it comes from the Spearman and the Duelist with its three skills", () => {
     const library = starterLibrary();
-    const ids = ["class-dragoon"];
 
-    const placed = library.archetypes.filter((a) => ids.includes(a.id));
+    const dragoon = library.archetypes.find((a) => a.id === "class-dragoon");
 
-    expect(placed).toHaveLength(1);
-    expect(placed.every((a) => a.skills.length === 0)).toBe(true);
-    expect(placed.every((a) => (a.comesFrom ?? []).length > 0)).toBe(true);
+    expect(dragoon?.comesFrom).toEqual(["class-spearman", "class-duelist"]);
+    expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
   it("given the starter library, when its second-level classes are read, then only the starter ones have skills", () => {

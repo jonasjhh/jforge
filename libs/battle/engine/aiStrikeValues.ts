@@ -8,6 +8,7 @@ import { GARROTE } from "./garrote";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
 import { staggeredGauge } from "./stagger";
+import { stolenMp } from "./steal";
 import { WEAKEN_STATUS } from "./weaken";
 import { effectiveStat } from "./stats";
 import { GAUGE_FULL } from "./timeline";
@@ -15,8 +16,8 @@ import type { BattleState, SkillEffect, TargetingProfile, Unit } from "./types";
 
 import { SUPPORT_VALUE, GAUGE_WEIGHT, healValue } from "./aiValues";
 import { statusValue } from "./aiStatusValues";
-// What a hit leaves besides its damage, to the AI: MP burned, a chill, a
-// stagger, pin, burn, bleed, weaken or poison, and Judgment's mend.
+// What a hit leaves besides its damage, to the AI: MP burned or stolen, a
+// chill, a stagger, pin, burn, bleed, weaken or poison, and Judgment's mend.
 
 /**
  * MP burned off a unit is worth SUPPORT_VALUE per its whole MP bar, and
@@ -93,8 +94,32 @@ export function strikeExtra(
       ? statusValue(p, unit, victim, GARROTE, false)
       : 0) +
     (effect.weaken ? statusValue(p, unit, victim, WEAKEN_STATUS, false) : 0) +
-    (isCoated(unit) ? statusValue(p, unit, victim, POISON, false) : 0)
+    (isCoated(unit) ? statusValue(p, unit, victim, POISON, false) : 0) +
+    stealValue(unit, victim, effect.stealMp)
   );
+}
+
+/**
+ * MP stolen is worth SUPPORT_VALUE per the victim's whole MP bar, if it
+ * has skills to spend it on, as a burn is, and SUPPORT_VALUE per the
+ * striker's whole bar for what it gains.
+ */
+export function stealValue(
+  unit: Unit,
+  victim: Unit,
+  amount: number | undefined,
+): number {
+  if (!amount) return 0;
+  const taken = stolenMp(victim, amount);
+  if (taken === 0) return 0;
+  const victimMax = effectiveStat(victim, "maxMp");
+  const lost =
+    victim.skills.length > 0 && victimMax > 0
+      ? (SUPPORT_VALUE * taken) / victimMax
+      : 0;
+  const ownMax = effectiveStat(unit, "maxMp");
+  const gained = Math.min(taken, Math.max(0, ownMax - unit.mp));
+  return lost + (ownMax > 0 ? (SUPPORT_VALUE * gained) / ownMax : 0);
 }
 
 /**

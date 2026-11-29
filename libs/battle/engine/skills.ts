@@ -17,6 +17,7 @@ import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
 import { GARROTE, GARROTE_SILENCE, bleedOut } from "./garrote";
 import { stagger } from "./stagger";
+import { stealMp } from "./steal";
 import { WEAKEN_STATUS } from "./weaken";
 import { rescue } from "./rescue";
 import { mpPrice, shapeshift } from "./shapeshift";
@@ -258,6 +259,9 @@ function applySkill(
       }
       case "status":
         applyStatus(state, unit, target, effect.status, events);
+        if (effect.stagger && isAlive(target) && !target.obstacle) {
+          stagger(state, target, effect.stagger, events);
+        }
         break;
       case "cleanse":
         cleanse(target, events);
@@ -378,6 +382,9 @@ function applySkill(
         }
         if (effect.stagger && isAlive(target) && !target.obstacle) {
           stagger(state, target, effect.stagger, events);
+        }
+        if (effect.stealMp && isAlive(target)) {
+          stealMp(unit, target, effect.stealMp, events);
         }
         break;
       }
