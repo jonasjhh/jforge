@@ -44,6 +44,7 @@ function area(w: Work, f: Fighter, skill: Skill, target: Fighter): Fighter[] {
   const side = w.fighters.filter((o) => o.side === target.side && alive(o));
   switch (skill.area) {
     case "plus":
+    case "near":
     case "square":
       return side.filter((o) => distance(o.hex, target.hex) <= 1);
     case "line":

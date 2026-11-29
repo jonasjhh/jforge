@@ -4,6 +4,7 @@ import { cellOf } from "./grid";
 import { nextRandom } from "./rng";
 import { dropReady, vanish } from "./units";
 import { stanceFactor } from "./stance";
+import { spearWallFactor } from "./spearWall";
 import { effectiveStat } from "./stats";
 import { shiftBack } from "./shapeshift";
 import type {
@@ -165,7 +166,9 @@ export function physicalHit(
   return mitigate(
     state,
     effectiveStat(attacker, stat) *
-      (byRow ? rowFactor(attacker, target) : 1) *
+      (byRow
+        ? rowFactor(attacker, target) * spearWallFactor(state, attacker, target)
+        : 1) *
       power *
       dealtFactor(attacker),
     effectiveStat(target, "defence") * defenceShare,

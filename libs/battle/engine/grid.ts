@@ -60,7 +60,10 @@ export function cellAtDepth(depth: number, col: number): Cell | null {
 
 /** The cells an area covers around `center`, clipped to the battlefield. */
 const AREA_OFFSETS: Record<
-  Exclude<SkillArea, "single" | "line" | "row" | "column" | "reach" | "wave">,
+  Exclude<
+    SkillArea,
+    "single" | "line" | "row" | "column" | "reach" | "wave" | "near"
+  >,
   [number, number][]
 > = {
   // [depth, column] offsets from the aimed cell.
@@ -75,6 +78,15 @@ const AREA_OFFSETS: Record<
     [-1, 0, 1].map((c): [number, number] => [d, c]),
   ),
 };
+
+/** [row, column] offsets of "near": the cell and those next to it. */
+const NEAR_OFFSETS: [number, number][] = [
+  [0, 0],
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
 
 /**
  * Areas fixed by shape alone; "reach" and "wave" depend on the caster (see
@@ -95,6 +107,17 @@ export function areaCells(center: Cell, area: ShapeArea): Cell[] {
       ...center,
       col,
     }));
+  }
+  if (area === "near") {
+    // The aimed cell and its neighbours across or along, on its side only.
+    return NEAR_OFFSETS.flatMap(([dRow, dCol]) => {
+      const cell = {
+        ...center,
+        row: center.row + dRow,
+        col: center.col + dCol,
+      };
+      return isCellOnGrid(cell) ? [cell] : [];
+    });
   }
   if (area === "column") {
     // Every cell of the aimed column, on the aimed side only.

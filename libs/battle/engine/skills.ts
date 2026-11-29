@@ -7,6 +7,9 @@ import { drainInto, strikeHit, strikePower, strikeType } from "./strikeHit";
 import { mendMostHurt } from "./judgment";
 import { isRooted } from "./stoneSkin";
 import { charge } from "./charge";
+import { landHit } from "./closeRanks";
+import { spearMover } from "./spearHit";
+import { strengthOn } from "./strengths";
 import { blink } from "./blink";
 import { chainTarget } from "./chain";
 import { burnAttacker, shieldAgainst } from "./flameShield";
@@ -55,7 +58,32 @@ export function healAmount(
     effect.of === "maxHp"
       ? effectiveStat(target, "maxHp")
       : effectiveStat(caster, "magic");
-  return Math.max(1, Math.round(effect.power * scale));
+  // Rally: healing received on a rallied target.
+  return Math.max(
+    1,
+    Math.round(effect.power * scale * strengthOn(target, "healed")),
+  );
+}
+
+/**
+ * Fills `target`'s gauge by `share` of a full one (Rally), capped at full.
+ * A target casting or already ready gains nothing. A full gauge means it
+ * acts next, right after `actor`'s turn ends.
+ */
+function hasten(
+  state: BattleState,
+  actor: Unit,
+  target: Unit,
+  share: number,
+  events: BattleEvent[],
+): void {
+  if (!isAlive(target) || target.obstacle || target.casting) return;
+  if (target === actor || state.ready.includes(target.id)) return;
+  target.gauge = Math.min(GAUGE_FULL, target.gauge + share * GAUGE_FULL);
+  events.push({ type: "gaugeChanged", unitId: target.id, gauge: target.gauge });
+  if (target.gauge >= GAUGE_FULL) {
+    state.ready.splice(state.ready[0] === actor.id ? 1 : 0, 0, target.id);
+  }
 }
 
 /**
@@ -233,6 +261,10 @@ function applySkill(
 
   if (skill.effect.type === "strike" && skill.effect.advance) {
     charge(unit, events);
+    // Running into a Spear Wall: a free hit first, and if it knocks the
+    // charger out the charge ends there.
+    spearMover(state, unit, events);
+    if (!isAlive(unit)) return;
   }
   if (skill.effect.type === "strike" && skill.effect.blink && aimedAt) {
     blink(unit, aimedAt, events);
@@ -263,6 +295,7 @@ function applySkill(
         if (effect.stagger && isAlive(target) && !target.obstacle) {
           stagger(state, target, effect.stagger, events);
         }
+        if (effect.hasten) hasten(state, unit, target, effect.hasten, events);
         break;
       case "cleanse":
         cleanse(target, events);
@@ -322,7 +355,9 @@ function applySkill(
           blocked ? "impact" : strikeType(unit, effect),
         );
         shield ??= shieldAgainst(unit, target);
-        const suffered = applyDamage(state, target, hit, events);
+        // Close Ranks takes its share of a melee blow, not a thrown one.
+        const melee = !effect.thrown;
+        const suffered = landHit(state, unit, target, hit, events, melee);
         // Dual Strike: the same blow again while the target stands.
         for (let i = 1; i < (effect.hits ?? 1) && isAlive(target); i++) {
           const again = strikeHit(
@@ -334,7 +369,14 @@ function applySkill(
             power,
             strikeType(unit, effect),
           );
-          suffered.lost += applyDamage(state, target, again, events).lost;
+          suffered.lost += landHit(
+            state,
+            unit,
+            target,
+            again,
+            events,
+            melee,
+          ).lost;
         }
         if (effect.bleedOut && isAlive(target)) {
           bleedOut(state, target, effect.bleedOut, events);

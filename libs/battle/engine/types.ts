@@ -79,6 +79,7 @@ export interface Status {
   defence?: number;
   ambush?: number;
   speed?: number;
+  healed?: number;
 }
 
 /** A delayed skill on its way: aimed, paid for, landing at `readyAt`. */
@@ -358,6 +359,10 @@ export type BattleEvent =
   /** `unitId` was pulled back behind its rescuer `byId`. */
   | { type: "rescued"; unitId: string; byId: string }
   | { type: "mpRestored"; unitId: string; amount: number; mp: number }
+  /** `unitId` moved into the reach of `byId`'s Spear Wall: a free hit follows. */
+  | { type: "speared"; unitId: string; byId: string }
+  /** `byId` closes ranks: it takes part of a melee hit on `unitId`. */
+  | { type: "shared"; unitId: string; byId: string }
   /** A hit aimed at `unitId` lands on its guardian `byId` instead. */
   | { type: "guarded"; unitId: string; byId: string }
   | {

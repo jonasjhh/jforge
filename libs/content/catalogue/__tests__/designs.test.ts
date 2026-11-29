@@ -81,7 +81,7 @@ describe("starterLibrary's class graph", () => {
     expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
-  it("given the starter library, when its second-level classes are read, then the starter ones and the Warrior have skills", () => {
+  it("given the starter library, when its second-level classes are read, then the starter ones, the Warrior and the Spearman have skills", () => {
     const library = starterLibrary();
 
     const bases = ["class-squire", "class-scout", "class-apprentice"];
@@ -95,6 +95,7 @@ describe("starterLibrary's class graph", () => {
       "Fighter",
       "Healer",
       "Mage",
+      "Spearman",
       "Warrior",
     ]);
   });

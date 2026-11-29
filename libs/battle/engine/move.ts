@@ -1,5 +1,6 @@
 import { GAUGE_FULL } from "./timeline";
 import { isOnGrid, unitAt } from "./grid";
+import { spearMover } from "./spearHit";
 import { dropReady } from "./units";
 import type { BattleEvent, BattleState, Position, Unit } from "./types";
 
@@ -33,4 +34,5 @@ export function resolveMove(
   events.push({ type: "moved", unitId: unit.id, from, to: { ...to } });
   unit.gauge = MOVE_GAUGE_LEFT;
   dropReady(state, unit.id);
+  spearMover(state, unit, events);
 }

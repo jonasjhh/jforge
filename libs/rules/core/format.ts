@@ -126,6 +126,14 @@ export interface StatusDef {
    * manaShield: damage left after any shield comes off MP instead of HP,
    * MANA_SHIELD_RATIO damage per MP, the rest off HP once MP runs out
    * (see damage.ts).
+   * spearWall: while the unit stands, enemies in the front row of its
+   * three columns deal it and its row x0.75 melee damage, and an enemy
+   * that steps or charges into or within those columns' front and middle
+   * rows takes a free spear hit from it (see spearWall.ts).
+   * closeRanks: while the unit stands, half of each melee hit on an ally
+   * next to it, after the ally's defence, lands on the unit instead (see
+   * closeRanks.ts).
+   * rally: its `healed` strength: healing it receives, times.
    */
   effect:
     | "heal"
@@ -146,7 +154,10 @@ export interface StatusDef {
     | "petrify"
     | "flameShield"
     | "frostArmour"
-    | "manaShield";
+    | "manaShield"
+    | "spearWall"
+    | "closeRanks"
+    | "rally";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
   /** For damage ticks: the type resistances apply to. */
@@ -178,6 +189,7 @@ export interface StatusDef {
   defence?: number;
   ambush?: number;
   speed?: number;
+  healed?: number;
 }
 
 /** What a skill does to each unit it hits. More effect types arrive later. */
@@ -200,6 +212,11 @@ export type SkillEffect =
        * (Dragon Roar: 0.15, see stagger.ts).
        */
       stagger?: number;
+      /**
+       * Share of a full gauge each target gains, unless casting or already
+       * ready (Rally: 0.2, see rally.ts).
+       */
+      hasten?: number;
     }
   /**
    * Lays a lasting effect on the ground of the aimed row (area "row", any
@@ -313,6 +330,11 @@ export type SkillEffect =
        * and given to the striker up to its max MP (Lancet: 5).
        */
       stealMp?: number;
+      /**
+       * A melee strike at full damage from the middle row, where a weapon
+       * would deal x0.75 (Thrust, see strikeHit.ts).
+       */
+      fullFromMiddle?: boolean;
       /** Counts the striker's defence instead of its attack (Shield Slam). */
       byDefence?: boolean;
       /**
@@ -475,10 +497,19 @@ export type SkillEffect =
  * caster: its column and both neighbours, from the row in front of it to
  * the enemy back row, friend or foe, each row WAVE_FADE of the one before
  * (see wave.ts). "column" is the aimed cell's whole column on its own
- * side, front to back.
+ * side, front to back. "near" is the aimed cell and the cells next to it
+ * (one across or along), on its own side only.
  */
 export type SkillArea =
-  "single" | "plus" | "square" | "line" | "row" | "column" | "reach" | "wave";
+  | "single"
+  | "plus"
+  | "square"
+  | "line"
+  | "row"
+  | "column"
+  | "reach"
+  | "wave"
+  | "near";
 
 /** A skill is plain data, so char can design new ones later. */
 export interface Skill {
@@ -563,6 +594,13 @@ export const FINISH_BELOW = 0.3;
 
 /** The most of a gauge a stagger by defence knocks off (Shield Slam). */
 export const DEFENCE_STAGGER_MAX = 0.5;
+
+/** Melee damage the front row facing a Spear Wall deals to its row, times. */
+export const SPEAR_WALL_TAKEN = 0.75;
+/** Power of a Spear Wall's free hit on a foe moving into its reach. */
+export const SPEAR_WALL_HIT = 0.8;
+/** Share of a melee hit on an ally next to it that Close Ranks takes. */
+export const CLOSE_RANKS_SHARE = 0.5;
 
 /** A wave's damage on each row after its first, times the row before. */
 export const WAVE_FADE = 0.75;

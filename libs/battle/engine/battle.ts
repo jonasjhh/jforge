@@ -2,7 +2,8 @@ import { poisonOnHit } from "./coat";
 import { chooseCommand } from "./ai";
 import { dropReady, findSkill, makeUnit } from "./units";
 import { afterAction } from "./arcaneCharge";
-import { applyDamage, physicalHit } from "./damage";
+import { physicalHit } from "./damage";
+import { landHit } from "./closeRanks";
 import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
@@ -263,7 +264,7 @@ function resolveCommand(
   const hit = physicalHit(state, unit, target, ambush);
   // Fetched first: knocking its holder out clears the shield.
   const shield = shieldAgainst(unit, target);
-  applyDamage(state, target, hit, events);
+  landHit(state, unit, target, hit, events);
   // Venom and the like: a damaging hit on a target still standing.
   if (unit.weapon.onHit && hit.amount > 0 && isAlive(target)) {
     applyStatus(state, unit, target, unit.weapon.onHit, events);

@@ -109,6 +109,13 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     "shield-slam",
     "second-wind",
   ],
+  "class-spearman": [
+    "thrust",
+    "spear-wall",
+    "piercing-thrust",
+    "rally",
+    "close-ranks",
+  ],
   // The third-level classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
   "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],

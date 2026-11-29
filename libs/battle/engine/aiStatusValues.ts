@@ -182,3 +182,44 @@ export function groundLoss(
   }
   return loss;
 }
+
+/**
+ * Raising a Spear Wall is worth SUPPORT_VALUE for each enemy melee
+ * fighter in the columns it faces, up to twice that; nothing with none.
+ */
+export function spearWallValue(state: BattleState, bearer: Unit): number {
+  if (bearer.statuses.some((s) => s.effect === "spearWall")) return 0;
+  const faced = state.units.filter(
+    (u) =>
+      u.side !== bearer.side &&
+      isAlive(u) &&
+      !u.obstacle &&
+      u.weapon.kind === "melee" &&
+      Math.abs(u.position.col - bearer.position.col) <= 1,
+  ).length;
+  return Math.min(2, faced) * SUPPORT_VALUE;
+}
+
+/**
+ * Closing ranks is worth what guarding the frailest ally next to the
+ * holder is, as guardValue counts it; nothing with no ally next to it.
+ */
+export function closeRanksValue(state: BattleState, holder: Unit): number {
+  if (holder.statuses.some((s) => s.effect === "closeRanks")) return 0;
+  const health = holder.hp / holder.base.maxHp;
+  let best = 0;
+  for (const ally of state.units) {
+    if (ally === holder || ally.side !== holder.side || !isAlive(ally)) {
+      continue;
+    }
+    if (ally.obstacle) continue;
+    const steps =
+      Math.abs(ally.position.col - holder.position.col) +
+      Math.abs(ally.position.row - holder.position.row);
+    if (steps !== 1) continue;
+    // Even a sturdy neighbour is spared some blows.
+    const worth = 2 * SUPPORT_VALUE * frailer(ally, holder) * health;
+    best = Math.max(best, SUPPORT_VALUE / 2, worth);
+  }
+  return best;
+}

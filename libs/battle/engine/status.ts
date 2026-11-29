@@ -169,6 +169,9 @@ function tick(
     case "flameShield":
     case "frostArmour":
     case "manaShield":
+    case "spearWall":
+    case "closeRanks":
+    case "rally":
       // Nothing happens on their single tick: they just end.
       break;
     case "bomb":
@@ -199,7 +202,10 @@ function tick(
       break;
     }
     case "heal": {
-      const amount = restoreHp(unit, status.amount);
+      const amount = restoreHp(
+        unit,
+        Math.round(status.amount * strengthOn(unit, "healed")),
+      );
       events.push({
         type: "statusTick",
         unitId: unit.id,

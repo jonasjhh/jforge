@@ -146,7 +146,10 @@ Monsters don't use either yet.
 Area effects are **targeting shapes** (`SkillArea`): single, plus (the
 cell and its four neighbours), square (3x3), line (the target and the
 unit behind it), row, column (the aimed cell's whole column, front to back),
-reach (whatever the weapon reaches) and wave. A
+reach (whatever the weapon reaches), near (the caster's own cell and the
+four next to it, across and along, on its own side only, so it never
+spills onto the enemy grid as a plus aimed at the front row would) and
+wave. A
 **wave** is aimed at its caster and rolls forward from the row in front
 of it, three columns wide (the caster's and its neighbours), to the
 enemy back row. From the middle or back row it first runs over the
@@ -385,7 +388,8 @@ folded into `resistance`), `defence` (multiplies the defence stat) and
 gets its kind's default (`STRENGTH_DEFAULTS` in strengths.ts: Expose taken
 1.3, Weaken dealt 0.75, Blessing dealt 1.2 and taken 0.8, Petrify taken
 0.5, Stone Skin defence 1.5, Fire Shield and Frost Armour defence 1.3,
-stealth ambush 2). Statuses multiply. A
+stealth ambush 2, Rally healed 1.25). `healed` multiplies the healing the
+unit receives, heals and heal over time alike. Statuses multiply. A
 strike's `weaken` is the dealt factor it applies, and its `finishBelow`
 the finisher threshold. So char can make a lesser Blessing or a deeper
 Expose without new code.
@@ -405,6 +409,39 @@ Expose without new code.
 - **Second Wind** (Warrior): heals the Warrior by a quarter of its max
   HP, 6 MP. A heal `of` max HP, so it doesn't depend on poor magic; the
   AI casts it only when hurt.
+- **Thrust** (Spearman): a strike x1.4 that loses nothing from the middle
+  row (`fullFromMiddle`: a melee striker there deals full damage instead
+  of x0.75), 4 MP.
+- **Spear Wall** (Spearman): a `spearWall` status on itself for 150 game
+  time, 6 MP. It faces the enemy columns of the Spearman's own and both
+  neighbours. Enemies in the front row there deal x0.75 melee damage
+  (`SPEAR_WALL_TAKEN`) to units in the Spearman's row. An enemy that
+  steps or charges into, or within, the front and middle rows there
+  takes a free spear hit at x0.8 (`SPEAR_WALL_HIT`; a normal weapon hit,
+  no MP or gauge) as it arrives, once per move; a charge it knocks out
+  ends there. Pushes and pulls, a blink, a teleport and a rescue don't
+  count; a hidden mover slips past; a Spearman turned to stone doesn't
+  strike. Two walls don't stack: the strongest bearer strikes. It ends
+  when the Spearman is knocked out (`spearWall.ts`, `spearHit.ts`). The
+  AI counts the hit as danger when it steps or charges, and weighs the
+  wall's x0.75 in where it stands; it raises a wall for each melee
+  enemy facing it, up to two.
+- **Close Ranks** (Spearman): a `closeRanks` status on itself for 150
+  game time, 4 MP. Half of each melee hit (a weapon attack or a strike
+  that isn't thrown; not spells or ranged hits) on an ally next to it,
+  across or along, comes off the Spearman instead (`CLOSE_RANKS_SHARE`).
+  The split is of the hit as the ally's defence leaves it. It ends when
+  the Spearman is knocked out (`closeRanks.ts`). The AI casts it only
+  with an ally next to it, more the frailer that ally is, as it does
+  Guard.
+- **Rally** (Spearman): the banner raised, on the `near` area, 5 MP.
+  Each ally there gets 20% of a full gauge at once (`hasten` on a status
+  effect; not one casting or already ready, and not the Spearman, whose
+  gauge its own turn spends), and they and the Spearman receive x1.25
+  healing for 150 game time (a `rally` status). The AI counts the gauge
+  as the Haste-like gain it is.
+- **Piercing Thrust** (Spearman): a strike x0.8 with half the target's
+  defence counted (`armourPierce: 0.5`), 5 MP.
 - **Cleave** (Fighter): a slash strike at x0.7 on **every enemy the
   sword can reach** (the `reach` area: whatever the weapon could attack
   right now, so covered units are safe and the aimed cell only picks the
@@ -811,7 +848,8 @@ hit there (as a share of the target's max HP) minus the hits of every foe
 that could reach it there (as a share of its own) and minus a ground
 burning there (Firewall: its ticks left, as a share of its own max HP),
 so it steps out of a fire unless that costs it more offence than it would
-burn. It moves if a cell
+burn. Stepping into a Spear Wall adds the free hit's share of its max HP
+to the cost of the step. It moves if a cell
 beats its own by 0.2 (0.4 for a teleport that takes a whole turn, plus its
 price); moving costs half a turn, so it acts again soon. So melee units
 step out of the back rows and frail ranged units get out of melee reach.
@@ -1171,16 +1209,22 @@ Slam** (5 MP, a strike x1.0 that counts the Warrior's defence instead of
 its attack, `byDefence`, and knocks 1% of a full gauge off the target
 per point of defence, up to half, `staggerPerDefence: 0.01` and
 `DEFENCE_STAGGER_MAX`; Iron Stance makes it hit and stagger harder).
-The rest of the second level has no skills yet and is in no game yet. The other eight starter classes are on the third level, with
+The **Spearman** (from the Squire; `spearman.ts`) is the foot soldier
+with a spear and the company's banner, 105 HP, 16 MP, attack 20, defence
+14, speed 11, with polearms and heavy or light armour. Its skills are
+stronger than the Squire's and lesser than those of the classes that
+come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
+**Piercing Thrust** (above). The rest of the second level has no skills
+yet and is in no game yet. The other eight starter classes are on the third level, with
 their starter stats and skills until each gets its own pass: the
 **Lancer** from the Spearman, the **Knight** from the Warrior and the
 Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Thief, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Hunter. The three bases, the Warrior and the thirteen designed
+the Hunter. The three bases, the Warrior, the Spearman and the thirteen designed
 third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in
-`classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric; Thorne, Selka, Rook, Morwen,
+`classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric and Corwin; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 

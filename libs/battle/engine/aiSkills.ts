@@ -36,7 +36,11 @@ import {
   sacrificeValue,
   tauntValue,
   guardValue,
+  spearWallValue,
+  closeRanksValue,
 } from "./aiStatusValues";
+import { expectedSpearing } from "./spearHit";
+import { charged } from "./charge";
 import {
   burnValue,
   chillValue,
@@ -159,6 +163,21 @@ function jumpValue(
 }
 
 /** What the skill's effect on one victim is worth to the caster's side. */
+/**
+ * Filling an ally's gauge by `share` (Rally) is worth GAUGE_WEIGHT per full
+ * gauge it gains; nothing for the caster, an ally casting or one ready.
+ */
+function hastenValue(
+  state: BattleState,
+  unit: Unit,
+  ally: Unit,
+  share: number,
+): number {
+  if (ally === unit || ally.casting || ally.obstacle) return 0;
+  if (state.ready.includes(ally.id)) return 0;
+  return GAUGE_WEIGHT * Math.min(share, 1 - ally.gauge / GAUGE_FULL);
+}
+
 function victimValue(
   state: BattleState,
   unit: Unit,
@@ -216,6 +235,18 @@ function victimValue(
     case "status":
       if (effect.status.effect === "taunt") return tauntValue(state, victim);
       if (effect.status.effect === "guard") return guardValue(unit, victim);
+      if (effect.status.effect === "spearWall") {
+        return spearWallValue(state, victim);
+      }
+      if (effect.status.effect === "closeRanks") {
+        return closeRanksValue(state, victim);
+      }
+      if (effect.hasten && friend) {
+        return (
+          statusValue(p, unit, victim, effect.status, friend) / 2 +
+          hastenValue(state, unit, victim, effect.hasten)
+        );
+      }
       if (effect.status.effect === "silence") {
         return silenceValue(state, victim);
       }
@@ -293,6 +324,11 @@ export function skillValue(
     for (const victim of victims) {
       value += victimValue(state, unit, skill, victim, victims.length, cell);
     }
+  }
+  // A charge into a Spear Wall takes its free hit first.
+  if (effect.type === "strike" && effect.advance) {
+    const at = charged(unit).position;
+    value -= healValue(unit, expectedSpearing(state, unit, at));
   }
   // A new ground puts out the caster's old one.
   if (effect.type === "ground") {

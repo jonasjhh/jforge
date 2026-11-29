@@ -45,6 +45,7 @@ const AREA_REACH: Record<SkillArea, number> = {
   column: 2,
   reach: 2,
   wave: 3,
+  near: 3,
 };
 /** A skill it can cast this many times on its MP counts in full. */
 const FULL_CASTS = 4;

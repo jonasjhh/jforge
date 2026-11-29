@@ -1,6 +1,9 @@
 import {
+  CLOSE_RANKS_SHARE,
   DEFENCE_STAGGER_MAX,
   FINISH_BELOW,
+  SPEAR_WALL_HIT,
+  SPEAR_WALL_TAKEN,
   type Skill,
   type StatusDef,
   type StrikeMark,
@@ -44,7 +47,7 @@ function effectText(skill: Skill): string {
       if (effect.execute) {
         return `executes a foe below ${pct(effect.execute)} HP (not a boss): all its HP, past shields${shape}`;
       }
-      return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}${effect.thrown ? "thrown " : ""}weapon strike ×${effect.power}${effect.byDefence ? " by defence" : ""}${effect.hits ? `, ${effect.hits} hits` : ""}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.staggerPerDefence ? `, staggers ${pct(effect.staggerPerDefence)} per defence (up to ${pct(DEFENCE_STAGGER_MAX)})` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.stealMp ? `, steals ${effect.stealMp} MP` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.bleedOut ? `, bleeds out a garrote at ×${effect.bleedOut}` : ""}${shape}`;
+      return `${effect.advance ? "charging " : ""}${effect.blink ? "blinking " : ""}${effect.thrown ? "thrown " : ""}weapon strike ×${effect.power}${effect.byDefence ? " by defence" : ""}${effect.fullFromMiddle ? ", full from the middle row" : ""}${effect.hits ? `, ${effect.hits} hits` : ""}${effect.push ? (effect.push > 0 ? `, pushes ${effect.push}` : `, pulls ${-effect.push}`) : ""}${effect.leaves ? `, ${LEFT[effect.leaves]}` : ""}${effect.weaken ? `, weakens to ×${effect.weaken}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.staggerPerDefence ? `, staggers ${pct(effect.staggerPerDefence)} per defence (up to ${pct(DEFENCE_STAGGER_MAX)})` : ""}${effect.armourPierce ? `, ignores ${pct(effect.armourPierce)} defence` : ""}${effect.finisher ? `, ×${effect.finisher} below ${pct(effect.finishBelow ?? FINISH_BELOW)} HP` : ""}${effect.mend ? `, heals the most-hurt ally ${pct(effect.mend)} of the damage` : ""}${effect.element ? `, ${effect.element} damage` : ""}${effect.magicShare ? `, ${pct(effect.magicShare)} from magic` : ""}${effect.wounded ? `, up to ×${1 + effect.wounded} on the wounded` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.stealMp ? `, steals ${effect.stealMp} MP` : ""}${effect.chain ? `, jumps to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.bleedOut ? `, bleeds out a garrote at ×${effect.bleedOut}` : ""}${shape}`;
     case "heal":
       return `heals ×${effect.power} ${effect.of === "maxHp" ? "max HP" : "magic"}${shape}`;
     case "modify": {
@@ -52,7 +55,7 @@ function effectText(skill: Skill): string {
       return `${m.stat} ${change(m)} for ${m.duration}${shape}`;
     }
     case "status":
-      return `${statusSummary(effect.status)}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${shape}`;
+      return `${statusSummary(effect.status)}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.hasten ? `, hastens ${pct(effect.hasten)}` : ""}${shape}`;
     case "ground":
       return `sets the ground alight: ${statusSummary(effect.ground)} on whoever stands there${shape}`;
     case "cleanse":
@@ -136,6 +139,12 @@ function statusSummary(st: StatusDef): string {
       return `${s.defence !== 1 ? `defence ×${s.defence}, ` : ""}melee attackers take ${st.damageType ?? "fire"} damage ×${st.power} ${st.stat} ${lasts}`;
     case "frostArmour":
       return `frost armour: shield of ×${st.power} ${st.stat}, defence ×${s.defence}, chills melee attackers ${lasts}`;
+    case "spearWall":
+      return `spear wall: the front row facing it deals ×${SPEAR_WALL_TAKEN} in melee to its row, and foes moving in take a ×${SPEAR_WALL_HIT} hit ${lasts}`;
+    case "closeRanks":
+      return `closes ranks: takes ${pct(CLOSE_RANKS_SHARE)} of each melee hit on allies next to it ${lasts}`;
+    case "rally":
+      return `rallies: healing received ×${s.healed} ${lasts}`;
   }
 }
 

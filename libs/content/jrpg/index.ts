@@ -14,7 +14,7 @@ export const BASE_SET: string[] = [
 ];
 
 /** The designed second-level classes of the class graph, which jrpg uses. */
-export const SECOND_LEVEL_SET: string[] = ["class-warrior"];
+export const SECOND_LEVEL_SET: string[] = ["class-warrior", "class-spearman"];
 
 /** The third-level classes of the class graph jrpg uses, and their summons. */
 export const THIRD_LEVEL_SET: string[] = [

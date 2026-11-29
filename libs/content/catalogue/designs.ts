@@ -14,6 +14,7 @@ import { ELEMENTALIST_SKILLS, elementalist } from "./elementalist";
 import { DRAGOON_SKILLS, dragoon } from "./dragoon";
 import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
 import { WARRIOR_SKILLS } from "./warrior";
+import { SPEARMAN_SKILLS } from "./spearman";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -64,6 +65,7 @@ export function designs(): Library {
       ...DRAGOON_SKILLS,
       ...BASE_SKILLS,
       ...WARRIOR_SKILLS,
+      ...SPEARMAN_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -268,8 +270,9 @@ const renamed = (weapon: Archetype["weapon"], name: string) => ({
 
 /**
  * The class graph's second level (see docs/progression.md, section 6):
- * one class per broad role, each coming from its base. The Warrior has its
- * skills (warrior.ts); the rest have none yet and no game uses them yet.
+ * one class per broad role, each coming from its base. The Warrior and the
+ * Spearman have their skills (warrior.ts, spearman.ts); the rest have none
+ * yet and no game uses them yet.
  * The level's Fighter, Archer, Mage and Healer are the starter classes
  * (classes.ts).
  */
@@ -300,20 +303,23 @@ function secondClasses(): Archetype[] {
       }),
       skills: WARRIOR_SKILLS.map((s) => s.id),
     },
-    squire("class-spearman", "Spearman", "spearman", {
-      baseStats: {
-        maxHp: 105,
-        maxMp: 16,
-        attack: 20,
-        magic: 4,
-        defence: 14,
-        spirit: 8,
-        speed: 11,
-      },
-      weapon: spear,
-      preferredRow: 0,
-      proficiencies: ["polearm", "heavy", "light"],
-    }),
+    {
+      ...squire("class-spearman", "Spearman", "spearman", {
+        baseStats: {
+          maxHp: 105,
+          maxMp: 16,
+          attack: 20,
+          magic: 4,
+          defence: 14,
+          spirit: 8,
+          speed: 11,
+        },
+        weapon: spear,
+        preferredRow: 0,
+        proficiencies: ["polearm", "heavy", "light"],
+      }),
+      skills: SPEARMAN_SKILLS.map((s) => s.id),
+    },
     // Scout: speed and reach.
     scout("class-thief", "Thief", "thief", {
       baseStats: {

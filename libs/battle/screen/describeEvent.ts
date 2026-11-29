@@ -25,6 +25,10 @@ export function describeEvent(
       return `${name(event.unitId)}'s ${event.name} breaks`;
     case "guarded":
       return `${name(event.byId)} takes the blow for ${name(event.unitId)}`;
+    case "shared":
+      return `${name(event.byId)} shares the blow on ${name(event.unitId)}`;
+    case "speared":
+      return `${name(event.unitId)} is caught by ${name(event.byId)}'s spears`;
     case "rescued":
       return `${name(event.byId)} pulls ${name(event.unitId)} back`;
     case "heldOn":

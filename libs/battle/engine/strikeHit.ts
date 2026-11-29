@@ -1,4 +1,4 @@
-import { magicalHit, physicalHit, type Hit } from "./damage";
+import { ROW_DEALT, magicalHit, physicalHit, type Hit } from "./damage";
 import { finisherFactor, woundedFactor } from "./finisher";
 import { restoreHp } from "./units";
 import { waveFactor } from "./wave";
@@ -22,8 +22,19 @@ export const strikeType = (unit: Unit, effect: Strike): DamageType =>
   effect.element ?? unit.weapon.damageType;
 
 /**
+ * What makes up for the middle row's melee penalty on a strike that hits
+ * at full from there (Thrust): 1 elsewhere, and for ranged or thrown.
+ */
+function middleRowFactor(unit: Unit, effect: Strike): number {
+  if (!effect.fullFromMiddle || effect.thrown) return 1;
+  if (unit.weapon.kind !== "melee" || unit.weapon.flying) return 1;
+  return unit.position.row === 1 ? 1 / ROW_DEALT[1]! : 1;
+}
+
+/**
  * A strike's power on `target`, before ambush and collisions: its power,
- * the finisher and wounded bonuses, and a wave's fade over the rows.
+ * the finisher and wounded bonuses, a wave's fade over the rows, and a
+ * full blow from the middle row (Thrust).
  */
 export function strikePower(
   unit: Unit,
@@ -35,6 +46,7 @@ export function strikePower(
     effect.power *
     finisherFactor(effect, target) *
     woundedFactor(effect, target) *
+    middleRowFactor(unit, effect) *
     (skill.area === "wave" ? waveFactor(unit, target) : 1)
   );
 }

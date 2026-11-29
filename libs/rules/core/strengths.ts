@@ -16,6 +16,8 @@ export interface Strengths {
   ambush?: number;
   /** The unit's speed, times (Frenzy 1.5). */
   speed?: number;
+  /** Healing the unit receives, times (Rally 1.25). */
+  healed?: number;
 }
 
 /** The kinds of strength that matter to each status effect. */
@@ -30,6 +32,7 @@ export const STRENGTH_DEFAULTS: Partial<
   flameShield: { defence: 1.3 },
   frostArmour: { defence: 1.3 },
   stealth: { ambush: 2 },
+  rally: { healed: 1.25 },
 };
 
 /** A status's strengths: its own where set, else the defaults for its kind. */

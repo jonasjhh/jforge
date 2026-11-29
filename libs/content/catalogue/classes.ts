@@ -49,6 +49,7 @@ export const CLASS_HEROES: Record<string, string> = {
   "class-scout": "Linnet",
   "class-apprentice": "Pip",
   "class-warrior": "Ulric",
+  "class-spearman": "Corwin",
   "class-eldritch-knight": "Thorne",
   "class-spellblade": "Selka",
   "class-ranger": "Rook",

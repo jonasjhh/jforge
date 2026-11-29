@@ -3,6 +3,8 @@ import { expectedPhysicalDamage, resistance } from "./damage";
 import { groundsUnder } from "./ground";
 import { GRID_COLUMNS, GRID_ROWS } from "./grid";
 import { validateMove } from "./move";
+import { expectedSpearing } from "./spearHit";
+import { spearWallFactor } from "./spearWall";
 import { frontmostAt } from "./front";
 import { canReach, reachableTargets } from "./reach";
 import { skillCells } from "./skillAim";
@@ -32,14 +34,19 @@ export function positionValue(state: BattleState, unit: Unit): number {
   let offense = 0;
   for (const target of reachableTargets(state, unit)) {
     if (target.obstacle) continue;
-    const share = expectedPhysicalDamage(unit, target) / target.base.maxHp;
+    const share =
+      (expectedPhysicalDamage(unit, target) *
+        spearWallFactor(state, unit, target)) /
+      target.base.maxHp;
     offense = Math.max(offense, share);
   }
   let danger = 0;
   for (const foe of state.units) {
     if (foe.side === unit.side || !isAlive(foe) || foe.obstacle) continue;
     if (!canReach(state, foe, unit)) continue;
-    danger += expectedPhysicalDamage(foe, unit) / unit.base.maxHp;
+    danger +=
+      (expectedPhysicalDamage(foe, unit) * spearWallFactor(state, foe, unit)) /
+      unit.base.maxHp;
   }
   for (const ground of groundsUnder(state, unit)) {
     const multiplier = ground.damageType
@@ -87,7 +94,10 @@ export function bestMove(state: BattleState, unit: Unit): MoveChoice | null {
     for (let col = 0; col < GRID_COLUMNS; col++) {
       const to = { col, row };
       if (validateMove(state, unit, to) === null) {
-        consider({ type: "move", to }, to, MOVE_THRESHOLD);
+        // Stepping into a Spear Wall costs its free hit.
+        const speared =
+          (DANGER_WEIGHT * expectedSpearing(state, unit, to)) / unit.base.maxHp;
+        consider({ type: "move", to }, to, MOVE_THRESHOLD + speared);
       }
     }
   }
