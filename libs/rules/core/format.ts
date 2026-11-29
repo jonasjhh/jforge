@@ -119,6 +119,10 @@ export interface StatusDef {
    * ambush and acting doesn't end it. flameShield: its `defence`
    * strength, and each melee attack that hits the unit burns the attacker
    * for its amount of fire damage, once per attack (see flameShield.ts).
+   * frostArmour: absorbs its amount of damage before HP, as a shield, with
+   * its `defence` strength, and chills each melee attacker that hits the
+   * unit; when the shield is spent the whole armour shatters (see
+   * flameShield.ts).
    */
   effect:
     | "heal"
@@ -137,7 +141,8 @@ export interface StatusDef {
     | "bless"
     | "stoneSkin"
     | "petrify"
-    | "flameShield";
+    | "flameShield"
+    | "frostArmour";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
   /** For damage ticks: the type resistances apply to. */
@@ -176,10 +181,11 @@ export interface StatusDef {
  * What a strike leaves on a target that survives it: "pin" slows it (see
  * pin.ts), "ignite" sets it burning (ignite.ts), "bleed" leaves it
  * bleeding (bleed.ts), "sunder" lowers its defence (sunder.ts),
- * "garrote" leaves a long bleed by its max HP and silences a caster
- * (garrote.ts).
+ * "garrote" leaves a long bleed by its max HP and silences (garrote.ts),
+ * "chill" slows it a little (chill.ts).
  */
-export type StrikeMark = "pin" | "ignite" | "bleed" | "sunder" | "garrote";
+export type StrikeMark =
+  "pin" | "ignite" | "bleed" | "sunder" | "garrote" | "chill";
 
 export type SkillEffect =
   | {

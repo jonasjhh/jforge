@@ -17,6 +17,7 @@ const LEFT: Record<StrikeMark, string> = {
   bleed: "bleeds",
   sunder: "sunders defence",
   garrote: "garrotes (bleeds by max HP, silences)",
+  chill: "chills",
 };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
@@ -125,6 +126,8 @@ function statusSummary(st: StatusDef): string {
       return `petrifies ${lasts}: can't act, takes ×${s.taken}`;
     case "flameShield":
       return `${s.defence !== 1 ? `defence ×${s.defence}, ` : ""}melee attackers take ${st.damageType ?? "fire"} damage ×${st.power} ${st.stat} ${lasts}`;
+    case "frostArmour":
+      return `frost armour: shield of ×${st.power} ${st.stat}, defence ×${s.defence}, chills melee attackers ${lasts}`;
   }
 }
 

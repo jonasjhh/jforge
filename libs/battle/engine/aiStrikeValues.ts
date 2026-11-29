@@ -82,6 +82,7 @@ export function strikeExtra(
     (effect.leaves === "sunder"
       ? modifierValue(victim, SUNDER_DEFENCE.name)
       : 0) +
+    (effect.leaves === "chill" ? chillMarkValue(victim) : 0) +
     (effect.leaves === "ignite"
       ? statusValue(p, unit, victim, IGNITE_BURN, false)
       : 0) +
@@ -103,6 +104,13 @@ export function strikeExtra(
  */
 function modifierValue(victim: Unit, name: string): number {
   return victim.modifiers.some((m) => m.source === name) ? 0 : SUPPORT_VALUE;
+}
+
+/** A strike's chill: a small slow, worth half SUPPORT_VALUE, as a spell's. */
+function chillMarkValue(victim: Unit): number {
+  return victim.modifiers.some((m) => m.source === CHILL_SLOW.name)
+    ? 0
+    : SUPPORT_VALUE / 2;
 }
 
 /** Judgment's heal of `amount` on the caster's most-hurt ally. */

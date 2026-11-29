@@ -165,6 +165,7 @@ function tick(
     case "stoneSkin":
     case "petrify":
     case "flameShield":
+    case "frostArmour":
       // Nothing happens on their single tick: they just end.
       break;
     case "bomb":

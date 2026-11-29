@@ -70,7 +70,10 @@ export function UnitCell({
       ? [{ name: "Summon", kind: "summon" }]
       : []),
     ...unit.statuses.map((st) => ({
-      name: st.effect === "shield" ? `${st.name} ${st.amount}` : st.name,
+      name:
+        st.effect === "shield" || st.effect === "frostArmour"
+          ? `${st.name} ${st.amount}`
+          : st.name,
       kind: st.effect,
     })),
     ...unit.modifiers

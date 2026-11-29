@@ -73,6 +73,8 @@ function statusText(status: Status, speed: number): string {
           : `Blessed: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}.`;
     case "flameShield":
       return `${status.name}: ${status.defence && status.defence !== 1 ? `defence ×${status.defence}; ` : ""}melee attackers take ${status.amount} ${status.damageType ?? "fire"} damage.`;
+    case "frostArmour":
+      return `${status.name}: absorbs the next ${status.amount} damage; defence ×${status.defence ?? 1}; chills melee attackers.`;
     case "bomb":
       return `Explodes when time runs out or it falls: ${status.amount} ${status.damageType ?? ""} damage to it and its neighbours.`;
   }

@@ -140,6 +140,10 @@ describe("UnitDetails", () => {
     ["stoneSkin", "Stone Skin: defence ×1"],
     ["petrify", "Petrified: can't act, takes ×1 damage."],
     ["bless", "Blessed: deals ×1 damage and takes ×1."],
+    [
+      "frostArmour",
+      "Poison: absorbs the next 4 damage; defence ×1; chills melee attackers.",
+    ],
     ["bomb", "Explodes when time runs out or it falls: 4 poison damage"],
   ] as const)(
     "given a %s status, when the details show, then it is explained",

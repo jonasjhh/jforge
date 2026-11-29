@@ -6,7 +6,13 @@ import { dropReady, vanish } from "./units";
 import { stanceFactor } from "./stance";
 import { effectiveStat } from "./stats";
 import { shiftBack } from "./shapeshift";
-import type { BattleEvent, BattleState, DamageType, Unit } from "./types";
+import type {
+  BattleEvent,
+  BattleState,
+  DamageType,
+  Status,
+  Unit,
+} from "./types";
 
 /** Higher K means defence matters less. */
 export const DEFENCE_K = 50;
@@ -220,7 +226,7 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
   let rest = amount;
   let absorbed = 0;
   let shieldBroken = false;
-  const shield = target.statuses.find((s) => s.effect === "shield");
+  const shield = target.statuses.find(isShield);
   if (shield && rest > 0) {
     absorbed = Math.min(shield.amount, rest);
     shield.amount -= absorbed;
@@ -241,6 +247,11 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
     ...(shield ? { shieldName: shield.name } : {}),
     ...(saved && lifeline ? { lifelineName: lifeline.name } : {}),
   };
+}
+
+/** A status that soaks damage before HP: a shield, or Frost Armour. */
+function isShield(status: Status): boolean {
+  return status.effect === "shield" || status.effect === "frostArmour";
 }
 
 /** Log events for a shield breaking or a lifeline holding. */
@@ -270,8 +281,7 @@ export function reportDefences(
  * soaks part of it first, and a lifeline means it can't be finished.
  */
 export function wouldKnockOut(target: Unit, amount: number): boolean {
-  const shield =
-    target.statuses.find((s) => s.effect === "shield")?.amount ?? 0;
+  const shield = target.statuses.find(isShield)?.amount ?? 0;
   const held = target.statuses.some((s) => s.effect === "lifeline");
   return !held && amount > 0 && amount - shield >= target.hp;
 }

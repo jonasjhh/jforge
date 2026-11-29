@@ -28,6 +28,7 @@ export const STRENGTH_DEFAULTS: Partial<
   petrify: { taken: 0.5 },
   stoneSkin: { defence: 1.5 },
   flameShield: { defence: 1.3 },
+  frostArmour: { defence: 1.3 },
   stealth: { ambush: 2 },
 };
 

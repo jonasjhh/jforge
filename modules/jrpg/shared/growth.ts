@@ -196,6 +196,9 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "bleed-out": {},
   assassinate: {},
   "dual-strike": {},
+  "freezing-strike": {},
+  "frost-armour": {},
+  "frost-nova": {},
 };
 
 /** Numbers that stay whole as they grow; the rest keep two decimals. */

@@ -352,6 +352,8 @@ function applySkill(
             applyModifier(state, target, PIN_SLOW, events);
           } else if (effect.leaves === "sunder") {
             applyModifier(state, target, SUNDER_DEFENCE, events);
+          } else if (effect.leaves === "chill") {
+            applyModifier(state, target, CHILL_SLOW, events);
           } else if (effect.leaves === "garrote") {
             applyStatus(state, unit, target, GARROTE, events);
             applyStatus(state, unit, target, GARROTE_SILENCE, events);

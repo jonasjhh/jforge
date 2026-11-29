@@ -95,6 +95,11 @@ describe("effectSummary", () => {
       "weapon strike ×0.8, bleeds out a garrote at ×1.5",
     ],
     [
+      "a strike that chills",
+      withEffect({ type: "strike", power: 1, leaves: "chill" }),
+      "weapon strike ×1, chills",
+    ],
+    [
       "a strike that hits twice",
       withEffect({ type: "strike", power: 0.6, hits: 2 }),
       "weapon strike ×0.6, 2 hits",

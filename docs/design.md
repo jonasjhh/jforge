@@ -280,7 +280,7 @@ counts a strike's. A damage spell can also **stagger** (`stagger:
 share`), as Staggering Thrust does, each victim it doesn't knock out,
 and the AI values it the same way.
 A skill with `frontRow` may only be aimed at the enemy front row
-(Thunderclap, a row spell).
+(Thunderclap and Frost Nova, row spells).
 
 A **Fire Shield** (`flameShield` status) multiplies its holder's defence
 (its `defence` strength, 1.3 by default) and burns every melee attacker
@@ -289,7 +289,12 @@ that hits the holder, weapon attack or strike skill, for its amount
 resistances: once per attack, however many shielded units the attack
 hits (`flameShield.ts`). Ranged attacks and spells don't set it off.
 The Druid's **Thorns** is the same status on an ally, of pierce, with
-defence x1.
+defence x1. The Frostguard's **Frost Armour** (`frostArmour` status) is
+a shield that soaks its amount (power x the caster's magic) before HP,
+with defence x1.3 by default, and instead of burning it chills every
+melee attacker that hits its holder, as Frost Lance does, even on the
+blow that spends the shield. When the shield is spent the whole armour
+shatters, defence and all.
 
 A **shapeshift** (`shapeshift` effect, the Druid's **Bear Form**) puts
 the caster in a form until it uses the skill again, which is free, or is
@@ -345,7 +350,7 @@ creatures get and char shows (the Viper is immune to poison).
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: blunt. Blessed
 Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball, Meteor,
-Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
+Firebolt, Fire Shield: fire. Frost Lance, Frost Blade, Frost Nova: cold. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard, Skeleton: undead. Stone Golem, Boulder: stone.
 
@@ -375,7 +380,8 @@ folded into `resistance`), `defence` (multiplies the defence stat) and
 `ambush` (a stealth status's first hit). A status that leaves one out
 gets its kind's default (`STRENGTH_DEFAULTS` in strengths.ts: Expose taken
 1.3, Weaken dealt 0.75, Blessing dealt 1.2 and taken 0.8, Petrify taken
-0.5, Stone Skin defence 1.5, Fire Shield defence 1.3, stealth ambush 2). Statuses multiply. A
+0.5, Stone Skin defence 1.5, Fire Shield and Frost Armour defence 1.3,
+stealth ambush 2). Statuses multiply. A
 strike's `weaken` is the dealt factor it applies, and its `finishBelow`
 the finisher threshold. So char can make a lesser Blessing or a deeper
 Expose without new code.
@@ -497,7 +503,8 @@ Expose without new code.
 - **Pinning Shot** (Archer): a bow strike at x0.7 that **pins** a target
   it doesn't knock out: speed x0.7 for 120 game time (the "Pinned"
   modifier, `leaves: "pin"` on a strike, see pin.ts), 5 MP. A strike
-  leaves at most one such mark (`StrikeMark`: pin, ignite, bleed, sunder or garrote). Pinned stacks with Slow. The AI
+  leaves at most one such mark (`StrikeMark`: pin, ignite, bleed, sunder, garrote or chill, the
+  last the "Chilled" slow of chill.ts). Pinned stacks with Slow. The AI
   values the pin like a slow, and nothing on a target already pinned.
 - **Quick Shot** (Archer): a bow strike at x0.6 that costs only **half a
   turn** (`halfTurn`, as Shadowstep), 3 MP. The AI counts a half-turn
@@ -1060,7 +1067,15 @@ x0.6, one with each hand: `hits: 2`). A status's `maxHpShare` adds that
 share of its target's max HP to each tick; the AI and the damage
 preview count it, Dual Strike's every hit and Bleed Out's burst; the
 power estimate counts the hits but not the share of max HP, which
-depends on the target. The second level's Fighter, Archer, Mage and Healer are
+depends on the target. The tenth is the **Frostguard** (from Warrior
+and Mage; `frostguard.ts`): a front-row knight of ice, 135 HP, 30 MP,
+attack 15, magic 12, defence 22, speed 8, with a Frost Blade (cold) and
+three skills: **Freezing Strike** (5 MP, a skill: a strike x1.0 that
+chills: `leaves: "chill"`; the AI values the chill at half a slow, as
+Frost Lance's), **Frost Armour** (8 MP, a spell, on itself for 300 game
+time: a shield of 2.5 x magic, defence x1.3, chills melee attackers,
+shatters with its shield) and **Frost Nova** (8 MP, a spell: cold x0.7
+on the whole enemy front row). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with
@@ -1073,8 +1088,7 @@ the Mage and the Summoner and the **Geomancer** from the Summoner and
 the Hunter. A third-level class can also be **placed** before it is
 designed: in the graph with its stats, row and weapon but no skills,
 and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
-the **Frostguard** (from Warrior and Mage; front-row tank,
-Frost Blade, cold), the **Dragoon** (from Spearman and Duelist; front
+the **Dragoon** (from Spearman and Duelist; front
 row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
 front row, Fists, blunt, no weapon gear) and the
 **Elementalist** (from Mage; back row, Elemental Staff, fire).
