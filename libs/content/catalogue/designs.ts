@@ -441,7 +441,7 @@ function thirdPlaceholders(): Archetype[] {
         spirit: 13,
         speed: 15,
       },
-      weapon: { ...sword, name: "Fists", damageType: "impact" },
+      weapon: { ...sword, name: "Fists", damageType: "blunt" },
       preferredRow: 0,
       proficiencies: ["light"],
     }),

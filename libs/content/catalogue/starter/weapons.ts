@@ -42,7 +42,7 @@ export const staff: Weapon = {
   name: "Staff",
   columns: "any",
   depth: 1,
-  damageType: "crush",
+  damageType: "blunt",
   kind: "ranged",
 };
 
@@ -52,7 +52,7 @@ export const slam: Weapon = {
   name: "Slam",
   columns: 1,
   depth: 1,
-  damageType: "crush",
+  damageType: "blunt",
   kind: "melee",
 };
 
@@ -82,7 +82,7 @@ export const hourglass: Weapon = {
   name: "Hourglass",
   columns: "any",
   depth: 1,
-  damageType: "crush",
+  damageType: "blunt",
   kind: "ranged",
 };
 
@@ -146,13 +146,13 @@ export const tome: Weapon = {
   kind: "ranged",
 };
 
-/** Geomancer: hurled stones (crush); any column, front-most unit only. */
+/** Geomancer: hurled stones (blunt); any column, front-most unit only. */
 export const rod: Weapon = {
   id: "rod",
   name: "Rod",
   columns: "any",
   depth: 1,
-  damageType: "crush",
+  damageType: "blunt",
   kind: "ranged",
 };
 
@@ -162,7 +162,7 @@ export const noWeapon: Weapon = {
   name: "None",
   columns: 0,
   depth: 1,
-  damageType: "crush",
+  damageType: "blunt",
   kind: "melee",
 };
 

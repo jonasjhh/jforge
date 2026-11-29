@@ -218,7 +218,7 @@ Two separate axes:
   spells).
 - **Type** decides which resistances apply. Types describe what the
   damage _is_, not who causes it: a Geomancer's hurled rock is magical
-  delivery with crush or impact type; a flaming arrow would be physical
+  delivery with blunt or impact type; a flaming arrow would be physical
   with fire type.
 
 **One type per hit.** A weapon has one **primary** type for basic
@@ -232,10 +232,11 @@ halberd's spike is pierce, a warhammer's pick is pierce).
 | Slash  | swords, claws, whips, glaives, scythes           | Strong vs flesh; poor vs armour, stone, bone     |
 | Pierce | arrows, spears, fangs, daggers, rapiers, darts   | Strong vs beasts, light armour; poor vs oozes    |
 | Chop   | axes, cleavers, halberds, throwing axes          | Splitting blows: strong vs wood, shields, armour |
-| Crush  | maces, clubs, staffs, flails, hammers, fists     | Strong vs armour, bone, stone; poor vs oozes     |
+| Blunt  | maces, clubs, staffs, flails, hammers, fists     | Strong vs armour, bone, stone; poor vs oozes     |
 | Impact | siege engines, giants, collisions, falls, blasts | Beyond human scale; strong vs structures         |
 
-Crush is anything a person swings; impact is beyond human scale.
+Blunt is anything a person swings; impact is beyond human scale: siege,
+giants, natural disasters and, later, the Geomancer's earth magic.
 **Collisions** (blocked pushes and pulls) and **Shatter** deal impact.
 
 **Magical types**
@@ -303,7 +304,7 @@ claws: slash. Rapiers, daggers, spears, pikes, lances, tridents,
 javelins, bows, crossbows, blowguns, darts, firearms: pierce. Axes,
 cleavers, halberds, throwing axes: chop. Maces, clubs, staffs, flails,
 morning stars, warhammers, mauls, fists, slings, boomerangs, shield
-bashes: crush. Siege engines, explosives, giant blows, falling objects:
+bashes: blunt. Siege engines, explosives, giant blows, falling objects:
 impact. Wands, orbs, rods: arcane unless the spell says otherwise. Nets
 and bolas deal no damage (control effects).
 
@@ -314,7 +315,7 @@ and bolas deal no damage (control effects).
 | Slash     | Bleed: worsening damage over time (Rend)       |
 | Pierce    | Puncture: ignores part of defence              |
 | Chop      | Sunder: defence down                           |
-| Crush     | Stagger: knocks the target's gauge back        |
+| Blunt     | Stagger: knocks the target's gauge back        |
 | Impact    | Knockback: pushes the target a row             |
 | Fire      | Burn: damage over time                         |
 | Cold      | Chill: speed down                              |
@@ -334,15 +335,15 @@ creatures get and char shows (the Viper is immune to poison).
 | --------- | ------------------------------------------------------------- |
 | beast     | pierce x1.5                                                   |
 | reptile   | cold x1.5                                                     |
-| ooze      | crush x0.5, pierce x0.5, fire x2, cold x1.5, poison immune    |
-| stone     | slash x0.5, pierce x0.5, crush x1.5, impact x2, poison immune |
+| ooze      | blunt x0.5, pierce x0.5, fire x2, cold x1.5, poison immune    |
+| stone     | slash x0.5, pierce x0.5, blunt x1.5, impact x2, poison immune |
 | demon     | holy x2, fire x0.5, shadow x0.5                               |
 | undead    | holy x2, shadow x0.5, poison immune                           |
-| construct | slash x0.5, crush x1.5, lightning x1.5, poison immune         |
-| armoured  | slash/pierce x0.75, chop/crush/lightning x1.25, acid x1.5     |
+| construct | slash x0.5, blunt x1.5, lightning x1.5, poison immune         |
+| armoured  | slash/pierce x0.75, chop/blunt/lightning x1.25, acid x1.5     |
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
-Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: crush. Blessed
+Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: blunt. Blessed
 Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball, Meteor,
 Firebolt, Fire Shield: fire. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Shatter and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
@@ -533,7 +534,7 @@ Expose without new code.
   one of your boulders and deals impact damage (power 1.2) to everyone in
   the plus around it, friends included. Upheaval heaves any unit or
   boulder one row back (no damage; nothing happens if blocked). The Rod
-  deals crush damage and Shatter impact (boulders are stone: weak to
+  deals blunt damage and Shatter impact (boulders are stone: weak to
   impact).
 - **Stone Skin** (Geomancer): 6 MP, one ally, a helpful `stoneSkin`
   status for 150 game time: defence x1.5 (its `defence` strength), and pushes and pulls don't move
@@ -855,7 +856,7 @@ side, ambush from stealth for x2, Poison Blade poisons its hits, Smoke
 Bomb hides an ally, Coup de Grâce finishes the badly hurt), **Paladin** (holy blade; Aegis shields
 an ally, Last Rites keeps an ally from being knocked out, Consecrate
 burns a crowd with holy damage over time, Judgment heals the most-hurt
-ally with its strikes, Blessing makes an ally hit harder and take less), **Geomancer** (crush
+ally with its strikes, Blessing makes an ally hit harder and take less), **Geomancer** (blunt
 and impact; raises boulders, shatters them on crowds, heaves units back, Stone Skin roots an ally, Petrify
 freezes a foe),
 **Knight** (protector of the line: heavy and slow, with a lance; Shield
@@ -1028,7 +1029,7 @@ the **Berserker** (from Warrior and Fighter; front row, Great Axe,
 chop), the **Frostguard** (from Warrior and Mage; front-row tank,
 Frost Blade, cold), the **Dragoon** (from Spearman and Duelist; front
 row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
-front row, Fists, impact, no weapon gear), the **Assassin** (from
+front row, Fists, blunt, no weapon gear), the **Assassin** (from
 Thief and Duelist; middle row, Venom Daggers, poison) and the
 **Elementalist** (from Mage; back row, Elemental Staff, fire).
 

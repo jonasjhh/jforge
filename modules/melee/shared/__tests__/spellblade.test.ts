@@ -118,7 +118,7 @@ describe("Fire Shield", () => {
       name: "Club",
       columns: 1,
       depth: 1,
-      damageType: "crush",
+      damageType: "blunt",
       kind: "melee",
     },
   );

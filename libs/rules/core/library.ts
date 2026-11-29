@@ -50,7 +50,7 @@ export function blankArchetype(id: string, kind: Archetype["kind"]): Archetype {
       name: kind === "class" ? "Fists" : "Claws",
       columns: 1,
       depth: 1,
-      damageType: kind === "class" ? "crush" : "slash",
+      damageType: kind === "class" ? "blunt" : "slash",
       kind: "melee",
     },
     skills: [],

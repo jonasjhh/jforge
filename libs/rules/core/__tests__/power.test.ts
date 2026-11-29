@@ -28,7 +28,7 @@ const unit = (scale: number): Creature => ({
     name: "Fists",
     columns: 1,
     depth: 1,
-    damageType: "crush",
+    damageType: "blunt",
     kind: "melee",
   },
 });

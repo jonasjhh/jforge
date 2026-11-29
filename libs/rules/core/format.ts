@@ -21,7 +21,7 @@ export type Stats = Record<StatName, number>;
  * Geomancer's thrown rock is magical delivery with an impact type.
  * One type per hit. See docs/design.md, "Damage types".
  */
-const PHYSICAL_TYPES = ["slash", "pierce", "chop", "crush", "impact"] as const;
+const PHYSICAL_TYPES = ["slash", "pierce", "chop", "blunt", "impact"] as const;
 const MAGICAL_TYPES = [
   "fire",
   "cold",

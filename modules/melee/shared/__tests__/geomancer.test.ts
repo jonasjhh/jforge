@@ -315,7 +315,7 @@ describe("Upheaval", () => {
 });
 
 describe("Geomancer damage types", () => {
-  it("given a target, when the Geomancer attacks with its Rod, then it deals crush damage", () => {
+  it("given a target, when the Geomancer attacks with its Rod, then it deals blunt damage", () => {
     const s = geoTurn([
       place(def("target", { maxHp: 1000, speed: 1 }), "enemy", 2, 0),
     ]);
@@ -323,6 +323,6 @@ describe("Geomancer damage types", () => {
     const { events } = act(s, { type: "attack", targetId: "enemy-2-0" });
 
     const hit = events.find((e): e is Damage => e.type === "damage")!;
-    expect(hit.damageType).toBe("crush");
+    expect(hit.damageType).toBe("blunt");
   });
 });
