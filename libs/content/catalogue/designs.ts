@@ -478,57 +478,5 @@ function thirdPlaceholders(): Archetype[] {
       preferredRow: 2,
       proficiencies: ["staff", "focus", "robe"],
     }),
-    placed("class-duelist", "class-enchanter")("class-bard", "Bard", "sage", {
-      baseStats: {
-        maxHp: 85,
-        maxMp: 40,
-        attack: 12,
-        magic: 15,
-        defence: 9,
-        spirit: 15,
-        speed: 14,
-      },
-      weapon: renamed(tome, "Lute"),
-      preferredRow: 1,
-      proficiencies: ["blade", "focus", "light"],
-    }),
-    placed("class-thief", "class-healer")(
-      "class-alchemist",
-      "Alchemist",
-      "healer",
-      {
-        baseStats: {
-          maxHp: 82,
-          maxMp: 40,
-          attack: 12,
-          magic: 16,
-          defence: 9,
-          spirit: 14,
-          speed: 13,
-        },
-        weapon: { ...bow, name: "Acid Flasks", damageType: "acid" },
-        preferredRow: 1,
-        proficiencies: ["dagger", "focus", "light"],
-      },
-    ),
-    placed("class-thief", "class-archer")(
-      "class-trapper",
-      "Trapper",
-      "archer",
-      {
-        baseStats: {
-          maxHp: 84,
-          maxMp: 22,
-          attack: 19,
-          magic: 4,
-          defence: 10,
-          spirit: 9,
-          speed: 15,
-        },
-        weapon: renamed(bow, "Hunting Bow"),
-        preferredRow: 1,
-        proficiencies: ["dagger", "bow", "light"],
-      },
-    ),
   ];
 }

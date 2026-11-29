@@ -24,8 +24,8 @@ describe("starterLibrary's class graph", () => {
   it.each([
     ["class-warrior", ["Berserker", "Frostguard", "Knight", "Monk", "Paladin"]],
     ["class-spearman", ["Dragoon", "Knight", "Lancer"]],
-    ["class-thief", ["Alchemist", "Assassin", "Rogue", "Trapper"]],
-    ["class-duelist", ["Assassin", "Bard", "Dragoon", "Monk", "Spellblade"]],
+    ["class-thief", ["Assassin", "Rogue"]],
+    ["class-duelist", ["Assassin", "Dragoon", "Monk", "Spellblade"]],
     [
       "class-mage",
       [
@@ -40,7 +40,7 @@ describe("starterLibrary's class graph", () => {
     ],
     [
       "class-enchanter",
-      ["Bard", "Chronomancer", "Cleric", "Necromancer", "Sage", "Stormcaller"],
+      ["Chronomancer", "Cleric", "Necromancer", "Sage", "Stormcaller"],
     ],
     ["class-summoner", ["Geomancer", "Necromancer", "Warlock"]],
   ])(
@@ -63,14 +63,11 @@ describe("starterLibrary's class graph", () => {
       "class-monk",
       "class-assassin",
       "class-elementalist",
-      "class-bard",
-      "class-alchemist",
-      "class-trapper",
     ];
 
     const placed = library.archetypes.filter((a) => ids.includes(a.id));
 
-    expect(placed).toHaveLength(9);
+    expect(placed).toHaveLength(6);
     expect(placed.every((a) => a.skills.length === 0)).toBe(true);
     expect(placed.every((a) => (a.comesFrom ?? []).length > 0)).toBe(true);
   });
