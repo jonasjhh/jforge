@@ -79,6 +79,11 @@ describe("effectSummary", () => {
       withEffect({ type: "strike", power: 0.8, leaves: "bleed" }),
       "weapon strike ×0.8, bleeds",
     ],
+    [
+      "a strike that sunders",
+      withEffect({ type: "strike", power: 1, leaves: "sunder" }),
+      "weapon strike ×1, sunders defence",
+    ],
   ])(
     "given %s, when it is summed up, then it reads as said",
     (_, skill, text) => {
@@ -148,6 +153,26 @@ describe("effectSummary", () => {
     const summary = effectSummary(skill);
 
     expect(summary).toMatch(/^wards: takes ×0\.4 for /);
+  });
+
+  it("given a blessing that also changes speed, when it is summed up, then the speed is named", () => {
+    const skill = withEffect({
+      type: "status",
+      status: {
+        ...(EFFECT.status as Extract<Skill["effect"], { type: "status" }>)
+          .status,
+        effect: "bless",
+        dealt: 1.4,
+        taken: 1.25,
+        speed: 1.5,
+      },
+    });
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toMatch(
+      /^blesses: deals ×1\.4, takes ×1\.25, speed ×1\.5 for /,
+    );
   });
 
   it("given a spell that jumps twice, when it is summed up, then it says how often and how hard", () => {

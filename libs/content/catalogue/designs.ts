@@ -6,6 +6,7 @@ import { NECROMANCER_SKILLS, necromancer, skeletonSummon } from "./necromancer";
 import { DRUID_SKILLS, druid } from "./druid";
 import { STORMCALLER_SKILLS, stormcaller } from "./stormcaller";
 import { CLERIC_SKILLS, cleric } from "./cleric";
+import { BERSERKER_SKILLS, berserker } from "./berserker";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -32,7 +33,7 @@ const {
  * base classes and the rest of its second level, and its third-level
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
  * its Falcon, the Necromancer with its Skeleton, the Druid, the
- * Stormcaller and the Cleric), and third-level classes placed in the
+ * Stormcaller, the Cleric and the Berserker), and third-level classes placed in the
  * graph but not designed yet.
  */
 export function designs(): Library {
@@ -50,6 +51,7 @@ export function designs(): Library {
       ...DRUID_SKILLS,
       ...STORMCALLER_SKILLS,
       ...CLERIC_SKILLS,
+      ...BERSERKER_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -141,6 +143,7 @@ export function designs(): Library {
       druid(),
       stormcaller(),
       cleric(),
+      berserker(),
       ...thirdPlaceholders(),
     ],
     characters: [
@@ -374,25 +377,6 @@ function thirdPlaceholders(): Archetype[] {
     (id: string, name: string, portrait: string, shape: ClassShape) =>
       skillless(id, name, portrait, { ...shape, comesFrom });
   return [
-    placed("class-warrior", "class-fighter")(
-      "class-berserker",
-      "Berserker",
-      "fighter",
-      {
-        baseStats: {
-          maxHp: 125,
-          maxMp: 12,
-          attack: 24,
-          magic: 4,
-          defence: 12,
-          spirit: 8,
-          speed: 11,
-        },
-        weapon: { ...sword, name: "Great Axe", damageType: "chop" },
-        preferredRow: 0,
-        proficiencies: ["blade", "heavy", "light"],
-      },
-    ),
     placed("class-warrior", "class-mage")(
       "class-frostguard",
       "Frostguard",

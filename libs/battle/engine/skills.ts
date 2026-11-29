@@ -13,6 +13,7 @@ import { CHILL_SLOW } from "./chill";
 import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
 import { PIN_SLOW } from "./pin";
+import { SUNDER_DEFENCE } from "./sunder";
 import { stagger } from "./stagger";
 import { WEAKEN_STATUS } from "./weaken";
 import { rescue } from "./rescue";
@@ -332,6 +333,8 @@ function applySkill(
         if (effect.leaves && isAlive(target) && !target.obstacle) {
           if (effect.leaves === "pin") {
             applyModifier(state, target, PIN_SLOW, events);
+          } else if (effect.leaves === "sunder") {
+            applyModifier(state, target, SUNDER_DEFENCE, events);
           } else {
             const left = effect.leaves === "ignite" ? IGNITE_BURN : BLEED;
             applyStatus(state, unit, target, left, events);

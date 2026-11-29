@@ -1,7 +1,7 @@
 import type { StatusDef } from "./format";
 
 // The multipliers some statuses carry: how much more or less a unit deals
-// or takes, its defence, or its ambush. Each status skill can set its own
+// or takes, its defence, its ambush or its speed. Each status skill can set its own
 // (a designer's "Lesser Blessing"); these are the defaults when it doesn't.
 
 /** The strengths a status can carry. */
@@ -14,6 +14,8 @@ export interface Strengths {
   defence?: number;
   /** Its first damaging action out of stealth, times (Vanish 2). */
   ambush?: number;
+  /** The unit's speed, times (Frenzy 1.5). */
+  speed?: number;
 }
 
 /** The kinds of strength that matter to each status effect. */
@@ -22,7 +24,7 @@ export const STRENGTH_DEFAULTS: Partial<
 > = {
   expose: { taken: 1.3 },
   weaken: { dealt: 0.75 },
-  bless: { dealt: 1.2, taken: 0.8 },
+  bless: { dealt: 1.2, taken: 0.8, speed: 1 },
   petrify: { taken: 0.5 },
   stoneSkin: { defence: 1.5 },
   flameShield: { defence: 1.3 },

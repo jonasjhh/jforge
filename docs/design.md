@@ -314,7 +314,7 @@ and bolas deal no damage (control effects).
 | --------- | ---------------------------------------------- |
 | Slash     | Bleed: worsening damage over time (Rend)       |
 | Pierce    | Puncture: ignores part of defence              |
-| Chop      | Sunder: defence down                           |
+| Chop      | Sunder: defence down (Sunder)                  |
 | Blunt     | Stagger: knocks the target's gauge back        |
 | Impact    | Knockback: pushes the target a row             |
 | Fire      | Burn: damage over time                         |
@@ -572,7 +572,10 @@ Expose without new code.
   multiplies with Weaken's in `dealtFactor`, and a blessed caster's
   damage-over-time statuses and bombs are set x1.2 when applied. The
   Cleric's **Ward** is the same status with `dealt` 1 and `taken` 0.4:
-  the ally takes x0.4 of every kind, x0.32 with a Blessing too.
+  the ally takes x0.4 of every kind, x0.32 with a Blessing too. A
+  blessing can also carry a `speed` strength (default 1), its unit's
+  speed times that while it lasts: the Berserker's **Frenzy** is a
+  blessing on itself with `dealt` 1.4, `taken` 1.25 and `speed` 1.5.
 - **Vanish / Shadowstep** (Rogue): **Stealth** is a timed status (one
   silent tick that just ends it). A stealthed unit can't be picked by
   enemies for weapon attacks or single-target skills (areas and poison
@@ -879,7 +882,7 @@ to five from the roster (kept in roster order) instead of every class.
 
 Ideas to build in small steps, roughly in this order when they fit:
 
-- **Signature effects** for the other types (puncture, sunder, stagger,
+- **Signature effects** for the other types (puncture, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
 - **Push on spells**: reuse the strike push on a spell (e.g. a blast that
@@ -1012,7 +1015,16 @@ game time), **Atonement** (7 MP, holy x1.0 on one foe that drains
 it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
 revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
 one foe past cover: 0.35 x magic every 50 game time, 6 ticks). None is
-in a game yet. The second level's Fighter, Archer, Mage and Healer are
+in a game yet. The eighth is the **Berserker** (from Warrior and
+Fighter; `berserker.ts`): a front-line axeman, 125 HP, 30 MP, attack 24,
+defence 12, speed 11, with a Great Axe (chop) and four skills:
+**Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
+**Sunder** (5 MP, a strike x1.0 that **sunders** a survivor: `leaves:
+"sunder"`, defence x0.7 for 150 game time, `sunder.ts`; the AI values it
+as a harmful modifier, as a pin), **Bloodletting Chop** (6 MP, a strike
+x1.2 that drains 30% and leaves a bleed) and **Frenzy** (4 MP, on
+itself for 300 game time: deals x1.4, takes x1.25, speed x1.5). The
+second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with
@@ -1025,8 +1037,7 @@ the Mage and the Summoner and the **Geomancer** from the Summoner and
 the Hunter. A third-level class can also be **placed** before it is
 designed: in the graph with its stats, row and weapon but no skills,
 and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
-the **Berserker** (from Warrior and Fighter; front row, Great Axe,
-chop), the **Frostguard** (from Warrior and Mage; front-row tank,
+the **Frostguard** (from Warrior and Mage; front-row tank,
 Frost Blade, cold), the **Dragoon** (from Spearman and Duelist; front
 row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
 front row, Fists, blunt, no weapon gear), the **Assassin** (from

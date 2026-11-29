@@ -5,6 +5,7 @@ import { POISON } from "./poison";
 import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
 import { PIN_SLOW } from "./pin";
+import { SUNDER_DEFENCE } from "./sunder";
 import { staggeredGauge } from "./stagger";
 import { WEAKEN_STATUS } from "./weaken";
 import { effectiveStat } from "./stats";
@@ -75,7 +76,10 @@ export function strikeExtra(
   if (amount >= victim.hp) return 0;
   return (
     staggerValue(victim, effect.stagger, amount) +
-    (effect.leaves === "pin" ? pinValue(victim, amount) : 0) +
+    (effect.leaves === "pin" ? modifierValue(victim, PIN_SLOW.name) : 0) +
+    (effect.leaves === "sunder"
+      ? modifierValue(victim, SUNDER_DEFENCE.name)
+      : 0) +
     (effect.leaves === "ignite"
       ? statusValue(p, unit, victim, IGNITE_BURN, false)
       : 0) +
@@ -88,14 +92,12 @@ export function strikeExtra(
 }
 
 /**
- * Pinning a unit is worth SUPPORT_VALUE, as a slowing modifier is, unless
- * the hit knocks it out or it is already pinned.
+ * Pinning or sundering a unit is worth SUPPORT_VALUE, as a harmful
+ * modifier is, unless it already has that one (a hit that knocks it out
+ * leaves nothing, see strikeExtra).
  */
-function pinValue(victim: Unit, amount: number): number {
-  if (amount >= victim.hp) return 0;
-  return victim.modifiers.some((m) => m.source === PIN_SLOW.name)
-    ? 0
-    : SUPPORT_VALUE;
+function modifierValue(victim: Unit, name: string): number {
+  return victim.modifiers.some((m) => m.source === name) ? 0 : SUPPORT_VALUE;
 }
 
 /** Judgment's heal of `amount` on the caster's most-hurt ally. */

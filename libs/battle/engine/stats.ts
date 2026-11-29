@@ -9,9 +9,12 @@ export function effectiveStat(unit: Unit, stat: StatName): number {
     if (m.op === "add") add += m.value;
     else mul *= m.value;
   }
-  // Statuses' defence strengths (Stone Skin).
+  // Statuses' defence strengths (Stone Skin) and speed strengths (Frenzy).
   if (stat === "defence") {
     for (const s of unit.statuses) mul *= s.defence ?? 1;
+  }
+  if (stat === "speed") {
+    for (const s of unit.statuses) mul *= s.speed ?? 1;
   }
   return Math.max(0, (unit.base[stat] + add) * mul);
 }

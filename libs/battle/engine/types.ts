@@ -78,6 +78,7 @@ export interface Status {
   taken?: number;
   defence?: number;
   ambush?: number;
+  speed?: number;
 }
 
 /** A delayed skill on its way: aimed, paid for, landing at `readyAt`. */

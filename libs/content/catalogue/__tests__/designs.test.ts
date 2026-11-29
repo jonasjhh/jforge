@@ -57,7 +57,6 @@ describe("starterLibrary's class graph", () => {
   it("given the starter library, when its placed but undesigned third-level classes are read, then none has skills", () => {
     const library = starterLibrary();
     const ids = [
-      "class-berserker",
       "class-frostguard",
       "class-dragoon",
       "class-monk",
@@ -67,7 +66,7 @@ describe("starterLibrary's class graph", () => {
 
     const placed = library.archetypes.filter((a) => ids.includes(a.id));
 
-    expect(placed).toHaveLength(6);
+    expect(placed).toHaveLength(5);
     expect(placed.every((a) => a.skills.length === 0)).toBe(true);
     expect(placed.every((a) => (a.comesFrom ?? []).length > 0)).toBe(true);
   });

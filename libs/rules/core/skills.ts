@@ -15,6 +15,7 @@ const LEFT: Record<StrikeMark, string> = {
   pin: "pins",
   ignite: "sets burning",
   bleed: "bleeds",
+  sunder: "sunders defence",
 };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
@@ -105,7 +106,7 @@ function statusSummary(st: StatusDef): string {
     case "coat":
       return `coats the blade: weapon hits poison ${lasts}`;
     case "bless":
-      return `${s.dealt === 1 ? "wards:" : `blesses: deals ×${s.dealt},`} takes ×${s.taken} ${lasts}`;
+      return `${s.dealt === 1 ? "wards:" : `blesses: deals ×${s.dealt},`} takes ×${s.taken}${s.speed !== undefined && s.speed !== 1 ? `, speed ×${s.speed}` : ""} ${lasts}`;
     case "stoneSkin":
       return `stone skin: defence ×${s.defence}, unpushable ${lasts}`;
     case "expose":

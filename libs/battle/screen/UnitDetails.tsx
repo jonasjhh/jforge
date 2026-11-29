@@ -67,7 +67,10 @@ function statusText(status: Status, speed: number): string {
       // A blessing that leaves the damage dealt alone is a ward (Cleric).
       return status.dealt === 1
         ? `${status.name}: takes ×${status.taken ?? 1} damage.`
-        : `Blessed: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}.`;
+        : status.speed !== undefined && status.speed !== 1
+          ? // One that also hastes is named (the Berserker's Frenzy).
+            `${status.name}: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}; speed ×${status.speed}.`
+          : `Blessed: deals ×${status.dealt ?? 1} damage and takes ×${status.taken ?? 1}.`;
     case "flameShield":
       return `${status.name}: ${status.defence && status.defence !== 1 ? `defence ×${status.defence}; ` : ""}melee attackers take ${status.amount} ${status.damageType ?? "fire"} damage.`;
     case "bomb":

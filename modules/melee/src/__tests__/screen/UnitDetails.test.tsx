@@ -166,6 +166,23 @@ describe("UnitDetails", () => {
     expect(text()).toContain("Ward: takes ×0.4 damage.");
   });
 
+  it("given a blessing that also changes speed, when the details show, then it is named with its speed", () => {
+    const frenzied = status({
+      effect: "bless",
+      name: "Frenzy",
+      dealt: 1.4,
+      taken: 1.25,
+      speed: 1.5,
+    });
+    const unit = { ...base(), statuses: [frenzied] };
+
+    show(unit);
+
+    expect(text()).toContain(
+      "Frenzy: deals ×1.4 damage and takes ×1.25; speed ×1.5.",
+    );
+  });
+
   it("given a summon, when its details show, then it is named a summon", () => {
     const summon = { ...base(), summonedBy: "player-1-0" };
 

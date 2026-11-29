@@ -163,15 +163,16 @@ export interface StatusDef {
   taken?: number;
   defence?: number;
   ambush?: number;
+  speed?: number;
 }
 
 /** What a skill does to each unit it hits. More effect types arrive later. */
 /**
  * What a strike leaves on a target that survives it: "pin" slows it (see
  * pin.ts), "ignite" sets it burning (ignite.ts), "bleed" leaves it
- * bleeding (bleed.ts).
+ * bleeding (bleed.ts), "sunder" lowers its defence (sunder.ts).
  */
-export type StrikeMark = "pin" | "ignite" | "bleed";
+export type StrikeMark = "pin" | "ignite" | "bleed" | "sunder";
 
 export type SkillEffect =
   | {

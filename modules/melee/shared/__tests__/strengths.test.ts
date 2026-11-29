@@ -44,13 +44,13 @@ describe("status strengths", () => {
   it("given a Blessing, when its strengths are taken, then they are its kind's defaults", () => {
     const strengths = strengthsOf(statusOf(blessing));
 
-    expect(strengths).toEqual({ dealt: 1.2, taken: 0.8 });
+    expect(strengths).toEqual({ dealt: 1.2, taken: 0.8, speed: 1 });
   });
 
   it("given a Blessing with its own dealt, when its strengths are taken, then its own overrides the default", () => {
     const strengths = strengthsOf({ ...statusOf(blessing), dealt: 1.1 });
 
-    expect(strengths).toEqual({ dealt: 1.1, taken: 0.8 });
+    expect(strengths).toEqual({ dealt: 1.1, taken: 0.8, speed: 1 });
   });
 
   it("given stealth, when its default is looked up, then the ambush doubles", () => {
