@@ -74,72 +74,80 @@ export function Grid({
       role="grid"
       aria-label={SIDE_NAMES[side]}
     >
-      {ROW_ORDER[side].map((row) => (
-        <div
-          className="grid-row"
-          role="row"
-          key={row}
-          aria-label={`${ROW_NAMES[row]} row`}
-        >
-          {Array.from({ length: GRID_COLUMNS }, (_, col) => {
-            const cell: Cell = { side, col, row };
-            const unit = unitAt(state, cell);
-            const targetable = canTarget(cell);
-            const inArea = area.some((c) => sameCell(c, cell));
-            const aimed = aim !== null && sameCell(aim, cell);
-            const threatened = incoming.some((c) => sameCell(c, cell));
-            const onClick = () => onTarget(cell);
-            if (!unit) {
-              const sheltered = coveredCell(cell);
+      {ROW_ORDER[side].map((row) => {
+        // A ground laid on the row (Firewall) burns whoever stands there.
+        const fire = state.grounds.filter(
+          (g) => g.side === side && g.row === row,
+        );
+        const burning = fire.map((g) => g.name).join(", ");
+        return (
+          <div
+            className={`grid-row${fire.length > 0 ? " burning" : ""}`}
+            role="row"
+            key={row}
+            aria-label={`${ROW_NAMES[row]} row${burning ? `, ${burning} burning` : ""}`}
+            title={burning ? `${burning} burns here` : undefined}
+          >
+            {Array.from({ length: GRID_COLUMNS }, (_, col) => {
+              const cell: Cell = { side, col, row };
+              const unit = unitAt(state, cell);
+              const targetable = canTarget(cell);
+              const inArea = area.some((c) => sameCell(c, cell));
+              const aimed = aim !== null && sameCell(aim, cell);
+              const threatened = incoming.some((c) => sameCell(c, cell));
+              const onClick = () => onTarget(cell);
+              if (!unit) {
+                const sheltered = coveredCell(cell);
+                return (
+                  <EmptyCell
+                    key={col}
+                    label={`${actionName} ${SIDE_NAMES[side]} column ${col + 1}, ${ROW_NAMES[row]?.toLowerCase()} row${sheltered ? ", covered" : ""}`}
+                    targetable={targetable}
+                    covered={sheltered}
+                    inArea={inArea}
+                    aimed={aimed}
+                    incoming={threatened}
+                    onClick={onClick}
+                  />
+                );
+              }
               return (
-                <EmptyCell
+                <UnitCell
                   key={col}
-                  label={`${actionName} ${SIDE_NAMES[side]} column ${col + 1}, ${ROW_NAMES[row]?.toLowerCase()} row${sheltered ? ", covered" : ""}`}
+                  unit={unit}
+                  hits={hits.filter((h) => h.unitId === unit.id)}
+                  active={unit.id === activeId}
+                  acting={unit.id === actorId}
                   targetable={targetable}
-                  covered={sheltered}
+                  unreachable={
+                    activeId !== null &&
+                    side === "enemy" &&
+                    isAlive(unit) &&
+                    !targetable
+                  }
                   inArea={inArea}
+                  // An ally caught in an aimed area: friendly fire warning.
+                  danger={
+                    aim !== null &&
+                    inArea &&
+                    unit.side === "player" &&
+                    isAlive(unit)
+                  }
                   aimed={aimed}
                   incoming={threatened}
+                  emphasized={emphasize(unit)}
+                  time={state.time}
                   onClick={onClick}
+                  onInspect={() => onInspect(unit)}
+                  preview={preview(unit)}
+                  covered={covered(unit)}
+                  actionName={actionName}
                 />
               );
-            }
-            return (
-              <UnitCell
-                key={col}
-                unit={unit}
-                hits={hits.filter((h) => h.unitId === unit.id)}
-                active={unit.id === activeId}
-                acting={unit.id === actorId}
-                targetable={targetable}
-                unreachable={
-                  activeId !== null &&
-                  side === "enemy" &&
-                  isAlive(unit) &&
-                  !targetable
-                }
-                inArea={inArea}
-                // An ally caught in an aimed area: friendly fire warning.
-                danger={
-                  aim !== null &&
-                  inArea &&
-                  unit.side === "player" &&
-                  isAlive(unit)
-                }
-                aimed={aimed}
-                incoming={threatened}
-                emphasized={emphasize(unit)}
-                time={state.time}
-                onClick={onClick}
-                onInspect={() => onInspect(unit)}
-                preview={preview(unit)}
-                covered={covered(unit)}
-                actionName={actionName}
-              />
-            );
-          })}
-        </div>
-      ))}
+            })}
+          </div>
+        );
+      })}
     </div>
   );
 }

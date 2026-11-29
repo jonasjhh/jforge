@@ -1,3 +1,4 @@
+import { layGround } from "./ground";
 import { applyDamage, magicalHit } from "./damage";
 import { COLLISION_POWER, moveBy, pushBlocker, pushDestination } from "./push";
 import { breakStealth } from "./stealth";
@@ -139,6 +140,10 @@ function applySkill(
 
   if (skill.effect.type === "summon") {
     summon(state, unit, skill.effect, cell, events);
+    return;
+  }
+  if (skill.effect.type === "ground") {
+    layGround(state, unit, skill.id, skill.effect, cell, events);
     return;
   }
   if (skill.effect.type === "shatter") {

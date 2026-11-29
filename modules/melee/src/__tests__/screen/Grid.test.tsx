@@ -87,6 +87,32 @@ describe("Grid", () => {
     ]);
   });
 
+  it("given a Firewall on the enemy front row, when it is laid out, then that row is marked burning", () => {
+    const burning = {
+      ...state,
+      grounds: [
+        {
+          id: "firewall",
+          name: "Firewall",
+          casterId: "player-0-0",
+          side: "enemy" as const,
+          row: 0,
+          amount: 6,
+          interval: 50,
+          nextTickAt: 50,
+          ticksLeft: 5,
+        },
+      ],
+    };
+
+    render(<Grid {...props({ state: burning })} />);
+
+    const row = screen.getByRole("row", {
+      name: "Front row, Firewall burning",
+    });
+    expect(row.classList.contains("burning")).toBe(true);
+  });
+
   it("given the party side, when it is laid out, then the front row comes first", () => {
     const side = "player";
 

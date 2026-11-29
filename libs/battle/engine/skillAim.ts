@@ -55,6 +55,11 @@ export function validateSkill(
     if (unitAt(state, cell)) return "That cell is occupied";
     return null;
   }
+  if (skill.effect.type === "ground") {
+    // Any cell of the other side, empty or not: the ground burns, not a unit.
+    if (cell.side === unit.side) return `${skill.name} goes on the enemy side`;
+    return null;
+  }
   if (skill.effect.type === "summon") {
     // An empty cell (on the caster's side unless anySide), or the cell of
     // one of the caster's own summons of that kind, which it replaces.

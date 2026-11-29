@@ -1,5 +1,6 @@
 import { skillCost } from "./aiValues";
-import { expectedPhysicalDamage } from "./damage";
+import { expectedPhysicalDamage, resistance } from "./damage";
+import { groundsUnder } from "./ground";
 import { GRID_COLUMNS, GRID_ROWS } from "./grid";
 import { validateMove } from "./move";
 import { frontmostAt } from "./front";
@@ -22,8 +23,10 @@ export const MOVE_THRESHOLD = 0.2;
  * How good `unit`'s cell is: its best weapon hit there (as a share of the
  * target's max HP, so finishing blows and soft targets show) against the
  * weapon hits of every foe that could reach it there (as a share of its own
- * max HP). Melee rows and cover make this differ from cell to cell; skills
- * don't, so they are left out.
+ * max HP), less the ground burning there (Firewall: its ticks left, as a
+ * share of its own max HP). Melee rows, cover and burning rows make this
+ * differ from cell to cell; skills don't, so they are left out. So a unit
+ * in the fire steps out when that costs it less offence than it would burn.
  */
 export function positionValue(state: BattleState, unit: Unit): number {
   let offense = 0;
@@ -37,6 +40,12 @@ export function positionValue(state: BattleState, unit: Unit): number {
     if (foe.side === unit.side || !isAlive(foe) || foe.obstacle) continue;
     if (!canReach(state, foe, unit)) continue;
     danger += expectedPhysicalDamage(foe, unit) / unit.base.maxHp;
+  }
+  for (const ground of groundsUnder(state, unit)) {
+    const multiplier = ground.damageType
+      ? resistance(unit, ground.damageType)
+      : 1;
+    danger += (ground.amount * multiplier * ground.ticksLeft) / unit.base.maxHp;
   }
   return OFFENSE_WEIGHT * offense - DANGER_WEIGHT * danger;
 }

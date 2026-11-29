@@ -196,6 +196,16 @@ export type SkillEffect =
       type: "status";
       status: StatusDef;
     }
+  /**
+   * Lays a lasting effect on the ground of the aimed row (area "row", any
+   * cell of the other side, empty or not; Firewall). At each tick everyone
+   * standing there takes `ground`'s damage, worked out from the caster's
+   * stat when laid: units that walk in burn too, units that step out stop
+   * burning, and boulders and hidden units burn alike. One per caster and
+   * skill: a new cast puts out the old one. It burns on after its caster
+   * falls (see ground.ts). Only damage grounds for now.
+   */
+  | { type: "ground"; ground: StatusDef }
   /** Removes every harmful status and modifier from the target. */
   | { type: "cleanse" }
   /** Moves the caster to the aimed empty cell on its own side. */

@@ -31,6 +31,8 @@ import {
 import {
   statusValue,
   bombValue,
+  groundLoss,
+  groundValue,
   sacrificeValue,
   tauntValue,
   guardValue,
@@ -255,6 +257,10 @@ function victimValue(
       return sign * healValue(victim, victim.rewindHp - victim.hp);
     case "sacrifice":
       return sacrificeValue(unit, victim, effect.modifier.name);
+    case "ground":
+      return (
+        -sign * groundValue(state, p, unit, skill.id, victim, effect.ground)
+      );
     case "summon":
     case "teleport":
     case "revive":
@@ -284,6 +290,10 @@ export function skillValue(
     for (const victim of victims) {
       value += victimValue(state, unit, skill, victim, victims.length, cell);
     }
+  }
+  // A new ground puts out the caster's old one.
+  if (effect.type === "ground") {
+    value -= groundLoss(state, unit.targeting, unit, skill.id, effect.ground);
   }
   if (skill.castTime) value *= CAST_DISCOUNT;
   // Half a turn: twice the effect for the gauge it spends.

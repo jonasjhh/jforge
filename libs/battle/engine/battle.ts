@@ -15,6 +15,7 @@ import { worsenOnAction } from "./bleed";
 import { landCast, castSkill } from "./skills";
 import { validateSkill } from "./skillAim";
 import { applyStatus, runDueTicks } from "./status";
+import { runGroundTicks } from "./ground";
 import { isAlive } from "./stats";
 import { advanceTime, timeToNextEvent } from "./timeline";
 import type {
@@ -69,6 +70,7 @@ export function createBattle(setup: BattleSetup, seed: number): BattleState {
     phase: { kind: "running" },
     rng: seed | 0,
     summons: 0,
+    grounds: [],
   };
 }
 
@@ -110,7 +112,7 @@ export function advance(
     }
 
     // Effects over time tick on their own; they don't pause the battle.
-    if (runDueTicks(next, events)) continue;
+    if (runDueTicks(next, events) || runGroundTicks(next, events)) continue;
 
     const readyId = next.ready[0];
     if (readyId !== undefined) {

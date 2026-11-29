@@ -118,6 +118,7 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "quick-shot": {},
   "fire-arrow": {},
   fireball: {},
+  firewall: {},
   meteor: {},
   "lightning-bolt": {},
   "mana-tap": {},

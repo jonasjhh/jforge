@@ -181,6 +181,31 @@ describe("describeEvent", () => {
       "Wolf's Poison wears off",
     ],
     [
+      "a ground laid",
+      {
+        type: "groundLaid",
+        casterId: WOLF,
+        groundId: "firewall",
+        name: "Firewall",
+        side: "player",
+        row: 0,
+        amount: 6,
+      },
+      "The ground burns with Firewall",
+    ],
+    [
+      "a ground died down",
+      {
+        type: "groundExpired",
+        casterId: WOLF,
+        groundId: "firewall",
+        name: "Firewall",
+        side: "player",
+        row: 0,
+      },
+      "Wolf's Firewall dies down",
+    ],
+    [
       "a harmful modifier",
       { type: "modifierApplied", ...modifier, harmful: true },
       "Wolf suffers Slow",

@@ -73,6 +73,10 @@ export function describeEvent(
       return `${name(event.unitId)} is cured of ${event.name}`;
     case "statusWorsened":
       return `${name(event.unitId)}'s ${event.name} worsens`;
+    case "groundLaid":
+      return `The ground burns with ${event.name}`;
+    case "groundExpired":
+      return `${name(event.casterId)}'s ${event.name} dies down`;
     case "statusExpired":
       return `${name(event.unitId)}'s ${event.name} wears off`;
     case "castFizzled":

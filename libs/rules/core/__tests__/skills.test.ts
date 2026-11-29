@@ -228,6 +228,32 @@ describe("effectSummary", () => {
     );
   });
 
+  it("given a ground spell on a row, when it is summed up, then the burn on whoever stands there is named", () => {
+    const skill = withEffect(
+      {
+        type: "ground",
+        ground: {
+          id: "w",
+          name: "Wall",
+          effect: "damage",
+          harmful: true,
+          damageType: "fire",
+          stat: "magic",
+          power: 0.3,
+          interval: 50,
+          ticks: 5,
+        },
+      },
+      { area: "row" },
+    );
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toBe(
+      "sets the ground alight: fire damage ×0.3 magic over 5 ticks on whoever stands there, row",
+    );
+  });
+
   it("given a square spell weaker off its aim, when it is summed up, then the edge is named", () => {
     const skill = withEffect(
       {
@@ -295,6 +321,22 @@ describe("skillProblems", () => {
     [
       "A front-row skill targets an enemy.",
       withEffect(EFFECT.damage, { target: "ally", frontRow: true }),
+    ],
+    [
+      "A ground covers a row.",
+      withEffect({
+        type: "ground",
+        ground: {
+          id: "w",
+          name: "Wall",
+          effect: "damage",
+          harmful: true,
+          stat: "magic",
+          power: 0.3,
+          interval: 50,
+          ticks: 5,
+        },
+      }),
     ],
   ])(
     "given a skill that breaks a rule, when it is checked, then it reports: %s",

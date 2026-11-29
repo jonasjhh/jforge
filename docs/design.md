@@ -350,7 +350,7 @@ creatures get and char shows (the Viper is immune to poison).
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
 Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: blunt. Blessed
 Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball,
-Firebolt, Fire Shield: fire. Frost Lance, Frost Blade, Frost Nova: cold. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Arcane Blast, Arcane Explosion, Mana Burn, Rebuke, Arcane Wave: arcane. Shatter, Meteor and collisions: impact. Slime: ooze. Wolf,
+Firewall, Firebolt, Fire Shield: fire. Frost Lance, Frost Blade, Frost Nova: cold. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Arcane Blast, Arcane Explosion, Mana Burn, Rebuke, Arcane Wave: arcane. Shatter, Meteor and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
 demon. Bone Priest, Skeleton Guard, Skeleton: undead. Stone Golem, Boulder: stone.
 
@@ -558,6 +558,19 @@ Expose without new code.
   "Chilled" modifier, `chill` on a damage effect, see chill.ts), 6 MP.
   Built into the spell, as the pin is; it stacks with Pinned and Slow.
   The AI values the chill at half a slow.
+- **Firewall** (Elementalist): its signature, and the first effect on
+  the **ground** rather than on a unit (the `ground` effect, see
+  ground.ts). Aimed at any enemy cell, empty or not, it sets that whole
+  row alight, 10 MP: every 50 game time, 5 times, whoever stands in the
+  row then takes fire at 0.3 x the caster's magic (worked out when laid;
+  resistances apply). Units that walk in burn too and units that step
+  out stop burning; boulders and hidden units burn alike. Each caster
+  has one wall: a new cast puts out the old one. It burns on after its
+  caster falls. The burning row glows on the grid. The AI values it as
+  damage over time on the foes in the row now, at 0.6 of that again
+  (some will step out), less what the old wall still had to burn; and a
+  unit standing in a fire counts its ticks left as danger when it weighs
+  a move (see Movement).
 - **Regen** (Healer): the first **effect over time**. One living ally gains
   a status that heals 0.4 x magic every 30 game time, 5 times. Statuses
   tick on game time (haste doesn't stretch them), recasting refreshes
@@ -782,7 +795,10 @@ Delayed skills count 0.75; the price costs 0.5 x the share of max MP and
 **Movement** (done): before acting, an AI unit checks each adjacent empty
 cell (and each teleport it can afford). A cell is worth 2 x its best weapon
 hit there (as a share of the target's max HP) minus the hits of every foe
-that could reach it there (as a share of its own). It moves if a cell
+that could reach it there (as a share of its own) and minus a ground
+burning there (Firewall: its ticks left, as a share of its own max HP),
+so it steps out of a fire unless that costs it more offence than it would
+burn. It moves if a cell
 beats its own by 0.2 (0.4 for a teleport that takes a whole turn, plus its
 price); moving costs half a turn, so it acts again soon. So melee units
 step out of the back rows and frail ranged units get out of melee reach.
@@ -925,7 +941,6 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Sonic** damage type, with a future Bard.
 - **Spellbreaker**: a later third-level class that fights magic users,
   apart from the Mage, which stays a plain arcane damage dealer.
-- The **Elementalist's signature spell**.
 - **Armour tiers**: cloth, leather, mail and plate in place of robe,
   light and heavy, each class wearing up to a tier.
 - **More equipment slots**: head, neck, shoulders, body, hands, belt,
@@ -1110,8 +1125,8 @@ takes x0.7, speed x0.8). The twelfth is the **Elementalist** (from
 Mage; `elementalist.ts`): the master of fire, cold and lightning, back
 row, 76 HP, 55 MP, magic 21, with an Elemental Staff (fire). It holds the
 elemental spells the Mage gave up for arcane ones, **Fireball**, **Frost
-Lance** and **Lightning Bolt** (below); its own signature spell is still
-to come. The second level's Fighter, Archer, Mage and Healer are
+Lance** and **Lightning Bolt**, and its signature, **Firewall**, which
+sets an enemy row alight (below). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
 game yet. The other eight starter classes are on the third level, with

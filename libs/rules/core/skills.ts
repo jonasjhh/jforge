@@ -49,6 +49,8 @@ function effectText(skill: Skill): string {
     }
     case "status":
       return `${statusSummary(effect.status)}${shape}`;
+    case "ground":
+      return `sets the ground alight: ${statusSummary(effect.ground)} on whoever stands there${shape}`;
     case "cleanse":
       return `removes harmful statuses and debuffs${shape}`;
     case "teleport":
@@ -187,6 +189,16 @@ export function skillProblems(skill: Skill, library?: Library): string[] {
     if (effect.status.interval <= 0 || effect.status.ticks < 1) {
       problems.push("A status needs a duration.");
     }
+  }
+  if (effect.type === "ground") {
+    if (effect.ground.name.trim() === "") problems.push("Name the ground.");
+    if (effect.ground.interval <= 0 || effect.ground.ticks < 1) {
+      problems.push("A ground needs a duration.");
+    }
+    if (effect.ground.effect !== "damage") {
+      problems.push("A ground only deals damage for now.");
+    }
+    if (skill.area !== "row") problems.push("A ground covers a row.");
   }
   if (effect.type === "gauge" && (effect.to <= 0 || effect.to > 1)) {
     problems.push("The gauge must be set above 0 and at most full.");

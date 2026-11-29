@@ -210,6 +210,27 @@ export interface BattleState {
   rng: number;
   /** Summons made so far, for unique IDs ("summon-1", ...). */
   summons: number;
+  /** Lasting effects on the ground (Firewall), oldest first. */
+  grounds: Ground[];
+}
+
+/**
+ * A lasting effect on the ground of one row of one side, laid by a skill
+ * (see ground.ts). It hurts whoever stands there at each tick.
+ */
+export interface Ground {
+  /** The skill that laid it. */
+  id: string;
+  name: string;
+  casterId: string;
+  side: Side;
+  row: number;
+  damageType?: DamageType;
+  /** HP per tick, before resistances. */
+  amount: number;
+  interval: number;
+  nextTickAt: number;
+  ticksLeft: number;
 }
 
 export type Command =
@@ -294,6 +315,24 @@ export type BattleEvent =
       amount: number;
     }
   | { type: "statusExpired"; unitId: string; statusId: string; name: string }
+  | {
+      type: "groundLaid";
+      casterId: string;
+      groundId: string;
+      name: string;
+      side: Side;
+      row: number;
+      /** HP per tick, before resistances. */
+      amount: number;
+    }
+  | {
+      type: "groundExpired";
+      casterId: string;
+      groundId: string;
+      name: string;
+      side: Side;
+      row: number;
+    }
   | { type: "statusRemoved"; unitId: string; statusId: string; name: string }
   | { type: "pushed"; unitId: string; from: Position; to: Position }
   | {

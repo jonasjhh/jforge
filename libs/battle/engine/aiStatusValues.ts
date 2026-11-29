@@ -114,3 +114,71 @@ export function guardValue(guardian: Unit, ally: Unit): number {
   const health = guardian.hp / guardian.base.maxHp;
   return 2 * SUPPORT_VALUE * frailer(ally, guardian) * health;
 }
+
+/**
+ * Share of a ground's ticks the AI expects a foe to stand in it: some step
+ * out, and the rest may move on.
+ */
+export const GROUND_STAY = 0.6;
+
+/** A ground's damage per tick on `victim`, after its resistance. */
+function groundHit(amount: number, def: StatusDef, victim: Unit): number {
+  const multiplier = def.damageType ? resistance(victim, def.damageType) : 1;
+  return amount * multiplier;
+}
+
+/**
+ * Laying `unit`'s ground `skillId` under `victim`: its damage over time, as
+ * long as the victim is expected to stand in it. Nothing if that ground
+ * already burns under it.
+ */
+export function groundValue(
+  state: BattleState,
+  p: TargetingProfile,
+  unit: Unit,
+  skillId: string,
+  victim: Unit,
+  def: StatusDef,
+): number {
+  const burning = state.grounds.some(
+    (g) =>
+      g.casterId === unit.id &&
+      g.id === skillId &&
+      g.side === victim.side &&
+      g.row === victim.position.row,
+  );
+  if (burning) return 0;
+  const amount = Math.max(
+    1,
+    Math.round(def.power * effectiveStat(unit, def.stat)),
+  );
+  const total = groundHit(amount, def, victim) * def.ticks;
+  return OVER_TIME * GROUND_STAY * hitValue(p, unit, victim, total);
+}
+
+/**
+ * What putting out `unit`'s burning ground `skillId` gives up: its ticks
+ * left on the foes standing in it now. A new cast of the skill does that.
+ */
+export function groundLoss(
+  state: BattleState,
+  p: TargetingProfile,
+  unit: Unit,
+  skillId: string,
+  def: StatusDef,
+): number {
+  const old = state.grounds.find(
+    (g) => g.casterId === unit.id && g.id === skillId,
+  );
+  if (!old) return 0;
+  let loss = 0;
+  for (const victim of state.units) {
+    if (!isAlive(victim) || victim.obstacle || victim.side === unit.side) {
+      continue;
+    }
+    if (victim.side !== old.side || victim.position.row !== old.row) continue;
+    const total = groundHit(old.amount, def, victim) * old.ticksLeft;
+    loss += OVER_TIME * GROUND_STAY * hitValue(p, unit, victim, total);
+  }
+  return loss;
+}

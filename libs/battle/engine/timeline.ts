@@ -1,5 +1,6 @@
 import { isPetrified, petrifiedUntil } from "./petrify";
 import { timeToNextTick } from "./status";
+import { timeToNextGroundTick } from "./ground";
 import { effectiveStat, isAlive } from "./stats";
 import type { BattleEvent, BattleState, Unit } from "./types";
 
@@ -17,8 +18,8 @@ export function fillRate(unit: Unit): number {
 }
 
 /**
- * Game time until the next thing happens: a unit's gauge fills or a
- * modifier expires. Infinity if nothing will ever happen.
+ * Game time until the next thing happens: a unit's gauge fills, a
+ * modifier expires, or a status or the ground ticks. Infinity if nothing will ever happen.
  */
 export function timeToNextEvent(state: BattleState): number {
   let next = Infinity;
@@ -35,7 +36,10 @@ export function timeToNextEvent(state: BattleState): number {
       }
     }
   }
-  return Math.max(0, Math.min(next, timeToNextTick(state)));
+  return Math.max(
+    0,
+    Math.min(next, timeToNextTick(state), timeToNextGroundTick(state)),
+  );
 }
 
 /**
