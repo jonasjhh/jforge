@@ -308,7 +308,7 @@ export type BattleEvent =
   | { type: "shattered"; unitId: string; byId: string }
   | { type: "unmoved"; unitId: string }
   | { type: "shieldBroken"; unitId: string; name: string }
-  | { type: "warded"; unitId: string; name: string }
+  | { type: "heldOn"; unitId: string; name: string }
   /** `unitId` was pulled back behind its rescuer `byId`. */
   | { type: "rescued"; unitId: string; byId: string }
   | { type: "mpRestored"; unitId: string; amount: number; mp: number }

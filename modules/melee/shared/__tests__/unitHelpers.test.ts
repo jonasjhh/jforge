@@ -89,7 +89,7 @@ describe("wouldKnockOut", () => {
     ["no protection", [], 19, false],
     ["a 5 shield", [status("shield", 5)], 24, false],
     ["a 5 shield", [status("shield", 5)], 25, true],
-    ["a ward", [status("ward")], 999, false],
+    ["a lifeline", [status("lifeline")], 999, false],
   ])(
     "given a unit at 20 HP with %s, when a hit of %i is weighed, then it knocks out: %s",
     (_, statuses, damage, out) => {

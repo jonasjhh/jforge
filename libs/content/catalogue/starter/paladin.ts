@@ -102,7 +102,7 @@ export const lastRites: Skill = {
     status: {
       id: "last-rites",
       name: "Last Rites",
-      effect: "ward",
+      effect: "lifeline",
       harmful: false,
       stat: "magic",
       power: 0,
@@ -114,7 +114,7 @@ export const lastRites: Skill = {
 
 /**
  * Holy warrior: fights in front with a holy blade and protects allies
- * before harm lands, with shields (Aegis) and a ward against knockouts
+ * before harm lands, with shields (Aegis) and a lifeline against knockouts
  * (Last Rites).
  */
 export const paladin: Creature = {

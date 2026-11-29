@@ -135,7 +135,7 @@ function tick(
   switch (status.effect) {
     case "stealth":
     case "shield":
-    case "ward":
+    case "lifeline":
     case "taunt":
     case "expose":
     case "silence":

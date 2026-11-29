@@ -39,7 +39,7 @@ export function statusValue(
   if (status.effect === "heal") {
     return sign * OVER_TIME * healValue(target, total);
   }
-  // Shield, ward, stealth: helpful on the side it's meant for.
+  // Shield, lifeline, stealth: helpful on the side it's meant for.
   return (status.harmful ? -sign : sign) * SUPPORT_VALUE;
 }
 

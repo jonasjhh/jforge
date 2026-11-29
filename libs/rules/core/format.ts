@@ -125,7 +125,7 @@ export interface StatusDef {
     | "damage"
     | "stealth"
     | "shield"
-    | "ward"
+    | "lifeline"
     | "taunt"
     | "expose"
     | "silence"

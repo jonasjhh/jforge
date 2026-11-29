@@ -201,8 +201,8 @@ describe("describeEvent", () => {
       "Mage's Aegis breaks",
     ],
     [
-      "a ward",
-      { type: "warded", unitId: MAGE, name: "Last Rites" },
+      "a lifeline",
+      { type: "heldOn", unitId: MAGE, name: "Last Rites" },
       "Mage is held by Last Rites!",
     ],
     [

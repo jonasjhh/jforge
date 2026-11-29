@@ -121,7 +121,7 @@ describe("previewDamage", () => {
 
   it.each([
     ["a shield", aegis],
-    ["a ward", lastRites],
+    ["a lifeline", lastRites],
   ])(
     "given a foe at 10 HP with %s, when an attack is previewed, then it doesn't knock out",
     (_, skill) => {

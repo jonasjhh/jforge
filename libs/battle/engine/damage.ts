@@ -202,18 +202,18 @@ export function applyDamage(
   return suffered;
 }
 
-/** What happened to a unit's damage: HP lost, shield used, ward saved it. */
+/** What happened to a unit's damage: HP lost, shield used, lifeline saved it. */
 interface Suffered {
   lost: number;
   absorbed: number;
   shieldName?: string;
   shieldBroken: boolean;
-  wardName?: string;
+  lifelineName?: string;
 }
 
 /**
  * The one place damage meets a unit: a shield absorbs first, the rest
- * comes off HP, and a ward keeps a lethal blow at 1 HP. Every source
+ * comes off HP, and a lifeline keeps a lethal blow at 1 HP. Every source
  * (weapons, spells, collisions, poison) goes through here.
  */
 export function sufferDamage(target: Unit, amount: number): Suffered {
@@ -230,8 +230,8 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
       shieldBroken = true;
     }
   }
-  const ward = target.statuses.find((s) => s.effect === "ward");
-  const saved = ward !== undefined && rest >= target.hp && target.hp > 0;
+  const lifeline = target.statuses.find((s) => s.effect === "lifeline");
+  const saved = lifeline !== undefined && rest >= target.hp && target.hp > 0;
   const lost = saved ? target.hp - 1 : Math.min(target.hp, rest);
   target.hp -= lost;
   return {
@@ -239,11 +239,11 @@ export function sufferDamage(target: Unit, amount: number): Suffered {
     absorbed,
     shieldBroken,
     ...(shield ? { shieldName: shield.name } : {}),
-    ...(saved && ward ? { wardName: ward.name } : {}),
+    ...(saved && lifeline ? { lifelineName: lifeline.name } : {}),
   };
 }
 
-/** Log events for a shield breaking or a ward holding. */
+/** Log events for a shield breaking or a lifeline holding. */
 export function reportDefences(
   target: Unit,
   suffered: Suffered,
@@ -256,20 +256,24 @@ export function reportDefences(
       name: suffered.shieldName,
     });
   }
-  if (suffered.wardName) {
-    events.push({ type: "warded", unitId: target.id, name: suffered.wardName });
+  if (suffered.lifelineName) {
+    events.push({
+      type: "heldOn",
+      unitId: target.id,
+      name: suffered.lifelineName,
+    });
   }
 }
 
 /**
  * Whether an expected hit of `amount` would knock `target` out: its shield
- * soaks part of it first, and a ward means it can't be finished.
+ * soaks part of it first, and a lifeline means it can't be finished.
  */
 export function wouldKnockOut(target: Unit, amount: number): boolean {
   const shield =
     target.statuses.find((s) => s.effect === "shield")?.amount ?? 0;
-  const warded = target.statuses.some((s) => s.effect === "ward");
-  return !warded && amount > 0 && amount - shield >= target.hp;
+  const held = target.statuses.some((s) => s.effect === "lifeline");
+  return !held && amount > 0 && amount - shield >= target.hp;
 }
 
 /** At 0 HP: clear the unit's turn, statuses and cast, and report it. */

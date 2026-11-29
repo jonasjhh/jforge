@@ -216,7 +216,7 @@ describe("Last Rites", () => {
     expect(cost).toBe(12);
   });
 
-  it("given a warded ally, when three killing blows land, then it is left at 1 HP each time instead of knocked out", () => {
+  it("given an ally on a lifeline, when three killing blows land, then it is left at 1 HP each time instead of knocked out", () => {
     let state = cast(paladinTurn(500), "last-rites", ally).state;
     const events: BattleEvent[] = [];
 
@@ -227,11 +227,11 @@ describe("Last Rites", () => {
     }
 
     expect(allyOf(state).hp).toBe(1);
-    expect(events.filter((e) => e.type === "warded")).toHaveLength(3);
+    expect(events.filter((e) => e.type === "heldOn")).toHaveLength(3);
     expect(events.some((e) => e.type === "knockedOut")).toBe(false);
   });
 
-  it("given the ward has expired, when a killing blow lands, then the ally is knocked out", () => {
+  it("given the lifeline has expired, when a killing blow lands, then the ally is knocked out", () => {
     const { state } = cast(paladinTurn(500), "last-rites", ally);
     // Freeze the party only: with everyone frozen the battle would end in a
     // draw as soon as nothing more can happen.

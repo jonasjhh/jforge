@@ -550,9 +550,9 @@ Expose without new code.
 - **Aegis / Last Rites** (Paladin): all damage (weapons, spells,
   collisions, poison) goes through one function. A **shield** status
   absorbs first (Aegis: 2 x magic, 150 game time, refreshes on recast); a
-  **ward** status keeps a lethal blow at 1 HP (Last Rites: 120 game time,
+  **lifeline** status keeps a lethal blow at 1 HP (Last Rites: 120 game time,
   any number of hits). Drain only counts damage that got through. The AI
-  knows a shield soaks part of a hit and a warded unit can't be finished.
+  knows a shield soaks part of a hit and a unit on a lifeline can't be finished.
   The Blessed Blade deals **holy** damage.
 - **Consecrate** (Paladin): 10 MP, a plus of enemies, a harmful holy
   `damage` status (0.25 x magic every 30 game time, 4 ticks): an area

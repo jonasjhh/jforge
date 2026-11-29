@@ -12,7 +12,7 @@ export interface DamagePreview {
   amount: number;
   /** The target's resistance to the hit's type: 2 weak, 0.5 resists. */
   multiplier: number;
-  /** The expected hit would knock it out (after its shield, if no ward). */
+  /** The expected hit would knock it out (after its shield, if no lifeline). */
   knocksOut: boolean;
 }
 

@@ -43,7 +43,7 @@ function statusText(status: Status, speed: number): string {
       return `Hidden: single-target attacks and skills can't pick it. Its next attack deals ×${status.ambush ?? 1}.`;
     case "shield":
       return `Absorbs the next ${status.amount} damage.`;
-    case "ward":
+    case "lifeline":
       return "Can't be knocked out: a fatal hit leaves 1 HP.";
     case "taunt":
       return "Provoking: enemies that single out a target must pick it.";

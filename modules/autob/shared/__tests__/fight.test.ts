@@ -591,7 +591,7 @@ describe("skills", () => {
   });
 
   it("given a shield, when the unit is hit, then the shield takes the damage first", () => {
-    const ward = skill(
+    const shield = skill(
       {
         type: "status",
         status: {
@@ -610,7 +610,7 @@ describe("skills", () => {
     const fight = createFight(
       [
         at(
-          unit({ skills: [ward], stats: { ...unit().stats, speed: 20 } }),
+          unit({ skills: [shield], stats: { ...unit().stats, speed: 20 } }),
           "player",
           { col: 3, row: 4 },
         ),

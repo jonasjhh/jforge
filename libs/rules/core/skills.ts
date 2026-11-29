@@ -96,7 +96,7 @@ function statusSummary(st: StatusDef): string {
       return `stealth ${lasts}: ambush ×${s.ambush}`;
     case "smoke":
       return `hides an ally: can't be singled out ${lasts}`;
-    case "ward":
+    case "lifeline":
       return `can't be knocked out ${lasts}`;
     case "taunt":
       return `taunts ${lasts}`;

@@ -129,7 +129,7 @@ describe("UnitDetails", () => {
       "stealth",
       "Hidden: single-target attacks and skills can't pick it. Its next attack deals ×1.",
     ],
-    ["ward", "Can't be knocked out"],
+    ["lifeline", "Can't be knocked out"],
     ["taunt", "Provoking:"],
     ["expose", "Exposed: takes ×1 damage"],
     ["silence", "Silenced: can't use skills."],
