@@ -1022,7 +1022,7 @@ it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
 revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
 one foe past cover: 0.35 x magic every 50 game time, 6 ticks). None is
 in a game yet. The eighth is the **Berserker** (from Warrior and
-Fighter; `berserker.ts`): a front-line swordsman in leather,J5 HP, 30 MP, attack 24,
+Fighter; `berserker.ts`): a front-line swordsman in leather, 125 HP, 30 MP, attack 24,
 defence 12, speed 11, with a two-handed Greatsword (slash), light armour only, and four skills:
 **Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
 **Sunder** (5 MP, a strike x1.0 that **sunders** a survivor: `leaves:
