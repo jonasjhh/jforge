@@ -952,6 +952,10 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Signature effects** for the other types (puncture, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
+- **Set Spears** for a later Phalanx (a third-level class from the
+  Spearman alone): for a while, enemies who hit the Phalanx's row in
+  melee take a spear thrust back (x0.5). Needs a counter-attack
+  mechanic.
 - **Spellbreaker**: a later third-level class that fights magic users,
   apart from the Mage, which stays a plain arcane damage dealer.
 - **Armour tiers**: cloth, leather, mail and plate in place of robe,
