@@ -1030,8 +1030,12 @@ chop), the **Frostguard** (from Warrior and Mage; front-row tank,
 Frost Blade, cold), the **Dragoon** (from Spearman and Duelist; front
 row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
 front row, Fists, blunt, no weapon gear), the **Assassin** (from
-Thief and Duelist; middle row, Venom Daggers, poison) and the
-**Elementalist** (from Mage; back row, Elemental Staff, fire).
+Thief and Duelist; middle row, Venom Daggers, poison), the
+**Elementalist** (from Mage; back row, Elemental Staff, fire), the
+**Bard** (from Duelist and Enchanter; middle row, Lute, arcane until
+sonic exists), the **Alchemist** (from Thief and Healer; middle row,
+Acid Flasks thrown like a bow, acid) and the **Trapper** (from Thief
+and Archer; middle row, Hunting Bow, pierce).
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A
