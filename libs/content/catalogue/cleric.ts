@@ -138,7 +138,7 @@ export function cleric(): Archetype {
     skills: CLERIC_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { holy: 0.5 },
-    preferredRow: 2,
+    preferredRow: 1,
     comesFrom: ["class-healer", "class-enchanter"],
   };
 }

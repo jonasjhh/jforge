@@ -21,6 +21,57 @@ describe("starterLibrary's class graph", () => {
     },
   );
 
+  it.each([
+    ["class-warrior", ["Berserker", "Frostguard", "Knight", "Monk", "Paladin"]],
+    ["class-spearman", ["Dragoon", "Knight", "Lancer"]],
+    ["class-thief", ["Assassin", "Rogue"]],
+    ["class-duelist", ["Assassin", "Dragoon", "Monk", "Spellblade"]],
+    [
+      "class-mage",
+      [
+        "Chronomancer",
+        "Eldritch Knight",
+        "Elementalist",
+        "Frostguard",
+        "Spellblade",
+        "Stormcaller",
+        "Warlock",
+      ],
+    ],
+    [
+      "class-enchanter",
+      ["Chronomancer", "Cleric", "Necromancer", "Sage", "Stormcaller"],
+    ],
+    ["class-summoner", ["Geomancer", "Necromancer", "Warlock"]],
+  ])(
+    "given the starter library, when the second-level %s's next classes are asked, then they are %j",
+    (from, expected) => {
+      const library = starterLibrary();
+
+      const next = nextClasses(library, from);
+
+      expect(names(next)).toEqual(expected);
+    },
+  );
+
+  it("given the starter library, when its placed but undesigned third-level classes are read, then none has skills", () => {
+    const library = starterLibrary();
+    const ids = [
+      "class-berserker",
+      "class-frostguard",
+      "class-dragoon",
+      "class-monk",
+      "class-assassin",
+      "class-elementalist",
+    ];
+
+    const placed = library.archetypes.filter((a) => ids.includes(a.id));
+
+    expect(placed).toHaveLength(6);
+    expect(placed.every((a) => a.skills.length === 0)).toBe(true);
+    expect(placed.every((a) => (a.comesFrom ?? []).length > 0)).toBe(true);
+  });
+
   it("given the starter library, when its second-level classes are read, then only the starter ones have skills", () => {
     const library = starterLibrary();
 

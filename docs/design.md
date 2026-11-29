@@ -946,8 +946,7 @@ how a character may take a link (jrpg2: see section 6 of
 depth, but never loop; `graphProblems` lists what is wrong (a loop, a
 link to itself or to no class) and the content's tests require it empty
 in every view. Enemy types take no part. A game's view (`select`) keeps
-only the links between the classes it uses, so jrpg's and autob's have
-none.
+only the links between the classes it uses (jrpg's and autob's keep the Chronomancer's and Warlock's from the Mage and the Paladin's from the Healer, which both games ignore).
 The catalogue has the
 graph's **base classes**, one per main stat line: **Squire** (strength:
 attack, defence and HP, front row, blades, polearms, heavy and light
@@ -1004,7 +1003,7 @@ foe that jumps twice at x0.6), **Storm Cloud** (8 MP, lightning damage
 over time on a plus: 0.2 x magic every 50 game time, 4 ticks) and
 **Thunderclap** (7 MP, lightning x0.6 on the whole enemy front row; each
 foe hit loses a quarter of its gauge). The seventh is the **Cleric**
-(from Healer and Enchanter; `cleric.ts`): a back-row priest, 88 HP, 48
+(from Healer and Enchanter; `cleric.ts`): a middle-row priest, 88 HP, 48
 MP, magic 17, spirit 19, speed 10, holy resistance x0.5, with six
 skills: **Ward** (7 MP, an ally takes x0.4 damage of every type for 150
 game time), **Atonement** (7 MP, holy x1.0 on one foe that drains
@@ -1015,8 +1014,23 @@ one foe past cover: 0.35 x magic every 50 game time, 6 ticks). None is
 in a game yet. The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below); the
 bases and the rest of the second level have no skills yet and are in no
-game yet. The other eight starter classes are not placed in the graph
-yet.
+game yet. The other eight starter classes are on the third level, with
+their starter stats and skills until each gets its own pass: the
+**Lancer** from the Spearman, the **Knight** from the Warrior and the
+Spearman, the **Paladin** from the Warrior and the Healer, the
+**Rogue** from the Thief, the **Sage** from the Enchanter, the
+**Chronomancer** from the Mage and the Enchanter, the **Warlock** from
+the Mage and the Summoner and the **Geomancer** from the Summoner and
+the Hunter. A third-level class can also be **placed** before it is
+designed: in the graph with its stats, row and weapon but no skills,
+and in no game (`thirdPlaceholders` in `designs.ts`). Placed so far:
+the **Berserker** (from Warrior and Fighter; front row, Great Axe,
+chop), the **Frostguard** (from Warrior and Mage; front-row tank,
+Frost Blade, cold), the **Dragoon** (from Spearman and Duelist; front
+row, Dragon Lance, pierce), the **Monk** (from Warrior and Duelist;
+front row, Fists, impact, no weapon gear), the **Assassin** (from
+Thief and Duelist; middle row, Venom Daggers, poison) and the
+**Elementalist** (from Mage; back row, Elemental Staff, fire).
 
 **Paths** shows the graph in columns by depth: the base classes, then
 each step after them; classes not in the graph are listed apart. A

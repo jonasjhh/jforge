@@ -106,14 +106,23 @@ export const BASIC_ARMOUR: Gear[] = [
 ];
 
 /**
- * The base class each starter class that is in the class graph comes from
- * (docs/progression.md, section 6). The rest are not in the graph yet.
+ * The classes each starter class comes from in the class graph
+ * (docs/progression.md, section 6): the Fighter, Archer, Mage and Healer
+ * are on its second level, the rest on its third.
  */
-const STARTER_COMES_FROM: Record<string, string> = {
-  fighter: "class-squire",
-  archer: "class-scout",
-  mage: "class-apprentice",
-  healer: "class-apprentice",
+const STARTER_COMES_FROM: Record<string, string[]> = {
+  fighter: ["class-squire"],
+  archer: ["class-scout"],
+  mage: ["class-apprentice"],
+  healer: ["class-apprentice"],
+  lancer: ["class-spearman"],
+  knight: ["class-warrior", "class-spearman"],
+  paladin: ["class-warrior", "class-healer"],
+  rogue: ["class-thief"],
+  sage: ["class-enchanter"],
+  chronomancer: ["class-mage", "class-enchanter"],
+  warlock: ["class-mage", "class-summoner"],
+  geomancer: ["class-summoner", "class-hunter"],
 };
 
 /** A starter type as a class, with its starter stats. */
@@ -132,7 +141,7 @@ export function classFromStarter(def: Creature): Archetype {
     traits: [...(def.traits ?? [])],
     preferredRow: def.preferredRow ?? 0,
     ...(STARTER_COMES_FROM[def.id]
-      ? { comesFrom: [STARTER_COMES_FROM[def.id]!] }
+      ? { comesFrom: [...STARTER_COMES_FROM[def.id]!] }
       : {}),
   };
 }

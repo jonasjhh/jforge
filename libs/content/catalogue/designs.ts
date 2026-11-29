@@ -32,7 +32,8 @@ const {
  * base classes and the rest of its second level, and its third-level
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
  * its Falcon, the Necromancer with its Skeleton, the Druid, the
- * Stormcaller and the Cleric).
+ * Stormcaller and the Cleric), and third-level classes placed in the
+ * graph but not designed yet.
  */
 export function designs(): Library {
   return {
@@ -140,6 +141,7 @@ export function designs(): Library {
       druid(),
       stormcaller(),
       cleric(),
+      ...thirdPlaceholders(),
     ],
     characters: [
       {
@@ -355,6 +357,124 @@ function secondClasses(): Archetype[] {
         speed: 10,
       },
       weapon: grimoire,
+      preferredRow: 2,
+      proficiencies: ["staff", "focus", "robe"],
+    }),
+  ];
+}
+
+/**
+ * Third-level classes placed in the class graph but not designed yet
+ * (docs/design.md, "Class graph"): like the bases they have no skills
+ * yet and no game uses them yet. Each gets its skills in its own pass.
+ */
+function thirdPlaceholders(): Archetype[] {
+  const placed =
+    (...comesFrom: string[]) =>
+    (id: string, name: string, portrait: string, shape: ClassShape) =>
+      skillless(id, name, portrait, { ...shape, comesFrom });
+  return [
+    placed("class-warrior", "class-fighter")(
+      "class-berserker",
+      "Berserker",
+      "fighter",
+      {
+        baseStats: {
+          maxHp: 125,
+          maxMp: 12,
+          attack: 24,
+          magic: 4,
+          defence: 12,
+          spirit: 8,
+          speed: 11,
+        },
+        weapon: { ...sword, name: "Great Axe", damageType: "chop" },
+        preferredRow: 0,
+        proficiencies: ["blade", "heavy", "light"],
+      },
+    ),
+    placed("class-warrior", "class-mage")(
+      "class-frostguard",
+      "Frostguard",
+      "knight",
+      {
+        baseStats: {
+          maxHp: 135,
+          maxMp: 30,
+          attack: 15,
+          magic: 12,
+          defence: 22,
+          spirit: 14,
+          speed: 8,
+        },
+        weapon: { ...sword, name: "Frost Blade", damageType: "cold" },
+        preferredRow: 0,
+        proficiencies: ["blade", "heavy"],
+      },
+    ),
+    placed("class-spearman", "class-duelist")(
+      "class-dragoon",
+      "Dragoon",
+      "lancer",
+      {
+        baseStats: {
+          maxHp: 110,
+          maxMp: 16,
+          attack: 22,
+          magic: 4,
+          defence: 14,
+          spirit: 9,
+          speed: 14,
+        },
+        weapon: renamed(spear, "Dragon Lance"),
+        preferredRow: 0,
+        proficiencies: ["polearm", "heavy", "light"],
+      },
+    ),
+    placed("class-warrior", "class-duelist")("class-monk", "Monk", "fighter", {
+      baseStats: {
+        maxHp: 105,
+        maxMp: 20,
+        attack: 20,
+        magic: 6,
+        defence: 13,
+        spirit: 13,
+        speed: 15,
+      },
+      weapon: { ...sword, name: "Fists", damageType: "impact" },
+      preferredRow: 0,
+      proficiencies: ["light"],
+    }),
+    placed("class-thief", "class-duelist")(
+      "class-assassin",
+      "Assassin",
+      "rogue",
+      {
+        baseStats: {
+          maxHp: 80,
+          maxMp: 20,
+          attack: 22,
+          magic: 4,
+          defence: 8,
+          spirit: 8,
+          speed: 18,
+        },
+        weapon: { ...daggers, name: "Venom Daggers", damageType: "poison" },
+        preferredRow: 1,
+        proficiencies: ["dagger", "light"],
+      },
+    ),
+    placed("class-mage")("class-elementalist", "Elementalist", "mage", {
+      baseStats: {
+        maxHp: 76,
+        maxMp: 55,
+        attack: 6,
+        magic: 21,
+        defence: 7,
+        spirit: 17,
+        speed: 10,
+      },
+      weapon: { ...staff, name: "Elemental Staff", damageType: "fire" },
       preferredRow: 2,
       proficiencies: ["staff", "focus", "robe"],
     }),
