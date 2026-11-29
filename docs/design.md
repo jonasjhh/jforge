@@ -885,6 +885,12 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Signature effects** for the other types (puncture, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
+- **Armour tiers**: cloth, leather, mail and plate in place of robe,
+  light and heavy, each class wearing up to a tier.
+- **More equipment slots**: head, neck, shoulders, body, hands, belt,
+  legs, feet, two rings and two trinkets, and weapons that are one- or
+  two-handed: a two-hander (ranged weapons are two-handed), a one-hander
+  and a shield, or two one-handers (dual wielding).
 - **Push on spells**: reuse the strike push on a spell (e.g. a blast that
   knocks enemies back).
 
@@ -1016,8 +1022,8 @@ it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
 revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
 one foe past cover: 0.35 x magic every 50 game time, 6 ticks). None is
 in a game yet. The eighth is the **Berserker** (from Warrior and
-Fighter; `berserker.ts`): a front-line axeman, 125 HP, 30 MP, attack 24,
-defence 12, speed 11, with a Great Axe (chop) and four skills:
+Fighter; `berserker.ts`): a front-line swordsman in leather,J5 HP, 30 MP, attack 24,
+defence 12, speed 11, with a two-handed Greatsword (slash), light armour only, and four skills:
 **Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
 **Sunder** (5 MP, a strike x1.0 that **sunders** a survivor: `leaves:
 "sunder"`, defence x0.7 for 150 game time, `sunder.ts`; the AI values it
