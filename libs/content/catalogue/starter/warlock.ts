@@ -7,6 +7,7 @@ import { grimoire, claws } from "./weapons";
 export const drain: Skill = {
   id: "drain",
   name: "Drain",
+  category: "spell",
   description:
     "Shadow damage to one enemy; heals you by half the damage dealt.",
   mpCost: 6,
@@ -24,6 +25,7 @@ export const drain: Skill = {
 export const curse: Skill = {
   id: "curse",
   name: "Curse",
+  category: "spell",
   description: "Shadow damage over time on one enemy.",
   mpCost: 6,
   target: "enemy",
@@ -51,6 +53,7 @@ export const curse: Skill = {
 export const sacrifice: Skill = {
   id: "sacrifice",
   name: "Sacrifice",
+  category: "spell",
   description:
     "Gives up your Imp: you heal by the HP it had left and your magic rises (x1.5) for a while.",
   mpCost: 0,
@@ -74,6 +77,7 @@ export const sacrifice: Skill = {
 export const bloodBolt: Skill = {
   id: "blood-bolt",
   name: "Blood Bolt",
+  category: "spell",
   description: "Heavy shadow damage to one enemy, paid for with 15 of your HP.",
   mpCost: 0,
   hpCost: 15,
@@ -86,6 +90,7 @@ export const bloodBolt: Skill = {
 export const firebolt: Skill = {
   id: "firebolt",
   name: "Firebolt",
+  category: "spell",
   description: "Fire damage to one exposed enemy, in any column.",
   mpCost: 4,
   target: "enemy",
@@ -115,6 +120,7 @@ export const imp: Creature = {
 export const summonImp: Skill = {
   id: "skill-summon-imp",
   name: "Summon Imp",
+  category: "spell",
   description:
     "Summons an Imp you control into an empty cell on your side. Replaces your current Imp.",
   mpCost: 6,

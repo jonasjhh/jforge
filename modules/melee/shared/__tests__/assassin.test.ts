@@ -32,8 +32,8 @@ const assassin: CombatantDef = {
 };
 
 /** A slow, harmless unit. */
-const dummy = (id: string, maxHp = 1_000, magic = 0) =>
-  def(id, { maxHp, speed: 1, attack: 0, magic, defence: 10 });
+const dummy = (id: string, maxHp = 1_000) =>
+  def(id, { maxHp, speed: 1, attack: 0, defence: 10 });
 
 /**
  * The Assassin in the front row of column 2, its turn ready, with a far
@@ -78,26 +78,18 @@ describe("Garrote", () => {
     },
   );
 
-  it.each([
-    ["a caster", 20, true],
-    ["a fighter", 0, false],
-  ])(
-    "given %s, when the Assassin garrotes it, then it is silenced only if it casts",
-    (_, magic, silenced) => {
-      const state = assassinTurn([
-        place(dummy("foe", 1_000, magic), "enemy", 2, 0),
-      ]);
+  it("given a foe, when the Assassin garrotes it, then it is silenced", () => {
+    const state = assassinTurn([place(dummy("foe"), "enemy", 2, 0)]);
 
-      const after = act(state, {
-        type: "skill",
-        skillId: garrote.id,
-        cell: enemyCell(2, 0),
-      }).state;
+    const after = act(state, {
+      type: "skill",
+      skillId: garrote.id,
+      cell: enemyCell(2, 0),
+    }).state;
 
-      const ids = unit(after, "enemy-2-0").statuses.map((s) => s.id);
-      expect(ids.includes("silenced")).toBe(silenced);
-    },
-  );
+    const ids = unit(after, "enemy-2-0").statuses.map((s) => s.id);
+    expect(ids).toContain("silenced");
+  });
 });
 
 describe("Bleed Out", () => {

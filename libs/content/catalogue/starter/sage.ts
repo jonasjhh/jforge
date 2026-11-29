@@ -10,6 +10,7 @@ import { tome } from "./weapons";
 export const expose: Skill = {
   id: "expose",
   name: "Expose",
+  category: "spell",
   description:
     "Lays bare one enemy's weak points: it takes x1.3 damage of every type for a while.",
   mpCost: 8,
@@ -38,8 +39,9 @@ export const expose: Skill = {
 export const silence: Skill = {
   id: "silence",
   name: "Silence",
+  category: "spell",
   description:
-    "Binds one enemy's tongue: for a while it can't use skills, and a skill it is casting fizzles.",
+    "Binds one enemy's tongue: for a while it can't cast spells, and a spell it is casting fizzles.",
   mpCost: 9,
   target: "enemy",
   area: "single",
@@ -65,6 +67,7 @@ export const silence: Skill = {
 export const manaBurn: Skill = {
   id: "mana-burn",
   name: "Mana Burn",
+  category: "spell",
   description: "An arcane bolt (x0.8) that burns away 10 of the target's MP.",
   mpCost: 7,
   target: "enemy",
@@ -85,6 +88,7 @@ export const manaBurn: Skill = {
 export const rebuke: Skill = {
   id: "rebuke",
   name: "Rebuke",
+  category: "spell",
   description:
     "An arcane bolt (x1.0) that strikes x1.6 at an enemy casting a spell or strengthened by a helpful effect.",
   mpCost: 6,
@@ -106,6 +110,7 @@ export const rebuke: Skill = {
 export const arcaneWave: Skill = {
   id: "arcane-wave",
   name: "Arcane Wave",
+  category: "spell",
   description:
     "An arcane wave through one enemy row: x2 power shared by everyone hit, at most x1.5 each.",
   mpCost: 10,

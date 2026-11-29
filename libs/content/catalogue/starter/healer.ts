@@ -6,6 +6,7 @@ import { staff } from "./weapons";
 export const heal: Skill = {
   id: "heal",
   name: "Heal",
+  category: "spell",
   description: "Restores HP to one ally.",
   mpCost: 8,
   target: "ally",
@@ -16,6 +17,7 @@ export const heal: Skill = {
 export const revive: Skill = {
   id: "revive",
   name: "Revive",
+  category: "spell",
   description: "Brings a knocked-out ally back with some HP.",
   mpCost: 20,
   target: "ally",
@@ -30,6 +32,7 @@ export const revive: Skill = {
 export const regen: Skill = {
   id: "regen",
   name: "Regen",
+  category: "spell",
   description: "Heals one ally a little every few moments for a while.",
   mpCost: 10,
   target: "ally",
@@ -53,6 +56,7 @@ export const regen: Skill = {
 export const smite: Skill = {
   id: "smite",
   name: "Smite",
+  category: "spell",
   description: "A holy bolt (x1.2) at one enemy.",
   mpCost: 6,
   target: "enemy",
@@ -64,6 +68,7 @@ export const smite: Skill = {
 export const cure: Skill = {
   id: "cure",
   name: "Cure",
+  category: "spell",
   description: "Removes harmful effects such as poison from one ally.",
   mpCost: 5,
   target: "ally",

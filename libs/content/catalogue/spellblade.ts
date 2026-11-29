@@ -10,6 +10,7 @@ import { sword } from "./starter";
 export const arcSlash: Skill = {
   id: "arc-slash",
   name: "Arc Slash",
+  category: "spell",
   description:
     "A cut charged with lightning (x1.0, half from attack and half from magic) that jumps to the enemy with the least HP around the target for half as much.",
   mpCost: 6,
@@ -28,6 +29,7 @@ export const arcSlash: Skill = {
 export const fireShield: Skill = {
   id: "fire-shield",
   name: "Fire Shield",
+  category: "spell",
   description:
     "Wreathe yourself in flame for a long while: defence x1.3, and every melee attack on you burns its attacker (0.4 x your magic, fire damage).",
   mpCost: 7,
@@ -54,6 +56,7 @@ export const fireShield: Skill = {
 export const blinkStrike: Skill = {
   id: "blink-strike",
   name: "Blink Strike",
+  category: "spell",
   description:
     "Blink to your front-row cell in an enemy's column (it must be empty) and strike that enemy (x1.1), wherever it stands in the column.",
   mpCost: 8,

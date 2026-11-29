@@ -7,6 +7,7 @@ import { sword } from "./weapons";
 export const cleave: Skill = {
   id: "cleave",
   name: "Cleave",
+  category: "skill",
   description: "A wide swing that strikes every enemy within reach.",
   mpCost: 5,
   target: "enemy",
@@ -18,6 +19,7 @@ export const cleave: Skill = {
 export const rend: Skill = {
   id: "rend",
   name: "Rend",
+  category: "skill",
   description:
     "A tearing cut (x0.8) that leaves its target bleeding if it survives: slash damage over time that worsens each time it attacks, uses a skill or moves.",
   mpCost: 5,
@@ -33,6 +35,7 @@ export const rend: Skill = {
 export const provoke: Skill = {
   id: "provoke",
   name: "Provoke",
+  category: "skill",
   description:
     "Dares the enemies: for a while, any enemy that can single you out must target you.",
   mpCost: 5,
@@ -57,6 +60,7 @@ export const provoke: Skill = {
 export const ironStance: Skill = {
   id: "iron-stance",
   name: "Iron Stance",
+  category: "skill",
   description: "Brace yourself: your defence x2 for a while.",
   mpCost: 4,
   target: "self",
@@ -78,6 +82,7 @@ export const ironStance: Skill = {
 export const secondWind: Skill = {
   id: "second-wind",
   name: "Second Wind",
+  category: "skill",
   description: "Catch your breath: heal a quarter of your max HP.",
   mpCost: 6,
   target: "self",
@@ -89,6 +94,7 @@ export const secondWind: Skill = {
 export const warCry: Skill = {
   id: "war-cry",
   name: "War Cry",
+  category: "spell",
   description:
     "Rally your row: you and every ally in it get attack x1.3 for a while.",
   mpCost: 5,

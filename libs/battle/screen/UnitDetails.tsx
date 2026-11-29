@@ -50,7 +50,7 @@ function statusText(status: Status, speed: number): string {
     case "expose":
       return `Exposed: takes ×${status.taken ?? 1} damage of every type.`;
     case "silence":
-      return "Silenced: can't use skills.";
+      return "Silenced: can't cast spells.";
     case "guard":
       return "Guarded: enemies' single-target hits on it land on its guardian.";
     case "weaken":

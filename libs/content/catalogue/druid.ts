@@ -10,6 +10,7 @@ import { claws, staff } from "./starter";
 export const rejuvenation: Skill = {
   id: "rejuvenation",
   name: "Rejuvenation",
+  category: "spell",
   description:
     "Heals one ally slowly over a long while: less at a time than Regen, more in all.",
   mpCost: 7,
@@ -34,6 +35,7 @@ export const rejuvenation: Skill = {
 export const thorns: Skill = {
   id: "thorns",
   name: "Thorns",
+  category: "spell",
   description:
     "Grows thorns on one ally for a long while: every melee attacker that hits it takes pierce damage.",
   mpCost: 7,
@@ -60,6 +62,7 @@ export const thorns: Skill = {
 export const barkskin: Skill = {
   id: "barkskin",
   name: "Barkskin",
+  category: "spell",
   description:
     "Hardens one ally's skin to bark for a long while: defence x1.3, and it can't be pushed or pulled.",
   mpCost: 6,
@@ -85,6 +88,7 @@ export const barkskin: Skill = {
 export const bearForm: Skill = {
   id: "bear-form",
   name: "Bear Form",
+  category: "spell",
   description:
     "Becomes a Bear until you use this again, for free: claws instead of your staff, max HP x1.5, attack x1.6 and defence x1.5, but no other skills. Takes half a turn.",
   mpCost: 8,

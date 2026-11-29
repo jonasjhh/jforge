@@ -10,6 +10,7 @@ import { bow } from "./weapons";
 export const volley: Skill = {
   id: "volley",
   name: "Volley",
+  category: "skill",
   description:
     "Arrows rain on a 3x3 area (x0.5 each), over cover. Aimed at the enemy front row, it hits your own front row too.",
   mpCost: 8,
@@ -24,6 +25,7 @@ export const volley: Skill = {
 export const pinningShot: Skill = {
   id: "pinning-shot",
   name: "Pinning Shot",
+  category: "skill",
   description:
     "A shot (x0.7) that pins its target: speed x0.7 for a while if it survives.",
   mpCost: 5,
@@ -36,6 +38,7 @@ export const pinningShot: Skill = {
 export const quickShot: Skill = {
   id: "quick-shot",
   name: "Quick Shot",
+  category: "skill",
   description: "A quick shot (x0.6) that costs only half a turn.",
   mpCost: 3,
   target: "enemy",
@@ -48,6 +51,7 @@ export const quickShot: Skill = {
 export const fireArrow: Skill = {
   id: "fire-arrow",
   name: "Fire Arrow",
+  category: "skill",
   description:
     "A burning arrow (x0.8) that sets its target alight: fire damage over time if it survives.",
   mpCost: 6,
@@ -64,6 +68,7 @@ export const fireArrow: Skill = {
 export const aimedShot: Skill = {
   id: "aimed-shot",
   name: "Aimed Shot",
+  category: "skill",
   description:
     "Take aim, then a careful shot (x1.5) that finds any visible enemy, even in cover. It lands where the target stood. Not while locked in melee in the front row.",
   mpCost: 6,

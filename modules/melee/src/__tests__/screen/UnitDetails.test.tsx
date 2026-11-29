@@ -132,7 +132,7 @@ describe("UnitDetails", () => {
     ["lifeline", "Can't be knocked out"],
     ["taunt", "Provoking:"],
     ["expose", "Exposed: takes ×1 damage"],
-    ["silence", "Silenced: can't use skills."],
+    ["silence", "Silenced: can't cast spells."],
     ["guard", "Guarded:"],
     ["weaken", "Weakened: deals ×1 damage."],
     ["coat", "Coated blade:"],

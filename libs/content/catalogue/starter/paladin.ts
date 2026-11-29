@@ -8,6 +8,7 @@ import { blessedBlade } from "./weapons";
 export const blessing: Skill = {
   id: "blessing",
   name: "Blessing",
+  category: "spell",
   description:
     "Bless an ally: it deals x1.2 damage and takes x0.8 for a while.",
   mpCost: 6,
@@ -32,6 +33,7 @@ export const blessing: Skill = {
 export const judgment: Skill = {
   id: "judgment",
   name: "Judgment",
+  category: "skill",
   description:
     "A weapon strike; the most-hurt ally heals half the damage dealt.",
   mpCost: 6,
@@ -44,6 +46,7 @@ export const judgment: Skill = {
 export const consecrate: Skill = {
   id: "consecrate",
   name: "Consecrate",
+  category: "spell",
   description: "Holy damage over time on an enemy and those beside it.",
   mpCost: 10,
   target: "enemy",
@@ -68,6 +71,7 @@ export const consecrate: Skill = {
 export const aegis: Skill = {
   id: "aegis",
   name: "Aegis",
+  category: "spell",
   description:
     "Shields one ally: absorbs damage (2 x your magic) before HP, for a while.",
   mpCost: 8,
@@ -92,6 +96,7 @@ export const aegis: Skill = {
 export const lastRites: Skill = {
   id: "last-rites",
   name: "Last Rites",
+  category: "spell",
   description:
     "For a while, one ally can't be knocked out: a lethal blow leaves 1 HP.",
   mpCost: 12,

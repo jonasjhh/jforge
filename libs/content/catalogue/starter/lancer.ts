@@ -7,6 +7,7 @@ import { spear } from "./weapons";
 export const armourPierce: Skill = {
   id: "armour-pierce",
   name: "Armour Pierce",
+  category: "skill",
   description:
     "A thrust (x1.0) between the plates: only half the target's defence counts.",
   mpCost: 5,
@@ -19,6 +20,7 @@ export const armourPierce: Skill = {
 export const staggeringThrust: Skill = {
   id: "staggering-thrust",
   name: "Staggering Thrust",
+  category: "skill",
   description:
     "A jarring thrust (x0.8) that knocks a quarter off the target's turn gauge, unless it is casting.",
   mpCost: 5,
@@ -31,6 +33,7 @@ export const staggeringThrust: Skill = {
 export const weakeningStrike: Skill = {
   id: "weakening-strike",
   name: "Weakening Strike",
+  category: "skill",
   description:
     "A strike (x0.8) that weakens its target: it deals x0.75 damage for a while.",
   mpCost: 5,
@@ -43,6 +46,7 @@ export const weakeningStrike: Skill = {
 export const skewer: Skill = {
   id: "skewer",
   name: "Skewer",
+  category: "skill",
   description: "Spear thrust through the target and the unit behind it.",
   mpCost: 4,
   target: "enemy",
@@ -54,6 +58,7 @@ export const skewer: Skill = {
 export const hook: Skill = {
   id: "hook",
   name: "Hook",
+  category: "skill",
   description:
     "Pulls an enemy one row forward. If something is in the way, it crashes into it.",
   mpCost: 4,

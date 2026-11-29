@@ -10,6 +10,7 @@ import { staff } from "./weapons";
 export const fireball: Skill = {
   id: "fireball",
   name: "Fireball",
+  category: "spell",
   description: "Burns a plus-shaped area. Mind your own front line.",
   mpCost: 12,
   target: "any",
@@ -24,6 +25,7 @@ export const fireball: Skill = {
 export const meteor: Skill = {
   id: "meteor",
   name: "Meteor",
+  category: "spell",
   description: "After a delay, crushes a 3x3 area. Clear the zone in time.",
   mpCost: 24,
   target: "any",
@@ -36,6 +38,7 @@ export const meteor: Skill = {
 export const lightningBolt: Skill = {
   id: "lightning-bolt",
   name: "Lightning Bolt",
+  category: "spell",
   description:
     "Lightning (x0.9) through one enemy and the unit right behind it.",
   mpCost: 10,
@@ -53,6 +56,7 @@ export const lightningBolt: Skill = {
 export const frostLance: Skill = {
   id: "frost-lance",
   name: "Frost Lance",
+  category: "spell",
   description:
     "Cold damage (x1.1) to one enemy, which is chilled: speed x0.85 for a short while.",
   mpCost: 6,
@@ -71,6 +75,7 @@ export const frostLance: Skill = {
 export const manaTap: Skill = {
   id: "mana-tap",
   name: "Mana Tap",
+  category: "spell",
   description: "Pay 10 HP to regain 15 MP.",
   mpCost: 0,
   hpCost: 10,

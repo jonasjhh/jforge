@@ -422,6 +422,12 @@ export type SkillArea =
 export interface Skill {
   id: string;
   name: string;
+  /**
+   * A spell is worked by magic or the voice, and silence blocks it; a
+   * skill is worked by body, weapon or tools, and silence doesn't (see
+   * isSpell). Every content skill states it; left out, it is a skill.
+   */
+  category?: "skill" | "spell";
   description: string;
   mpCost: number;
   /**

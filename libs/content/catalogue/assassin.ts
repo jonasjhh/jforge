@@ -3,8 +3,8 @@ import { daggers } from "./starter";
 
 // The Assassin, a third-level class from the Thief and the Duelist: a
 // dagger fighter who finishes the weak and wears down the strong. Garrote
-// leaves a long bleed that grows with its target's max HP and silences a
-// caster, Bleed Out cashes that bleed in at once, Assassinate blinks past
+// leaves a long bleed that grows with its target's max HP and silences
+// it, Bleed Out cashes that bleed in at once, Assassinate blinks past
 // cover to finish a wounded target, and Dual Strike is a plain blow with
 // each hand.
 
@@ -12,8 +12,9 @@ import { daggers } from "./starter";
 export const garrote: Skill = {
   id: "garrote",
   name: "Garrote",
+  category: "skill",
   description:
-    "A choking wire (x0.3) that leaves its target bleeding slowly for a long while, more the more max HP it has; a caster is also silenced for a moment.",
+    "A choking wire (x0.3) that leaves its target bleeding slowly for a long while, more the more max HP it has, and silences it for a moment.",
   mpCost: 6,
   target: "enemy",
   area: "single",
@@ -24,6 +25,7 @@ export const garrote: Skill = {
 export const bleedOut: Skill = {
   id: "bleed-out",
   name: "Bleed Out",
+  category: "skill",
   description:
     "A cut (x0.8) that ends its target's Garrote and deals all of it at once, at x1.5.",
   mpCost: 5,
@@ -36,6 +38,7 @@ export const bleedOut: Skill = {
 export const assassinate: Skill = {
   id: "assassinate",
   name: "Assassinate",
+  category: "skill",
   description:
     "Blink to the front of your target's column and strike past cover (x1.0, x3 below 30% HP).",
   mpCost: 8,
@@ -48,6 +51,7 @@ export const assassinate: Skill = {
 export const dualStrike: Skill = {
   id: "dual-strike",
   name: "Dual Strike",
+  category: "skill",
   description: "Strike once with each hand: two dagger strikes (x0.6 each).",
   mpCost: 3,
   target: "enemy",

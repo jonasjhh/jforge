@@ -10,6 +10,7 @@ import { staff } from "./starter";
 export const ward: Skill = {
   id: "ward",
   name: "Ward",
+  category: "spell",
   description:
     "Wards one ally: it takes x0.4 damage of every type for a while.",
   mpCost: 7,
@@ -36,6 +37,7 @@ export const ward: Skill = {
 export const atonement: Skill = {
   id: "atonement",
   name: "Atonement",
+  category: "spell",
   description:
     "A holy bolt (x1.0) at one enemy; heals you by all the damage it deals.",
   mpCost: 7,
@@ -54,6 +56,7 @@ export const atonement: Skill = {
 export const prayer: Skill = {
   id: "prayer",
   name: "Prayer",
+  category: "spell",
   description:
     "Heals an ally and everyone in the eight cells around it (x1.0). Anyone in the area is healed, foes too.",
   mpCost: 10,
@@ -66,6 +69,7 @@ export const prayer: Skill = {
 export const grace: Skill = {
   id: "grace",
   name: "Grace",
+  category: "spell",
   description: "A simple heal on one ally (x1.2).",
   mpCost: 6,
   target: "ally",
@@ -77,6 +81,7 @@ export const grace: Skill = {
 export const rebirth: Skill = {
   id: "rebirth",
   name: "Rebirth",
+  category: "spell",
   description: "Brings a fallen ally back to its feet with 2 x your magic HP.",
   mpCost: 16,
   target: "ally",
@@ -88,6 +93,7 @@ export const rebirth: Skill = {
 export const torment: Skill = {
   id: "torment",
   name: "Torment",
+  category: "spell",
   description:
     "Torments one enemy you can see, even behind cover: shadow damage over time.",
   mpCost: 6,

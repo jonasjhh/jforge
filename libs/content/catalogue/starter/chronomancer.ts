@@ -7,6 +7,7 @@ import { hourglass } from "./weapons";
 export const haste: Skill = {
   id: "haste",
   name: "Haste",
+  category: "spell",
   description: "One ally acts more often for a while (speed x1.5).",
   mpCost: 8,
   target: "ally",
@@ -28,6 +29,7 @@ export const haste: Skill = {
 export const slow: Skill = {
   id: "slow",
   name: "Slow",
+  category: "spell",
   description: "One enemy acts less often for a while (speed x0.5).",
   mpCost: 8,
   target: "enemy",
@@ -49,6 +51,7 @@ export const slow: Skill = {
 export const quicken: Skill = {
   id: "quicken",
   name: "Quicken",
+  category: "spell",
   description: "Another ally acts right away.",
   mpCost: 12,
   target: "ally",
@@ -64,6 +67,7 @@ export const quicken: Skill = {
 export const timeBomb: Skill = {
   id: "timeBomb",
   name: "Time Bomb",
+  category: "spell",
   description:
     "Plants a bomb on one enemy. It explodes when time runs out or the enemy falls, hitting it and its neighbours.",
   mpCost: 10,
@@ -92,6 +96,7 @@ export const timeBomb: Skill = {
 export const rewind: Skill = {
   id: "rewind",
   name: "Rewind",
+  category: "spell",
   description: "One ally gets back all the HP it lost since its last turn.",
   mpCost: 10,
   target: "ally",

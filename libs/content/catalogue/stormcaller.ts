@@ -10,6 +10,7 @@ import { staff } from "./starter";
 export const chainLightning: Skill = {
   id: "chain-lightning",
   name: "Chain Lightning",
+  category: "spell",
   description:
     "Lightning on one enemy, which then jumps twice, each time to the weakest enemy next to the last one hit that it hasn't hit yet, at x0.6.",
   mpCost: 9,
@@ -29,6 +30,7 @@ export const chainLightning: Skill = {
 export const stormCloud: Skill = {
   id: "storm-cloud",
   name: "Storm Cloud",
+  category: "spell",
   description:
     "A storm cloud over an enemy and its four neighbours: lightning strikes each of them for a while.",
   mpCost: 8,
@@ -54,6 +56,7 @@ export const stormCloud: Skill = {
 export const thunderclap: Skill = {
   id: "thunderclap",
   name: "Thunderclap",
+  category: "spell",
   description:
     "Thunder over the whole enemy front row: lightning x0.6, and each enemy hit loses a quarter of its turn gauge.",
   mpCost: 7,

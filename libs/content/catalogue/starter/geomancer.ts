@@ -28,6 +28,7 @@ export const boulder: Creature = {
 export const raiseBoulder: Skill = {
   id: "raise-boulder",
   name: "Raise Boulder",
+  category: "spell",
   description:
     "Raises a boulder in an empty cell on either side: it blocks the cell and gives cover. Two at most; a third replaces the oldest.",
   mpCost: 6,
@@ -40,6 +41,7 @@ export const raiseBoulder: Skill = {
 export const shatter: Skill = {
   id: "shatter",
   name: "Shatter",
+  category: "spell",
   description:
     "Destroys one of your boulders: impact damage to every unit around it, friend or foe.",
   mpCost: 8,
@@ -52,6 +54,7 @@ export const shatter: Skill = {
 export const stoneSkin: Skill = {
   id: "stoneSkin",
   name: "Stone Skin",
+  category: "spell",
   description:
     "An ally's skin turns to stone: defence x1.5 and it can't be pushed or pulled, for a while.",
   mpCost: 6,
@@ -76,6 +79,7 @@ export const stoneSkin: Skill = {
 export const petrifySkill: Skill = {
   id: "petrify",
   name: "Petrify",
+  category: "spell",
   description:
     "Turn an enemy to stone for a while: it can't act and breaks off any spell, but takes x0.5 damage.",
   mpCost: 8,
@@ -100,6 +104,7 @@ export const petrifySkill: Skill = {
 export const upheaval: Skill = {
   id: "upheaval",
   name: "Upheaval",
+  category: "spell",
   description:
     "The ground heaves one unit (ally, enemy or boulder) one row back. Nothing happens if the way is blocked.",
   mpCost: 6,

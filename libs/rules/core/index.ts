@@ -36,7 +36,7 @@ export {
   SUMMON_DEPTH,
   toCreature,
 } from "./compile";
-export { effectSummary, skillProblems } from "./skills";
+export { effectSummary, isSpell, skillProblems } from "./skills";
 export {
   blankArchetype,
   blankCharacter,

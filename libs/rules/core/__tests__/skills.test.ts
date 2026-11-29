@@ -87,7 +87,7 @@ describe("effectSummary", () => {
     [
       "a strike that garrotes",
       withEffect({ type: "strike", power: 0.3, leaves: "garrote" }),
-      "weapon strike ×0.3, garrotes (bleeds by max HP, silences casters)",
+      "weapon strike ×0.3, garrotes (bleeds by max HP, silences)",
     ],
     [
       "a strike that bleeds out a garrote",

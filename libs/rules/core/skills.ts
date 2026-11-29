@@ -16,11 +16,16 @@ const LEFT: Record<StrikeMark, string> = {
   ignite: "sets burning",
   bleed: "bleeds",
   sunder: "sunders defence",
-  garrote: "garrotes (bleeds by max HP, silences casters)",
+  garrote: "garrotes (bleeds by max HP, silences)",
 };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 const jumpCount = (jumps: number) => (jumps === 1 ? "once" : `${jumps} times`);
+
+/** Whether a skill is a spell, which silence blocks. */
+export function isSpell(skill: Skill): boolean {
+  return skill.category === "spell";
+}
 
 /** One line on what a skill does, from its data: "Fire damage x1.2, plus". */
 export function effectSummary(skill: Skill): string {

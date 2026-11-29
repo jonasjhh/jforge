@@ -24,6 +24,7 @@ import {
   shieldWall,
 } from "../content";
 import { resistance } from "@jforge/battle/engine/damage.ts";
+import { catalogue } from "@jforge/content/catalogue";
 
 const EXPOSE_FACTOR = 1.3;
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
@@ -565,6 +566,20 @@ describe("Silence", () => {
     expect(problem).toMatch(/silenced/);
   });
 
+  it("given a silenced foe, when it uses a skill, not a spell, then it may", () => {
+    const state = foeTurn();
+    const foe = unit(state, FOE);
+    foe.skills = [...foe.skills, shieldWall];
+
+    const problem = validateCommand(
+      state,
+      foe,
+      skillOn(shieldWall.id, { side: "enemy", col: 2, row: 0 }),
+    );
+
+    expect(problem).toBeNull();
+  });
+
   it("given a silenced foe, when it attacks, then it may", () => {
     const state = foeTurn();
 
@@ -611,7 +626,35 @@ describe("Silence", () => {
     });
   });
 
-  it("given a foe with skills, when the AI values silencing it, then it is worth casting", () => {
+  it("given a foe taking aim with a skill, when it is silenced, then its shot still comes", () => {
+    const aimedShot = catalogue().skills.find((s) => s.id === "aimed-shot")!;
+    const state = sageTurn();
+    const foe = unit(state, FOE);
+    foe.skills = [aimedShot];
+    foe.casting = {
+      skillId: aimedShot.id,
+      skillName: aimedShot.name,
+      cell: playerCell,
+      area: [playerCell],
+      startedAt: state.time,
+      readyAt: state.time + 40,
+    };
+
+    const after = act(state, command).state;
+
+    expect(unit(after, FOE).casting?.skillId).toBe(aimedShot.id);
+  });
+
+  it("given a foe with only skills, no spells, when the AI values silencing it, then it is not worth casting", () => {
+    const state = sageTurn();
+    unit(state, FOE).skills = [shieldWall];
+
+    const value = silenceValue(state);
+
+    expect(value).toBeLessThanOrEqual(0);
+  });
+
+  it("given a foe with spells, when the AI values silencing it, then it is worth casting", () => {
     const idle = sageTurn();
 
     const value = silenceValue(idle);

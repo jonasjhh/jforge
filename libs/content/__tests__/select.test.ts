@@ -57,21 +57,21 @@ describe("select", () => {
     expect(view.archetypes[2]).toBe(library.archetypes[2]);
   });
 
-  it("given the catalogue, when a game takes the Ranger but not its Falcon, then Call Falcon is left out and the Ranger's other skills stay", () => {
+  it("given the catalogue, when a game takes the Ranger but not its Falcon, then Release Falcon is left out and the Ranger's other skills stay", () => {
     const ids = ["class-ranger"];
 
     const view = select(catalogue(), ids);
 
     const kept = view.skills.map((s) => s.id);
-    expect(kept).not.toContain("call-falcon");
+    expect(kept).not.toContain("release-falcon");
     expect(kept).toContain("hunters-mark");
   });
 
-  it("given the catalogue, when a game takes the Falcon, then Call Falcon is kept", () => {
+  it("given the catalogue, when a game takes the Falcon, then Release Falcon is kept", () => {
     const ids = ["class-ranger", "summon-falcon"];
 
     const view = select(catalogue(), ids);
 
-    expect(view.skills.map((s) => s.id)).toContain("call-falcon");
+    expect(view.skills.map((s) => s.id)).toContain("release-falcon");
   });
 });

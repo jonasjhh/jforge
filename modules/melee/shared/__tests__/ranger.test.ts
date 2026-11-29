@@ -22,7 +22,7 @@ const skill = (id: string): Skill =>
   catalogue().skills.find((s) => s.id === id)!;
 const huntersMark = skill("hunters-mark");
 const piercingArrow = skill("piercing-arrow");
-const callFalcon = skill("call-falcon");
+const releaseFalcon = skill("release-falcon");
 
 const bow: Weapon = {
   id: "bow",
@@ -36,7 +36,7 @@ const bow: Weapon = {
 /** A fast Ranger with its skills and plenty of MP. */
 const ranger: CombatantDef = {
   ...def("ranger", { maxHp: 200, maxMp: 100, attack: 30, speed: 50 }, bow),
-  skills: [huntersMark, piercingArrow, callFalcon],
+  skills: [huntersMark, piercingArrow, releaseFalcon],
 };
 
 /** A slow, sturdy foe that won't act first. */
@@ -124,7 +124,7 @@ describe("the Falcon", () => {
 
     const after = act(state, {
       type: "skill",
-      skillId: callFalcon.id,
+      skillId: releaseFalcon.id,
       cell: { side: "player", col: 0, row: 1 },
     }).state;
 
@@ -135,7 +135,8 @@ describe("the Falcon", () => {
 
   it("given a Falcon in the back row, when its strike on a back-row foe is previewed, then it is as strong as from the front onto the front", () => {
     const talons =
-      callFalcon.effect.type === "summon" && callFalcon.effect.creature.weapon;
+      releaseFalcon.effect.type === "summon" &&
+      releaseFalcon.effect.creature.weapon;
     const bird = def("bird", { attack: 22, speed: 1 }, talons as Weapon);
     const back = rangerTurn([
       place(bird, "player", 0, 2),
@@ -160,7 +161,8 @@ describe("the Falcon", () => {
 
   it("given a Falcon in the back row, when a melee foe's blow on it is previewed, then the back row doesn't soften it", () => {
     const talons =
-      callFalcon.effect.type === "summon" && callFalcon.effect.creature.weapon;
+      releaseFalcon.effect.type === "summon" &&
+      releaseFalcon.effect.creature.weapon;
     const bird = def("bird", { maxHp: 100, speed: 1 }, talons as Weapon);
     const brute = def(
       "brute",

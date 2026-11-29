@@ -355,6 +355,19 @@ Started: units have MP; a skill costs MP and is aimed at a **cell**. Its
 `target` says where it may be aimed (a living ally, a living enemy, or any
 cell) and its `area` which cells it hits around the aimed one.
 
+**Spells and skills.** All of them are called skills, but each is in one
+of two categories (`category` on the skill, stated on every content
+skill; a content test checks it): a **spell** is worked by magic or the
+voice, a **skill** by body, weapon or tools. Silence blocks spells only.
+What decides it is the source, not the kind of effect: a strike with
+physical damage is a skill (Garrote, Judgment, Fire Arrow) and one with
+magic in it a spell (Shadow Edge, Arc Slash); Shadowstep is a skill but
+Blink Strike a spell, by what moves the unit; War Cry is a spell, as a
+shout can't be raised while silenced, and so is Blood Pact, while
+Frenzy, Provoke and Shield Wall are skills. A basic attack is a skill,
+whatever its damage type (the Paladin's holy blade). The codex shows
+each skill's category.
+
 **Strengths are data.** A status's factors live on the status in the
 skill, not in the engine: `dealt` (damage the unit deals, weapons, skills
 and the damage over time and bombs it applies), `taken` (damage it takes,
@@ -445,12 +458,12 @@ Expose without new code.
   resisted, only less so; immune stays immune. It is harmful, so Cure
   removes it.
 - **Silence** (Sage): a **silence** status on one enemy (150 game time,
-  9 MP): it can't use skills, only attack, move, defend or wait, and a
-  skill it is in the middle of casting fizzles, so it answers Aimed Shot
-  and Meteor. Harmful, so Cure removes it. Cheap, under a quarter of the
-  Sage's MP, as utility should be. The AI values it for a foe with a
-  skill it could use, and a cast in progress as much as that cast is
-  worth to its side.
+  9 MP): it can't cast spells, only attack, move, defend, wait or use
+  skills, and a spell it is in the middle of casting fizzles, so it
+  answers Meteor (not Aimed Shot, a skill). Harmful, so Cure removes it.
+  Cheap, under a quarter of the Sage's MP, as utility should be. The AI
+  values it for a foe with a spell it could cast, and a spell in
+  progress as much as that cast is worth to its side.
 - **Mana Burn** (Sage): an arcane spell at x0.8 on one enemy that also
   burns 10 of its MP (as much as it has; `burnMp` on a damage effect),
   7 MP. A caster hit by it has fewer skills left; a foe with no MP only
@@ -867,7 +880,7 @@ Wall hardens its whole row, Guard takes the hits meant for an ally next
 to it, Shield Bash knocks an enemy a row back, Charge runs it back into the
 front row with a strike, Rescue pulls a hurt ally back behind it),
 **Sage** (knowledge and counter-magic, with a
-tome of arcane words; Expose makes an enemy take more of everything, Silence stops its skills and breaks its casts, Mana Burn burns its MP, Rebuke hits harder the empowered, Arcane Wave splits x2 across a row).
+tome of arcane words; Expose makes an enemy take more of everything, Silence stops its spells and breaks its spell casts, Mana Burn burns its MP, Rebuke hits harder the empowered, Arcane Wave splits x2 across a row).
 
 Planned, in rough order (names and kits are proposals):
 
@@ -891,6 +904,8 @@ Ideas to build in small steps, roughly in this order when they fit:
   legs, feet, two rings and two trinkets, and weapons that are one- or
   two-handed: a two-hander (ranged weapons are two-handed), a one-hander
   and a shield, or two one-handers (dual wielding).
+- **Blocking skills**: as silence blocks spells, effects on movement
+  (a root, a bind) may later block skills.
 - **Push on spells**: reuse the strike push on a spell (e.g. a blast that
   knocks enemies back).
 
@@ -989,7 +1004,7 @@ Hunter; `ranger.ts`): a back-row bowman with a pet, 92 HP, attack 19,
 speed 13, bow, dagger and light armour, with **Hunter's Mark** (6 MP, an
 expose on one foe past cover for 300 game time: it takes x1.5),
 **Piercing Arrow** (7 MP, a strike x0.8 down the aimed column) and
-**Call Falcon** (8 MP, summons a Falcon: 18 HP, attack 22, speed 18,
+**Release Falcon** (8 MP, summons a Falcon: 18 HP, attack 22, speed 18,
 flying talons that strike at full power from its back rows). The fourth
 is the **Necromancer** (from Summoner and Enchanter; `necromancer.ts`): a
 slow back-row caster of shadow, 85 HP, 40 MP, magic 18, speed 9, shadow
@@ -1035,9 +1050,8 @@ middle-row dagger fighter, 80 HP, 30 MP, attack 22, defence 8, speed
 18, with plain Daggers (pierce) and four skills: **Garrote** (6 MP, a
 strike x0.3 that leaves a long slash bleed on a survivor: `leaves:
 "garrote"`, each of its 10 ticks every 60 game time is 0.1 x attack
-plus 1.2% of the target's max HP, so it hurts big foes most; a caster,
-one whose base magic is above its base attack, is also silenced for 90
-game time; `garrote.ts`), **Bleed Out** (5 MP, a strike x0.8 that ends
+plus 1.2% of the target's max HP, so it hurts big foes most; it also
+silences for 90 game time, which blocks only spells; `garrote.ts`), **Bleed Out** (5 MP, a strike x0.8 that ends
 the target's Garrote and deals all its ticks left at once at x1.5:
 `bleedOut: 1.5`; not a hit, so it sets off nothing a hit does, such as
 a coated blade's poison), **Assassinate** (8 MP, blinks past cover and

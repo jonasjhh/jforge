@@ -1,5 +1,6 @@
 import {
   effectSummary,
+  isSpell,
   skillProblems,
   type Archetype,
   type Library,
@@ -29,6 +30,7 @@ export function SkillView({ skill, library, onOpenArchetype }: SkillViewProps) {
       <Hero
         name={skill.name}
         badges={[
+          isSpell(skill) ? "spell" : "skill",
           skillCost(skill),
           `aims at ${skill.target}`,
           skill.area === "single" ? "" : skill.area,

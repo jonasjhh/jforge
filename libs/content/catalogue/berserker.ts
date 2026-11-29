@@ -11,6 +11,7 @@ import { sword } from "./starter";
 export const whirlwind: Skill = {
   id: "whirlwind",
   name: "Whirlwind",
+  category: "skill",
   description: "A spinning swing (x0.7) at every enemy in their front row.",
   mpCost: 6,
   target: "enemy",
@@ -23,6 +24,7 @@ export const whirlwind: Skill = {
 export const sunder: Skill = {
   id: "sunder",
   name: "Sunder",
+  category: "skill",
   description:
     "A splitting blow (x1.0) that leaves its target's defence at x0.7 for a while if it survives.",
   mpCost: 5,
@@ -35,6 +37,7 @@ export const sunder: Skill = {
 export const bloodlettingStrike: Skill = {
   id: "bloodletting-strike",
   name: "Bloodletting Strike",
+  category: "skill",
   description:
     "A deep cut (x1.2) that heals you by 30% of the damage and leaves its target bleeding if it survives.",
   mpCost: 6,
@@ -47,6 +50,7 @@ export const bloodlettingStrike: Skill = {
 export const frenzy: Skill = {
   id: "frenzy",
   name: "Frenzy",
+  category: "skill",
   description:
     "Fly into a frenzy for a while: deal x1.4 damage, take x1.25 and move at x1.5 speed.",
   mpCost: 4,

@@ -60,6 +60,19 @@ describe("CharacterView", () => {
 });
 
 describe("SkillView", () => {
+  it.each([
+    ["fireball", "spell"],
+    ["cleave", "skill"],
+  ])("given %s, when it shows, then it is named a %s", (id, category) => {
+    const skill = library.skills.find((s) => s.id === id)!;
+
+    render(
+      <SkillView skill={skill} library={library} onOpenArchetype={vi.fn()} />,
+    );
+
+    expect(screen.getByText(category, { exact: true })).toBeTruthy();
+  });
+
   it("given a skill a class has, when its holder is pressed, then that class is opened", () => {
     const holder = library.archetypes.find((a) => a.skills.length > 0)!;
     const skill = library.skills.find((s) => s.id === holder.skills[0])!;

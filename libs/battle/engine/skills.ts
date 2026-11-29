@@ -14,7 +14,7 @@ import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
-import { GARROTE, GARROTE_SILENCE, bleedOut, isCaster } from "./garrote";
+import { GARROTE, GARROTE_SILENCE, bleedOut } from "./garrote";
 import { stagger } from "./stagger";
 import { WEAKEN_STATUS } from "./weaken";
 import { rescue } from "./rescue";
@@ -354,9 +354,7 @@ function applySkill(
             applyModifier(state, target, SUNDER_DEFENCE, events);
           } else if (effect.leaves === "garrote") {
             applyStatus(state, unit, target, GARROTE, events);
-            if (isCaster(target)) {
-              applyStatus(state, unit, target, GARROTE_SILENCE, events);
-            }
+            applyStatus(state, unit, target, GARROTE_SILENCE, events);
           } else {
             const left = effect.leaves === "ignite" ? IGNITE_BURN : BLEED;
             applyStatus(state, unit, target, left, events);

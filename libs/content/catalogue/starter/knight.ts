@@ -10,6 +10,7 @@ import { lance } from "./weapons";
 export const shieldWall: Skill = {
   id: "shield-wall",
   name: "Shield Wall",
+  category: "skill",
   description:
     "You and every ally in your row raise your guard: defence x1.5 for a while.",
   mpCost: 6,
@@ -35,6 +36,7 @@ export const shieldWall: Skill = {
 export const guard: Skill = {
   id: "guard",
   name: "Guard",
+  category: "skill",
   description:
     "Stand guard over an ally next to you: for a while, single-target hits on it land on you instead.",
   mpCost: 5,
@@ -64,6 +66,7 @@ export const guard: Skill = {
 export const shieldBash: Skill = {
   id: "shield-bash",
   name: "Shield Bash",
+  category: "skill",
   description:
     "Ram an enemy within reach: x0.8 damage and it is knocked a row back. Blocked, it crashes for x1.5 impact instead.",
   mpCost: 5,
@@ -79,6 +82,7 @@ export const shieldBash: Skill = {
 export const charge: Skill = {
   id: "charge",
   name: "Charge",
+  category: "skill",
   description:
     "Run to the front of your column and strike an enemy within reach from there. The way must be clear.",
   mpCost: 6,
@@ -96,6 +100,7 @@ export const charge: Skill = {
 export const rescue: Skill = {
   id: "rescue",
   name: "Rescue",
+  category: "skill",
   description:
     "Pull an ally next to you back out of the line: in its column you take the middle row and it the back row behind you. It loses half its turn gauge; you brace (defence x1.3) until about your next turn.",
   mpCost: 7,

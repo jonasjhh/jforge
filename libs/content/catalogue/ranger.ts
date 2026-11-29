@@ -11,6 +11,7 @@ import { bow } from "./starter";
 export const huntersMark: Skill = {
   id: "hunters-mark",
   name: "Hunter's Mark",
+  category: "skill",
   description:
     "Marks one enemy you can see, even behind cover: it takes x1.5 damage of every type for a long while.",
   mpCost: 6,
@@ -37,6 +38,7 @@ export const huntersMark: Skill = {
 export const piercingArrow: Skill = {
   id: "piercing-arrow",
   name: "Piercing Arrow",
+  category: "skill",
   description:
     "An arrow through the whole column of the enemy you shoot, front to back (x0.8 on each).",
   mpCost: 7,
@@ -76,11 +78,12 @@ export const falcon: Creature = {
 };
 
 /** Ranger: calls its Falcon into an empty cell; replaces the old one. */
-export const callFalcon: Skill = {
-  id: "call-falcon",
-  name: "Call Falcon",
+export const releaseFalcon: Skill = {
+  id: "release-falcon",
+  name: "Release Falcon",
+  category: "skill",
   description:
-    "Calls a Falcon you control into an empty cell on your side: little HP, but it strikes hard in melee from any row. Replaces your current Falcon.",
+    "Releases a Falcon you control into an empty cell on your side: little HP, but it strikes hard in melee from any row. Replaces your current Falcon.",
   mpCost: 8,
   target: "any",
   area: "single",
@@ -92,7 +95,7 @@ export const callFalcon: Skill = {
 };
 
 /** The Ranger's skills. */
-export const RANGER_SKILLS = [huntersMark, piercingArrow, callFalcon];
+export const RANGER_SKILLS = [huntersMark, piercingArrow, releaseFalcon];
 
 /** The Falcon as a summon type, for char to show and compile. */
 export function falconSummon(): Archetype {

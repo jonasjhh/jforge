@@ -10,6 +10,7 @@ import { daggers } from "./weapons";
 export const vanish: Skill = {
   id: "vanish",
   name: "Vanish",
+  category: "skill",
   description:
     "Hide for a while: enemies can't single you out, and your next attack ambushes for double damage.",
   mpCost: 6,
@@ -37,6 +38,7 @@ export const vanish: Skill = {
 export const poisonBlade: Skill = {
   id: "poisonBlade",
   name: "Poison Blade",
+  category: "skill",
   description:
     "Coat your blade for a long while: every weapon hit poisons its target.",
   mpCost: 5,
@@ -64,6 +66,7 @@ export const poisonBlade: Skill = {
 export const smokeBomb: Skill = {
   id: "smokeBomb",
   name: "Smoke Bomb",
+  category: "skill",
   description:
     "Hide another ally in smoke: enemies can't single it out for a while. Area attacks still hit it.",
   mpCost: 5,
@@ -89,6 +92,7 @@ export const smokeBomb: Skill = {
 export const coupDeGrace: Skill = {
   id: "coupDeGrace",
   name: "Coup de Grâce",
+  category: "skill",
   description: "A dagger strike; against an enemy below 30% HP it deals x2.5.",
   mpCost: 8,
   target: "enemy",
@@ -100,6 +104,7 @@ export const coupDeGrace: Skill = {
 export const shadowstep: Skill = {
   id: "shadowstep",
   name: "Shadowstep",
+  category: "skill",
   description:
     "Move to any empty cell on your side. Costs half a turn and keeps you hidden.",
   mpCost: 4,

@@ -30,6 +30,7 @@ export const skeleton: Creature = {
 export const raiseSkeleton: Skill = {
   id: "raise-skeleton",
   name: "Raise Skeleton",
+  category: "spell",
   description:
     "Raises a Skeleton you control into an empty cell on your side: slow, but sturdy enough to hold the front. Replaces your current Skeleton.",
   mpCost: 9,
@@ -46,6 +47,7 @@ export const raiseSkeleton: Skill = {
 export const wither: Skill = {
   id: "wither",
   name: "Wither",
+  category: "spell",
   description:
     "Rots one enemy you can see, even behind cover: shadow damage over time.",
   mpCost: 6,
@@ -72,6 +74,7 @@ export const wither: Skill = {
 export const soulHarvest: Skill = {
   id: "soul-harvest",
   name: "Soul Harvest",
+  category: "spell",
   description:
     "Shadow damage on an enemy and its four neighbours; heals you by a quarter of the damage dealt.",
   mpCost: 8,

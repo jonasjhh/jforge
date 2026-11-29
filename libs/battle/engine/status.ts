@@ -1,5 +1,5 @@
 import { petrify } from "./petrify";
-import { strengthsOf } from "@jforge/rules/core";
+import { isSpell, strengthsOf } from "@jforge/rules/core";
 import { strengthOn } from "./strengths";
 import {
   knockOutIfDown,
@@ -67,8 +67,11 @@ export function applyStatus(
     ticks: def.ticks,
   });
   if (def.effect === "petrify") petrify(state, target, events);
-  // Silence breaks a cast in progress.
-  if (def.effect === "silence" && target.casting) {
+  // Silence breaks a spell in progress (not a skill, such as Aimed Shot).
+  const cast =
+    target.casting &&
+    target.skills.find((s) => s.id === target.casting!.skillId);
+  if (def.effect === "silence" && target.casting && cast && isSpell(cast)) {
     events.push({
       type: "castFizzled",
       unitId: target.id,

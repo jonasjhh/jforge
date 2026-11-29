@@ -14,7 +14,7 @@ import type {
 
 // Garrote (Assassin): a light strike that leaves a long, slow slash bleed
 // whose ticks grow with the target's max HP, so it hurts big targets most,
-// and silences a caster for a short while. Bleed Out ends the Garrote and
+// and silences its target for a short while (blocking its spells). Bleed Out ends the Garrote and
 // deals all its ticks left at once, harder. A strike's `leaves:
 // "garrote"` and `bleedOut`.
 
@@ -32,7 +32,7 @@ export const GARROTE: StatusDef = {
   ticks: 10,
 };
 
-/** A Garrote's short silence on a caster: the Sage's Silence, shorter. */
+/** A Garrote's short silence: the Sage's Silence, shorter. */
 export const GARROTE_SILENCE: StatusDef = {
   id: "silenced",
   name: "Silenced",
@@ -43,11 +43,6 @@ export const GARROTE_SILENCE: StatusDef = {
   interval: 90,
   ticks: 1,
 };
-
-/** A caster: its base magic is above its base attack. */
-export function isCaster(unit: Unit): boolean {
-  return unit.base.magic > unit.base.attack;
-}
 
 /** The Garrote on `unit`, if it has one. */
 export function garroteOn(unit: Unit): Status | undefined {

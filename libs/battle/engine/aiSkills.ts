@@ -1,10 +1,9 @@
 import { expectedPhysicalDamage } from "./damage";
 import { previewDamage } from "./preview";
-import { isCaster } from "./garrote";
 import { isRooted } from "./stoneSkin";
 import { chainTarget } from "./chain";
 import { isPetrified } from "./petrify";
-import { strengthsOf } from "@jforge/rules/core";
+import { isSpell, strengthsOf } from "@jforge/rules/core";
 import { pushDestination } from "./push";
 import { healAmount } from "./skills";
 import { skillCells, skillVictims } from "./skillAim";
@@ -105,17 +104,20 @@ function castWorth(state: BattleState, foe: Unit): number {
 }
 
 /**
- * Silencing a foe is worth SUPPORT_VALUE if it has a skill it could use,
- * and a cast it is in the middle of as much as that cast is worth to its
- * side (its price is already paid). Nothing on a foe already silenced.
+ * Silencing a foe is worth SUPPORT_VALUE if it has a spell it could cast,
+ * and a spell it is in the middle of as much as that cast is worth to its
+ * side (its price is already paid). Nothing on a foe already silenced:
+ * silence blocks spells only.
  */
 function silenceValue(state: BattleState, foe: Unit): number {
   if (foe.statuses.some((s) => s.effect === "silence")) return 0;
-  const usable = foe.skills.some((s) => s.mpCost <= foe.mp);
-  return (usable ? SUPPORT_VALUE : 0) + castWorth(state, foe);
+  const usable = foe.skills.some((s) => isSpell(s) && s.mpCost <= foe.mp);
+  const cast = foe.casting && findSkill(foe, foe.casting.skillId);
+  const breaks = cast && isSpell(cast) ? castWorth(state, foe) : 0;
+  return (usable ? SUPPORT_VALUE : 0) + breaks;
 }
 
-/** A Garrote's silence on a caster it doesn't knock out, as a silence is. */
+/** A Garrote's silence on a foe it doesn't knock out, as a silence is. */
 function garroteSilenceValue(
   state: BattleState,
   victim: Unit,
@@ -123,7 +125,7 @@ function garroteSilenceValue(
   amount: number,
 ): number {
   if (effect.leaves !== "garrote" || amount >= victim.hp) return 0;
-  return isCaster(victim) ? silenceValue(state, victim) : 0;
+  return silenceValue(state, victim);
 }
 
 /** How many times a strike (once) or a spell (`jumps`, default 1) jumps. */

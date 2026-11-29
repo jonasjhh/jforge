@@ -1,4 +1,5 @@
 import { canReach, exposedEnemies, reachableTargets } from "./reach";
+import { isSpell } from "@jforge/rules/core";
 import { isHidden } from "./stealth";
 import { isPetrified } from "./petrify";
 import { chargeBlock, charged } from "./charge";
@@ -41,8 +42,8 @@ export function validateSkill(
   cell: Cell,
 ): string | null {
   if (!skill) return "Unknown skill";
-  if (unit.statuses.some((s) => s.effect === "silence")) {
-    return `${unit.name} is silenced`;
+  if (isSpell(skill) && unit.statuses.some((s) => s.effect === "silence")) {
+    return `${unit.name} is silenced and can't cast ${skill.name}`;
   }
   const locked = formBlock(unit, skill);
   if (locked) return locked;

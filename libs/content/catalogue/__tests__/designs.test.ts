@@ -127,7 +127,7 @@ describe("starterLibrary's class graph", () => {
     expect(ranger?.skills).toEqual([
       "hunters-mark",
       "piercing-arrow",
-      "call-falcon",
+      "release-falcon",
     ]);
     expect(falcon?.kind).toBe("summon");
     expect(falcon?.weapon.flying).toBe(true);

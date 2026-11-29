@@ -9,6 +9,7 @@ import { sword } from "./starter";
 export const shadowEdge: Skill = {
   id: "shadow-edge",
   name: "Shadow Edge",
+  category: "spell",
   description:
     "A cut wreathed in shadow (x1.2, shadow damage) that heals you by 30% of the damage dealt.",
   mpCost: 6,
@@ -24,6 +25,7 @@ export const shadowEdge: Skill = {
 export const umbralSweep: Skill = {
   id: "umbral-sweep",
   name: "Umbral Sweep",
+  category: "spell",
   description:
     "A wave of shadow rolls forward from you, three columns wide, to the enemy back row: x0.4 shadow damage, half from attack and half from magic, less on each row it passes, and up to x2.5 on the wounded. It hits your own rows in front of you too.",
   mpCost: 10,
@@ -42,6 +44,7 @@ export const umbralSweep: Skill = {
 export const bloodPact: Skill = {
   id: "blood-pact",
   name: "Blood Pact",
+  category: "spell",
   description: "Pay 15 HP: your attack x1.4 for a while.",
   mpCost: 2,
   hpCost: 15,

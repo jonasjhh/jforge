@@ -23,6 +23,7 @@ const c = content;
 export const regrow: Skill = {
   id: "regrow",
   name: "Regrow",
+  category: "skill",
   description:
     "The slime knits itself back together: it heals a little every few moments for a while.",
   mpCost: 10,
@@ -47,6 +48,7 @@ export const regrow: Skill = {
 const pinningWeb: Skill = {
   id: "pinning-web",
   name: "Pinning Web",
+  category: "skill",
   description:
     "Spits web (x0.5) that pins its target: speed x0.7 for a while if it survives.",
   mpCost: 5,
