@@ -175,12 +175,14 @@ leaves out the balance tests (`*.balance.test.ts`, see
 `vitest.stryker.config.ts`), which play hundreds of whole battles. It mutates
 every `.ts` file in the modules, the libs and the Worker; components
 (`.tsx`) and `libs/look`'s generated portraits are left out, and so is
-code that only runs when a file loads (content tables, for one). That config
-also points each `@jforge/<lib>` import at Stryker's copy of the lib:
-through `node_modules` it would reach the unmutated original. It writes the
-coverage percentages and each module's mutation score to the job summary
-and keeps both HTML reports as artifacts for 14 days. It can also be run
-by hand from the Actions tab.
+code that only runs when a file loads (content tables, for one). So is
+autob's `bot.ts`: it is test tooling, the player the balance tests use,
+and how well it plays is what they measure, not something a unit test pins
+down. That config also points each `@jforge/<lib>` import at Stryker's
+copy of the lib: through `node_modules` it would reach the unmutated
+original. It writes the coverage percentages and each module's mutation
+score to the job summary and keeps both HTML reports as artifacts for 14
+days. It can also be run by hand from the Actions tab.
 
 The nightly run is incremental: Stryker keeps its results in the Actions
 cache and tests again only the mutants whose code or tests changed. Every
