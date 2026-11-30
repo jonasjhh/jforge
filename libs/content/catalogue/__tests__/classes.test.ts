@@ -322,12 +322,13 @@ describe("armour classes", () => {
       );
 
   it.each([
-    ["plate", ["phalanx", "paladin", "warrior", "frostguard", "fighter"]],
+    ["plate", ["paladin", "warrior", "frostguard", "fighter"]],
     ["plate", ["eldritch-knight"]],
-    ["mail", ["lancer", "spearman", "squire", "dragoon"]],
+    ["mail", ["lancer", "spearman", "phalanx", "dragoon"]],
     ["leather", ["archer", "rogue", "healer", "warlock", "geomancer"]],
     ["leather", ["berserker", "monk", "assassin", "ranger", "spellblade"]],
     ["leather", ["druid", "thief", "scout", "duelist", "hunter"]],
+    ["leather", ["squire"]],
     ["cloth", ["mage", "chronomancer", "sage", "cleric", "apprentice"]],
     ["cloth", ["elementalist", "necromancer", "stormcaller", "enchanter"]],
     ["cloth", ["summoner"]],

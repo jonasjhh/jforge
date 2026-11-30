@@ -204,7 +204,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: sword,
       preferredRow: 0,
-      proficiencies: ["sword", "axe", "mace", "shield", "mail"],
+      proficiencies: ["sword", "axe", "mace", "shield", "leather"],
     }),
     base("class-scout", "Scout", "scout", {
       baseStats: {

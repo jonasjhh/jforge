@@ -115,13 +115,13 @@ describe("PlanningScreen", () => {
     ).toEqual({ col: 1, row: 0 });
   });
 
-  it("given plate in the stash and a held Phalanx, when the plate is tapped, then the Phalanx wears it", () => {
-    const latest = plan(runWith([unit("a")], { stash: ["armour-cuirass"] }));
+  it("given mail in the stash and a held Phalanx, when the mail is tapped, then the Phalanx wears it", () => {
+    const latest = plan(runWith([unit("a")], { stash: ["armour-scale"] }));
 
     fireEvent.click(button("Phalanx, bench 1"));
-    fireEvent.click(button(/^Plate Cuirass/));
+    fireEvent.click(button(/^Scale Mail/));
 
-    expect(latest.current.bench[0]?.gear).toEqual({ body: "armour-cuirass" });
+    expect(latest.current.bench[0]?.gear).toEqual({ body: "armour-scale" });
     expect(latest.current.stash).toEqual([]);
   });
 

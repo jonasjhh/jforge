@@ -1099,8 +1099,8 @@ in every view. Enemy types take no part. A game's view (`select`) keeps
 only the links between the classes it uses (jrpg's and autob's keep the Chronomancer's and Warlock's from the Mage and the Paladin's from the Healer, which both games ignore).
 The catalogue has the
 graph's **base classes**, one per main stat line: **Squire** (strength:
-attack, defence and HP, front row, swords, axes, maces, shields, up to
-mail), **Scout** (agility: speed and attack, middle row,
+attack, defence and HP, front row, swords, axes, maces, shields and
+leather), **Scout** (agility: speed and attack, middle row,
 daggers, swords, bows and leather) and **Apprentice** (magic:
 magic, spirit and MP, back row, staves, wands, foci and cloth; it is to fork into offensive and defensive
 magic). Their stats are close to the starter Fighter, Rogue, and Mage and
@@ -1275,15 +1275,15 @@ gear of those categories and gear with no category; a type without a list
 uses anything. Armour comes in four **armour classes**, from lightest to
 heaviest cloth, leather, mail and plate (`ARMOUR_CLASSES`). A type names
 its heaviest, which covers the lighter ones too, so a Rogue (leather)
-wears leather or cloth and a Phalanx (plate) wears anything. Each class's
+wears leather or cloth and a Warrior (plate) wears anything. Each class's
 armour:
 
-| Wears up to | Classes                                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Plate       | Phalanx, Paladin, Warrior, Frostguard, Fighter, Eldritch Knight                                                                |
-| Mail        | Lancer, Spearman, Squire, Dragoon                                                                                              |
-| Leather     | Archer, Rogue, Healer, Warlock, Geomancer, Berserker, Monk, Assassin, Ranger, Spellblade, Druid, Thief, Scout, Duelist, Hunter |
-| Cloth       | Mage, Chronomancer, Sage, Cleric, Apprentice, Elementalist, Necromancer, Stormcaller, Enchanter, Summoner                      |
+| Wears up to | Classes                                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Plate       | Paladin, Warrior, Frostguard, Fighter, Eldritch Knight                                                                                 |
+| Mail        | Lancer, Spearman, Phalanx, Dragoon                                                                                                     |
+| Leather     | Archer, Rogue, Healer, Warlock, Geomancer, Berserker, Monk, Assassin, Ranger, Spellblade, Druid, Squire, Thief, Scout, Duelist, Hunter |
+| Cloth       | Mage, Chronomancer, Sage, Cleric, Apprentice, Elementalist, Necromancer, Stormcaller, Enchanter, Summoner                              |
 
 Each armour class has its own character: plate gives the most defence
 and its body piece slows (x0.9), mail less of both (x0.95), leather some
@@ -1376,7 +1376,7 @@ category:
 | Healer                   | staff                                  | leather      |            |
 | Warlock                  | staff, wand, focus, dagger             | leather      |            |
 | Geomancer                | staff, wand, focus                     | leather      |            |
-| Phalanx                  | any melee weapon, shield               | plate        | Strong     |
+| Phalanx                  | any melee weapon, shield               | mail         | Strong     |
 
 **Heroes and basic gear**: with the classes come a named hero of each
 (`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,

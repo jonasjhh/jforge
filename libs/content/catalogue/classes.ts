@@ -73,8 +73,8 @@ export const CLASS_HEROES: Record<string, string> = {
  * What each starter class can use. Fighters take the big blades and axes,
  * lancers spears and halberds, the phalanx a spear and a shield, the
  * paladin a sword or mace and a shield, archers and rogues bows and
- * daggers. Each names its heaviest armour class: plate for the fighter,
- * paladin and phalanx, mail for the lancer, leather for archers, rogues
+ * daggers. Each names its heaviest armour class: plate for the fighter
+ * and paladin, mail for the lancer and phalanx, leather for archers, rogues
  * and some casters, cloth for the rest. Each class's own weapon is among
  * its categories.
  */
@@ -89,7 +89,7 @@ export const STARTER_PROFICIENCIES: Record<string, GearCategory[]> = {
   chronomancer: ["staff", "wand", "focus", "cloth"],
   warlock: ["staff", "wand", "focus", "dagger", "leather"],
   geomancer: ["staff", "wand", "focus", "leather"],
-  phalanx: [...MELEE_WEAPONS, "shield", "plate"],
+  phalanx: [...MELEE_WEAPONS, "shield", "mail"],
   sage: ["staff", "wand", "focus", "cloth"],
 };
 
