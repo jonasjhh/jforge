@@ -12,9 +12,7 @@ import { spearMover } from "./spearHit";
 import { strengthOn } from "./strengths";
 import { blink } from "./blink";
 import { chainTarget } from "./chain";
-import { burnAttacker, shieldAgainst } from "./flameShield";
-import { spearsAgainst, thrustBack } from "./setSpears";
-import { parries, parry, riposte } from "./parry";
+import { answer, meet, meleeReactions, parried } from "./meleeReactions";
 import { DISARM, disarmWeapon } from "./disarm";
 import { CHILL_SLOW } from "./chill";
 import { IGNITE_BURN } from "./ignite";
@@ -39,7 +37,6 @@ import type {
   Cell,
   Skill,
   SkillEffect,
-  Status,
   Unit,
 } from "./types";
 
@@ -272,12 +269,9 @@ function applySkill(
   if (skill.effect.type === "strike" && skill.effect.blink && aimedAt) {
     blink(unit, aimedAt, events);
   }
-  // A Fire Shield the strike meets burns the striker once, at the end.
-  let shield: Status | undefined;
-  // Set Spears in the struck row answers a melee strike, once.
-  let spears: Unit | null = null;
-  // A Parry turns a melee strike aside and answers it, once.
-  let riposter: Unit | null = null;
+  // A Fire Shield, Set Spears or a Parry the strike meets answers once,
+  // at the end.
+  const reactions = meleeReactions();
   // Victims are fixed before any effect lands, so order doesn't matter.
   const victims = skillVictims(state, unit, skill, cell);
   const guardian = victims[0];
@@ -323,14 +317,9 @@ function applySkill(
         }
         break;
       case "strike": {
-        const parried = parries(unit, target, skill);
-        if (parried) {
-          parry(target, unit, parried, events);
-          riposter = target;
-          break;
-        }
+        if (parried(reactions, unit, target, events, skill)) break;
         if (effect.execute) {
-          shield ??= shieldAgainst(unit, target);
+          meet(state, reactions, unit, target, false);
           const hit = executeHit(target, strikeType(unit, effect));
           applyDamage(state, target, hit, events, true);
           break;
@@ -367,10 +356,9 @@ function applySkill(
           // A crash into something is impact damage.
           blocked ? "impact" : strikeType(unit, effect),
         );
-        shield ??= shieldAgainst(unit, target);
-        // Close Ranks takes its share of a melee blow, not a thrown one.
+        // Close Ranks and Set Spears answer a melee blow, not a thrown one.
         const melee = !effect.thrown;
-        if (melee) spears ??= spearsAgainst(state, unit, target);
+        meet(state, reactions, unit, target, melee);
         const suffered = landHit(state, unit, target, hit, events, melee);
         // Dual Strike: the same blow again while the target stands.
         for (let i = 1; i < (effect.hits ?? 1) && isAlive(target); i++) {
@@ -398,7 +386,7 @@ function applySkill(
         if (effect.chain) {
           const next = chainTarget(state, target);
           if (next) {
-            shield ??= shieldAgainst(unit, next);
+            meet(state, reactions, unit, next, false);
             const jump = strikeHit(
               state,
               unit,
@@ -491,9 +479,7 @@ function applySkill(
       }
     }
   }
-  burnAttacker(state, unit, shield, events);
-  thrustBack(state, spears, unit, events);
-  riposte(state, riposter, unit, events);
+  answer(state, reactions, unit, events);
 }
 
 /**

@@ -4,10 +4,8 @@ import { dropReady, findSkill, makeUnit } from "./units";
 import { afterAction } from "./arcaneCharge";
 import { weaponHit } from "./damage";
 import { landHit } from "./closeRanks";
-import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
-import { spearsAgainst, thrustBack } from "./setSpears";
-import { parries, parry, riposte } from "./parry";
+import { answer, meet, meleeReactions, parried } from "./meleeReactions";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
 import { canReach, reachableTargets } from "./reach";
 import { tauntBlock } from "./taunt";
@@ -263,15 +261,14 @@ function resolveCommand(
     events.push({ type: "guarded", unitId: aimed.id, byId: target.id });
   }
   const ambush = breakStealth(unit, events);
-  // Fetched first: knocking its holder out clears the shield.
-  const shield = shieldAgainst(unit, target);
-  const spears = spearsAgainst(state, unit, target);
+  const reactions = meleeReactions();
+  // Met first: knocking its holder out clears the shield.
+  meet(state, reactions, unit, target);
   // A parried blow lands nothing, off hand included; a riposte follows.
-  const parried = parries(unit, target);
-  if (parried) parry(target, unit, parried, events);
+  const turned = parried(reactions, unit, target, events);
   // The main hand, then the off hand's weapon (Dual Wield) on the same
   // target while it stands.
-  for (const weapon of parried
+  for (const weapon of turned
     ? []
     : unit.offHand
       ? [unit.weapon, unit.offHand]
@@ -285,9 +282,7 @@ function resolveCommand(
     }
     poisonOnHit(state, unit, target, hit.amount, events);
   }
-  burnAttacker(state, unit, shield, events);
-  thrustBack(state, spears, unit, events);
-  riposte(state, parried ? target : null, unit, events);
+  answer(state, reactions, unit, events);
   finishTurn(state, unit);
   worsenOnAction(unit, events);
 }
