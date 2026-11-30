@@ -25,6 +25,7 @@ export {
   fitsSlot,
   handsFor,
   hasPassive,
+  openSlot,
   unequip,
   wornGear,
 } from "./gear";

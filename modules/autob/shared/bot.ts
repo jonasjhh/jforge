@@ -119,9 +119,10 @@ function equip(start: Run): Run {
     const unit = gear
       ? run.board
           .map((b) => b.unit)
-          .find(
-            (u) => !u.gear?.[slotFor(run, u, gear)] && canWearOn(run, u, gear),
-          )
+          .find((u) => {
+            const slot = slotFor(run, u, gear);
+            return !!slot && !u.gear?.[slot] && canWearOn(run, u, gear);
+          })
       : undefined;
     if (unit) run = wear(run, unit.uid, id) ?? run;
   }

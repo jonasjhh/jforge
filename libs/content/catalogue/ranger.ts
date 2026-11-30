@@ -126,7 +126,7 @@ export function ranger(): Archetype {
       id: "class-ranger-weapon",
       name: "Longbow",
     },
-    proficiencies: ["bow", "crossbow", "dagger", "light"],
+    proficiencies: ["bow", "crossbow", "dagger", "leather"],
     skills: RANGER_SKILLS.map((s) => s.id),
     traits: [],
     resistances: {},

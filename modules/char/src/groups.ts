@@ -65,12 +65,20 @@ export const skillGroups: Grouping<Skill> = {
 const SLOT_GROUPS: Record<Gear["slot"], string> = {
   weapon: "Weapons",
   offHand: "Shields and foci",
-  armour: "Armour",
-  accessory: "Accessories",
+  head: "Armour",
+  shoulders: "Armour",
+  body: "Armour",
+  hands: "Armour",
+  belt: "Armour",
+  legs: "Armour",
+  feet: "Armour",
+  neck: "Jewellery",
+  ring: "Jewellery",
+  trinket: "Jewellery",
 };
 
 /** Gear by slot. */
 export const gearGroups: Grouping<Gear> = {
   groupOf: (g) => SLOT_GROUPS[g.slot],
-  order: Object.values(SLOT_GROUPS),
+  order: [...new Set(Object.values(SLOT_GROUPS))],
 };

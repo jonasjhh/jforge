@@ -142,7 +142,7 @@ describe("RunScreen", () => {
 
     fireEvent.click(button("Give to Mira"));
 
-    expect(played.current.party[1]!.gear.accessory).toBe("accessory-ring");
+    expect(played.current.party[1]!.gear.ring1).toBe("accessory-ring");
   });
 
   it("given a bow found that no one can use, when it is chosen, then it can only be bagged", () => {

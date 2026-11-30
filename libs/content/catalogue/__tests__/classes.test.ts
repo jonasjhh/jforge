@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as content from "../starter";
 import {
+  ARMOUR_CLASSES,
   blankCharacter,
   canUse,
   emptyLibrary,
@@ -176,7 +177,7 @@ describe("starterKit", () => {
 
     expect(kitted.gear).toEqual({
       weapon: starterWeaponId("fighter"),
-      armour: "armour-travellers-mail",
+      body: "armour-travellers-mail",
     });
   });
 
@@ -185,18 +186,18 @@ describe("starterKit", () => {
 
     const kitted = starterKit(library, bare);
 
-    expect(kitted.gear.armour).toBe("armour-travellers-robe");
+    expect(kitted.gear.body).toBe("armour-travellers-robe");
   });
 
   it("given a fighter already wearing armour, when it gets its starter kit, then the armour is kept", () => {
     const worn = {
       ...blankCharacter("a", type("fighter")),
-      gear: { armour: "x" },
+      gear: { body: "x" },
     };
 
     const kitted = starterKit(library, worn);
 
-    expect(kitted.gear.armour).toBe("x");
+    expect(kitted.gear.body).toBe("x");
   });
 
   it("given a library with no gear, when a fighter gets its starter kit, then it wears nothing", () => {
@@ -213,7 +214,7 @@ describe("starterKit", () => {
 
     const kitted = starterKit(starter, blankCharacter("c", sage));
 
-    expect(kitted.gear).toEqual({ armour: "armour-travellers-robe" });
+    expect(kitted.gear).toEqual({ body: "armour-travellers-robe" });
   });
 });
 
@@ -231,7 +232,7 @@ describe("starter heroes", () => {
 
     for (const hero of library.characters) {
       expect(hero.gear.weapon).toBeDefined();
-      expect(hero.gear.armour).toBeDefined();
+      expect(hero.gear.body).toBeDefined();
     }
     expect(library.gear.slice(-BASIC_ARMOUR.length)).toEqual(BASIC_ARMOUR);
   });
@@ -263,18 +264,18 @@ describe("starter proficiencies", () => {
       expect(type.proficiencies).toEqual(STARTER_PROFICIENCIES[id]);
       expect(canUse(type, basicWeapon(type)!)).toBe(true);
       expect(hero.gear.weapon).toBe(starterWeaponId(id));
-      expect(hero.gear.armour).toBeDefined();
+      expect(hero.gear.body).toBeDefined();
     },
   );
 
-  it("given an archer, who can't wear robes, when its hero is added, then it wears the jerkin", () => {
+  it("given an archer, who wears up to leather, when its hero is added, then it wears the jerkin", () => {
     const library = withStarterClasses(emptyLibrary());
 
     const archer = library.characters.find(
       (c) => c.id === starterHeroId("archer"),
     )!;
 
-    expect(archer.gear.armour).toBe("armour-travellers-jerkin");
+    expect(archer.gear.body).toBe("armour-travellers-jerkin");
   });
 });
 
@@ -290,16 +291,16 @@ describe("third-level heroes", () => {
 
     for (const hero of heroes) {
       expect(hero?.id).toMatch(/^hero-/);
-      expect(hero?.gear.armour).toMatch(/^armour-travellers-/);
+      expect(hero?.gear.body).toMatch(/^armour-travellers-/);
     }
   });
 
-  it("given the Frostguard, who wears heavy armour, when its hero is kitted, then it wears the Traveller's Mail", () => {
+  it("given the Frostguard, who wears up to plate, when its hero is kitted, then it wears the Traveller's Mail", () => {
     const library = starterLibrary();
 
     const hero = library.characters.find((c) => c.id === "hero-frostguard");
 
-    expect(hero?.gear.armour).toBe("armour-travellers-mail");
+    expect(hero?.gear.body).toBe("armour-travellers-mail");
   });
 
   it("given a library without a hero's class, when the class heroes are added, then that hero is left out", () => {
@@ -308,5 +309,42 @@ describe("third-level heroes", () => {
     const added = withClassHeroes(library);
 
     expect(added).toBe(library);
+  });
+});
+
+describe("armour classes", () => {
+  const library = starterLibrary();
+  const heaviest = (classId: string) =>
+    library.archetypes
+      .find((a) => a.id === classId)
+      ?.proficiencies?.filter((c) =>
+        (ARMOUR_CLASSES as readonly string[]).includes(c),
+      );
+
+  it.each([
+    ["plate", ["phalanx", "paladin", "warrior", "frostguard", "fighter"]],
+    ["plate", ["eldritch-knight"]],
+    ["mail", ["lancer", "spearman", "squire", "dragoon"]],
+    ["leather", ["archer", "rogue", "healer", "warlock", "geomancer"]],
+    ["leather", ["berserker", "monk", "assassin", "ranger", "spellblade"]],
+    ["leather", ["druid", "thief", "scout", "duelist", "hunter"]],
+    ["cloth", ["mage", "chronomancer", "sage", "cleric", "apprentice"]],
+    ["cloth", ["elementalist", "necromancer", "stormcaller", "enchanter"]],
+    ["cloth", ["summoner"]],
+  ] as const)(
+    "given the catalogue, when the classes' armour is checked, then each of these wears up to %s: %s",
+    (armour, classes) => {
+      const worn = classes.map((id) => heaviest(`class-${id}`));
+
+      expect(worn).toEqual(classes.map(() => [armour]));
+    },
+  );
+
+  it("given the catalogue, when every class's armour is checked, then each names one armour class", () => {
+    const classes = library.archetypes.filter((a) => a.kind === "class");
+
+    const without = classes.filter((a) => heaviest(a.id)?.length !== 1);
+
+    expect(without.map((a) => a.id)).toEqual([]);
   });
 });

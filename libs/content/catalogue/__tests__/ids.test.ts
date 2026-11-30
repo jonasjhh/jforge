@@ -5,8 +5,16 @@ import { catalogue } from "..";
 const GEAR_PREFIX: Record<Gear["slot"], string> = {
   weapon: "weapon-",
   offHand: "offhand-",
-  armour: "armour-",
-  accessory: "accessory-",
+  head: "armour-",
+  shoulders: "armour-",
+  body: "armour-",
+  hands: "armour-",
+  belt: "armour-",
+  legs: "armour-",
+  feet: "armour-",
+  neck: "accessory-",
+  ring: "accessory-",
+  trinket: "accessory-",
 };
 const misnamed = <T extends { id: string }>(
   items: T[],

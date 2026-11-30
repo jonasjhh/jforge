@@ -10,7 +10,7 @@ const phalanx = "autob-class-phalanx";
 const mage = "autob-class-mage";
 const rogue = "autob-class-rogue";
 const dagger = "weapon-dagger";
-const plate = "armour-plate";
+const plate = "armour-cuirass";
 const scale = "armour-scale";
 
 const unit = (
@@ -29,14 +29,40 @@ const fresh = (changes: Partial<Run> = {}): Run => ({
   ...changes,
 });
 
+describe("autob's gear", () => {
+  it("given autob's library, when its gear is listed, then it holds only weapons, off hands, body armour and rings", () => {
+    const kinds = new Set(library.gear.map((g) => g.slot));
+
+    expect([...kinds].sort()).toEqual(["body", "offHand", "ring", "weapon"]);
+  });
+});
+
 describe("wear", () => {
-  it("given plate in the stash and a Phalanx, when the Phalanx wears it, then it leaves the stash for the Phalanx's armour slot", () => {
+  it("given a ring in the stash and a unit, when the unit wears it, then it goes in the ring slot", () => {
+    const ring = library.gear.find((g) => g.slot === "ring")!.id;
+    const run = fresh({ bench: bench(unit("a")), stash: [ring] });
+
+    const next = wear(run, "a", ring);
+
+    expect(next?.bench[0]?.gear).toEqual({ ring1: ring });
+  });
+
+  it("given a ring in the stash and a unit, when it is put in the second ring slot, then it is refused, as autob has one", () => {
+    const ring = library.gear.find((g) => g.slot === "ring")!.id;
+    const run = fresh({ bench: bench(unit("a")), stash: [ring] });
+
+    const next = wear(run, "a", ring, "ring2");
+
+    expect(next).toBeNull();
+  });
+
+  it("given plate in the stash and a Phalanx, when the Phalanx wears it, then it leaves the stash for the Phalanx's body slot", () => {
     const run = fresh({ bench: bench(unit("a")), stash: [plate] });
 
     const next = wear(run, "a", plate);
 
     expect(next?.stash).toEqual([]);
-    expect(next?.bench[0]?.gear).toEqual({ armour: plate });
+    expect(next?.bench[0]?.gear).toEqual({ body: plate });
   });
 
   it("given plate in the stash and a Mage, when the Mage wears it, then it is refused", () => {
@@ -51,7 +77,7 @@ describe("wear", () => {
     const run = fresh({
       board: [
         {
-          unit: unit("a", phalanx, { armour: scale }),
+          unit: unit("a", phalanx, { body: scale }),
           position: { col: 0, row: 0 },
         },
       ],
@@ -61,7 +87,7 @@ describe("wear", () => {
     const next = wear(run, "a", plate);
 
     expect(next?.stash).toEqual([scale]);
-    expect(next?.board[0].unit.gear).toEqual({ armour: plate });
+    expect(next?.board[0].unit.gear).toEqual({ body: plate });
   });
 
   it("given a piece not in the stash, when a unit wears it, then it is refused", () => {
@@ -75,9 +101,9 @@ describe("wear", () => {
 
 describe("takeOff", () => {
   it("given a Phalanx in plate, when its armour is taken off, then the plate goes back in the stash", () => {
-    const run = fresh({ bench: bench(unit("a", phalanx, { armour: plate })) });
+    const run = fresh({ bench: bench(unit("a", phalanx, { body: plate })) });
 
-    const next = takeOff(run, "a", "armour");
+    const next = takeOff(run, "a", "body");
 
     expect(next?.stash).toEqual([plate]);
     expect(next?.bench[0]?.gear).toEqual({});
@@ -103,7 +129,7 @@ describe("gear on the run", () => {
   });
 
   it("given a Phalanx in plate, when it is sold, then the plate goes back in the stash", () => {
-    const run = fresh({ bench: bench(unit("a", phalanx, { armour: plate })) });
+    const run = fresh({ bench: bench(unit("a", phalanx, { body: plate })) });
 
     const next = sell(run, "a");
 
@@ -113,14 +139,14 @@ describe("gear on the run", () => {
   it("given two Phalanxes in armour, when a third is bought and they merge, then the kept copy keeps its armour and the other's goes in the stash", () => {
     const run = fresh({
       bench: bench(
-        unit("a", phalanx, { armour: plate }),
-        unit("b", phalanx, { armour: scale }),
+        unit("a", phalanx, { body: plate }),
+        unit("b", phalanx, { body: scale }),
       ),
     });
 
     const next = buy(run, 0)!;
 
-    expect(next.bench[0]?.gear).toEqual({ armour: plate });
+    expect(next.bench[0]?.gear).toEqual({ body: plate });
     expect(next.stash).toEqual([scale]);
   });
 });

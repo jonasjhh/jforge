@@ -1,6 +1,7 @@
 import {
   GEAR_CATEGORY_NAMES,
   GEAR_SLOTS,
+  SLOT_NAMES,
   archetypeOf,
   canWear,
   fitsSlot,
@@ -8,13 +9,6 @@ import {
   type GearSlot,
 } from "@jforge/rules/core";
 import { changeGear, gearOf, gearSummary, xpToNext, type Run } from "../shared";
-
-const SLOT_LABELS: Record<GearSlot, string> = {
-  weapon: "Weapon",
-  offHand: "Off hand",
-  armour: "Armour",
-  accessory: "Accessory",
-};
 
 interface PartyPanelProps {
   run: Run;
@@ -62,9 +56,9 @@ export function PartyPanel({ run, onChange }: PartyPanelProps) {
                 const worn = gearOf(run, member.gear[slot]);
                 return (
                   <label key={slot} className="gear-slot">
-                    <span className="muted small">{SLOT_LABELS[slot]}</span>
+                    <span className="muted small">{SLOT_NAMES[slot]}</span>
                     <select
-                      aria-label={`${member.name}: ${SLOT_LABELS[slot]}`}
+                      aria-label={`${member.name}: ${SLOT_NAMES[slot]}`}
                       value={worn?.id ?? ""}
                       disabled={run.defeated || run.committed === true}
                       onChange={(e) =>

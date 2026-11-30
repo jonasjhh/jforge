@@ -92,7 +92,7 @@ export function spellblade(): Archetype {
       id: "class-spellblade-weapon",
       name: "Runeblade",
     },
-    proficiencies: ["sword", "dagger", "light"],
+    proficiencies: ["sword", "dagger", "leather"],
     passives: ["dualWield"],
     skills: SPELLBLADE_SKILLS.map((s) => s.id),
     traits: [],

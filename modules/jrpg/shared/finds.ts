@@ -4,6 +4,7 @@ import {
   equip,
   fitsSlot,
   handsFor,
+  openSlot,
   unequip,
   type Character,
   type GearSlot,
@@ -91,9 +92,10 @@ export function resolveGear(
       : undefined;
   if (!found) return next;
   const stowed = { ...next, bag: [...next.bag, found.id] };
-  return characterId === null
-    ? stowed
-    : changeGear(stowed, characterId, found.slot, found.id);
+  const wearer = run.party.find((c) => c.id === characterId);
+  return wearer
+    ? changeGear(stowed, wearer.id, openSlot(wearer, found), found.id)
+    : stowed;
 }
 
 /** Leaves a training encounter; `characterId` (if any) gains a level. */

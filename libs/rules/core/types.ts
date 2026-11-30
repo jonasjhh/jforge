@@ -13,12 +13,117 @@ import type {
 // Skills and weapons are in the design format (format.ts), which every
 // game's battle reads.
 
-export const GEAR_SLOTS = ["weapon", "offHand", "armour", "accessory"] as const;
+/**
+ * The kinds of gear, each worn in its own slot except rings and trinkets,
+ * which go in either of two. Head to feet is armour, which has an armour
+ * class; neck, rings and trinkets are jewellery, which anyone wears.
+ */
+export const GEAR_KINDS = [
+  "weapon",
+  "offHand",
+  "head",
+  "neck",
+  "shoulders",
+  "body",
+  "hands",
+  "belt",
+  "legs",
+  "feet",
+  "ring",
+  "trinket",
+] as const;
+export type GearKind = (typeof GEAR_KINDS)[number];
+
+/** The kinds of armour, head to feet. */
+export const ARMOUR_KINDS = [
+  "head",
+  "shoulders",
+  "body",
+  "hands",
+  "belt",
+  "legs",
+  "feet",
+] as const satisfies readonly GearKind[];
+export type ArmourKind = (typeof ARMOUR_KINDS)[number];
+
+/** Where a character wears gear: one slot per kind, two for rings and trinkets. */
+export const GEAR_SLOTS = [
+  "weapon",
+  "offHand",
+  "head",
+  "neck",
+  "shoulders",
+  "body",
+  "hands",
+  "belt",
+  "legs",
+  "feet",
+  "ring1",
+  "ring2",
+  "trinket1",
+  "trinket2",
+] as const;
 export type GearSlot = (typeof GEAR_SLOTS)[number];
+
+/** The kind of gear each slot takes. */
+export const SLOT_KINDS: Record<GearSlot, GearKind> = {
+  weapon: "weapon",
+  offHand: "offHand",
+  head: "head",
+  neck: "neck",
+  shoulders: "shoulders",
+  body: "body",
+  hands: "hands",
+  belt: "belt",
+  legs: "legs",
+  feet: "feet",
+  ring1: "ring",
+  ring2: "ring",
+  trinket1: "trinket",
+  trinket2: "trinket",
+};
+
+/** How each slot is called. */
+export const SLOT_NAMES: Record<GearSlot, string> = {
+  weapon: "Weapon",
+  offHand: "Off hand",
+  head: "Head",
+  neck: "Neck",
+  shoulders: "Shoulders",
+  body: "Body",
+  hands: "Hands",
+  belt: "Belt",
+  legs: "Legs",
+  feet: "Feet",
+  ring1: "Ring 1",
+  ring2: "Ring 2",
+  trinket1: "Trinket 1",
+  trinket2: "Trinket 2",
+};
+
+/** How each kind of gear is called. */
+export const KIND_NAMES: Record<GearKind, string> = {
+  weapon: "weapon",
+  offHand: "off hand",
+  head: "head",
+  neck: "neck",
+  shoulders: "shoulders",
+  body: "body",
+  hands: "hands",
+  belt: "belt",
+  legs: "legs",
+  feet: "feet",
+  ring: "ring",
+  trinket: "trinket",
+};
+
+/** The armour classes from lightest to heaviest. */
+export const ARMOUR_CLASSES = ["cloth", "leather", "mail", "plate"] as const;
 
 /**
  * What sort of weapon, off-hand piece or armour a piece is. A class names
- * the categories it can use; accessories have none, so anyone wears them.
+ * the categories it can use; for armour, its heaviest armour class, which
+ * covers the lighter ones. Jewellery has none, so anyone wears it.
  */
 export const GEAR_CATEGORIES = {
   weapon: [
@@ -37,10 +142,18 @@ export const GEAR_CATEGORIES = {
     "staff",
   ],
   offHand: ["shield", "focus"],
-  armour: ["heavy", "light", "robe"],
-  accessory: [],
-} as const satisfies Record<GearSlot, readonly string[]>;
-export type GearCategory = (typeof GEAR_CATEGORIES)[GearSlot][number];
+  head: ARMOUR_CLASSES,
+  neck: [],
+  shoulders: ARMOUR_CLASSES,
+  body: ARMOUR_CLASSES,
+  hands: ARMOUR_CLASSES,
+  belt: ARMOUR_CLASSES,
+  legs: ARMOUR_CLASSES,
+  feet: ARMOUR_CLASSES,
+  ring: [],
+  trinket: [],
+} as const satisfies Record<GearKind, readonly string[]>;
+export type GearCategory = (typeof GEAR_CATEGORIES)[GearKind][number];
 /** How each category is called. */
 export const GEAR_CATEGORY_NAMES: Record<GearCategory, string> = {
   sword: "Sword",
@@ -58,14 +171,15 @@ export const GEAR_CATEGORY_NAMES: Record<GearCategory, string> = {
   staff: "Staff",
   shield: "Shield",
   focus: "Focus",
-  heavy: "Heavy armour",
-  light: "Light armour",
-  robe: "Robe",
+  cloth: "Cloth",
+  leather: "Leather",
+  mail: "Mail",
+  plate: "Plate",
 };
 export const ALL_GEAR_CATEGORIES: GearCategory[] = [
   ...GEAR_CATEGORIES.weapon,
   ...GEAR_CATEGORIES.offHand,
-  ...GEAR_CATEGORIES.armour,
+  ...ARMOUR_CLASSES,
 ];
 /** The weapons that take both hands; every other weapon takes one. */
 export const TWO_HANDED: GearCategory[] = [
@@ -116,8 +230,9 @@ export interface StatBonus {
 export interface Gear {
   id: string;
   name: string;
-  slot: GearSlot;
-  /** Its category, one of its slot's; without one anyone can wear it. */
+  /** Its kind: the slot it goes in (a ring or trinket in either of two). */
+  slot: GearKind;
+  /** Its category, one of its kind's; without one anyone can wear it. */
   category?: GearCategory;
   bonuses: StatBonus[];
   /** A weapon: how the wearer attacks while holding it. */
@@ -187,7 +302,7 @@ export interface Character {
  * The library format's version. Raise it when a change makes saved
  * libraries stale; each game's saves carry their own version too.
  */
-export const LIBRARY_VERSION = 4;
+export const LIBRARY_VERSION = 5;
 
 /** A set of content: the catalogue, or what one game uses of it. */
 export interface Library {

@@ -3,6 +3,7 @@ import {
   canWear,
   fitsSlot,
   handsFor,
+  SLOT_KINDS,
   type Gear,
   type GearSlot,
 } from "@jforge/rules/core";
@@ -11,9 +12,21 @@ import type { Run } from "./run";
 import type { OwnedUnit } from "./units";
 
 // autob's gear: one piece drops after every round into the player's
-// stash; a unit wears one per slot (weapon, off hand, armour, accessory),
-// only what its class can use. What it takes off, and what it wore when sold or
+// stash; a unit wears one per slot (AUTOB_SLOTS: weapon, off hand, body
+// and a ring), only what its class can use. What it takes off, and what it wore when sold or
 // merged away, goes back in the stash. The house's units wear none.
+
+/** The slots autob's units wear gear in: fewer than jrpg's, to keep it simple. */
+export const AUTOB_SLOTS = [
+  "weapon",
+  "offHand",
+  "body",
+  "ring1",
+] as const satisfies readonly GearSlot[];
+export type AutobSlot = (typeof AUTOB_SLOTS)[number];
+
+const isAutobSlot = (slot: GearSlot): slot is AutobSlot =>
+  (AUTOB_SLOTS as readonly GearSlot[]).includes(slot);
 
 /** The library's gear of the id, if the run has it. */
 export const gearOf = (run: Run, id: string | undefined): Gear | undefined =>
@@ -43,13 +56,19 @@ const typeOf = (run: Run, unit: OwnedUnit) => {
 };
 
 /**
- * Where `gear` goes on `unit`: its own slot, except a second one-handed
- * weapon for a Dual Wield class, which goes in a free off hand.
+ * Where `gear` goes on `unit`: autob's slot of its kind, except a second
+ * one-handed weapon for a Dual Wield class, which goes in a free off hand.
+ * Null for gear autob has no slot for.
  */
-export function slotFor(run: Run, unit: OwnedUnit, gear: Gear): GearSlot {
+export function slotFor(
+  run: Run,
+  unit: OwnedUnit,
+  gear: Gear,
+): AutobSlot | null {
   const type = typeOf(run, unit);
   const offHandFree = !!unit.gear?.weapon && !unit.gear?.offHand;
-  return offHandFree && fitsSlot(type, gear, "offHand") ? "offHand" : gear.slot;
+  if (offHandFree && fitsSlot(type, gear, "offHand")) return "offHand";
+  return AUTOB_SLOTS.find((slot) => SLOT_KINDS[slot] === gear.slot) ?? null;
 }
 
 /** The run with `unit` (by uid) changed, wherever it is. */
@@ -86,7 +105,12 @@ export function wear(
   const at = run.stash.indexOf(gearId);
   if (!unit || !gear || at < 0 || run.outcome !== "playing") return null;
   const to = slot ?? slotFor(run, unit, gear);
-  if (!canWearOn(run, unit, gear) || !fitsSlot(typeOf(run, unit), gear, to)) {
+  if (
+    !to ||
+    !isAutobSlot(to) ||
+    !canWearOn(run, unit, gear) ||
+    !fitsSlot(typeOf(run, unit), gear, to)
+  ) {
     return null;
   }
   const freed =

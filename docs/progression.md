@@ -53,6 +53,14 @@ it wins.
   power estimate alike. A shield's block chance
   counts in threat as durability x1 / (1 − block/2). See "Hands" in
   [design.md](design.md).
+- **Armour and jewellery:** a character wears seven pieces of armour
+  (head, shoulders, body, hands, belt, legs, feet) of its armour class
+  or a lighter one, and five of jewellery (neck, two rings, two
+  trinkets). A full plate set adds about +18 defence and some HP, near
+  the old heavy armour with its accessory; the body piece of plate slows
+  (x0.9) and of mail less (x0.95). Jewellery spreads the old
+  accessory's budget over five slots: small adds to one stat each. autob
+  wears only weapon, off hand, body and one ring.
 - **Restrictions:** a class can use only its categories; gear it can't
   use adds nothing. See "Gear restrictions" in [design.md](design.md).
 - **Tiers** (jrpg, `world.ts`): Fine, Superior and Masterwork increase a

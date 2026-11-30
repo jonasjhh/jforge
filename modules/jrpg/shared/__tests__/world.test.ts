@@ -96,15 +96,15 @@ describe("atTier", () => {
       name: "Fine Chain Mail",
     });
     expect(fine.bonuses).toEqual([
-      { stat: "defence", op: "add", value: 12 },
-      { stat: "speed", op: "mul", value: 0.9 },
+      { stat: "defence", op: "add", value: 8 },
+      { stat: "speed", op: "mul", value: 0.95 },
     ]);
   });
 
-  it("given chain mail, when it is taken at tier 3, then its defence bonus is 20", () => {
+  it("given chain mail, when it is taken at tier 3, then its defence bonus is 13", () => {
     const best = atTier(mail, 3);
 
-    expect(best.bonuses[0]!.value).toBe(20);
+    expect(best.bonuses[0]!.value).toBe(13);
   });
 
   it("given a sword, when it is taken at tier 2, then it stays a weapon under its new name", () => {

@@ -95,28 +95,28 @@ export function designs(): Library {
       {
         id: "armour-mail",
         name: "Chain Mail",
-        slot: "armour",
-        category: "heavy",
+        slot: "body",
+        category: "mail",
         bonuses: [
-          { stat: "defence", op: "add", value: 8 },
-          { stat: "speed", op: "mul", value: 0.9 },
+          { stat: "defence", op: "add", value: 5 },
+          { stat: "speed", op: "mul", value: 0.95 },
         ],
       },
       {
         id: "armour-robe",
         name: "Silk Robe",
-        slot: "armour",
-        category: "robe",
+        slot: "body",
+        category: "cloth",
         bonuses: [
-          { stat: "spirit", op: "add", value: 6 },
-          { stat: "maxMp", op: "add", value: 15 },
+          { stat: "spirit", op: "add", value: 3 },
+          { stat: "maxMp", op: "add", value: 8 },
         ],
       },
       {
         id: "accessory-ring",
         name: "Swift Ring",
-        slot: "accessory",
-        bonuses: [{ stat: "speed", op: "mul", value: 1.15 }],
+        slot: "ring",
+        bonuses: [{ stat: "speed", op: "mul", value: 1.08 }],
       },
     ],
     archetypes: [
@@ -204,7 +204,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: sword,
       preferredRow: 0,
-      proficiencies: ["sword", "axe", "mace", "shield", "heavy", "light"],
+      proficiencies: ["sword", "axe", "mace", "shield", "mail"],
     }),
     base("class-scout", "Scout", "scout", {
       baseStats: {
@@ -218,7 +218,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: daggers,
       preferredRow: 1,
-      proficiencies: ["dagger", "sword", "bow", "light"],
+      proficiencies: ["dagger", "sword", "bow", "leather"],
     }),
     base("class-apprentice", "Apprentice", "apprentice", {
       baseStats: {
@@ -232,7 +232,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: staff,
       preferredRow: 2,
-      proficiencies: ["staff", "wand", "focus", "robe"],
+      proficiencies: ["staff", "wand", "focus", "cloth"],
     }),
   ];
 }
@@ -299,7 +299,7 @@ function secondClasses(): Archetype[] {
         },
         weapon: sword,
         preferredRow: 0,
-        proficiencies: ["sword", "axe", "mace", "shield", "heavy"],
+        proficiencies: ["sword", "axe", "mace", "shield", "plate"],
       }),
       skills: WARRIOR_SKILLS.map((s) => s.id),
     },
@@ -316,7 +316,7 @@ function secondClasses(): Archetype[] {
         },
         weapon: spear,
         preferredRow: 0,
-        proficiencies: ["spear", "halberd", "heavy", "light"],
+        proficiencies: ["spear", "halberd", "mail"],
       }),
       skills: SPEARMAN_SKILLS.map((s) => s.id),
     },
@@ -333,7 +333,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: daggers,
       preferredRow: 1,
-      proficiencies: ["dagger", "sword", "light"],
+      proficiencies: ["dagger", "sword", "leather"],
       passives: ["dualWield"],
     }),
     scout("class-duelist", "Duelist", "duelist", {
@@ -348,7 +348,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: renamed(sword, "Rapier"),
       preferredRow: 0,
-      proficiencies: ["sword", "dagger", "light"],
+      proficiencies: ["sword", "dagger", "leather"],
       passives: ["dualWield"],
     }),
     scout("class-hunter", "Hunter", "hunter", {
@@ -363,7 +363,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: bow,
       preferredRow: 1,
-      proficiencies: ["bow", "crossbow", "spear", "axe", "dagger", "light"],
+      proficiencies: ["bow", "crossbow", "spear", "axe", "dagger", "leather"],
     }),
     // Apprentice: magic, to hurt, heal, bend or call.
     apprentice("class-enchanter", "Enchanter", "enchanter", {
@@ -378,7 +378,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: tome,
       preferredRow: 2,
-      proficiencies: ["staff", "wand", "focus", "robe"],
+      proficiencies: ["staff", "wand", "focus", "cloth"],
     }),
     apprentice("class-summoner", "Summoner", "summoner", {
       baseStats: {
@@ -392,7 +392,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: grimoire,
       preferredRow: 2,
-      proficiencies: ["staff", "wand", "focus", "robe"],
+      proficiencies: ["staff", "wand", "focus", "cloth"],
     }),
   ];
 }

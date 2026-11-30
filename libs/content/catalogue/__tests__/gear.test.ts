@@ -80,8 +80,26 @@ describe("equipping", () => {
 
     expect(dressed.gear).toEqual({
       weapon: "weapon-sword",
-      armour: "armour-mail",
+      body: "armour-mail",
     });
+  });
+
+  it("given a character wearing a ring, when a second ring is equipped, then it goes on the other hand", () => {
+    const ring = library.gear.find((g) => g.slot === "ring")!;
+    const one = equip(bare, ring);
+
+    const two = equip(one, ring);
+
+    expect(two.gear).toEqual({ ring1: ring.id, ring2: ring.id });
+  });
+
+  it("given a character wearing two rings, when a third is equipped, then it replaces the first", () => {
+    const rings = library.gear.filter((g) => g.slot === "ring");
+    const two = equip(equip(bare, rings[0]!), rings[0]!);
+
+    const three = equip(two, rings[1]!);
+
+    expect(three.gear).toEqual({ ring1: rings[1]!.id, ring2: rings[0]!.id });
   });
 
   it("given a character with a sword, when a bow is equipped, then it replaces the sword", () => {
@@ -101,7 +119,7 @@ describe("equipping", () => {
   });
 
   it("given a bare character, when an empty slot is emptied, then nothing changes", () => {
-    const emptied = unequip(bare, "armour");
+    const emptied = unequip(bare, "body");
 
     expect(emptied.gear).toEqual({});
   });
@@ -132,7 +150,7 @@ describe("equipping", () => {
     const misfiled: Gear = { ...mail, id: "x" };
     const lib = { ...emptyLibrary(), gear: [misfiled] };
 
-    const gear = equippedGear(lib, { ...bare, gear: { accessory: "x" } });
+    const gear = equippedGear(lib, { ...bare, gear: { ring1: "x" } });
 
     expect(gear).toEqual([]);
   });
@@ -183,16 +201,16 @@ describe("gear restrictions", () => {
   });
 
   it.each([
-    ["heavy", "heavy", true],
-    ["heavy", "light", true],
-    ["heavy", "robe", true],
-    ["light", "light", true],
-    ["light", "robe", true],
-    ["light", "heavy", false],
-    ["robe", "light", false],
-    ["robe", "heavy", false],
+    ["plate", "plate", true],
+    ["plate", "mail", true],
+    ["plate", "cloth", true],
+    ["mail", "leather", true],
+    ["mail", "plate", false],
+    ["leather", "cloth", true],
+    ["leather", "mail", false],
+    ["cloth", "leather", false],
   ] as const)(
-    "given a class proficient with %s armour, when %s armour is checked, then it is usable: %s",
+    "given a class that wears up to %s, when %s armour is checked, then it is usable: %s",
     (has, category, allowed) => {
       const type = {
         ...library.archetypes.find((a) => a.id === "type-squire")!,
@@ -201,7 +219,7 @@ describe("gear restrictions", () => {
       const armour: Gear = {
         id: "a",
         name: "A",
-        slot: "armour",
+        slot: "body",
         category,
         bonuses: [],
       };

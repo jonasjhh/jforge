@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import { type BattleSetup } from "@jforge/battle";
 import { jrpgUnit } from "../units";
-import { encounterLabel, enemySummary, gearSummary } from "../labels";
+import { encounterLabel, enemySummary, gearKind, gearSummary } from "../labels";
 import type { Encounter } from "../run";
 
 const gear = (id: string) => jrpgLibrary().gear.find((g) => g.id === id)!;
@@ -12,10 +12,24 @@ const cursed = {
   bonuses: [{ stat: "maxHp" as const, op: "add" as const, value: -5 }],
 };
 
+describe("gearKind", () => {
+  it.each([
+    ["a spear", "weapon-spear", "Spear"],
+    ["a plate helm", "armour-great-helm", "Plate head"],
+    ["leather boots", "armour-fleet-boots", "Leather feet"],
+    ["a ring", "accessory-ring", "Ring"],
+    ["a trinket", "accessory-whetstone", "Trinket"],
+  ])("given %s, when its kind is named, then it reads %s", (_, id, text) => {
+    const kind = gearKind(gear(id));
+
+    expect(kind).toBe(text);
+  });
+});
+
 describe("gearSummary", () => {
   it.each([
     ["the iron sword", gear("weapon-sword"), "+6 attack"],
-    ["chain mail", gear("armour-mail"), "+8 defence, ×0.9 speed"],
+    ["chain mail", gear("armour-mail"), "+5 defence, ×0.95 speed"],
     ["cursed gear", cursed, "−5 HP"],
     ["gear with no bonuses", { ...cursed, bonuses: [] }, "no bonuses"],
   ])("given %s, when it is summed up, then it reads %s", (_, item, text) => {

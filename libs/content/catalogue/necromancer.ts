@@ -122,7 +122,7 @@ export function necromancer(): Archetype {
       name: "Bone Staff",
       damageType: "shadow",
     },
-    proficiencies: ["staff", "wand", "focus", "robe"],
+    proficiencies: ["staff", "wand", "focus", "cloth"],
     skills: NECROMANCER_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { shadow: 0.5 },

@@ -5,10 +5,10 @@ import {
   LIBRARY_VERSION,
   ALL_GEAR_CATEGORIES,
   GEAR_CATEGORIES,
-  GEAR_SLOTS,
+  GEAR_KINDS,
   PASSIVES,
   type Archetype,
-  type GearSlot,
+  type GearKind,
   type Character,
   type Library,
 } from "./types";
@@ -82,9 +82,9 @@ const named = (v: unknown): v is Record<string, unknown> =>
 function isGear(v: unknown): boolean {
   return (
     named(v) &&
-    GEAR_SLOTS.includes(v.slot as never) &&
+    GEAR_KINDS.includes(v.slot as never) &&
     (v.category === undefined ||
-      (GEAR_CATEGORIES[v.slot as GearSlot] as readonly unknown[]).includes(
+      (GEAR_CATEGORIES[v.slot as GearKind] as readonly unknown[]).includes(
         v.category,
       )) &&
     (v.block === undefined ||

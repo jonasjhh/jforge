@@ -1,6 +1,8 @@
 import { STAT_NAMES, type Stats } from "./format";
 import {
+  ARMOUR_CLASSES,
   GEAR_SLOTS,
+  SLOT_KINDS,
   TWO_HANDED,
   type Archetype,
   type Character,
@@ -33,19 +35,17 @@ export function applyBonuses(stats: Stats, bonuses: StatBonus[]): Stats {
   return result;
 }
 
-/** The armour categories from lightest to heaviest. */
-export const ARMOUR_TIERS: GearCategory[] = ["robe", "light", "heavy"];
+const ARMOUR: readonly GearCategory[] = ARMOUR_CLASSES;
 
 /**
  * Whether proficiency in `has` covers gear of `category`: its own, and for
- * armour every lighter tier too (heavy covers light and robes, light
- * covers robes).
+ * an armour class every lighter one too (plate covers mail, leather and
+ * cloth; leather covers cloth).
  */
 function covers(has: GearCategory, category: GearCategory): boolean {
-  const worn = ARMOUR_TIERS.indexOf(has);
+  const worn = ARMOUR.indexOf(has);
   return (
-    has === category ||
-    (worn > 0 && ARMOUR_TIERS.slice(0, worn).includes(category))
+    has === category || (worn > 0 && ARMOUR.slice(0, worn).includes(category))
   );
 }
 
@@ -91,15 +91,15 @@ export function handsFor(type: Archetype | undefined, gear: Gear): 1 | 2 {
 }
 
 /**
- * Whether `gear` goes in `slot` for characters of `type`: its own slot,
- * and for a Dual Wield class a one-handed weapon in the off hand too.
+ * Whether `gear` goes in `slot` for characters of `type`: a slot of its
+ * kind, and for a Dual Wield class a one-handed weapon in the off hand too.
  */
 export function fitsSlot(
   type: Archetype | undefined,
   gear: Gear,
   slot: GearSlot,
 ): boolean {
-  if (gear.slot === slot) return true;
+  if (SLOT_KINDS[slot] === gear.slot) return true;
   return (
     slot === "offHand" &&
     gear.slot === "weapon" &&
@@ -108,11 +108,21 @@ export function fitsSlot(
   );
 }
 
-/** Puts `gear` in `slot` (its own unless given), replacing what was there. */
+/**
+ * Where `gear` goes on `character` unless a slot is chosen: the first
+ * empty slot of its kind (a second ring goes on the other hand), or the
+ * first one.
+ */
+export function openSlot(character: Character, gear: Gear): GearSlot {
+  const slots = GEAR_SLOTS.filter((slot) => SLOT_KINDS[slot] === gear.slot);
+  return slots.find((slot) => character.gear[slot] === undefined) ?? slots[0]!;
+}
+
+/** Puts `gear` in `slot` (see openSlot), replacing what was there. */
 export function equip<C extends Character>(
   character: C,
   gear: Gear,
-  slot: GearSlot = gear.slot,
+  slot: GearSlot = openSlot(character, gear),
 ): C {
   return { ...character, gear: { ...character.gear, [slot]: gear.id } };
 }

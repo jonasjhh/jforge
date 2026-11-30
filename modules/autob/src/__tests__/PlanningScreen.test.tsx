@@ -116,33 +116,35 @@ describe("PlanningScreen", () => {
   });
 
   it("given plate in the stash and a held Phalanx, when the plate is tapped, then the Phalanx wears it", () => {
-    const latest = plan(runWith([unit("a")], { stash: ["armour-plate"] }));
+    const latest = plan(runWith([unit("a")], { stash: ["armour-cuirass"] }));
 
     fireEvent.click(button("Phalanx, bench 1"));
-    fireEvent.click(button(/^Plate Armour/));
+    fireEvent.click(button(/^Plate Cuirass/));
 
-    expect(latest.current.bench[0]?.gear).toEqual({ armour: "armour-plate" });
+    expect(latest.current.bench[0]?.gear).toEqual({ body: "armour-cuirass" });
     expect(latest.current.stash).toEqual([]);
   });
 
   it("given plate in the stash and a held Mage, when the stash shows, then the plate can't be tapped", () => {
     plan(
-      runWith([unit("a", 1, "autob-class-mage")], { stash: ["armour-plate"] }),
+      runWith([unit("a", 1, "autob-class-mage")], {
+        stash: ["armour-cuirass"],
+      }),
     );
 
     fireEvent.click(button("Mage, bench 1"));
 
-    expect(button(/^Plate Armour/).hasAttribute("disabled")).toBe(true);
+    expect(button(/^Plate Cuirass/).hasAttribute("disabled")).toBe(true);
   });
 
   it("given a held Phalanx in plate, when the plate is taken off, then it is back in the stash", () => {
-    const phalanx = { ...unit("a"), gear: { armour: "armour-plate" } };
+    const phalanx = { ...unit("a"), gear: { body: "armour-cuirass" } };
     const latest = plan(runWith([phalanx]));
 
     fireEvent.click(button("Phalanx, bench 1"));
-    fireEvent.click(button("Take off Plate Armour"));
+    fireEvent.click(button("Take off Plate Cuirass"));
 
-    expect(latest.current.stash).toEqual(["armour-plate"]);
+    expect(latest.current.stash).toEqual(["armour-cuirass"]);
   });
 
   it("given a held unit, when it is tapped again, then it is let go", () => {

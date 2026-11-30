@@ -31,7 +31,7 @@ export const DESIGNED_CLASSES: Archetype[] = [
     skills: [cleave.id],
     traits: [],
     preferredRow: 0,
-    proficiencies: ["sword", "spear", "heavy", "light"],
+    proficiencies: ["sword", "spear", "mail"],
   },
   {
     id: "type-scholar",
@@ -58,7 +58,7 @@ export const DESIGNED_CLASSES: Archetype[] = [
     skills: [firebolt.id, heal.id, fireball.id],
     traits: [],
     preferredRow: 2,
-    proficiencies: ["staff", "focus", "robe"],
+    proficiencies: ["staff", "focus", "cloth"],
   },
 ];
 
@@ -68,13 +68,13 @@ export const DESIGNED_CHARACTERS: Character[] = [
     id: "unit-1",
     name: "Bram",
     archetypeId: "type-squire",
-    gear: { weapon: "weapon-sword", armour: "armour-mail" },
+    gear: { weapon: "weapon-sword", body: "armour-mail" },
   },
   {
     id: "unit-2",
     name: "Ilse",
     archetypeId: "type-scholar",
-    gear: { weapon: "weapon-staff", armour: "armour-robe" },
+    gear: { weapon: "weapon-staff", body: "armour-robe" },
   },
 ];
 

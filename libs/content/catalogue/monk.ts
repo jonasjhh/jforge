@@ -129,7 +129,7 @@ export function monk(): Archetype {
     weapon: { ...structuredClone(fists), id: "class-monk-weapon" },
     // Its other fist: with no weapon held, both hit, one after the other.
     offHand: { ...structuredClone(fists), id: "class-monk-off-hand" },
-    proficiencies: ["light"],
+    proficiencies: ["leather"],
     passives: ["dualWield"],
     skills: MONK_SKILLS.map((s) => s.id),
     traits: [],

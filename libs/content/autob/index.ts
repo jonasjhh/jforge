@@ -1,4 +1,4 @@
-import type { Library } from "@jforge/rules/core";
+import type { GearKind, Library } from "@jforge/rules/core";
 import { WORLD_GEAR, catalogue, select } from "../catalogue";
 import { STARTER_UNITS } from "../picks";
 
@@ -54,11 +54,16 @@ export const AUTOB_TIERS: Record<string, number> = {
   "class-mage": 1,
 };
 
+/** The kinds of gear autob's units wear (the game's AUTOB_SLOTS). */
+const AUTOB_KINDS: GearKind[] = ["weapon", "offHand", "body", "ring"];
+
 /**
- * The gear autob drops after each round: the world's gear. Units start
- * with none, so the basic gear is left out.
+ * The gear autob drops after each round: the world's gear of the kinds
+ * its units wear. Units start with none, so the basic gear is left out.
  */
-const AUTOB_GEAR: string[] = WORLD_GEAR.map((g) => g.id);
+const AUTOB_GEAR: string[] = WORLD_GEAR.filter((g) =>
+  AUTOB_KINDS.includes(g.slot),
+).map((g) => g.id);
 
 /** autob's content: its archetypes, their characters and its gear. */
 export function autobLibrary(): Library {

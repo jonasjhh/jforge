@@ -134,7 +134,7 @@ export function druid(): Archetype {
       id: "class-druid-weapon",
       name: "Oak Staff",
     },
-    proficiencies: ["staff", "dagger", "light"],
+    proficiencies: ["staff", "dagger", "leather"],
     skills: DRUID_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { poison: 0.5 },

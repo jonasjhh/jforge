@@ -35,7 +35,7 @@ describe("PartyPanel", () => {
       at([battle], { bag: ["accessory-ring", "weapon-bow", "accessory-ring"] }),
     );
 
-    expect(options("Aldric: Accessory")).toEqual([
+    expect(options("Aldric: Ring 1")).toEqual([
       "None",
       expect.stringMatching(/^Swift Ring \(/),
     ]);
@@ -48,20 +48,20 @@ describe("PartyPanel", () => {
   it("given a ring in the bag, when a member puts it on, then they wear it and the bag is empty", () => {
     const run = show(at([battle], { bag: ["accessory-ring"] }));
 
-    fireEvent.change(slot("Mira: Accessory"), {
+    fireEvent.change(slot("Mira: Ring 1"), {
       target: { value: "accessory-ring" },
     });
 
-    expect(run.current.party[1]!.gear.accessory).toBe("accessory-ring");
+    expect(run.current.party[1]!.gear.ring1).toBe("accessory-ring");
     expect(run.current.bag).toEqual([]);
   });
 
   it("given worn armour, when its slot is set to none, then the armour goes in the bag", () => {
     const run = show(at([battle]));
 
-    fireEvent.change(slot("Aldric: Armour"), { target: { value: "" } });
+    fireEvent.change(slot("Aldric: Body"), { target: { value: "" } });
 
-    expect(run.current.party[0]!.gear.armour).toBeUndefined();
+    expect(run.current.party[0]!.gear.body).toBeUndefined();
     expect(run.current.bag).toEqual(["armour-mail"]);
   });
 

@@ -99,7 +99,7 @@ export function berserker(): Archetype {
       name: "Greataxe",
       damageType: "chop",
     },
-    proficiencies: [...MELEE_WEAPONS, "light"],
+    proficiencies: [...MELEE_WEAPONS, "leather"],
     skills: BERSERKER_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,

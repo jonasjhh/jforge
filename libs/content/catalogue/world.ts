@@ -1,5 +1,6 @@
 import type {
   Archetype,
+  ArmourKind,
   Character,
   Gear,
   GearCategory,
@@ -261,6 +262,7 @@ const held = (
   weapon: { ...weapon, id: `weapon-${id}`, name },
 });
 const worn = (
+  slot: ArmourKind,
   category: GearCategory,
   id: string,
   name: string,
@@ -268,18 +270,19 @@ const worn = (
 ): Gear => ({
   id: `armour-${id}`,
   name,
-  slot: "armour",
+  slot,
   category,
   bonuses,
 });
-const accessory = (
+const jewel = (
+  slot: "neck" | "ring" | "trinket",
   id: string,
   name: string,
   bonuses: Gear["bonuses"],
 ): Gear => ({
   id: `accessory-${id}`,
   name,
-  slot: "accessory",
+  slot,
   bonuses,
 });
 
@@ -353,30 +356,113 @@ export const WORLD_GEAR: Gear[] = [
   shield("tower", "Tower Shield", 0.6, [add("defence", 4), mul("speed", 0.9)]),
   focus("orb", "Seer's Orb", [add("magic", 5), add("maxMp", 10)]),
   focus("tome", "Black Tome", [add("magic", 9), add("spirit", -3)]),
-  worn("heavy", "plate", "Plate Armour", [
-    add("defence", 12),
-    mul("speed", 0.85),
+  // Armour, by armour class: plate gives the most defence and slows the
+  // body, mail gives less and slows it less, leather gives HP, a little
+  // defence or speed, cloth spirit, MP and magic.
+  worn("body", "plate", "cuirass", "Plate Cuirass", [
+    add("defence", 6),
+    mul("speed", 0.9),
   ]),
-  worn("heavy", "scale", "Scale Mail", [
-    add("defence", 7),
-    add("maxHp", 15),
+  worn("body", "plate", "breastplate", "Gilded Breastplate", [
+    add("defence", 5),
+    add("maxHp", 10),
+    mul("speed", 0.9),
+  ]),
+  worn("head", "plate", "great-helm", "Great Helm", [
+    add("defence", 2),
+    add("maxHp", 5),
+  ]),
+  worn("shoulders", "plate", "pauldrons", "Pauldrons", [add("defence", 2)]),
+  worn("hands", "plate", "gauntlets", "Plate Gauntlets", [add("defence", 2)]),
+  worn("belt", "plate", "girdle", "Iron Girdle", [
+    add("defence", 1),
+    add("maxHp", 8),
+  ]),
+  worn("legs", "plate", "greaves", "Greaves", [add("defence", 3)]),
+  worn("feet", "plate", "sabatons", "Sabatons", [add("defence", 2)]),
+  worn("body", "mail", "scale", "Scale Mail", [
+    add("defence", 4),
+    add("maxHp", 8),
     mul("speed", 0.95),
   ]),
-  worn("light", "coat", "Ranger's Coat", [
-    add("defence", 3),
+  worn("head", "mail", "coif", "Mail Coif", [add("defence", 2)]),
+  worn("shoulders", "mail", "mantle", "Mail Mantle", [
+    add("defence", 1),
+    add("maxHp", 4),
+  ]),
+  worn("hands", "mail", "mailed-gloves", "Mailed Gloves", [
+    add("defence", 1),
+    add("attack", 1),
+  ]),
+  worn("belt", "mail", "war-belt", "War Belt", [
+    add("defence", 1),
+    add("maxHp", 6),
+  ]),
+  worn("legs", "mail", "chausses", "Chausses", [add("defence", 2)]),
+  worn("feet", "mail", "mailed-boots", "Mailed Boots", [
+    add("defence", 1),
+    add("maxHp", 4),
+  ]),
+  worn("body", "leather", "coat", "Ranger's Coat", [
+    add("defence", 2),
     mul("speed", 1.05),
   ]),
-  worn("light", "jerkin", "Leather Jerkin", [
-    add("defence", 4),
-    add("maxHp", 10),
+  worn("body", "leather", "jerkin", "Leather Jerkin", [
+    add("defence", 2),
+    add("maxHp", 6),
   ]),
-  worn("robe", "cloak", "Warded Cloak", [add("spirit", 9)]),
-  worn("robe", "vestments", "Vestments", [add("maxMp", 20), add("spirit", 3)]),
-  accessory("amulet", "Amulet of Vigour", [add("maxHp", 25)]),
-  accessory("band", "Power Band", [add("attack", 4)]),
-  accessory("charm", "Sage's Charm", [add("magic", 4), add("maxMp", 10)]),
-  accessory("bracers", "Iron Bracers", [add("defence", 5)]),
-  accessory("boots", "Fleet Boots", [mul("speed", 1.2), add("defence", -2)]),
+  worn("head", "leather", "cap", "Leather Cap", [
+    add("defence", 1),
+    add("maxHp", 4),
+  ]),
+  worn("shoulders", "leather", "spaulders", "Leather Spaulders", [
+    add("defence", 1),
+  ]),
+  worn("hands", "leather", "archers-gloves", "Archer's Gloves", [
+    add("attack", 2),
+  ]),
+  worn("belt", "leather", "belt", "Leather Belt", [add("maxHp", 8)]),
+  worn("legs", "leather", "breeches", "Leather Breeches", [
+    add("defence", 1),
+    add("maxHp", 4),
+  ]),
+  worn("feet", "leather", "fleet-boots", "Fleet Boots", [mul("speed", 1.1)]),
+  worn("body", "cloth", "vestments", "Vestments", [
+    add("maxMp", 10),
+    add("spirit", 2),
+  ]),
+  worn("body", "cloth", "warded-robe", "Warded Robe", [add("spirit", 5)]),
+  worn("head", "cloth", "hood", "Sage's Hood", [
+    add("spirit", 2),
+    add("maxMp", 4),
+  ]),
+  worn("shoulders", "cloth", "cloak", "Warded Cloak", [add("spirit", 3)]),
+  worn("hands", "cloth", "silk-gloves", "Silk Gloves", [add("magic", 2)]),
+  worn("belt", "cloth", "sash", "Sash", [add("maxMp", 8)]),
+  worn("legs", "cloth", "leggings", "Spun Leggings", [add("spirit", 2)]),
+  worn("feet", "cloth", "slippers", "Soft Slippers", [
+    mul("speed", 1.05),
+    add("maxMp", 4),
+  ]),
+  // Jewellery, which anyone wears: an amulet, two rings and two trinkets.
+  jewel("neck", "amulet", "Amulet of Vigour", [add("maxHp", 15)]),
+  jewel("neck", "pendant", "Sage's Pendant", [
+    add("magic", 3),
+    add("maxMp", 10),
+  ]),
+  jewel("neck", "torc", "Warding Torc", [add("spirit", 4)]),
+  jewel("ring", "might", "Band of Might", [add("attack", 2)]),
+  jewel("ring", "focus", "Ring of Focus", [add("magic", 2)]),
+  jewel("ring", "iron", "Iron Ring", [add("defence", 2)]),
+  jewel("ring", "mana", "Mana Ring", [add("maxMp", 12)]),
+  jewel("trinket", "whetstone", "Whetstone", [add("attack", 2)]),
+  jewel("trinket", "lodestone", "Lodestone", [
+    add("defence", 1),
+    add("maxHp", 5),
+  ]),
+  jewel("trinket", "hourglass", "Hourglass", [mul("speed", 1.05)]),
+  jewel("trinket", "beads", "Prayer Beads", [add("spirit", 3)]),
+  jewel("trinket", "ember", "Ember Shard", [add("magic", 2)]),
 ];
 
 export const WORLD_SKILLS = [

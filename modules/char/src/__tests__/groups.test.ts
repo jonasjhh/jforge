@@ -72,7 +72,7 @@ describe("groups", () => {
 
   it("given a skill on enemies and gear for the armour slot, when they are grouped, then each is under its heading", () => {
     const skill = library.skills.find((s) => s.target === "enemy")!;
-    const armour = library.gear.find((g) => g.slot === "armour")!;
+    const armour = library.gear.find((g) => g.slot === "body")!;
 
     const groups = [skillGroups.groupOf(skill), gearGroups.groupOf(armour)];
 

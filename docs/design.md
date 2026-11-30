@@ -1020,12 +1020,6 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Sonic** damage type, with a future Bard.
 - **Spellbreaker**: a later third-level class that fights magic users,
   apart from the Mage, which stays a plain arcane damage dealer.
-- **Armour tiers**: cloth, leather, mail and plate in place of robe,
-  light and heavy, each class wearing up to a tier.
-- **More equipment slots**: head, neck, shoulders, body, hands, belt,
-  legs, feet, two rings and two trinkets, and weapons that are one- or
-  two-handed: a two-hander (ranged weapons are two-handed), a one-hander
-  and a shield, or two one-handers (dual wielding).
 - **Blocking skills**: as silence blocks spells, effects on movement
   (a root, a bind) may later block skills.
 - **Push on spells**: reuse the strike push on a spell (e.g. a blast that
@@ -1038,13 +1032,19 @@ reviewed like any code; char shows it and changes nothing. A library of
 four lists, all plain data (types in `libs/rules/core/types.ts`):
 
 - **Skills**: the rules' `Skill` type.
-- **Gear**: a slot (weapon, off hand, armour, accessory) and stat bonuses
-  (`add` or `mul`). A weapon also says how it attacks (the rules'
+- **Gear**: a kind (`GEAR_KINDS`) and stat bonuses (`add` or `mul`).
+  The kinds are weapon and off hand; the armour, head, shoulders, body,
+  hands, belt, legs and feet (`ARMOUR_KINDS`); and the jewellery, neck,
+  ring and trinket. A character wears one piece of each kind in its slot
+  (`GEAR_SLOTS`), and two rings and two trinkets (`ring1`, `ring2`,
+  `trinket1`, `trinket2`); a piece goes in the first empty slot of its
+  kind (`openSlot`). A weapon also says how it attacks (the rules'
   `Weapon`). Weapons, off-hand pieces and armour can have a **category**
   (`GEAR_CATEGORIES`): sword, axe, mace, dagger, wand, greatsword,
   greataxe, maul, spear, halberd, bow, crossbow or staff; shield or focus;
-  heavy armour, light armour or robe. Accessories have none. A shield has
-  a **block** chance.
+  for armour its **armour class**, cloth, leather, mail or plate
+  (`ARMOUR_CLASSES`). Jewellery has none. A shield has a **block**
+  chance.
 - **Types**: a class, an enemy type or a summon. Stats at level 1, an unarmed
   attack, traits, an icon, and the skills it has. An enemy's threat is
   not written in: the game that fields it estimates it from the compiled
@@ -1099,10 +1099,10 @@ in every view. Enemy types take no part. A game's view (`select`) keeps
 only the links between the classes it uses (jrpg's and autob's keep the Chronomancer's and Warlock's from the Mage and the Paladin's from the Healer, which both games ignore).
 The catalogue has the
 graph's **base classes**, one per main stat line: **Squire** (strength:
-attack, defence and HP, front row, swords, axes, maces, shields, heavy
-and light armour), **Scout** (agility: speed and attack, middle row,
-daggers, swords, bows and light armour) and **Apprentice** (magic:
-magic, spirit and MP, back row, staves, wands, foci and robes; it is to fork into offensive and defensive
+attack, defence and HP, front row, swords, axes, maces, shields, up to
+mail), **Scout** (agility: speed and attack, middle row,
+daggers, swords, bows and leather) and **Apprentice** (magic:
+magic, spirit and MP, back row, staves, wands, foci and cloth; it is to fork into offensive and defensive
 magic). Their stats are close to the starter Fighter, Rogue, and Mage and
 Healer. Each has two plain skills (`bases.ts`), weaker than what the
 second level does with the same idea, both learned at level 1 in jrpg:
@@ -1133,7 +1133,7 @@ a lightning strike x1.0, half from magic, that jumps at half power),
 attackers take 0.4 x its magic in fire) and **Blink Strike** (8 MP, a
 blinking strike x1.1). The third is the **Ranger** (from Archer and
 Hunter; `ranger.ts`): a back-row bowman with a pet, 92 HP, attack 19,
-speed 13, bow, dagger and light armour, with **Hunter's Mark** (6 MP, an
+speed 13, bow, dagger and leather, with **Hunter's Mark** (6 MP, an
 expose on one foe past cover for 300 game time: it takes x1.5),
 **Piercing Arrow** (7 MP, a strike x0.8 down the aimed column) and
 **Release Falcon** (8 MP, summons a Falcon: 18 HP, attack 22, speed 18,
@@ -1169,7 +1169,7 @@ it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
 revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
 one foe past cover: 0.35 x magic every 50 game time, 6 ticks). The eighth is the **Berserker** (from Warrior and
 Fighter; `berserker.ts`): a front-line swordsman in leather, 125 HP, 30 MP, attack 24,
-defence 12, speed 11, with a two-handed Greatsword (slash), light armour only, and four skills:
+defence 12, speed 11, with a two-handed Greatsword (slash), up to leather, and four skills:
 **Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
 **Sunder** (5 MP, a strike x1.0 that **sunders** a survivor: `leaves:
 "sunder"`, defence x0.7 for 150 game time, `sunder.ts`; the AI values it
@@ -1221,7 +1221,7 @@ Lance** and **Lightning Bolt**, and its signature, **Firewall**, which
 sets an enemy row alight (below). The thirteenth is the **Dragoon**
 (from Spearman and Duelist; `dragoon.ts`): a front-row lancer of
 dragons, 110 HP, 30 MP, attack 22, defence 14, speed 14, with a Dragon
-Lance (pierce), spears, halberds, heavy and light armour, and three skills:
+Lance (pierce), spears, halberds, up to mail, and three skills:
 **Lancet** (6 MP, a strike x1.0 that steals 5 MP: `stealMp: 5`, see
 `steal.ts`; the target loses as much as it has, up to 5, and the
 Dragoon gains what it took, up to its max MP; the AI values the loss as
@@ -1233,7 +1233,7 @@ effect). The second level's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below). The
 **Warrior** (from the Squire; `warrior.ts`) is the front line's wall,
 130 HP, 14 MP, attack 16, defence 24, speed 8, with a sword, swords,
-axes, maces, shields and heavy armour, and five skills: **Iron Stance**, **Provoke**
+axes, maces, shields and up to plate, and five skills: **Iron Stance**, **Provoke**
 and **Second Wind** (the Fighter's until now, below), **Heavy Blow** (5
 MP, a strike x1.5: the Squire's Power Strike made stronger) and **Shield
 Slam** (5 MP, a strike x1.0 that counts the Warrior's defence instead of
@@ -1242,7 +1242,7 @@ per point of defence, up to half, `staggerPerDefence: 0.01` and
 `DEFENCE_STAGGER_MAX`; Iron Stance makes it hit and stagger harder).
 The **Spearman** (from the Squire; `spearman.ts`) is the foot soldier
 with a spear and the company's banner, 105 HP, 16 MP, attack 20, defence
-14, speed 11, with spears, halberds and heavy or light armour. Its skills are
+14, speed 11, with spears, halberds and up to mail. Its skills are
 stronger than the Squire's and lesser than those of the classes that
 come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
 **Piercing Thrust** (above). The rest of the second level has no skills
@@ -1272,10 +1272,22 @@ Fighter's).
 **Gear restrictions** (`canUse`, `canWear` in `libs/rules/core/gear.ts`): a type
 can list the categories it is **proficient** with. Its characters can use
 gear of those categories and gear with no category; a type without a list
-uses anything. Armour comes in tiers, robe, light and heavy
-(`ARMOUR_TIERS`): a type that can wear one tier can wear the lighter
-ones too, so a Rogue (light) wears leather or a robe and a Phalanx
-(heavy) wears anything. Gear a character can't use is worn in name only:
+uses anything. Armour comes in four **armour classes**, from lightest to
+heaviest cloth, leather, mail and plate (`ARMOUR_CLASSES`). A type names
+its heaviest, which covers the lighter ones too, so a Rogue (leather)
+wears leather or cloth and a Phalanx (plate) wears anything. Each class's
+armour:
+
+| Wears up to | Classes                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Plate       | Phalanx, Paladin, Warrior, Frostguard, Fighter, Eldritch Knight                                                                |
+| Mail        | Lancer, Spearman, Squire, Dragoon                                                                                              |
+| Leather     | Archer, Rogue, Healer, Warlock, Geomancer, Berserker, Monk, Assassin, Ranger, Spellblade, Druid, Thief, Scout, Duelist, Hunter |
+| Cloth       | Mage, Chronomancer, Sage, Cleric, Apprentice, Elementalist, Necromancer, Stormcaller, Enchanter, Summoner                      |
+
+Each armour class has its own character: plate gives the most defence
+and its body piece slows (x0.9), mail less of both (x0.95), leather some
+defence, HP or speed, cloth spirit, MP and magic. Gear a character can't use is worn in name only:
 `equippedGear` leaves it out, so it adds no stats and no weapon, and the
 codex marks it "(can't use)".
 
@@ -1335,7 +1347,8 @@ still compiles. Melee's Imp and boulder are summons (`summon-imp`,
 `obstacle`), and Summon Imp and Raise Boulder point at them.
 
 **Ids say what a thing is**: enemy types start with `enemy-`, summons
-with `summon-`, gear with its slot: `weapon-`, `offhand-`, `armour-` or `accessory-`; tiers add `+1` to `+3`. Classes are
+with `summon-`, gear with its kind: `weapon-`, `offhand-`, `armour-` for
+armour and `accessory-` for jewellery; tiers add `+1` to `+3`. Classes are
 `class-…` and heroes `hero-…`. A catalogue test checks the prefixes of
 classes, enemy types, summons and gear. Skills keep their starter ids for now, but Summon Imp is
 `skill-summon-imp`, apart from the summon it puts in.
@@ -1352,18 +1365,18 @@ the skills jrpg gives them.
 Their proficiencies (`STARTER_PROFICIENCIES`) include their own weapon's
 category:
 
-| Class                    | Weapons and off hand                   | Armour       | Passive    |
+| Class                    | Weapons and off hand                   | Armour up to | Passive    |
 | ------------------------ | -------------------------------------- | ------------ | ---------- |
-| Fighter                  | greatsword, greataxe, maul, sword, axe | heavy, light |            |
-| Lancer                   | spear, halberd, sword                  | heavy, light |            |
-| Paladin                  | sword, mace, shield                    | heavy, light |            |
-| Archer                   | bow, crossbow, dagger                  | light        |            |
-| Rogue                    | dagger, sword                          | light        | Dual Wield |
-| Mage, Chronomancer, Sage | staff, wand, focus                     | robe         |            |
-| Healer                   | staff                                  | robe, light  |            |
-| Warlock                  | staff, wand, focus, dagger             | robe, light  |            |
-| Geomancer                | staff, wand, focus                     | robe, light  |            |
-| Phalanx                  | any melee weapon, shield               | heavy, light | Strong     |
+| Fighter                  | greatsword, greataxe, maul, sword, axe | plate        |            |
+| Lancer                   | spear, halberd, sword                  | mail         |            |
+| Paladin                  | sword, mace, shield                    | plate        |            |
+| Archer                   | bow, crossbow, dagger                  | leather      |            |
+| Rogue                    | dagger, sword                          | leather      | Dual Wield |
+| Mage, Chronomancer, Sage | staff, wand, focus                     | cloth        |            |
+| Healer                   | staff                                  | leather      |            |
+| Warlock                  | staff, wand, focus, dagger             | leather      |            |
+| Geomancer                | staff, wand, focus                     | leather      |            |
+| Phalanx                  | any melee weapon, shield               | plate        | Strong     |
 
 **Heroes and basic gear**: with the classes come a named hero of each
 (`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
@@ -1372,9 +1385,10 @@ Cade, Sable, Lucan, Aldric, Mira) and basic gear: each class's own weapon as a p
 attack, magic and spirit, of the category its kit names in `CLASS_KITS`),
 three off-hand pieces (Traveller's Buckler, a shield blocking 43%;
 Traveller's Focus, +2 magic; Traveller's Dagger, +1 attack) and an
-armour of each tier (Traveller's
+body armour of cloth, leather and mail (Traveller's
 Robe, Jerkin and Mail: `armour-travellers-robe`, `-jerkin`, `-mail`;
-the Mail +5 defence and +8 HP). Basic gear has no drawbacks. `starterKit` fills a character's
+the Mail +5 defence and +8 HP). Basic gear is body armour only: the
+other armour and the jewellery come from finds. Basic gear has no drawbacks. `starterKit` fills a character's
 empty slots with it: their class's weapon, the off hand its kit names
 (a buckler for sword or spear and board, a second dagger or a dagger
 beside a sword for the dual wielders, a focus beside a caster's wand),
@@ -1445,10 +1459,11 @@ Between encounters gear can be swapped with the bag.
 **The world**: the run plays with jrpg's content (`@jforge/content/jrpg`),
 copied when the run starts so later changes don't break it. Besides the starter classes and heroes, jrpg picks the world's content from the
 catalogue (`libs/content/catalogue/world.ts`): 12 enemy types
-and 29 pieces of gear, each weapon, off-hand piece and armour with a
+and 61 pieces of gear, each weapon, off-hand piece and armour with a
 category (one-handed and two-handed weapons of each kind, a halberd (Bardiche) and a Heavy Crossbow, the Kite and
 Tower Shields, and two foci, Seer's Orb and Black Tome, so every class
-has finds); the catalogue provides the heroes and their
+has finds; a piece of each armour class for every armour kind, and
+three more body pieces; three amulets, four rings and five trinkets); the catalogue provides the heroes and their
 basic gear, which finds and drops leave out. The names of travellers
 (`TRAVELLER_NAMES`) are in `@jforge/content/jrpg`. All gear exists at four **tiers**
 (`shared/world.ts`: plain,
@@ -1557,7 +1572,8 @@ to it, since only the house's teams are measured and they wear none.
 **Gear** (`gear.ts`). After every round that doesn't end the run, won or
 lost, one piece of the world's gear drops into the player's **stash**,
 drawn from the run's seed and the round. A unit wears one piece per slot
-(weapon, off hand, armour, accessory), only of the categories its class
+(`AUTOB_SLOTS`: weapon, off hand, body and one ring, fewer than jrpg's
+to keep it simple, so only those kinds drop), only of the categories its class
 can use (as in "Gear restrictions" and "Hands"); a weapon replaces its
 attack, as anywhere. A Dual Wield unit with a main hand and a free off
 hand takes a second one-handed weapon there. Gear adds to the unit's

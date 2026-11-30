@@ -859,12 +859,7 @@ describe("committing to a battle", () => {
   it("given a committed battle, when gear is changed, then nothing changes", () => {
     const committed = commitBattle(at([battle], { bag: ["accessory-ring"] }));
 
-    const changed = changeGear(
-      committed,
-      ALDRIC,
-      "accessory",
-      "accessory-ring",
-    );
+    const changed = changeGear(committed, ALDRIC, "ring1", "accessory-ring");
 
     expect(changed).toBe(committed);
   });
@@ -994,7 +989,7 @@ describe("resolveAlly", () => {
 
     const run = resolveAlly(at([ally]), true);
 
-    expect(kit.armour).toBeDefined();
+    expect(kit.body).toBeDefined();
     expect(run.party.at(-1)!.gear).toEqual(kit);
   });
 
@@ -1110,7 +1105,7 @@ describe("resolveTraining", () => {
 
 describe("changeGear", () => {
   const run = at([battle], {
-    bag: ["accessory-ring", "weapon-spear", "weapon-bow", "armour-plate"],
+    bag: ["accessory-ring", "weapon-spear", "weapon-bow", "armour-cuirass"],
   });
 
   it("given a spear in the bag, when a phalanx wields it, then their sword goes in the bag", () => {
@@ -1119,31 +1114,31 @@ describe("changeGear", () => {
     expect(after.party[0]!.gear.weapon).toBe("weapon-spear");
     expect(after.bag.sort()).toEqual([
       "accessory-ring",
-      "armour-plate",
+      "armour-cuirass",
       "weapon-bow",
       "weapon-sword",
     ]);
   });
 
-  it("given a ring in the bag, when a sage wears it, then it is worn, as accessories fit anyone", () => {
-    const after = changeGear(run, MIRA, "accessory", "accessory-ring");
+  it("given a ring in the bag, when a sage wears it, then it is worn, as jewellery fits anyone", () => {
+    const after = changeGear(run, MIRA, "ring1", "accessory-ring");
 
-    expect(after.party[1]!.gear.accessory).toBe("accessory-ring");
+    expect(after.party[1]!.gear.ring1).toBe("accessory-ring");
   });
 
   it("given worn armour, when the slot is emptied, then the armour goes in the bag", () => {
-    const after = changeGear(run, ALDRIC, "armour", null);
+    const after = changeGear(run, ALDRIC, "body", null);
 
-    expect(after.party[0]!.gear.armour).toBeUndefined();
+    expect(after.party[0]!.gear.body).toBeUndefined();
     expect(after.bag).toContain("armour-mail");
   });
 
   it.each([
     ["a bow for a phalanx", ALDRIC, "weapon", "weapon-bow"],
-    ["plate for a sage", MIRA, "armour", "armour-plate"],
+    ["plate for a sage", MIRA, "body", "armour-cuirass"],
     ["gear not in the bag", ALDRIC, "weapon", "weapon-staff"],
-    ["gear for another slot", ALDRIC, "armour", "accessory-ring"],
-    ["gear for a stranger", "nobody", "accessory", "accessory-ring"],
+    ["gear for another slot", ALDRIC, "body", "accessory-ring"],
+    ["gear for a stranger", "nobody", "ring1", "accessory-ring"],
   ] as const)(
     "given %s, when it is put on, then nothing changes",
     (_, member, slot, id) => {
@@ -1197,7 +1192,7 @@ describe("changeGear", () => {
   it("given two rings in the bag, when one is worn, then the other stays", () => {
     const two = at([battle], { bag: ["accessory-ring", "accessory-ring"] });
 
-    const after = changeGear(two, ALDRIC, "accessory", "accessory-ring");
+    const after = changeGear(two, ALDRIC, "ring1", "accessory-ring");
 
     expect(after.bag).toEqual(["accessory-ring"]);
   });

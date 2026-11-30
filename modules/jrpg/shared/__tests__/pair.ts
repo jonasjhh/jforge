@@ -16,13 +16,13 @@ export function pair(library = jrpgLibrary()): Member[] {
       ...hero(ALDRIC),
       level: 3,
       xp: 0,
-      gear: { weapon: "weapon-sword", armour: "armour-mail" },
+      gear: { weapon: "weapon-sword", body: "armour-mail" },
     },
     {
       ...hero(MIRA),
       level: 3,
       xp: 0,
-      gear: { weapon: "weapon-staff", armour: "armour-robe" },
+      gear: { weapon: "weapon-staff", body: "armour-robe" },
     },
   ];
 }

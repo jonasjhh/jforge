@@ -43,10 +43,10 @@ describe("characterStats", () => {
     // Squire: 16 attack; Iron Sword +6.
     expect(stats.base.attack).toBe(16);
     expect(stats.total.attack).toBe(22);
-    // Chain Mail: +8 defence, speed x0.9.
+    // Chain Mail: +5 defence, speed x0.95.
     expect(stats.base.defence).toBe(12);
-    expect(stats.total.defence).toBe(20);
-    expect(stats.total.speed).toBe(Math.round(stats.base.speed * 0.9));
+    expect(stats.total.defence).toBe(17);
+    expect(stats.total.speed).toBe(Math.round(stats.base.speed * 0.95));
   });
 
   it("given a character with no gear on, when its stats are worked out, then they equal the type's stats", () => {

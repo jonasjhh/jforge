@@ -82,7 +82,7 @@ export function assassin(): Archetype {
       ...structuredClone(daggers),
       id: "class-assassin-weapon",
     },
-    proficiencies: ["dagger", "sword", "light"],
+    proficiencies: ["dagger", "sword", "leather"],
     passives: ["dualWield"],
     skills: ASSASSIN_SKILLS.map((s) => s.id),
     traits: [],

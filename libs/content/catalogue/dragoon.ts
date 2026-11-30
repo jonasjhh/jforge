@@ -90,7 +90,7 @@ export function dragoon(): Archetype {
       id: "class-dragoon-weapon",
       name: "Dragon Lance",
     },
-    proficiencies: ["spear", "halberd", "heavy", "light"],
+    proficiencies: ["spear", "halberd", "mail"],
     skills: DRAGOON_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,

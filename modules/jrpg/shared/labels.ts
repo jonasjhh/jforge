@@ -1,4 +1,10 @@
-import { GEAR_CATEGORY_NAMES, blockText, type Gear } from "@jforge/rules/core";
+import {
+  ARMOUR_KINDS,
+  GEAR_CATEGORY_NAMES,
+  KIND_NAMES,
+  blockText,
+  type Gear,
+} from "@jforge/rules/core";
 import type { BattleSetup } from "@jforge/battle";
 import type { Encounter } from "./run";
 
@@ -14,18 +20,17 @@ const STAT_WORDS = {
   speed: "speed",
 } as const;
 
-const SLOT_WORDS = {
-  weapon: "Weapon",
-  offHand: "Off hand",
-  armour: "Armour",
-  accessory: "Accessory",
-} as const;
-
-/** What sort of gear it is: its category ("Spear"), else its slot. */
+/**
+ * What sort of gear it is: a weapon's or off hand's category ("Spear"),
+ * armour's class and kind ("Plate head"), else its kind ("Ring").
+ */
 export function gearKind(gear: Gear): string {
-  return gear.category
-    ? GEAR_CATEGORY_NAMES[gear.category]
-    : SLOT_WORDS[gear.slot];
+  const kind = KIND_NAMES[gear.slot];
+  if (!gear.category) return kind.charAt(0).toUpperCase() + kind.slice(1);
+  const category = GEAR_CATEGORY_NAMES[gear.category];
+  return (ARMOUR_KINDS as readonly string[]).includes(gear.slot)
+    ? `${category} ${kind}`
+    : category;
 }
 
 /** What a piece of gear does: "+6 attack, x0.9 speed", "Block 50%". */

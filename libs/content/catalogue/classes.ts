@@ -73,22 +73,24 @@ export const CLASS_HEROES: Record<string, string> = {
  * What each starter class can use. Fighters take the big blades and axes,
  * lancers spears and halberds, the phalanx a spear and a shield, the
  * paladin a sword or mace and a shield, archers and rogues bows and
- * daggers in light armour, casters staves, wands and foci in robes, some
- * also in light armour. Each class's own weapon is among its categories.
+ * daggers. Each names its heaviest armour class: plate for the fighter,
+ * paladin and phalanx, mail for the lancer, leather for archers, rogues
+ * and some casters, cloth for the rest. Each class's own weapon is among
+ * its categories.
  */
 export const STARTER_PROFICIENCIES: Record<string, GearCategory[]> = {
-  fighter: ["greatsword", "greataxe", "maul", "sword", "axe", "heavy", "light"],
-  lancer: ["spear", "halberd", "sword", "heavy", "light"],
-  paladin: ["sword", "mace", "shield", "heavy", "light"],
-  archer: ["bow", "crossbow", "dagger", "light"],
-  rogue: ["dagger", "sword", "light"],
-  mage: ["staff", "wand", "focus", "robe"],
-  healer: ["staff", "robe", "light"],
-  chronomancer: ["staff", "wand", "focus", "robe"],
-  warlock: ["staff", "wand", "focus", "dagger", "robe", "light"],
-  geomancer: ["staff", "wand", "focus", "robe", "light"],
-  phalanx: [...MELEE_WEAPONS, "shield", "heavy", "light"],
-  sage: ["staff", "wand", "focus", "robe"],
+  fighter: ["greatsword", "greataxe", "maul", "sword", "axe", "plate"],
+  lancer: ["spear", "halberd", "sword", "mail"],
+  paladin: ["sword", "mace", "shield", "plate"],
+  archer: ["bow", "crossbow", "dagger", "leather"],
+  rogue: ["dagger", "sword", "leather"],
+  mage: ["staff", "wand", "focus", "cloth"],
+  healer: ["staff", "leather"],
+  chronomancer: ["staff", "wand", "focus", "cloth"],
+  warlock: ["staff", "wand", "focus", "dagger", "leather"],
+  geomancer: ["staff", "wand", "focus", "leather"],
+  phalanx: [...MELEE_WEAPONS, "shield", "plate"],
+  sage: ["staff", "wand", "focus", "cloth"],
 };
 
 /** What each starter class can do with its hands (see PASSIVES). */
@@ -198,13 +200,13 @@ export const BASIC_OFF_HAND: Gear[] = [
   },
 ];
 
-/** Basic armour: a jerkin, or a robe for casters. */
+/** Basic armour, for the body: a robe, a jerkin or mail. */
 export const BASIC_ARMOUR: Gear[] = [
   {
     id: "armour-travellers-jerkin",
     name: "Traveller's Jerkin",
-    slot: "armour",
-    category: "light",
+    slot: "body",
+    category: "leather",
     bonuses: [
       { stat: "defence", op: "add", value: 3 },
       { stat: "maxHp", op: "add", value: 8 },
@@ -213,8 +215,8 @@ export const BASIC_ARMOUR: Gear[] = [
   {
     id: "armour-travellers-mail",
     name: "Traveller's Mail",
-    slot: "armour",
-    category: "heavy",
+    slot: "body",
+    category: "mail",
     bonuses: [
       { stat: "defence", op: "add", value: 5 },
       { stat: "maxHp", op: "add", value: 8 },
@@ -223,8 +225,8 @@ export const BASIC_ARMOUR: Gear[] = [
   {
     id: "armour-travellers-robe",
     name: "Traveller's Robe",
-    slot: "armour",
-    category: "robe",
+    slot: "body",
+    category: "cloth",
     bonuses: [
       { stat: "spirit", op: "add", value: 3 },
       { stat: "maxMp", op: "add", value: 10 },
@@ -347,7 +349,7 @@ export function starterKit(library: Library, character: Character): Character {
   const wanted: [GearSlot, string][] = [
     ...(kit ? [["weapon", basicWeaponId(type.id)] as [GearSlot, string]] : []),
     ...(kit?.offHand ? [["offHand", kit.offHand] as [GearSlot, string]] : []),
-    ...armour.map((id) => ["armour", id] as [GearSlot, string]),
+    ...armour.map((id) => ["body", id] as [GearSlot, string]),
   ];
   const gear = { ...character.gear };
   for (const [slot, id] of wanted) {

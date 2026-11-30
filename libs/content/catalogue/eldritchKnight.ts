@@ -90,7 +90,7 @@ export function eldritchKnight(): Archetype {
       id: "class-eldritch-knight-weapon",
       name: "Greatsword",
     },
-    proficiencies: [...MELEE_WEAPONS, "heavy", "light"],
+    proficiencies: [...MELEE_WEAPONS, "plate"],
     skills: ELDRITCH_KNIGHT_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { shadow: 0.5 },

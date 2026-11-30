@@ -2,6 +2,7 @@ import {
   blockText,
   bonusText,
   GEAR_CATEGORY_NAMES,
+  KIND_NAMES,
   TWO_HANDED,
   canUse,
   type Archetype,
@@ -41,7 +42,7 @@ export function GearView({
       <Hero
         name={gear.name}
         badges={[
-          gear.slot === "offHand" ? "off hand" : gear.slot,
+          KIND_NAMES[gear.slot],
           gear.category ? GEAR_CATEGORY_NAMES[gear.category] : "",
           gear.category && TWO_HANDED.includes(gear.category)
             ? "two-handed"

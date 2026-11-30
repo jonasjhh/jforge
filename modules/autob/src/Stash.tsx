@@ -1,5 +1,7 @@
-import { gearBonuses, type GearSlot } from "@jforge/rules/core";
+import { gearBonuses } from "@jforge/rules/core";
 import {
+  AUTOB_SLOTS,
+  type AutobSlot,
   canWearOn,
   gearOf,
   takeOff,
@@ -8,13 +10,11 @@ import {
   type Run,
 } from "../shared";
 
-const SLOTS: GearSlot[] = ["weapon", "offHand", "armour", "accessory"];
-
-const SLOT_WORDS: Record<GearSlot, string> = {
+const SLOT_WORDS: Record<AutobSlot, string> = {
   weapon: "weapon",
   offHand: "off hand",
-  armour: "armour",
-  accessory: "accessory",
+  body: "armour",
+  ring1: "ring",
 };
 
 interface StashProps {
@@ -35,7 +35,7 @@ export function Stash({ run, unit, onChange }: StashProps) {
       <h2>Stash</h2>
       {unit && (
         <div className="gear-list" aria-label="Worn">
-          {SLOTS.map((slot) => {
+          {AUTOB_SLOTS.map((slot) => {
             const gear = gearOf(run, unit.gear?.[slot]);
             return (
               <button
