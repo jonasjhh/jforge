@@ -23,7 +23,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const fightOf = (characterId = "autob-class-knight") =>
+const fightOf = (characterId = "autob-class-phalanx") =>
   roundFight(
     runWith([], {
       board: [
@@ -43,7 +43,7 @@ describe("FightView", () => {
       .querySelectorAll(".held");
 
     expect(units.length).toBe(fightOf().fighters.length);
-    expect(screen.getByLabelText(/^Knight ★★★, \d+ of \d+ HP/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Phalanx ★★★, \d+ of \d+ HP/)).toBeTruthy();
   });
 
   it("given a fight, when a second passes, then the clock has moved on", () => {
@@ -69,12 +69,16 @@ describe("FightView", () => {
 
   it("given a fight lost, when it ends, then defeat shows and continuing tells of the loss", () => {
     const onDone = vi.fn();
-    const knight = defOf(runWith(), unit("a"))!;
+    const phalanx = defOf(runWith(), unit("a"))!;
     const fight: Fight = createFight(
       [
-        { def: knight, side: "player", hex: { col: 3, row: 4 } },
+        { def: phalanx, side: "player", hex: { col: 3, row: 4 } },
         {
-          def: { ...knight, id: "e", stats: { ...knight.stats, attack: 999 } },
+          def: {
+            ...phalanx,
+            id: "e",
+            stats: { ...phalanx.stats, attack: 999 },
+          },
           side: "enemy",
           hex: { col: 3, row: 3 },
         },

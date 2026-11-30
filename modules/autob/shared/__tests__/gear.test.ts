@@ -6,7 +6,7 @@ import { buy, finishRound, sell, startRun, type Run } from "../run";
 import type { OwnedUnit } from "../units";
 
 const library = autobLibrary();
-const knight = "autob-class-knight";
+const phalanx = "autob-class-phalanx";
 const mage = "autob-class-mage";
 const rogue = "autob-class-rogue";
 const dagger = "weapon-dagger";
@@ -15,7 +15,7 @@ const scale = "armour-scale";
 
 const unit = (
   uid: string,
-  characterId = knight,
+  characterId = phalanx,
   gear: OwnedUnit["gear"] = undefined,
 ): OwnedUnit => ({ uid, characterId, stars: 1, ...(gear ? { gear } : {}) });
 
@@ -25,12 +25,12 @@ const bench = (...units: OwnedUnit[]) =>
 const fresh = (changes: Partial<Run> = {}): Run => ({
   ...startRun(library, 1),
   gold: 50,
-  shop: Array.from({ length: SHOP_SIZE }, () => knight),
+  shop: Array.from({ length: SHOP_SIZE }, () => phalanx),
   ...changes,
 });
 
 describe("wear", () => {
-  it("given plate in the stash and a Knight, when the Knight wears it, then it leaves the stash for the Knight's armour slot", () => {
+  it("given plate in the stash and a Phalanx, when the Phalanx wears it, then it leaves the stash for the Phalanx's armour slot", () => {
     const run = fresh({ bench: bench(unit("a")), stash: [plate] });
 
     const next = wear(run, "a", plate);
@@ -47,11 +47,11 @@ describe("wear", () => {
     expect(next).toBeNull();
   });
 
-  it("given a Knight in scale mail, when it wears plate, then the scale mail goes back in the stash", () => {
+  it("given a Phalanx in scale mail, when it wears plate, then the scale mail goes back in the stash", () => {
     const run = fresh({
       board: [
         {
-          unit: unit("a", knight, { armour: scale }),
+          unit: unit("a", phalanx, { armour: scale }),
           position: { col: 0, row: 0 },
         },
       ],
@@ -74,8 +74,8 @@ describe("wear", () => {
 });
 
 describe("takeOff", () => {
-  it("given a Knight in plate, when its armour is taken off, then the plate goes back in the stash", () => {
-    const run = fresh({ bench: bench(unit("a", knight, { armour: plate })) });
+  it("given a Phalanx in plate, when its armour is taken off, then the plate goes back in the stash", () => {
+    const run = fresh({ bench: bench(unit("a", phalanx, { armour: plate })) });
 
     const next = takeOff(run, "a", "armour");
 
@@ -102,19 +102,19 @@ describe("gear on the run", () => {
     expect(dropFor(run, 3)).toEqual(dropFor(run, 3));
   });
 
-  it("given a Knight in plate, when it is sold, then the plate goes back in the stash", () => {
-    const run = fresh({ bench: bench(unit("a", knight, { armour: plate })) });
+  it("given a Phalanx in plate, when it is sold, then the plate goes back in the stash", () => {
+    const run = fresh({ bench: bench(unit("a", phalanx, { armour: plate })) });
 
     const next = sell(run, "a");
 
     expect(next?.stash).toEqual([plate]);
   });
 
-  it("given two Knights in armour, when a third is bought and they merge, then the kept copy keeps its armour and the other's goes in the stash", () => {
+  it("given two Phalanxes in armour, when a third is bought and they merge, then the kept copy keeps its armour and the other's goes in the stash", () => {
     const run = fresh({
       bench: bench(
-        unit("a", knight, { armour: plate }),
-        unit("b", knight, { armour: scale }),
+        unit("a", phalanx, { armour: plate }),
+        unit("b", phalanx, { armour: scale }),
       ),
     });
 
@@ -137,9 +137,9 @@ describe("dual wielding", () => {
     expect(next?.bench[0]?.gear).toEqual({ weapon: dagger, offHand: dagger });
   });
 
-  it("given a Knight with a weapon in hand, when it wears a dagger in the off hand, then it is refused", () => {
+  it("given a Phalanx with a weapon in hand, when it wears a dagger in the off hand, then it is refused", () => {
     const run = fresh({
-      bench: bench(unit("a", knight, { weapon: "weapon-spear" })),
+      bench: bench(unit("a", phalanx, { weapon: "weapon-spear" })),
       stash: [dagger],
     });
 

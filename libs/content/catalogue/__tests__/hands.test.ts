@@ -35,8 +35,8 @@ describe("handsFor", () => {
     expect(hands).toBe(2);
   });
 
-  it("given a Strong Knight and a spear, when its hands are counted, then it takes one", () => {
-    const hands = handsFor(type("class-knight"), gear(spear));
+  it("given a Strong Phalanx and a spear, when its hands are counted, then it takes one", () => {
+    const hands = handsFor(type("class-phalanx"), gear(spear));
 
     expect(hands).toBe(1);
   });

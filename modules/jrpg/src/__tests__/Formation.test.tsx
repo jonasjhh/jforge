@@ -34,7 +34,7 @@ describe("Formation", () => {
     ).toHaveLength(enemies.length);
   });
 
-  it("given a knight and a sage, when the formation shows, then each stands in their class's row", () => {
+  it("given a phalanx and a sage, when the formation shows, then each stands in their class's row", () => {
     arrange();
 
     expect(cell(/^Aldric, front row/)).toBeTruthy();

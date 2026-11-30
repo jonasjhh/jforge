@@ -61,11 +61,11 @@ describe("applyBonuses", () => {
 
 describe("equipping", () => {
   const library = starterLibrary();
-  const knight = library.archetypes[0]!;
+  const phalanx = library.archetypes[0]!;
   const sword = library.gear.find((g) => g.id === "weapon-sword")!;
   const bow = library.gear.find((g) => g.id === "weapon-bow")!;
   const mail = library.gear.find((g) => g.id === "armour-mail")!;
-  const bare = blankCharacter("c", knight);
+  const bare = blankCharacter("c", phalanx);
 
   it("given a bare character, when a sword is equipped, then it goes in the weapon slot", () => {
     const armed = equip(bare, sword);
@@ -173,8 +173,8 @@ describe("gear restrictions", () => {
   });
 
   it("given a class with no proficiency list, when it checks a bow, then it can use it", () => {
-    const knight = library.archetypes.find((a) => a.id === "type-squire")!;
-    const open = { ...knight };
+    const phalanx = library.archetypes.find((a) => a.id === "type-squire")!;
+    const open = { ...phalanx };
     delete open.proficiencies;
 
     const usable = canUse(open, gear("weapon-bow"));

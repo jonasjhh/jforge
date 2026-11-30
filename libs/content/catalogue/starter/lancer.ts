@@ -68,6 +68,22 @@ export const hook: Skill = {
 };
 
 /**
+ * Lancer: runs to the front row of its column and strikes from there, so
+ * a Lancer pushed or placed back gets back into the line in one action.
+ */
+export const charge: Skill = {
+  id: "charge",
+  name: "Charge",
+  category: "skill",
+  description:
+    "Run to the front of your column and strike an enemy within reach from there. The way must be clear.",
+  mpCost: 6,
+  target: "enemy",
+  area: "single",
+  effect: { type: "strike", power: 1, advance: true },
+};
+
+/**
  * Spear fighter: reaches the front-most unit and the one behind it. Pulls
  * enemies out of cover and punishes stacked columns.
  */
@@ -84,6 +100,13 @@ export const lancer: Creature = {
     speed: 11,
   },
   weapon: spear,
-  skills: [skewer, hook, armourPierce, staggeringThrust, weakeningStrike],
+  skills: [
+    skewer,
+    hook,
+    armourPierce,
+    staggeringThrust,
+    weakeningStrike,
+    charge,
+  ],
   preferredRow: 0,
 };

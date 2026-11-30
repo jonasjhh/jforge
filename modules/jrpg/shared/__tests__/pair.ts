@@ -2,11 +2,11 @@ import { starterHeroId } from "@jforge/content/catalogue";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import type { Member } from "../run";
 
-export const ALDRIC = starterHeroId("knight");
+export const ALDRIC = starterHeroId("phalanx");
 export const MIRA = starterHeroId("sage");
 
 /**
- * Aldric (Knight, front row) and Mira (Sage, back row) at level 3, in the
+ * Aldric (Phalanx, front row) and Mira (Sage, back row) at level 3, in the
  * starter's gear: Iron Sword and Chain Mail, Oak Staff and Silk Robe.
  */
 export function pair(library = jrpgLibrary()): Member[] {

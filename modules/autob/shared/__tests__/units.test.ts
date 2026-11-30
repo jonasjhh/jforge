@@ -156,34 +156,34 @@ describe("starStats", () => {
 
 describe("unitName", () => {
   it("given a 1-star unit, when it is named, then it is its class's name", () => {
-    const name = unitName("Knight", 1);
+    const name = unitName("Phalanx", 1);
 
-    expect(name).toBe("Knight");
+    expect(name).toBe("Phalanx");
   });
 
   it("given a 3-star unit, when it is named, then three stars follow", () => {
-    const name = unitName("Knight", 3);
+    const name = unitName("Phalanx", 3);
 
-    expect(name).toBe("Knight ★★★");
+    expect(name).toBe("Phalanx ★★★");
   });
 });
 
 describe("unitDef", () => {
-  it("given a 2-star Knight, when its combatant is made, then it has the uid, the stars and stronger stats", () => {
+  it("given a 2-star Phalanx, when its combatant is made, then it has the uid, the stars and stronger stats", () => {
     const one = unitDef(library, characters, {
       uid: "u1",
-      characterId: "autob-class-knight",
+      characterId: "autob-class-phalanx",
       stars: 1,
     });
 
     const two = unitDef(library, characters, {
       uid: "u2",
-      characterId: "autob-class-knight",
+      characterId: "autob-class-phalanx",
       stars: 2,
     });
 
     expect(two?.id).toBe("char-u2");
-    expect(two?.name).toBe("Knight ★★");
+    expect(two?.name).toBe("Phalanx ★★");
     expect(two!.stats.maxHp).toBeGreaterThan(one!.stats.maxHp);
   });
 
@@ -200,7 +200,7 @@ describe("unitDef", () => {
   it("given a character whose class is gone, when its combatant is made, then there is none", () => {
     const def = unitDef({ ...library, archetypes: [] }, characters, {
       uid: "u1",
-      characterId: "autob-class-knight",
+      characterId: "autob-class-phalanx",
       stars: 1,
     });
 

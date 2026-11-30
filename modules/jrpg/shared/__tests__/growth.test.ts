@@ -209,18 +209,18 @@ describe("levelledDef", () => {
     expect(def.stats).toEqual(type.baseStats);
   });
 
-  it("given a geared knight, when it goes from level 1 to 6, then its attack grows by its row before gear goes on", () => {
+  it("given a geared phalanx, when it goes from level 1 to 6, then its attack grows by its row before gear goes on", () => {
     const hero = world.characters.find(
-      (c) => c.id === starterHeroId("knight"),
+      (c) => c.id === starterHeroId("phalanx"),
     )!;
-    const row = STAT_GROWTH[starterClassId(content.knight.id)]!;
+    const row = STAT_GROWTH[starterClassId(content.phalanx.id)]!;
     const low = levelledDef(world, hero, 1)!;
 
     const high = levelledDef(world, hero, 6)!;
 
     expect(high.stats.attack - low.stats.attack).toBe(
-      Math.round(content.knight.stats.attack + row.attack * 5) -
-        content.knight.stats.attack,
+      Math.round(content.phalanx.stats.attack + row.attack * 5) -
+        content.phalanx.stats.attack,
     );
   });
 

@@ -156,6 +156,10 @@ export interface StatusDef {
    * next to it, after the ally's defence, lands on the unit instead (see
    * closeRanks.ts).
    * rally: its `healed` strength: healing it receives, times.
+   * setSpears: while the unit stands, an enemy that hits a unit in its
+   * row in melee, from its column or either neighbour, takes a spear
+   * thrust back from it at SET_SPEARS_HIT, once per attack (see
+   * setSpears.ts).
    */
   effect:
     | "heal"
@@ -179,7 +183,8 @@ export interface StatusDef {
     | "manaShield"
     | "spearWall"
     | "closeRanks"
-    | "rally";
+    | "rally"
+    | "setSpears";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
   /** For damage ticks: the type resistances apply to. */
@@ -633,6 +638,9 @@ export const DEFENCE_STAGGER_MAX = 0.5;
 export const SPEAR_WALL_TAKEN = 0.75;
 /** Power of a Spear Wall's free hit on a foe moving into its reach. */
 export const SPEAR_WALL_HIT = 0.8;
+
+/** Set Spears' thrust back at a melee attacker, times a weapon hit. */
+export const SET_SPEARS_HIT = 0.5;
 /** Share of a melee hit on an ally next to it that Close Ranks takes. */
 export const CLOSE_RANKS_SHARE = 0.5;
 

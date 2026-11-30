@@ -18,7 +18,7 @@ const [aldric, mira, goblin] = library.characters as [
   Character,
   Character,
 ];
-const knight = library.archetypes.find((a) => a.id === "type-squire")!;
+const phalanx = library.archetypes.find((a) => a.id === "type-squire")!;
 const sage = library.archetypes.find((a) => a.id === "type-scholar")!;
 const orphan: Character = { ...aldric, id: "lost", archetypeId: "gone" };
 
@@ -26,7 +26,7 @@ describe("archetypeOf", () => {
   it("given a character of a known type, when its type is looked up, then that type is found", () => {
     const found = archetypeOf(library, aldric);
 
-    expect(found).toBe(knight);
+    expect(found).toBe(phalanx);
   });
 
   it("given a character whose type is gone, when its type is looked up, then nothing is found", () => {
@@ -54,11 +54,11 @@ describe("characterStats", () => {
 
     const stats = characterStats(library, unarmed)!;
 
-    expect(stats.total).toEqual(knight.baseStats);
+    expect(stats.total).toEqual(phalanx.baseStats);
   });
 
   it("given stats to start from, when a character's stats are worked out, then the gear goes on top of those instead", () => {
-    const base = { ...knight.baseStats, attack: 30 };
+    const base = { ...phalanx.baseStats, attack: 30 };
 
     const stats = characterStats(library, aldric, base)!;
 
@@ -91,7 +91,7 @@ describe("archetypeSkills", () => {
 
 describe("characterWeapon", () => {
   it("given a character with a weapon equipped, when its weapon is found, then it is that weapon", () => {
-    const weapon = characterWeapon(library, knight, aldric);
+    const weapon = characterWeapon(library, phalanx, aldric);
 
     expect(weapon.name).toBe("Iron Sword");
   });
@@ -99,9 +99,9 @@ describe("characterWeapon", () => {
   it("given a character with no weapon, when its weapon is found, then it is the type's own attack", () => {
     const unarmed = { ...aldric, gear: {} };
 
-    const weapon = characterWeapon(library, knight, unarmed);
+    const weapon = characterWeapon(library, phalanx, unarmed);
 
-    expect(weapon).toBe(knight.weapon);
+    expect(weapon).toBe(phalanx.weapon);
   });
 });
 

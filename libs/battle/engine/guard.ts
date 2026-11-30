@@ -3,7 +3,7 @@ import type { BattleState, Unit } from "./types";
 
 /**
  * The unit guarding `target` from `attacker`: the living ally that put a
- * guard status on it (the Knight's Guard). Null for an attacker on the
+ * guard status on it (the Phalanx's Guard). Null for an attacker on the
  * target's own side, or when no one stands guard.
  */
 export function guardianOf(

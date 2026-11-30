@@ -25,8 +25,8 @@ describe("starterLibrary's class graph", () => {
   );
 
   it.each([
-    ["class-warrior", ["Berserker", "Frostguard", "Knight", "Monk", "Paladin"]],
-    ["class-spearman", ["Dragoon", "Knight", "Lancer"]],
+    ["class-warrior", ["Berserker", "Frostguard", "Monk", "Paladin"]],
+    ["class-spearman", ["Dragoon", "Lancer", "Phalanx"]],
     ["class-thief", ["Assassin", "Rogue"]],
     ["class-duelist", ["Assassin", "Dragoon", "Monk", "Spellblade"]],
     [
@@ -118,18 +118,18 @@ describe("starterLibrary's class graph", () => {
   it("given the starter library, when the Eldritch Knight is read, then it comes from the Fighter and the Mage with three skills of its own", () => {
     const library = starterLibrary();
 
-    const knight = library.archetypes.find(
+    const phalanx = library.archetypes.find(
       (a) => a.id === "class-eldritch-knight",
     );
 
-    expect(knight?.comesFrom).toEqual(["class-fighter", "class-mage"]);
-    expect(knight?.skills).toEqual([
+    expect(phalanx?.comesFrom).toEqual(["class-fighter", "class-mage"]);
+    expect(phalanx?.skills).toEqual([
       "shadow-edge",
       "umbral-sweep",
       "blood-pact",
     ]);
     expect(
-      knight?.skills.every((id) => library.skills.some((s) => s.id === id)),
+      phalanx?.skills.every((id) => library.skills.some((s) => s.id === id)),
     ).toBe(true);
   });
 

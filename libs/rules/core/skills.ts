@@ -2,6 +2,7 @@ import {
   CLOSE_RANKS_SHARE,
   DEFENCE_STAGGER_MAX,
   FINISH_BELOW,
+  SET_SPEARS_HIT,
   SPEAR_WALL_HIT,
   SPEAR_WALL_TAKEN,
   type Skill,
@@ -145,6 +146,8 @@ function statusSummary(st: StatusDef): string {
       return `closes ranks: takes ${pct(CLOSE_RANKS_SHARE)} of each melee hit on allies next to it ${lasts}`;
     case "rally":
       return `rallies: healing received ×${s.healed} ${lasts}`;
+    case "setSpears":
+      return `sets spears: foes hitting its row in melee take a ×${SET_SPEARS_HIT} thrust back ${lasts}`;
   }
 }
 

@@ -23,14 +23,14 @@ describe("PartyPanel", () => {
 
     const lines = screen.getAllByText(/ · Level /, { selector: "span" });
     expect(lines.map((l) => l.textContent)).toEqual([
-      `Knight · Level 3 · 0 / ${xpToNext(3)} XP`,
+      `Phalanx · Level 3 · 0 / ${xpToNext(3)} XP`,
       `Sage · Level 3 · 0 / ${xpToNext(3)} XP`,
     ]);
     expect(screen.getAllByText(/^Uses: /).length).toBeGreaterThan(0);
     expect(screen.getByText("Bag: empty")).toBeTruthy();
   });
 
-  it("given rings and a bow in the bag, when the panel shows, then the bag lists them and a knight is offered only what they can wear", () => {
+  it("given rings and a bow in the bag, when the panel shows, then the bag lists them and a phalanx is offered only what they can wear", () => {
     show(
       at([battle], { bag: ["accessory-ring", "weapon-bow", "accessory-ring"] }),
     );

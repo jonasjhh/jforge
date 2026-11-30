@@ -201,6 +201,24 @@ export function spearWallValue(state: BattleState, bearer: Unit): number {
 }
 
 /**
+ * Setting spears is worth SUPPORT_VALUE for each enemy melee fighter in
+ * the columns it faces, up to twice that; nothing with none or with the
+ * spears already set.
+ */
+export function setSpearsValue(state: BattleState, bearer: Unit): number {
+  if (bearer.statuses.some((s) => s.effect === "setSpears")) return 0;
+  const faced = state.units.filter(
+    (u) =>
+      u.side !== bearer.side &&
+      isAlive(u) &&
+      !u.obstacle &&
+      u.weapon.kind === "melee" &&
+      Math.abs(u.position.col - bearer.position.col) <= 1,
+  ).length;
+  return Math.min(2, faced) * SUPPORT_VALUE;
+}
+
+/**
  * Closing ranks is worth what guarding the frailest ally next to the
  * holder is, as guardValue counts it; nothing with no ally next to it.
  */

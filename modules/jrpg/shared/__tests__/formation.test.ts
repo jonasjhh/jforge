@@ -21,7 +21,7 @@ const battle: Encounter = {
   seed: 5,
   rank: "normal",
 };
-/** Aldric (a Knight, front row) and Mira (a Sage, back row) at a battle. */
+/** Aldric (a Phalanx, front row) and Mira (a Sage, back row) at a battle. */
 const run: Run = {
   ...startRun(library, 1),
   party: pair(library),
@@ -31,7 +31,7 @@ const run: Run = {
 };
 
 describe("formationOf", () => {
-  it("given a knight and a sage nobody has placed, when the formation is worked out, then each stands mid-row in their class's row", () => {
+  it("given a phalanx and a sage nobody has placed, when the formation is worked out, then each stands mid-row in their class's row", () => {
     const cells = formationOf(run);
 
     expect(cells).toEqual({

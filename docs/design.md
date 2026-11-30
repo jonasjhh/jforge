@@ -70,7 +70,7 @@ an empty front cell leaves the unit behind it exposed.
 | Weapon       | Columns                        | Depth                         |
 | ------------ | ------------------------------ | ----------------------------- |
 | Sword, claws | Own column and both neighbours | Front-most unit only          |
-| Spear        | Own column and both neighbours | Front-most and the one behind |
+| Spear, pike  | Own column and both neighbours | Front-most and the one behind |
 | Bow, staff   | Any                            | Front-most unit only          |
 | Crossbow     | Any                            | Front-most and the one behind |
 | Halberd      | Own column and both neighbours | Front-most and the one behind |
@@ -128,7 +128,7 @@ instead: x1.5 damage, reported before the blow.
 target's defence counts (`armourPierce: 0.5` on a strike), 5 MP. Modifiers
 to defence (Shield Wall, Braced) are halved with it; spirit is untouched.
 With DEFENCE_K 50 it adds about a sixth against defence 20 and a quarter
-against 40, so it pays against armoured foes and the Knight.
+against 40, so it pays against armoured foes and the Phalanx.
 
 **Staggering Thrust** (Lancer): a spear strike at x0.8 that knocks a
 quarter of a full gauge off a target it doesn't knock out (`stagger: 0.25`
@@ -484,42 +484,55 @@ Expose without new code.
   it; a second Rend restarts it at its first amount. The AI values it as
   a damage status, without the worsening; threat counts it as Fire
   Arrow's burn.
-- **Shield Wall** (Knight): a `self` skill with the **row** area (the
-  aimed cell's whole row, on its own side only): the Knight and every
-  ally in its row get defence x1.5 for 150 game time, 6 MP. It hardens
+- **Shield Wall** (Phalanx): a `self` skill with the **row** area (the
+  aimed cell's whole row, on its own side only): the Phalanx and every
+  ally in its row get defence x1.5 for 150 game time, 4 MP. It hardens
   the front line against weapons; spells go through spirit and are not
   affected.
-- **Guard** (Knight): a **guard** status on an ally **next to** the
-  Knight (one cell across or along; `adjacent` on the skill), 150 game
-  time, 5 MP. While it lasts and the Knight stands, an enemy's
+- **Guard** (Phalanx): a **guard** status on an ally **next to** the
+  Phalanx (one cell across or along; `adjacent` on the skill), 150 game
+  time, 4 MP. While it lasts and the Phalanx stands, an enemy's
   single-target hit on that ally (a weapon attack, or a strike or damage
-  spell with the `single` area) lands on the Knight instead, against the
-  Knight's own defence, row and resistances, and the log says so. Area
+  spell with the `single` area) lands on the Phalanx instead, against the
+  Phalanx's own defence, row and resistances, and the log says so. Area
   skills, statuses and debuffs still reach the ally. The guard holds for
   its time even if the two move apart. The AI casts it the more the ally
-  is frailer than the Knight (HP and defence), and less the more the
-  Knight is hurt; an AI attacker scores a guarded target as the Knight.
-- **Shield Bash** (Knight): a lance strike at x0.8 that pushes the enemy
+  is frailer than the Phalanx (HP and defence), and less the more the
+  Phalanx is hurt; an AI attacker scores a guarded target as the Phalanx.
+- **Shield Bash** (Phalanx): a pike strike at x0.8 that pushes the enemy
   one row back (5 MP); blocked, it crashes for x1.5 impact instead (the
   same rule as other pushes).
-- **Charge** (Knight): a lance strike at x1.0 that first runs the Knight
+- **Set Spears** (Phalanx): a **setSpears** status on itself, 150 game
+  time, 5 MP. While it lasts and the Phalanx stands (not turned to
+  stone), an enemy with a melee weapon that hits a unit in the Phalanx's
+  row (the Phalanx too) from the Phalanx's column or either neighbour
+  takes a spear thrust back from it at x0.5 (`SET_SPEARS_HIT`), once per
+  attack, after the attack (`setSpears.ts`); the log says "caught by its
+  spears". Ranged and thrown hits and spells don't count. The AI values
+  it as Spear Wall: SUPPORT_VALUE for each enemy melee fighter in the
+  columns it faces, up to two.
+- **Push of Pike** (Phalanx): a strike at x0.6 on every enemy in their
+  front row (the row area, `frontRow`, as Whirlwind), pushing each one a
+  row back, 7 MP; one with no room crashes for x1.5 impact instead.
+- **Charge** (Lancer): a spear strike at x1.0 that first runs the Lancer
   to the **front row of its own column** (`advance` on a strike), 6 MP.
   The way there must be clear (no unit, standing or knocked out, in the
-  cells ahead) and the Knight must not be in the front row already. Reach
-  and damage count from the front row, so a Knight pushed or placed back
+  cells ahead) and the Lancer must not be in the front row already. Reach
+  and damage count from the front row, so a Lancer pushed or placed back
   hits at the full front-row factor; the preview and the AI see it that
   way. Moving this way is part of the action: no extra half turn.
-- **Rescue** (Knight): pulls an ally **next to** the Knight out of the
-  line, 7 MP. In the ally's column the Knight takes the middle row and
+- **Rescue** (no class for now): pulls an ally **next to** its user out of the
+  line, 7 MP. In the ally's column its user takes the middle row and
   the ally the back row behind it; both cells must be free of anyone
   else (a knocked-out body blocks too), and it can't be aimed when the
   two already stand there. Being dragged back halves the ally's gauge.
-  It also braces the Knight (defence x1.3 for 125 game time, about one
-  Knight turn; `RESCUE_BRACE`, part of the rescue effect itself), which
+  It also braces its user (defence x1.3 for 125 game time, about one
+  turn of its user; `RESCUE_BRACE`, part of the rescue effect itself), which
   is how it meets "utility pays its way". It pairs with Charge: pull a
-  hurt ally back, charge back into the front. The AI values it only for
+  hurt ally back, charge back into the front. It stays defined
+  (`rescue`) for a later class. The AI values it only for
   an ally at half HP or less, by how much less damage it takes in the
-  back row, how hurt and how much frailer than the Knight it is; half as
+  back row, how hurt and how much frailer than its user it is; half as
   much for a melee ally, and less the gauge it loses; the brace adds to
   that only when it is already worth it.
 - **Expose** (Sage): an **expose** status on one enemy (150 game time,
@@ -961,7 +974,7 @@ skill may break one for a reason worth stating.
   of its class's max MP, so it can be cast at least four times a battle
   (the same line threat counts a skill in full at, `FULL_CASTS`).
   Skills that don't follow it yet, to revisit one at a time: Provoke and
-  Iron Stance (Warrior), War Cry (Fighter), Shield Wall and Guard (Knight),
+  Iron Stance (Warrior), War Cry (Fighter),
   Vanish (Rogue), Aegis and Last Rites (Paladin). Each is revisited in
   its own way; there is no general "second effect" to bolt on.
 
@@ -969,7 +982,7 @@ skill may break one for a reason worth stating.
 
 Existing (12): **Fighter** (melee, front; the front line's attacker, attack 25, defence 15, 14 MP: Cleave hits all in reach, Rend leaves a bleed that worsens as its target acts, War Cry raises its row's attack, Mighty Swing winds up a x2.2 blow, Execute finishes a foe below 20% HP; holding the line is the Warrior's), **Archer** (ranged, starts late; Aimed Shot takes aim, ignores cover, not from the front row; Volley rains on a 3x3; Pinning Shot slows its target; Quick Shot costs half a turn; Fire Arrow burns), **Mage**
 (a plain arcane damage dealer; Arcane Blast ramps up cast after cast, Arcane Explosion hits a plus, Mana Shield pays for blows in MP, Evocation and Mana Tap refill it), **Healer** (support), **Lancer** (spear: reaches behind the
-front unit; Skewer hits a line of two, Hook pulls an enemy forward, Armour Pierce halves defence, Staggering Thrust delays a turn, Weakening Strike makes its target deal less), **Chronomancer** (time control:
+front unit; Skewer hits a line of two, Hook pulls an enemy forward, Armour Pierce halves defence, Staggering Thrust delays a turn, Weakening Strike makes its target deal less, Charge runs it back into the front row with a strike), **Chronomancer** (time control:
 Haste, Slow, and Quicken to give an ally its turn now; Time Bomb explodes on an enemy and its neighbours, Rewind gives an ally back the HP it lost since its last turn), **Warlock** (spends its own HP:
 Blood Bolt costs HP, Drain wins it back, Summon Imp puts a player-controlled
 Imp on the field, Curse wears an enemy down, Sacrifice gives up the Imp
@@ -981,10 +994,11 @@ burns a crowd with holy damage over time, Judgment heals the most-hurt
 ally with its strikes, Blessing makes an ally hit harder and take less), **Geomancer** (blunt
 and impact; raises boulders, shatters them on crowds, heaves units back, Stone Skin roots an ally, Petrify
 freezes a foe, Meteor crushes a zone after a delay),
-**Knight** (protector of the line: heavy and slow, with a lance; Shield
-Wall hardens its whole row, Guard takes the hits meant for an ally next
-to it, Shield Bash knocks an enemy a row back, Charge runs it back into the
-front row with a strike, Rescue pulls a hurt ally back behind it),
+**Phalanx** (protector of the line, from the Spearman: heavy and slow,
+with a pike over a shield (Strong); Shield Wall hardens its whole row,
+Set Spears thrusts back at whoever hits its row in melee, Push of Pike
+drives the enemy front row back, Shield Bash knocks an enemy a row back,
+Guard takes the hits meant for an ally next to it),
 **Sage** (knowledge and counter-magic, with a
 tome of arcane words; Expose makes an enemy take more of everything, Silence stops its spells and breaks its spell casts, Mana Burn burns its MP, Rebuke hits harder the empowered, Arcane Wave splits x2 across a row).
 
@@ -1004,10 +1018,6 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Signature effects** for the other types (puncture, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
-- **Set Spears** for a later Phalanx (a third-level class from the
-  Spearman alone): for a while, enemies who hit the Phalanx's row in
-  melee take a spear thrust back (x0.5). Needs a counter-attack
-  mechanic.
 - **Spellbreaker**: a later third-level class that fights magic users,
   apart from the Mage, which stays a plain arcane damage dealer.
 - **Armour tiers**: cloth, leather, mail and plate in place of robe,
@@ -1182,7 +1192,7 @@ share of its target's max HP to each tick; the AI and the damage
 preview count it, Dual Strike's every hit and Bleed Out's burst; the
 power estimate counts the hits but not the share of max HP, which
 depends on the target. The tenth is the **Frostguard** (from Warrior
-and Mage; `frostguard.ts`): a front-row knight of ice, 135 HP, 30 MP,
+and Mage; `frostguard.ts`): a front-row phalanx of ice, 135 HP, 30 MP,
 attack 15, magic 12, defence 22, speed 8, with a Frost Blade (cold) and
 three skills: **Freezing Strike** (5 MP, a skill: a strike x1.0 that
 chills: `leaves: "chill"`; the AI values the chill at half a slow, as
@@ -1238,8 +1248,7 @@ come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
 **Piercing Thrust** (above). The rest of the second level has no skills
 yet and is in no game yet. The other eight starter classes are on the third level, with
 their starter stats and skills until each gets its own pass: the
-**Lancer** from the Spearman, the **Knight** from the Warrior and the
-Spearman, the **Paladin** from the Warrior and the Healer, the
+**Lancer** and the **Phalanx** from the Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Thief, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
@@ -1265,7 +1274,7 @@ can list the categories it is **proficient** with. Its characters can use
 gear of those categories and gear with no category; a type without a list
 uses anything. Armour comes in tiers, robe, light and heavy
 (`ARMOUR_TIERS`): a type that can wear one tier can wear the lighter
-ones too, so a Rogue (light) wears leather or a robe and a Knight
+ones too, so a Rogue (light) wears leather or a robe and a Phalanx
 (heavy) wears anything. Gear a character can't use is worn in name only:
 `equippedGear` leaves it out, so it adds no stats and no weapon, and the
 codex marks it "(can't use)".
@@ -1289,7 +1298,7 @@ and taking a weapon off never pays.
   on the same target, at 0.75 of a one-hander (`OFF_HAND_POWER`, about
   0.43), with its own damage type and on-hit effects; a target that falls
   to the first hit is not hit again. Main and off hand together make x1.
-- **Strong** (Knight): a two-handed weapon counts as one-handed, at
+- **Strong** (Phalanx): a two-handed weapon counts as one-handed, at
   `ONE_HANDED_POWER`, so a shield fits beside a spear.
 
 **Shields** (`Gear.block`): a chance to **block** a physical weapon hit
@@ -1354,7 +1363,7 @@ category:
 | Healer                   | staff                                  | robe, light  |            |
 | Warlock                  | staff, wand, focus, dagger             | robe, light  |            |
 | Geomancer                | staff, wand, focus                     | robe, light  |            |
-| Knight                   | any melee weapon, shield               | heavy, light | Strong     |
+| Phalanx                  | any melee weapon, shield               | heavy, light | Strong     |
 
 **Heroes and basic gear**: with the classes come a named hero of each
 (`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
@@ -1536,7 +1545,7 @@ their stars** (or a class's or skill's own mechanic), never by the
 round. Each character has a **price tier** 1–3, set by hand per class
 (`AUTOB_TIERS` in `@jforge/content/autob`) from how well the class does
 in 3v3 duels: the strongest (Fighter, Lancer, Rogue, Paladin) cost 3,
-the middle (Archer, Knight, Geomancer, Healer) 2 and the weakest (Sage,
+the middle (Archer, Phalanx, Geomancer, Healer) 2 and the weakest (Sage,
 Warlock, Chronomancer, Mage) 1, so a weak class is a cheap pick rather
 than a bad one. Every shop class must be in the table (a test checks);
 one missing would take the middle tier, 2. The tier is its price in
@@ -1632,7 +1641,7 @@ unit acts in order:
 - **One skill per class** (`AUTOB_SKILLS` in `@jforge/content/autob`), so
   a unit reads at a glance: Fighter Cleave, Lancer Skewer, Archer Volley,
   Mage Arcane Explosion, Healer Heal, Chronomancer Haste, Warlock Drain, Rogue
-  Coup de Grâce, Paladin Aegis, Knight Shield Wall, Sage Arcane Wave.
+  Coup de Grâce, Paladin Aegis, Phalanx Shield Wall, Sage Arcane Wave.
   The **Geomancer** alone has two, a combo: **Raise Boulder** puts a
   boulder on a free hex next to its target, nearest the caster (two at
   most, a third crumbles the oldest), and **Shatter** blows up its oldest

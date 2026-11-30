@@ -29,7 +29,7 @@ const AUTOB_SKILLS: Record<string, string[]> = {
   "class-rogue": ["coupDeGrace"],
   "class-paladin": ["aegis"],
   "class-geomancer": ["raise-boulder", "shatter"],
-  "class-knight": ["shield-wall"],
+  "class-phalanx": ["shield-wall"],
   "class-sage": ["arcane-wave"],
 };
 
@@ -45,7 +45,7 @@ export const AUTOB_TIERS: Record<string, number> = {
   "class-rogue": 3,
   "class-paladin": 3,
   "class-archer": 2,
-  "class-knight": 2,
+  "class-phalanx": 2,
   "class-geomancer": 2,
   "class-healer": 2,
   "class-sage": 1,

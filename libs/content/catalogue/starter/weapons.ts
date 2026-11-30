@@ -178,12 +178,15 @@ export const blessedBlade: Weapon = {
   kind: "melee",
 };
 
-/** Knight: a lance; like a sword, but it pierces. */
-export const lance: Weapon = {
-  id: "lance",
-  name: "Lance",
+/**
+ * Phalanx: a pike, a long spear held in one hand over a shield; it
+ * reaches the front-most unit and the one behind it.
+ */
+export const pike: Weapon = {
+  id: "pike",
+  name: "Pike",
   columns: 1,
-  depth: 1,
+  depth: 2,
   damageType: "pierce",
   kind: "melee",
 };
@@ -237,6 +240,6 @@ export const weapons = [
   daggers,
   blessedBlade,
   rod,
-  lance,
+  pike,
   tome,
 ];

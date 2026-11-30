@@ -40,7 +40,7 @@ export const STARTER_HEROES: Record<string, string> = {
   fighter: "Cade",
   warlock: "Sable",
   mage: "Lucan",
-  knight: "Aldric",
+  phalanx: "Aldric",
   sage: "Mira",
 };
 
@@ -71,7 +71,7 @@ export const CLASS_HEROES: Record<string, string> = {
 
 /**
  * What each starter class can use. Fighters take the big blades and axes,
- * lancers spears and halberds, the knight a spear and a shield, the
+ * lancers spears and halberds, the phalanx a spear and a shield, the
  * paladin a sword or mace and a shield, archers and rogues bows and
  * daggers in light armour, casters staves, wands and foci in robes, some
  * also in light armour. Each class's own weapon is among its categories.
@@ -87,14 +87,14 @@ export const STARTER_PROFICIENCIES: Record<string, GearCategory[]> = {
   chronomancer: ["staff", "wand", "focus", "robe"],
   warlock: ["staff", "wand", "focus", "dagger", "robe", "light"],
   geomancer: ["staff", "wand", "focus", "robe", "light"],
-  knight: [...MELEE_WEAPONS, "shield", "heavy", "light"],
+  phalanx: [...MELEE_WEAPONS, "shield", "heavy", "light"],
   sage: ["staff", "wand", "focus", "robe"],
 };
 
 /** What each starter class can do with its hands (see PASSIVES). */
 const STARTER_PASSIVES: Record<string, Archetype["passives"]> = {
   rogue: ["dualWield"],
-  knight: ["strong"],
+  phalanx: ["strong"],
 };
 
 /**
@@ -139,7 +139,7 @@ export const CLASS_KITS: Record<string, ClassKit> = {
   },
   "class-summoner": { weapon: "wand", name: "Summoner's Wand", offHand: FOCUS },
   "class-lancer": { weapon: "spear" },
-  "class-knight": { weapon: "spear", offHand: BUCKLER },
+  "class-phalanx": { weapon: "spear", offHand: BUCKLER },
   "class-paladin": { weapon: "sword", offHand: BUCKLER },
   "class-rogue": { weapon: "dagger", offHand: DAGGER },
   "class-assassin": { weapon: "dagger", offHand: DAGGER },
@@ -243,7 +243,7 @@ const STARTER_COMES_FROM: Record<string, string[]> = {
   mage: ["class-apprentice"],
   healer: ["class-apprentice"],
   lancer: ["class-spearman"],
-  knight: ["class-warrior", "class-spearman"],
+  phalanx: ["class-spearman"],
   paladin: ["class-warrior", "class-healer"],
   rogue: ["class-thief"],
   sage: ["class-enchanter"],

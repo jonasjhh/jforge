@@ -36,6 +36,7 @@ import {
   sacrificeValue,
   tauntValue,
   guardValue,
+  setSpearsValue,
   spearWallValue,
   closeRanksValue,
 } from "./aiStatusValues";
@@ -237,6 +238,9 @@ function victimValue(
       if (effect.status.effect === "guard") return guardValue(unit, victim);
       if (effect.status.effect === "spearWall") {
         return spearWallValue(state, victim);
+      }
+      if (effect.status.effect === "setSpears") {
+        return setSpearsValue(state, victim);
       }
       if (effect.status.effect === "closeRanks") {
         return closeRanksValue(state, victim);

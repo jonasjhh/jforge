@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import {
   armourPierce,
+  charge,
   hook,
   lancer,
   skewer,
@@ -267,7 +268,7 @@ describe("Weakening Strike", () => {
   const strike = (state: BattleState) =>
     perform(state, weakeningStrike.id, at(2, 0));
 
-  it("given the Lancer, when its skills are listed, then they are its five", () => {
+  it("given the Lancer, when its skills are listed, then they are its six", () => {
     const skills = lancer.skills;
 
     expect(skills).toEqual([
@@ -276,6 +277,7 @@ describe("Weakening Strike", () => {
       armourPierce,
       staggeringThrust,
       weakeningStrike,
+      charge,
     ]);
   });
 

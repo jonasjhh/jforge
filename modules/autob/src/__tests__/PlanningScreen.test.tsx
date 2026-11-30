@@ -63,16 +63,16 @@ describe("PlanningScreen", () => {
   it("given a shop offer, when it is bought, then the unit sits on the bench", () => {
     const latest = plan(runWith());
 
-    fireEvent.click(screen.getAllByRole("button", { name: /Knight/ })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: /Phalanx/ })[0]!);
 
     expect(ownedUnits(latest.current)).toHaveLength(1);
-    expect(button("Knight, bench 1")).toBeTruthy();
+    expect(button("Phalanx, bench 1")).toBeTruthy();
   });
 
   it("given a bench unit, when it is tapped and then a hex, then it stands there", () => {
     const latest = plan(runWith([unit("a")]));
 
-    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button("Phalanx, bench 1"));
     fireEvent.click(empty("front row, column 4"));
 
     expect(latest.current.board).toEqual([
@@ -87,7 +87,7 @@ describe("PlanningScreen", () => {
       }),
     );
 
-    fireEvent.click(hex("Knight, front row, column 1"));
+    fireEvent.click(hex("Phalanx, front row, column 1"));
     fireEvent.click(button("Bench 5"));
 
     expect(latest.current.bench[4]).toEqual(unit("a"));
@@ -107,7 +107,7 @@ describe("PlanningScreen", () => {
       }),
     );
 
-    fireEvent.click(hex("Knight, front row, column 1"));
+    fireEvent.click(hex("Phalanx, front row, column 1"));
     fireEvent.click(hex("Archer, front row, column 2"));
 
     expect(
@@ -115,10 +115,10 @@ describe("PlanningScreen", () => {
     ).toEqual({ col: 1, row: 0 });
   });
 
-  it("given plate in the stash and a held Knight, when the plate is tapped, then the Knight wears it", () => {
+  it("given plate in the stash and a held Phalanx, when the plate is tapped, then the Phalanx wears it", () => {
     const latest = plan(runWith([unit("a")], { stash: ["armour-plate"] }));
 
-    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button("Phalanx, bench 1"));
     fireEvent.click(button(/^Plate Armour/));
 
     expect(latest.current.bench[0]?.gear).toEqual({ armour: "armour-plate" });
@@ -135,11 +135,11 @@ describe("PlanningScreen", () => {
     expect(button(/^Plate Armour/).hasAttribute("disabled")).toBe(true);
   });
 
-  it("given a held Knight in plate, when the plate is taken off, then it is back in the stash", () => {
-    const knight = { ...unit("a"), gear: { armour: "armour-plate" } };
-    const latest = plan(runWith([knight]));
+  it("given a held Phalanx in plate, when the plate is taken off, then it is back in the stash", () => {
+    const phalanx = { ...unit("a"), gear: { armour: "armour-plate" } };
+    const latest = plan(runWith([phalanx]));
 
-    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button("Phalanx, bench 1"));
     fireEvent.click(button("Take off Plate Armour"));
 
     expect(latest.current.stash).toEqual(["armour-plate"]);
@@ -148,10 +148,10 @@ describe("PlanningScreen", () => {
   it("given a held unit, when it is tapped again, then it is let go", () => {
     plan(runWith([unit("a")]));
 
-    fireEvent.click(button("Knight, bench 1"));
-    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button("Phalanx, bench 1"));
+    fireEvent.click(button("Phalanx, bench 1"));
 
-    expect(button("Knight, bench 1").getAttribute("aria-pressed")).toBe(
+    expect(button("Phalanx, bench 1").getAttribute("aria-pressed")).toBe(
       "false",
     );
   });
@@ -159,7 +159,7 @@ describe("PlanningScreen", () => {
   it("given a held unit, when it is sold, then the gold comes back and the unit is gone", () => {
     const latest = plan(runWith([unit("a", 2)]));
 
-    fireEvent.click(button("Knight ★★, bench 1"));
+    fireEvent.click(button("Phalanx ★★, bench 1"));
     fireEvent.click(button(/Sell for/));
 
     expect(ownedUnits(latest.current)).toEqual([]);
@@ -236,11 +236,11 @@ describe("PlanningScreen", () => {
     });
     const latest = plan(run);
 
-    fireEvent.click(button("Knight, bench 1"));
+    fireEvent.click(button("Phalanx, bench 1"));
     fireEvent.click(empty("front row, column 3"));
 
     expect(latest.current).toBe(run);
-    expect(button("Knight, bench 1").getAttribute("aria-pressed")).toBe(
+    expect(button("Phalanx, bench 1").getAttribute("aria-pressed")).toBe(
       "false",
     );
   });

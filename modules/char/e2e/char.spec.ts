@@ -10,7 +10,7 @@ test("reads a character and sees its stats follow its gear", async ({
   const attack = page
     .getByRole("table", { name: "Stats" })
     .getByRole("row", { name: /Attack/ });
-  // Knight hero with the Knight's Lance (+3): 18 attack, 21.
+  // Phalanx hero with the Phalanx's Pike (+3): 18 attack, 21.
   await expect(attack).toContainText("18");
   await expect(attack).toContainText("21");
 });

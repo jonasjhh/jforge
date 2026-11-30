@@ -12,6 +12,7 @@ import {
   weakeningStrike,
   skewer,
   hook,
+  charge,
   lancer,
 } from "./lancer";
 import {
@@ -78,10 +79,11 @@ import {
   shieldWall,
   guard,
   shieldBash,
-  charge,
+  setSpears,
+  pushOfPike,
   rescue,
-  knight,
-} from "./knight";
+  phalanx,
+} from "./phalanx";
 import { expose, silence, manaBurn, rebuke, arcaneWave, sage } from "./sage";
 
 export * from "./weapons";
@@ -96,7 +98,7 @@ export * from "./warlock";
 export * from "./rogue";
 export * from "./paladin";
 export * from "./geomancer";
-export * from "./knight";
+export * from "./phalanx";
 export * from "./sage";
 
 export const skills = [
@@ -157,6 +159,8 @@ export const skills = [
   shieldWall,
   guard,
   shieldBash,
+  setSpears,
+  pushOfPike,
   charge,
   rescue,
   expose,
@@ -178,6 +182,6 @@ export const playerTypes = [
   rogue,
   paladin,
   geomancer,
-  knight,
+  phalanx,
   sage,
 ];

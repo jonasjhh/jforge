@@ -6,6 +6,7 @@ import { weaponHit } from "./damage";
 import { landHit } from "./closeRanks";
 import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
+import { spearsAgainst, thrustBack } from "./setSpears";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
 import { canReach, reachableTargets } from "./reach";
 import { tauntBlock } from "./taunt";
@@ -263,6 +264,7 @@ function resolveCommand(
   const ambush = breakStealth(unit, events);
   // Fetched first: knocking its holder out clears the shield.
   const shield = shieldAgainst(unit, target);
+  const spears = spearsAgainst(state, unit, target);
   // The main hand, then the off hand's weapon (Dual Wield) on the same
   // target while it stands.
   for (const weapon of unit.offHand
@@ -278,6 +280,7 @@ function resolveCommand(
     poisonOnHit(state, unit, target, hit.amount, events);
   }
   burnAttacker(state, unit, shield, events);
+  thrustBack(state, spears, unit, events);
   finishTurn(state, unit);
   worsenOnAction(unit, events);
 }

@@ -1054,8 +1054,8 @@ describe("resolveGear", () => {
     expect(run.bag).toEqual(["weapon-sword"]);
   });
 
-  it("given a knight, when a bow is taken for them, then it goes in the bag instead", () => {
-    // A knight takes blades and polearms, not bows.
+  it("given a phalanx, when a bow is taken for them, then it goes in the bag instead", () => {
+    // A phalanx takes blades and polearms, not bows.
     const run = resolveGear(at([ring]), "weapon-bow", ALDRIC);
 
     expect(run.party[0]!.gear.weapon).toBe("weapon-sword");
@@ -1113,7 +1113,7 @@ describe("changeGear", () => {
     bag: ["accessory-ring", "weapon-spear", "weapon-bow", "armour-plate"],
   });
 
-  it("given a spear in the bag, when a knight wields it, then their sword goes in the bag", () => {
+  it("given a spear in the bag, when a phalanx wields it, then their sword goes in the bag", () => {
     const after = changeGear(run, ALDRIC, "weapon", "weapon-spear");
 
     expect(after.party[0]!.gear.weapon).toBe("weapon-spear");
@@ -1139,7 +1139,7 @@ describe("changeGear", () => {
   });
 
   it.each([
-    ["a bow for a knight", ALDRIC, "weapon", "weapon-bow"],
+    ["a bow for a phalanx", ALDRIC, "weapon", "weapon-bow"],
     ["plate for a sage", MIRA, "armour", "armour-plate"],
     ["gear not in the bag", ALDRIC, "weapon", "weapon-staff"],
     ["gear for another slot", ALDRIC, "armour", "accessory-ring"],
@@ -1153,7 +1153,7 @@ describe("changeGear", () => {
     },
   );
 
-  it("given a Strong knight with a spear, when a shield goes in the off hand, then it is worn beside the spear", () => {
+  it("given a Strong phalanx with a spear, when a shield goes in the off hand, then it is worn beside the spear", () => {
     const armed = changeGear(
       at([battle], { bag: ["weapon-spear", "offhand-kite"] }),
       ALDRIC,
@@ -1169,7 +1169,7 @@ describe("changeGear", () => {
     });
   });
 
-  it("given a knight with a spear and a shield, when the main hand is emptied, then the shield goes back in the bag too", () => {
+  it("given a phalanx with a spear and a shield, when the main hand is emptied, then the shield goes back in the bag too", () => {
     const armed = at([battle], {
       party: pair(library).map((m) =>
         m.id === ALDRIC

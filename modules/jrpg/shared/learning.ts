@@ -46,6 +46,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.armourPierce.id,
     c.staggeringThrust.id,
     c.weakeningStrike.id,
+    c.charge.id,
   ],
   [starterClassId(c.chronomancer.id)]: [
     c.haste.id,
@@ -83,12 +84,12 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.petrifySkill.id,
     c.meteor.id,
   ],
-  [starterClassId(c.knight.id)]: [
+  [starterClassId(c.phalanx.id)]: [
     c.shieldWall.id,
-    c.guard.id,
     c.shieldBash.id,
-    c.charge.id,
-    c.rescue.id,
+    c.setSpears.id,
+    c.guard.id,
+    c.pushOfPike.id,
   ],
   [starterClassId(c.sage.id)]: [
     c.expose.id,

@@ -172,6 +172,7 @@ function tick(
     case "spearWall":
     case "closeRanks":
     case "rally":
+    case "setSpears":
       // Nothing happens on their single tick: they just end.
       break;
     case "bomb":

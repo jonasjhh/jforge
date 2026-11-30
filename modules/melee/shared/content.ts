@@ -44,7 +44,7 @@ export const warlock = classUnit(starter.warlock);
 export const rogue = classUnit(starter.rogue);
 export const paladin = classUnit(starter.paladin);
 export const geomancer = classUnit(starter.geomancer);
-export const knight = classUnit(starter.knight);
+export const phalanx = classUnit(starter.phalanx);
 export const sage = classUnit(starter.sage);
 
 export const playerTypes = [
@@ -58,7 +58,7 @@ export const playerTypes = [
   rogue,
   paladin,
   geomancer,
-  knight,
+  phalanx,
   sage,
 ];
 

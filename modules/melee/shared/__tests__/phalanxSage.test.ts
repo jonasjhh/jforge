@@ -13,7 +13,10 @@ import {
   meteor,
   firebolt,
   guard,
-  knight,
+  lancer,
+  phalanx,
+  pushOfPike,
+  setSpears,
   rescue,
   playerTypes,
   manaBurn,
@@ -21,6 +24,8 @@ import {
   sage,
   silence,
   shieldBash,
+  bow,
+  sword,
   shieldWall,
 } from "../content";
 import { resistance } from "@jforge/battle/engine/damage.ts";
@@ -31,7 +36,11 @@ import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import { skillArea } from "@jforge/battle/engine/skillAim.ts";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
-import { cleanse, spellPower } from "@jforge/battle/engine/status.ts";
+import {
+  applyStatus,
+  cleanse,
+  spellPower,
+} from "@jforge/battle/engine/status.ts";
 import { offenceOf } from "@jforge/battle/engine/threat.ts";
 import type {
   BattleEvent,
@@ -40,6 +49,7 @@ import type {
   CombatantDef,
   DamageType,
   Unit,
+  Weapon,
 } from "@jforge/battle/engine/types.ts";
 import { def, place } from "./helpers";
 
@@ -75,29 +85,29 @@ function turnOf(hero: CombatantDef): BattleState {
 const skillOn = (skillId: string, cell: Cell) =>
   ({ type: "skill", skillId, cell }) as const;
 
-describe("Knight and Sage", () => {
-  it("given the player types, when they are listed, then the Knight and the Sage are among them", () => {
+describe("Phalanx and Sage", () => {
+  it("given the player types, when they are listed, then the Phalanx and the Sage are among them", () => {
     const types = playerTypes;
 
-    expect(types).toContain(knight);
+    expect(types).toContain(phalanx);
     expect(types).toContain(sage);
   });
 
-  it("given the Knight and the Sage, when their skills are listed, then each has its own five", () => {
-    const skills = [knight.skills, sage.skills];
+  it("given the Phalanx and the Sage, when their skills are listed, then each has its own five", () => {
+    const skills = [phalanx.skills, sage.skills];
 
     expect(skills).toEqual([
-      [shieldWall, guard, shieldBash, charge, rescue],
+      [shieldWall, setSpears, pushOfPike, shieldBash, guard],
       [expose, silence, manaBurn, rebuke, arcaneWave],
     ]);
   });
 
-  it("given the other player types, when their skills are collected, then none of the Knight's or Sage's are among them", () => {
+  it("given the other player types, when their skills are collected, then none of the Phalanx's or Sage's are among them", () => {
     const others = playerTypes
-      .filter((t) => t !== knight && t !== sage)
+      .filter((t) => t !== phalanx && t !== sage)
       .flatMap((t) => t.skills ?? []);
 
-    const shared = [...knight.skills!, ...sage.skills!].filter((s) =>
+    const shared = [...phalanx.skills!, ...sage.skills!].filter((s) =>
       others.includes(s),
     );
 
@@ -107,11 +117,11 @@ describe("Knight and Sage", () => {
 
 describe("Shield Wall", () => {
   const self = { side: "player", col: 2, row: 0 } as const;
-  const walled = act(turnOf(knight), skillOn(shieldWall.id, self)).state;
+  const walled = act(turnOf(phalanx), skillOn(shieldWall.id, self)).state;
   const defence = (id: string) => effectiveStat(unit(walled, id), "defence");
 
-  it("given the Knight, when its area is worked out, then it is the Knight's whole row, on its own side", () => {
-    const state = turnOf(knight);
+  it("given the Phalanx, when its area is worked out, then it is the Phalanx's whole row, on its own side", () => {
+    const state = turnOf(phalanx);
 
     const cells = skillArea(state, unit(state, "player-2-0"), shieldWall, self);
 
@@ -122,7 +132,7 @@ describe("Shield Wall", () => {
 
   it.each([
     ["the ally beside it", "player-0-0", 15],
-    ["the Knight", "player-2-0", Math.round(knight.stats.defence * 1.5)],
+    ["the Phalanx", "player-2-0", Math.round(phalanx.stats.defence * 1.5)],
     ["the ally behind it", "player-2-1", 10],
     ["the foe", "enemy-2-0", 0],
   ])(
@@ -134,8 +144,8 @@ describe("Shield Wall", () => {
     },
   );
 
-  it("given the Knight, when it aims the wall at an ally, then it is refused, as it is aimed at the caster", () => {
-    const state = turnOf(knight);
+  it("given the Phalanx, when it aims the wall at an ally, then it is refused, as it is aimed at the caster", () => {
+    const state = turnOf(phalanx);
     const command = skillOn(shieldWall.id, { side: "player", col: 0, row: 0 });
 
     const problem = validateCommand(state, unit(state, "player-2-0"), command);
@@ -180,19 +190,19 @@ describe("Expose", () => {
 });
 
 describe("Guard", () => {
-  const KNIGHT = "player-2-0";
+  const PHALANX = "player-2-0";
   const BESIDE = "player-0-0";
   const BEHIND = "player-2-1";
   const FOE = "enemy-2-0";
   const behind = { side: "player", col: 2, row: 1 } as const;
-  const guardOn = (id: string, state = turnOf(knight)) =>
+  const guardOn = (id: string, state = turnOf(phalanx)) =>
     skillOn(guard.id, { side: "player", ...unit(state, id).position });
-  /** The Knight guards the ally behind it; then it is the foe's turn. */
+  /** The Phalanx guards the ally behind it; then it is the foe's turn. */
   const foeTurn = () => {
-    const state = turnOf(knight);
+    const state = turnOf(phalanx);
     const after = act(state, guardOn(BEHIND, state)).state;
     const foe = unit(after, FOE);
-    // Past cover, so the guarded ally behind the Knight can be aimed at.
+    // Past cover, so the guarded ally behind the Phalanx can be aimed at.
     foe.skills = [{ ...firebolt, ignoreCover: true }, fireball];
     foe.mp = 99;
     foe.base.magic = 10;
@@ -200,37 +210,37 @@ describe("Guard", () => {
     return after;
   };
   const guardValue = (state: BattleState) =>
-    skillValue(state, unit(state, KNIGHT), guard, behind);
+    skillValue(state, unit(state, PHALANX), guard, behind);
 
   it.each([
     ["the ally behind it", BEHIND, null],
     ["an ally two away", BESIDE, /next to you/],
-    ["itself", KNIGHT, /caster/],
+    ["itself", PHALANX, /caster/],
   ])(
-    "given the Knight, when it guards %s, then it is allowed only next to it",
+    "given the Phalanx, when it guards %s, then it is allowed only next to it",
     (_, id, problem) => {
-      const state = turnOf(knight);
+      const state = turnOf(phalanx);
 
-      const result = validateCommand(state, unit(state, KNIGHT), guardOn(id));
+      const result = validateCommand(state, unit(state, PHALANX), guardOn(id));
 
       if (problem === null) expect(result).toBeNull();
       else expect(result).toMatch(problem);
     },
   );
 
-  it("given the Knight, when it guards an ally, then the ally carries the Knight's guard, for 5 MP", () => {
-    const state = turnOf(knight);
+  it("given the Phalanx, when it guards an ally, then the ally carries the Phalanx's guard, for 5 MP", () => {
+    const state = turnOf(phalanx);
 
     const after = act(state, guardOn(BEHIND, state)).state;
 
     expect(unit(after, BEHIND).statuses[0]).toMatchObject({
       effect: "guard",
-      sourceId: KNIGHT,
+      sourceId: PHALANX,
     });
-    expect(unit(after, KNIGHT).mp).toBe(knight.stats.maxMp - guard.mpCost);
+    expect(unit(after, PHALANX).mp).toBe(phalanx.stats.maxMp - guard.mpCost);
   });
 
-  it("given a guarded ally, when it is attacked, then the blow lands on the Knight", () => {
+  it("given a guarded ally, when it is attacked, then the blow lands on the Phalanx", () => {
     const state = foeTurn();
 
     const { state: after, events } = act(state, {
@@ -241,19 +251,19 @@ describe("Guard", () => {
     expect(events).toContainEqual({
       type: "guarded",
       unitId: BEHIND,
-      byId: KNIGHT,
+      byId: PHALANX,
     });
     expect(unit(after, BEHIND).hp).toBe(100);
-    expect(unit(after, KNIGHT).hp).toBeLessThan(knight.stats.maxHp);
+    expect(unit(after, PHALANX).hp).toBeLessThan(phalanx.stats.maxHp);
   });
 
-  it("given a guarded ally, when a single-target spell hits it, then the Knight takes it", () => {
+  it("given a guarded ally, when a single-target spell hits it, then the Phalanx takes it", () => {
     const state = foeTurn();
 
     const after = act(state, skillOn(firebolt.id, behind)).state;
 
     expect(unit(after, BEHIND).hp).toBe(100);
-    expect(unit(after, KNIGHT).hp).toBeLessThan(knight.stats.maxHp);
+    expect(unit(after, PHALANX).hp).toBeLessThan(phalanx.stats.maxHp);
   });
 
   it("given a guarded ally, when an area spell hits it, then the ally takes it", () => {
@@ -264,9 +274,9 @@ describe("Guard", () => {
     expect(unit(after, BEHIND).hp).toBeLessThan(100);
   });
 
-  it("given a guarded ally and a fallen Knight, when the ally is attacked, then it takes the blow", () => {
+  it("given a guarded ally and a fallen Phalanx, when the ally is attacked, then it takes the blow", () => {
     const state = foeTurn();
-    unit(state, KNIGHT).hp = 0;
+    unit(state, PHALANX).hp = 0;
 
     const after = act(state, { type: "attack", targetId: BEHIND }).state;
 
@@ -274,7 +284,7 @@ describe("Guard", () => {
   });
 
   it("given a frail ally, when the AI values guarding it, then it is worth casting", () => {
-    const state = turnOf(knight);
+    const state = turnOf(phalanx);
 
     const value = guardValue(state);
 
@@ -282,7 +292,7 @@ describe("Guard", () => {
   });
 
   it("given a tough ally, when the AI values guarding it, then it is not worth casting", () => {
-    const tough = turnOf(knight);
+    const tough = turnOf(phalanx);
     const ally = unit(tough, BEHIND);
     ally.base.maxHp = 500;
     ally.base.defence = 50;
@@ -294,8 +304,8 @@ describe("Guard", () => {
 });
 
 describe("Shield Bash", () => {
-  it("given a foe in front, when the Knight bashes it, then it is hurt and knocked a row back, for the MP cost", () => {
-    const state = turnOf(knight);
+  it("given a foe in front, when the Phalanx bashes it, then it is hurt and knocked a row back, for the MP cost", () => {
+    const state = turnOf(phalanx);
 
     const { state: after, events } = act(
       state,
@@ -307,19 +317,99 @@ describe("Shield Bash", () => {
     expect(foe.hp).toBeLessThan(100);
     expect(events.some((e) => e.type === "pushed")).toBe(true);
     expect(unit(after, "player-2-0").mp).toBe(
-      knight.stats.maxMp - shieldBash.mpCost,
+      phalanx.stats.maxMp - shieldBash.mpCost,
+    );
+  });
+});
+
+describe("Set Spears", () => {
+  /**
+   * A fast enemy `weapon` holder ready at enemy 1,0, facing the Phalanx
+   * (spears set) at player 2,0 and an ally beside it at 1,0.
+   */
+  const brute = (weapon: Weapon) => {
+    const state = advance(
+      createBattle(
+        {
+          placements: [
+            place(def("phalanx", { speed: 1, attack: 40 }), "player", 2, 0),
+            place(def("ally", { speed: 1 }), "player", 1, 0),
+            place(def("brute", { speed: 50 }, weapon), "enemy", 1, 0, {
+              control: "player",
+            }),
+          ],
+        },
+        1,
+      ),
+    ).state;
+    const bearer = unit(state, "player-2-0");
+    const status = setSpears.effect;
+    if (status.type !== "status") throw new Error("Set Spears is a status");
+    applyStatus(state, bearer, bearer, status.status, []);
+    return state;
+  };
+  const hitAlly = { type: "attack", targetId: "player-1-0" } as const;
+
+  it("given the Phalanx's spears set, when a melee enemy hits the ally in its row, then the enemy takes a thrust back", () => {
+    const state = brute(sword);
+
+    const { state: after, events } = act(state, hitAlly);
+
+    expect(events).toContainEqual({
+      type: "speared",
+      unitId: "enemy-1-0",
+      byId: "player-2-0",
+    });
+    expect(unit(after, "enemy-1-0").hp).toBeLessThan(100);
+  });
+
+  it("given the Phalanx's spears set, when a ranged enemy hits the ally in its row, then nothing thrusts back", () => {
+    const state = brute(bow);
+
+    const { state: after, events } = act(state, hitAlly);
+
+    expect(events.some((e) => e.type === "speared")).toBe(false);
+    expect(unit(after, "enemy-1-0").hp).toBe(100);
+  });
+});
+
+describe("Push of Pike", () => {
+  it("given two foes in the enemy front row, when the Phalanx pushes, then both are hurt and a row further back, for the MP cost", () => {
+    const state = advance(
+      createBattle(
+        {
+          placements: [
+            place(fast(phalanx), "player", 2, 0),
+            place(def("left", { speed: 1 }), "enemy", 1, 0),
+            place(def("right", { speed: 1 }), "enemy", 3, 0),
+          ],
+        },
+        1,
+      ),
+    ).state;
+
+    const { state: after } = act(
+      state,
+      skillOn(pushOfPike.id, { side: "enemy", col: 1, row: 0 }),
+    );
+
+    const foes = after.units.filter((u) => u.side === "enemy");
+    expect(foes.map((u) => u.position.row)).toEqual([1, 1]);
+    expect(foes.every((u) => u.hp < 100)).toBe(true);
+    expect(unit(after, "player-2-0").mp).toBe(
+      phalanx.stats.maxMp - pushOfPike.mpCost,
     );
   });
 });
 
 describe("Charge", () => {
-  /** The Knight (fast) at player 2,`row`, `blocker` ahead of it if given. */
-  const knightAt = (row: number, blocker?: number) =>
+  /** The Lancer (fast) at player 2,`row`, `blocker` ahead of it if given. */
+  const lancerAt = (row: number, blocker?: number) =>
     advance(
       createBattle(
         {
           placements: [
-            place(fast(knight), "player", 2, row),
+            place(fast(lancer), "player", 2, row),
             ...(blocker === undefined
               ? []
               : [place(def("ally", { speed: 1 }), "player", 2, blocker)]),
@@ -330,15 +420,15 @@ describe("Charge", () => {
       ),
     ).state;
   const command = skillOn(charge.id, { side: "enemy", col: 2, row: 0 });
-  const knightIn = (s: BattleState) =>
-    s.units.find((u) => u.defId === "knight")!;
+  const lancerIn = (s: BattleState) =>
+    s.units.find((u) => u.defId === "lancer")!;
 
-  it("given the Knight in the back row, when it charges, then it runs to the front of its column and strikes, for the MP cost", () => {
-    const state = knightAt(2);
+  it("given the Lancer in the back row, when it charges, then it runs to the front of its column and strikes, for the MP cost", () => {
+    const state = lancerAt(2);
 
     const { state: after, events } = act(state, command);
 
-    const self = knightIn(after);
+    const self = lancerIn(after);
     expect(self.position).toEqual({ col: 2, row: 0 });
     expect(events).toContainEqual({
       type: "moved",
@@ -347,30 +437,30 @@ describe("Charge", () => {
       to: { col: 2, row: 0 },
     });
     expect(unit(after, "enemy-2-0").hp).toBeLessThan(100);
-    expect(self.mp).toBe(knight.stats.maxMp - charge.mpCost);
+    expect(self.mp).toBe(lancer.stats.maxMp - charge.mpCost);
   });
 
-  it("given the Knight in the back row, when its charge is previewed, then it hits as hard as a weapon attack from the front, harder than one from the back", () => {
-    const back = knightAt(2);
-    const front = knightAt(0);
+  it("given the Lancer in the back row, when its charge is previewed, then it hits as hard as a weapon attack from the front, harder than one from the back", () => {
+    const back = lancerAt(2);
+    const front = lancerAt(0);
     const foe = unit(back, "enemy-2-0");
-    const fromFront = previewDamage(knightIn(front), foe)!.amount;
+    const fromFront = previewDamage(lancerIn(front), foe)!.amount;
 
-    const charged = previewDamage(knightIn(back), foe, charge)!.amount;
+    const charged = previewDamage(lancerIn(back), foe, charge)!.amount;
 
     expect(charged).toBe(fromFront);
-    expect(previewDamage(knightIn(back), foe)!.amount).toBeLessThan(fromFront);
+    expect(previewDamage(lancerIn(back), foe)!.amount).toBeLessThan(fromFront);
   });
 
   it.each([
-    ["an ally ahead of it", () => knightAt(2, 1), /blocked/],
-    ["the Knight already at the front", () => knightAt(0), /front row/],
+    ["an ally ahead of it", () => lancerAt(2, 1), /blocked/],
+    ["the Lancer already at the front", () => lancerAt(0), /front row/],
   ])(
-    "given %s, when the Knight charges, then it is refused",
+    "given %s, when the Lancer charges, then it is refused",
     (_, make, problem) => {
       const state = make();
 
-      const result = validateCommand(state, knightIn(state), command);
+      const result = validateCommand(state, lancerIn(state), command);
 
       expect(result).toMatch(problem);
     },
@@ -378,15 +468,17 @@ describe("Charge", () => {
 });
 
 describe("Rescue", () => {
-  const KNIGHT = "player-1-0";
+  // No class takes Rescue for now: the Phalanx is given it here.
+  const rescuer: CombatantDef = { ...phalanx, skills: [rescue] };
+  const PHALANX = "player-1-0";
   const ALLY = "player-2-0";
-  /** The Knight (fast) at player 1,0, a hurt ally beside it at 2,0. */
+  /** The Phalanx (fast) at player 1,0, a hurt ally beside it at 2,0. */
   const rescueTurn = (...others: [number, number][]) => {
     const state = advance(
       createBattle(
         {
           placements: [
-            place(fast(knight), "player", 1, 0),
+            place(fast(rescuer), "player", 1, 0),
             place(def("ally", { speed: 1 }), "player", 2, 0),
             ...others.map(([col, row]) =>
               place(def("other", { speed: 1 }), "player", col, row),
@@ -403,34 +495,34 @@ describe("Rescue", () => {
     return state;
   };
   const command = skillOn(rescue.id, { side: "player", col: 2, row: 0 });
-  const knightIn = (s: BattleState) =>
-    s.units.find((u) => u.defId === "knight")!;
+  const phalanxIn = (s: BattleState) =>
+    s.units.find((u) => u.defId === "phalanx")!;
   const rescueValue = (state: BattleState) =>
-    skillValue(state, unit(state, KNIGHT), rescue, command.cell);
+    skillValue(state, unit(state, PHALANX), rescue, command.cell);
 
-  it("given a hurt ally beside the Knight, when it is rescued, then the Knight stands in its middle row and the ally behind it, for the MP cost", () => {
+  it("given a hurt ally beside the Phalanx, when it is rescued, then the Phalanx stands in its middle row and the ally behind it, for the MP cost", () => {
     const state = rescueTurn();
 
     const { state: after, events } = act(state, command);
 
-    const self = knightIn(after);
+    const self = phalanxIn(after);
     expect(self.position).toEqual({ col: 2, row: 1 });
     expect(unit(after, ALLY).position).toEqual({ col: 2, row: 2 });
     expect(events).toContainEqual({
       type: "rescued",
       unitId: ALLY,
-      byId: KNIGHT,
+      byId: PHALANX,
     });
-    expect(self.mp).toBe(knight.stats.maxMp - rescue.mpCost);
+    expect(self.mp).toBe(phalanx.stats.maxMp - rescue.mpCost);
   });
 
-  it("given an ally at gauge 600, when it is rescued, then its gauge halves and the Knight is braced x1.3 defence", () => {
+  it("given an ally at gauge 600, when it is rescued, then its gauge halves and the Phalanx is braced x1.3 defence", () => {
     const before = rescueTurn();
-    const defence = effectiveStat(unit(before, KNIGHT), "defence");
+    const defence = effectiveStat(unit(before, PHALANX), "defence");
 
     const { state } = act(before, command);
 
-    const self = knightIn(state);
+    const self = phalanxIn(state);
     expect(unit(state, ALLY).gauge).toBe(300);
     expect(self.modifiers).toContainEqual(
       expect.objectContaining({ source: "Braced", stat: "defence" }),
@@ -457,19 +549,19 @@ describe("Rescue", () => {
         return body;
       },
     ],
-  ])("given %s, when the Knight rescues, then there is no room", (_, make) => {
+  ])("given %s, when the Phalanx rescues, then there is no room", (_, make) => {
     const state = make();
 
-    const problem = validateCommand(state, unit(state, KNIGHT), command);
+    const problem = validateCommand(state, unit(state, PHALANX), command);
 
     expect(problem).toMatch(/No room/);
   });
 
-  it("given an ally two away, when the Knight rescues it, then it is refused as not next to it", () => {
+  it("given an ally two away, when the Phalanx rescues it, then it is refused as not next to it", () => {
     const far = rescueTurn();
     unit(far, ALLY).position = { col: 3, row: 0 };
 
-    const problem = validateCommand(far, unit(far, KNIGHT), {
+    const problem = validateCommand(far, unit(far, PHALANX), {
       ...command,
       cell: { side: "player", col: 3, row: 0 },
     });
@@ -477,12 +569,12 @@ describe("Rescue", () => {
     expect(problem).toMatch(/next to you/);
   });
 
-  it("given an ally already behind the Knight, when the Knight rescues it, then it is refused", () => {
+  it("given an ally already behind the Phalanx, when the Phalanx rescues it, then it is refused", () => {
     const placed = rescueTurn();
-    unit(placed, KNIGHT).position = { col: 2, row: 1 };
+    unit(placed, PHALANX).position = { col: 2, row: 1 };
     unit(placed, ALLY).position = { col: 2, row: 2 };
 
-    const problem = validateCommand(placed, unit(placed, KNIGHT), {
+    const problem = validateCommand(placed, unit(placed, PHALANX), {
       ...command,
       cell: { side: "player", col: 2, row: 2 },
     });

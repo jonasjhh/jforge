@@ -21,7 +21,7 @@ const PORTRAITS = {
   rogue: ["hood", "Lorc"],
   paladin: ["templar-shield", "Delapouite"],
   geomancer: ["crystal-cluster", "Lorc"],
-  knight: ["visored-helm", "Lorc"],
+  phalanx: ["spartan-helmet", "Lorc"],
   sage: ["open-book", "Lorc"],
   slime: ["slime", "Delapouite"],
   wolf: ["wolf-head", "Lorc"],

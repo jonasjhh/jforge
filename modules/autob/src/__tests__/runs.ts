@@ -12,21 +12,21 @@ export const library = autobLibrary();
 export const unit = (
   uid: string,
   stars = 1,
-  characterId = "autob-class-knight",
+  characterId = "autob-class-phalanx",
 ): OwnedUnit => ({
   uid,
   characterId,
   stars,
 });
 
-/** A run of rich pockets, a shop of Knights and these units on the bench. */
+/** A run of rich pockets, a shop of Phalanxes and these units on the bench. */
 export const runWith = (
   bench: OwnedUnit[] = [],
   changes: Partial<Run> = {},
 ): Run => ({
   ...startRun(library, 1),
   gold: 30,
-  shop: Array.from({ length: SHOP_SIZE }, () => "autob-class-knight"),
+  shop: Array.from({ length: SHOP_SIZE }, () => "autob-class-phalanx"),
   bench: Array.from({ length: BENCH_SIZE }, (_, i) => bench[i] ?? null),
   ...changes,
 });

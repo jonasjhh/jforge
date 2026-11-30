@@ -11,7 +11,7 @@ describe("StartScreen", () => {
 
     const sells = screen.getByRole("region", { name: "The shop sells" });
 
-    expect(sells.textContent).toContain("Knight");
+    expect(sells.textContent).toContain("Phalanx");
   });
 
   it("given the start screen, when a run is started, then it starts with a seed", () => {

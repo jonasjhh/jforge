@@ -58,6 +58,8 @@ function statusText(status: Status, speed: number): string {
       return "Guarded: enemies' single-target hits on it land on its guardian.";
     case "spearWall":
       return "Spear Wall: enemies in the front row facing it deal less melee damage to its row; enemies stepping in take a spear hit.";
+    case "setSpears":
+      return "Set Spears: enemies hitting its row in melee take a spear thrust back.";
     case "closeRanks":
       return "Close Ranks: takes half of each melee hit on an ally next to it.";
     case "rally":

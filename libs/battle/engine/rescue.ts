@@ -4,7 +4,7 @@ import { GAUGE_FULL } from "./timeline";
 import type { BattleEvent, BattleState, Position, Unit } from "./types";
 import { dropReady } from "./units";
 
-// A rescue (the Knight's Rescue) pulls an ally back out of the line: in
+// A rescue (the Phalanx's Rescue) pulls an ally back out of the line: in
 // the ally's column, the rescuer takes the middle row and the ally the
 // back row behind it. Being dragged back costs the ally half its gauge;
 // the rescuer braces for the blows it now takes in the ally's place.

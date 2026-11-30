@@ -34,17 +34,17 @@ import {
 import type { OwnedUnit } from "../units";
 
 const library = autobLibrary();
-const knight = "autob-class-knight";
+const phalanx = "autob-class-phalanx";
 
-/** A fresh run with rich pockets and a shop of nothing but Knights. */
+/** A fresh run with rich pockets and a shop of nothing but Phalanxes. */
 const fresh = (changes: Partial<Run> = {}): Run => ({
   ...startRun(library, 1),
   gold: 50,
-  shop: Array.from({ length: SHOP_SIZE }, () => knight),
+  shop: Array.from({ length: SHOP_SIZE }, () => phalanx),
   ...changes,
 });
 
-const unit = (uid: string, stars = 1, characterId = knight): OwnedUnit => ({
+const unit = (uid: string, stars = 1, characterId = phalanx): OwnedUnit => ({
   uid,
   characterId,
   stars,
@@ -110,9 +110,9 @@ describe("buy", () => {
     const next = buy(run, 0)!;
 
     expect(next.bench[0]).toEqual(unit("u1"));
-    expect(next.gold).toBe(50 - next.tiers[knight]!);
+    expect(next.gold).toBe(50 - next.tiers[phalanx]!);
     expect(next.shop[0]).toBeNull();
-    expect(next.pool[knight]).toBe(run.pool[knight]! - 1);
+    expect(next.pool[phalanx]).toBe(run.pool[phalanx]! - 1);
   });
 
   it("given too little gold, when an offer is bought, then it is refused", () => {
@@ -133,7 +133,7 @@ describe("buy", () => {
     expect(result).toBeNull();
   });
 
-  it("given two Knights owned, when a third is bought, then they merge into one 2-star Knight", () => {
+  it("given two Phalanxes owned, when a third is bought, then they merge into one 2-star Phalanx", () => {
     const run = fresh({ bench: bench(unit("a"), unit("b")), units: 2 });
 
     const next = buy(run, 0)!;
@@ -168,7 +168,7 @@ describe("buy", () => {
     expect(result).toBeNull();
   });
 
-  it("given a full bench holding two Knights, when a third is bought, then it merges", () => {
+  it("given a full bench holding two Phalanxes, when a third is bought, then it merges", () => {
     const others = Array.from({ length: BENCH_SIZE - 2 }, (_, i) =>
       unit(`x${i}`, 1, i % 2 ? "autob-class-archer" : "autob-class-mage"),
     );
@@ -190,8 +190,8 @@ describe("sell", () => {
 
     const next = sell(run, "a")!;
 
-    expect(next.gold).toBe(50 + 3 * run.tiers[knight]!);
-    expect(next.pool[knight]).toBe(run.pool[knight]! + 3);
+    expect(next.gold).toBe(50 + 3 * run.tiers[phalanx]!);
+    expect(next.pool[phalanx]).toBe(run.pool[phalanx]! + 3);
     expect(next.bench).toEqual(bench());
   });
 
@@ -489,6 +489,6 @@ describe("the pool", () => {
   it("given a run's start, when the pool is read, then every character has its tier's copies, as a shop only shows them", () => {
     const run = startRun(library, 1);
 
-    expect(run.pool[knight]).toBe(POOL_COPIES[run.tiers[knight]! - 1]);
+    expect(run.pool[phalanx]).toBe(POOL_COPIES[run.tiers[phalanx]! - 1]);
   });
 });

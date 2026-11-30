@@ -1,7 +1,7 @@
 import { unitAt } from "./grid";
 import type { BattleEvent, BattleState, Position, Unit } from "./types";
 
-// A charge (the Knight's Charge: a strike with `advance`) first runs the
+// A charge (the Phalanx's Charge: a strike with `advance`) first runs the
 // attacker to the front row of its own column, then strikes from there.
 
 /** Where a charging unit ends up: the front cell of its column. */
