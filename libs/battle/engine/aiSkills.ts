@@ -2,7 +2,6 @@ import { expectedPhysicalDamage } from "./damage";
 import { previewDamage } from "./preview";
 import { isRooted } from "./stoneSkin";
 import { chainTarget } from "./chain";
-import { isPetrified } from "./petrify";
 import { isSpell, strengthsOf } from "@jforge/rules/core";
 import { pushDestination } from "./push";
 import { healAmount } from "./skills";
@@ -36,9 +35,8 @@ import {
   sacrificeValue,
   tauntValue,
   guardValue,
-  setSpearsValue,
   parryValue,
-  spearWallValue,
+  spearsValue,
   closeRanksValue,
 } from "./aiStatusValues";
 import { expectedSpearing } from "./spearHit";
@@ -75,7 +73,6 @@ function petrifyValue(
   foe: Unit,
   status: StatusDef,
 ): number {
-  if (isPetrified(foe)) return 0;
   const duration = status.interval * status.ticks;
   const turns = (duration * effectiveStat(foe, "speed")) / GAUGE_FULL;
   let worst = 0;
@@ -114,18 +111,19 @@ function castWorth(state: BattleState, foe: Unit): number {
 /**
  * Silencing a foe is worth SUPPORT_VALUE if it has a spell it could cast,
  * and a spell it is in the middle of as much as that cast is worth to its
- * side (its price is already paid). Nothing on a foe already silenced:
- * silence blocks spells only.
+ * side (its price is already paid). Silence blocks spells only.
  */
 function silenceValue(state: BattleState, foe: Unit): number {
-  if (hasStatus(foe, "silence")) return 0;
   const usable = foe.skills.some((s) => isSpell(s) && s.mpCost <= foe.mp);
   const cast = foe.casting && findSkill(foe, foe.casting.skillId);
   const breaks = cast && isSpell(cast) ? castWorth(state, foe) : 0;
   return (usable ? SUPPORT_VALUE : 0) + breaks;
 }
 
-/** A Garrote's silence on a foe it doesn't knock out, as a silence is. */
+/**
+ * A Garrote's silence on a foe it doesn't knock out and isn't silenced
+ * already, as a silence is.
+ */
 function garroteSilenceValue(
   state: BattleState,
   victim: Unit,
@@ -133,6 +131,7 @@ function garroteSilenceValue(
   amount: number,
 ): number {
   if (effect.leaves !== "garrote" || amount >= victim.hp) return 0;
+  if (hasStatus(victim, "silence")) return 0;
   return silenceValue(state, victim);
 }
 
@@ -179,6 +178,37 @@ function hastenValue(
   if (state.ready.includes(ally.id)) return 0;
   return GAUGE_WEIGHT * Math.min(share, 1 - ally.gauge / GAUGE_FULL);
 }
+
+/** Who a status is being put on, by whom, for valuing it. */
+interface StatusCase {
+  state: BattleState;
+  p: TargetingProfile;
+  unit: Unit;
+  victim: Unit;
+  status: StatusDef;
+  friend: boolean;
+}
+
+/**
+ * What putting up each status with a worth of its own is worth, when the
+ * victim doesn't have it yet; the rest are valued by statusValue.
+ */
+const STATUS_VALUES: Partial<
+  Record<StatusDef["effect"], (c: StatusCase) => number>
+> = {
+  taunt: (c) => tauntValue(c.state, c.victim),
+  guard: (c) => guardValue(c.unit, c.victim),
+  spearWall: (c) => spearsValue(c.state, c.victim),
+  setSpears: (c) => spearsValue(c.state, c.victim),
+  parry: (c) => parryValue(c.state, c.victim),
+  closeRanks: (c) => closeRanksValue(c.state, c.victim),
+  silence: (c) => silenceValue(c.state, c.victim),
+  petrify: (c) =>
+    c.friend ? 0 : petrifyValue(c.state, c.p, c.unit, c.victim, c.status),
+  // A bomb hurts whoever stands around it, so on a friend it costs.
+  bomb: (c) =>
+    (c.friend ? -1 : 1) * bombValue(c.state, c.p, c.unit, c.victim, c.status),
+};
 
 function victimValue(
   state: BattleState,
@@ -234,18 +264,13 @@ function victimValue(
     }
     case "heal":
       return sign * healValue(victim, healAmount(unit, victim, effect));
-    case "status":
-      if (effect.status.effect === "taunt") return tauntValue(state, victim);
-      if (effect.status.effect === "guard") return guardValue(unit, victim);
-      if (effect.status.effect === "spearWall") {
-        return spearWallValue(state, victim);
-      }
-      if (effect.status.effect === "setSpears") {
-        return setSpearsValue(state, victim);
-      }
-      if (effect.status.effect === "parry") return parryValue(state, victim);
-      if (effect.status.effect === "closeRanks") {
-        return closeRanksValue(state, victim);
+    case "status": {
+      const kind = effect.status.effect;
+      const worth = STATUS_VALUES[kind];
+      if (worth) {
+        // Putting up a status already up adds nothing.
+        if (hasStatus(victim, kind)) return 0;
+        return worth({ state, p, unit, victim, status: effect.status, friend });
       }
       if (effect.hasten && friend) {
         return (
@@ -253,19 +278,11 @@ function victimValue(
           hastenValue(state, unit, victim, effect.hasten)
         );
       }
-      if (effect.status.effect === "silence") {
-        return silenceValue(state, victim);
-      }
-      if (effect.status.effect === "petrify") {
-        return friend ? 0 : petrifyValue(state, p, unit, victim, effect.status);
-      }
-      if (effect.status.effect === "bomb") {
-        return -sign * bombValue(state, p, unit, victim, effect.status);
-      }
       return (
         statusValue(p, unit, victim, effect.status, friend) +
         (friend ? 0 : staggerValue(victim, effect.stagger, 0))
       );
+    }
     case "modify": {
       const { modifier } = effect;
       if (victim.modifiers.some((m) => m.source === modifier.name)) return 0;

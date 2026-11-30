@@ -2,7 +2,7 @@ import { resistance } from "./damage";
 import { statusAmount } from "./status";
 import { blastCells } from "./bomb";
 import { cellOf, unitAt } from "./grid";
-import { effectiveStat, isAlive, hasStatus } from "./stats";
+import { effectiveStat, isAlive } from "./stats";
 import type { BattleState, StatusDef, TargetingProfile, Unit } from "./types";
 
 import {
@@ -43,7 +43,7 @@ export function statusValue(
 
 /**
  * A bomb is worth the damage its blast would do to everyone now around the
- * carrier, as damage over time is. Nothing on a unit already carrying one.
+ * carrier, as damage over time is.
  */
 export function bombValue(
   state: BattleState,
@@ -52,7 +52,6 @@ export function bombValue(
   carrier: Unit,
   status: StatusDef,
 ): number {
-  if (hasStatus(carrier, "bomb")) return 0;
   const amount = Math.max(
     1,
     Math.round(status.power * effectiveStat(unit, status.stat)),
@@ -91,7 +90,6 @@ export function sacrificeValue(
  * are frail next to the taunter: nothing alone, little for a hurt taunter.
  */
 export function tauntValue(state: BattleState, taunter: Unit): number {
-  if (hasStatus(taunter, "taunt")) return 0;
   const allies = state.units.filter(
     (u) =>
       u.side === taunter.side &&
@@ -106,11 +104,9 @@ export function tauntValue(state: BattleState, taunter: Unit): number {
 
 /**
  * Standing guard over an ally is worth as much as the ally is frailer than
- * the guardian, and less the more the guardian is hurt. Nothing for an
- * ally already guarded.
+ * the guardian, and less the more the guardian is hurt.
  */
 export function guardValue(guardian: Unit, ally: Unit): number {
-  if (hasStatus(ally, "guard")) return 0;
   const health = guardian.hp / guardian.base.maxHp;
   return 2 * SUPPORT_VALUE * frailer(ally, guardian) * health;
 }
@@ -184,48 +180,11 @@ export function groundLoss(
 }
 
 /**
- * Raising a Spear Wall is worth SUPPORT_VALUE for each enemy melee
- * fighter in the columns it faces, up to twice that; nothing with none.
+ * The living enemy melee fighters that face `bearer`: in its column or
+ * either neighbour.
  */
-export function spearWallValue(state: BattleState, bearer: Unit): number {
-  if (hasStatus(bearer, "spearWall")) return 0;
-  const faced = state.units.filter(
-    (u) =>
-      u.side !== bearer.side &&
-      isAlive(u) &&
-      !u.obstacle &&
-      u.weapon.kind === "melee" &&
-      Math.abs(u.position.col - bearer.position.col) <= 1,
-  ).length;
-  return Math.min(2, faced) * SUPPORT_VALUE;
-}
-
-/**
- * Setting spears is worth SUPPORT_VALUE for each enemy melee fighter in
- * the columns it faces, up to twice that; nothing with none or with the
- * spears already set.
- */
-export function setSpearsValue(state: BattleState, bearer: Unit): number {
-  if (hasStatus(bearer, "setSpears")) return 0;
-  const faced = state.units.filter(
-    (u) =>
-      u.side !== bearer.side &&
-      isAlive(u) &&
-      !u.obstacle &&
-      u.weapon.kind === "melee" &&
-      Math.abs(u.position.col - bearer.position.col) <= 1,
-  ).length;
-  return Math.min(2, faced) * SUPPORT_VALUE;
-}
-
-/**
- * Parrying is worth SUPPORT_VALUE if an enemy melee fighter faces the
- * bearer's column or either neighbour; nothing with none, or with a
- * Parry already up.
- */
-export function parryValue(state: BattleState, bearer: Unit): number {
-  if (hasStatus(bearer, "parry")) return 0;
-  const faced = state.units.some(
+function meleeFoesFacing(state: BattleState, bearer: Unit): Unit[] {
+  return state.units.filter(
     (u) =>
       u.side !== bearer.side &&
       isAlive(u) &&
@@ -233,7 +192,23 @@ export function parryValue(state: BattleState, bearer: Unit): number {
       u.weapon.kind === "melee" &&
       Math.abs(u.position.col - bearer.position.col) <= 1,
   );
-  return faced ? SUPPORT_VALUE : 0;
+}
+
+/**
+ * Raising a Spear Wall or setting spears is worth SUPPORT_VALUE for each
+ * enemy melee fighter facing the bearer, up to twice that; nothing with
+ * none.
+ */
+export function spearsValue(state: BattleState, bearer: Unit): number {
+  return Math.min(2, meleeFoesFacing(state, bearer).length) * SUPPORT_VALUE;
+}
+
+/**
+ * Parrying is worth SUPPORT_VALUE if an enemy melee fighter faces the
+ * bearer; nothing with none.
+ */
+export function parryValue(state: BattleState, bearer: Unit): number {
+  return meleeFoesFacing(state, bearer).length > 0 ? SUPPORT_VALUE : 0;
 }
 
 /**
@@ -241,7 +216,6 @@ export function parryValue(state: BattleState, bearer: Unit): number {
  * holder is, as guardValue counts it; nothing with no ally next to it.
  */
 export function closeRanksValue(state: BattleState, holder: Unit): number {
-  if (hasStatus(holder, "closeRanks")) return 0;
   const health = holder.hp / holder.base.maxHp;
   let best = 0;
   for (const ally of state.units) {

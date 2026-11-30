@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
-import { parryValue } from "@jforge/battle/engine/aiStatusValues.ts";
+import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { BARE_HANDS, disarmWeapon } from "@jforge/battle/engine/disarm.ts";
 import { knockOutIfDown } from "@jforge/battle/engine/damage.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
@@ -177,11 +177,13 @@ describe("Parry", () => {
     const state = parrying(blade);
     const bearer = unit(state, "player-2-0");
 
-    const up = parryValue(state, bearer);
-    bearer.statuses = [];
-    const down = parryValue(state, bearer);
+    const self: Cell = { side: "player", col: 2, row: 0 };
 
-    expect([up, down]).toEqual([0, 1]);
+    const up = skillValue(state, bearer, skillOf("parry"), self);
+    bearer.statuses = [];
+    const down = skillValue(state, bearer, skillOf("parry"), self);
+
+    expect(down - up).toBe(1);
   });
 
   it("given the Parry status, when it is summarised and its events described, then the words say so", () => {
