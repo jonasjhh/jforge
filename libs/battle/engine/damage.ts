@@ -1,3 +1,4 @@
+import { defenceFactor } from "@jforge/rules/core";
 import { strengthOn } from "./strengths";
 import { bombOn, explode } from "./bomb";
 import { cellOf } from "./grid";
@@ -18,14 +19,7 @@ import type {
   Weapon,
 } from "./types";
 
-/** Higher K means defence matters less. */
-export const DEFENCE_K = 50;
 const VARIANCE = 0.1;
-
-/** Share of raw damage that gets through `defence`: K / (K + defence). */
-export function defenceFactor(defence: number): number {
-  return DEFENCE_K / (DEFENCE_K + defence);
-}
 
 /** A hit about to land: its amount and what the target's resistance did. */
 export interface Hit {

@@ -4,6 +4,7 @@ import {
   type Skill,
   type SkillArea,
 } from "./format";
+import { DEFENCE_K } from "./combat";
 import { resistancesFor } from "./traits";
 
 // An estimate of how strong a creature is in a fight, shared by the
@@ -26,8 +27,6 @@ export interface PowerTuning {
   scale: number;
   /** Lowest estimate: even a harmless unit takes up a cell and a turn. */
   min: number;
-  /** The damage formula's K in K / (K + defence). */
-  defenceK: number;
   poison: Ticking;
   ignite: Ticking;
   bleed: Ticking;
@@ -149,9 +148,9 @@ export function offenceOf(def: Creature, t: PowerTuning): number {
  * spirit (the damage formula's K / (K + defence), averaged) and by its
  * resistances averaged over every damage type.
  */
-export function durabilityOf(def: Creature, t: PowerTuning): number {
+export function durabilityOf(def: Creature): number {
   const { stats } = def;
-  const guard = 1 + (stats.defence + stats.spirit) / 2 / t.defenceK;
+  const guard = 1 + (stats.defence + stats.spirit) / 2 / DEFENCE_K;
   const resistances = resistancesFor(def);
   const taken =
     DAMAGE_TYPES.reduce((sum, type) => sum + (resistances[type] ?? 1), 0) /
@@ -171,6 +170,6 @@ export function durabilityOf(def: Creature, t: PowerTuning): number {
 
 /** The estimate, rounded to a tenth, at least `t.min`. */
 export function estimatePower(def: Creature, t: PowerTuning): number {
-  const raw = t.scale * Math.sqrt(offenceOf(def, t) * durabilityOf(def, t));
+  const raw = t.scale * Math.sqrt(offenceOf(def, t) * durabilityOf(def));
   return Math.max(t.min, Math.round(raw * 10) / 10);
 }

@@ -13,6 +13,3 @@ export interface Position {
 
 /** A creature as autob fields it. */
 export type UnitDef = Creature;
-
-/** Higher K means defence matters less. */
-export const DEFENCE_K = 50;

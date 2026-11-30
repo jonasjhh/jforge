@@ -1,4 +1,4 @@
-import { DEFENCE_K } from "./types";
+import { defenceFactor } from "@jforge/rules/core";
 import { type DamageType } from "@jforge/rules/core";
 import { distance } from "./hex";
 import { nextRandom } from "./random";
@@ -108,8 +108,7 @@ export function physical(
   pierce = 0,
 ): number {
   const defence = statOf(target, "defence") * (1 - pierce);
-  const raw =
-    statOf(source, "attack") * power * (DEFENCE_K / (DEFENCE_K + defence));
+  const raw = statOf(source, "attack") * power * defenceFactor(defence);
   return damage(w, target, raw, source.def.weapon.damageType);
 }
 
@@ -122,8 +121,7 @@ export function magical(
   type: DamageType,
 ): number {
   const spirit = statOf(target, "spirit");
-  const raw =
-    statOf(source, "magic") * power * (DEFENCE_K / (DEFENCE_K + spirit));
+  const raw = statOf(source, "magic") * power * defenceFactor(spirit);
   return damage(w, target, raw, type);
 }
 

@@ -1,9 +1,5 @@
-import {
-  DEFENCE_K,
-  defenceFactor,
-  expectedPhysicalDamage,
-  wouldKnockOut,
-} from "./damage";
+import { DEFENCE_K, defenceFactor } from "@jforge/rules/core";
+import { expectedPhysicalDamage, wouldKnockOut } from "./damage";
 import { farness } from "./grid";
 import { mpPrice } from "./shapeshift";
 import { effectiveStat } from "./stats";

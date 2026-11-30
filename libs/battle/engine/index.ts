@@ -25,7 +25,6 @@ export { guardianOf, hitVictim } from "./guard";
 export { applyStatus } from "./status";
 export { GAUGE_FULL, fillRate, turnOrder } from "./timeline";
 export {
-  DEFENCE_K,
   magicalHit,
   physicalHit,
   resistance,

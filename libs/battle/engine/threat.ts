@@ -1,5 +1,4 @@
 import { POISON } from "./poison";
-import { DEFENCE_K } from "./damage";
 import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
 import {
@@ -28,7 +27,6 @@ const THREAT: PowerTuning = {
    */
   scale: 0.023,
   min: MIN_THREAT,
-  defenceK: DEFENCE_K,
   poison: POISON,
   ignite: IGNITE_BURN,
   bleed: BLEED,
@@ -38,8 +36,7 @@ const THREAT: PowerTuning = {
 export const offenceOf = (def: CombatantDef): number => offense(def, THREAT);
 
 /** How much damage it takes to bring down. */
-export const durabilityOf = (def: CombatantDef): number =>
-  durability(def, THREAT);
+export const durabilityOf = (def: CombatantDef): number => durability(def);
 
 /** Estimated threat, rounded to a tenth, at least MIN_THREAT. */
 export const estimateThreat = (def: CombatantDef): number =>

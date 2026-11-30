@@ -5,7 +5,6 @@ import { estimatePower, type PowerTuning } from "../power";
 const tuning: PowerTuning = {
   scale: 0.023,
   min: 1,
-  defenceK: 50,
   poison: { power: 0.4, ticks: 5 },
   ignite: { power: 0.15, ticks: 5 },
   bleed: { power: 0.15, ticks: 5 },

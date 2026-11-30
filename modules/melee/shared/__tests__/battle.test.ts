@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
-import { DEFENCE_K } from "@jforge/battle/engine/damage.ts";
+import { DEFENCE_K } from "@jforge/rules/core";
 import { simulate } from "@jforge/battle/engine/simulate.ts";
 import type { BattleSetup } from "@jforge/battle/engine/types.ts";
 import { def, place, sampleBattle } from "./helpers";

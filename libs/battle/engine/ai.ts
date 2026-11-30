@@ -1,4 +1,5 @@
-import { defenceFactor, expectedPhysicalDamage, wouldKnockOut } from "./damage";
+import { defenceFactor } from "@jforge/rules/core";
+import { expectedPhysicalDamage, wouldKnockOut } from "./damage";
 import { bestMove } from "./aiMove";
 import { formCommand } from "./aiForm";
 import { hitVictim } from "./guard";

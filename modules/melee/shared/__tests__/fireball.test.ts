@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { fireball } from "../content";
-import { DEFENCE_K } from "@jforge/battle/engine/damage.ts";
+import { DEFENCE_K } from "@jforge/rules/core";
 import { areaCells } from "@jforge/battle/engine/grid.ts";
 import type {
   BattleEvent,
