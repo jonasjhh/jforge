@@ -1,4 +1,9 @@
-import { sourcesOf, type Archetype, type Library } from "@jforge/rules/core";
+import {
+  nextClasses,
+  sourcesOf,
+  type Archetype,
+  type Library,
+} from "@jforge/rules/core";
 
 /** The classes by how many steps they are from a base class. */
 interface PathColumns {
@@ -35,4 +40,66 @@ export function pathColumns(library: Library): PathColumns {
     (columns[d] ??= []).push(a);
   }
   return { columns: Array.from(columns, (c) => c ?? []), apart };
+}
+
+/** One cell of the paths table: a class, or a gap where a path skips a tier. */
+export interface PathCell {
+  /** The class in this cell; none where the path skips this tier. */
+  archetype?: Archetype;
+  /** The class this row's path comes to it from, if any. */
+  from?: Archetype;
+  /** Its tier: the table's column. */
+  tier: number;
+  /** How many rows the cell spans: every path through it, below it. */
+  span: number;
+}
+
+/**
+ * The class graph as a table with merged cells: a row per path from a
+ * base class to a class nothing comes from, one column per tier. A class
+ * with two sources is on a path under each. A row holds only the cells
+ * that start in it; a cell spans the rows of the paths that share it.
+ */
+export function pathRows(library: Library): PathCell[][] {
+  const { columns } = pathColumns(library);
+  const tierOf = new Map<string, number>();
+  columns.forEach((column, tier) =>
+    column.forEach((a) => tierOf.set(a.id, tier)),
+  );
+  const paths: Archetype[][] = [];
+  const walk = (path: Archetype[]) => {
+    const last = path[path.length - 1]!;
+    const next = nextClasses(library, last.id).filter(
+      (a) => (tierOf.get(a.id) ?? -1) > tierOf.get(last.id)!,
+    );
+    if (next.length === 0) paths.push(path);
+    for (const a of next) walk([...path, a]);
+  };
+  for (const base of columns[0] ?? []) walk([base]);
+
+  const slots = paths.map((path) => {
+    const row: (PathCell & { key: string })[] = [];
+    let key = "";
+    for (let tier = 0; tier < columns.length; tier++) {
+      const at = path.findIndex((a) => tierOf.get(a.id) === tier);
+      const archetype = path[at];
+      key += `/${archetype?.id ?? ""}`;
+      row.push({
+        tier,
+        span: 1,
+        key,
+        ...(archetype ? { archetype } : {}),
+        ...(at > 0 ? { from: path[at - 1] } : {}),
+      });
+    }
+    return row;
+  });
+  return slots.map((row, r) =>
+    row.flatMap(({ key, ...cell }) => {
+      if (slots[r - 1]?.[cell.tier]?.key === key) return [];
+      let span = 1;
+      while (slots[r + span]?.[cell.tier]?.key === key) span++;
+      return [{ ...cell, span }];
+    }),
+  );
 }

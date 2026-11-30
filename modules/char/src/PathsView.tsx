@@ -1,61 +1,78 @@
-import { sourcesOf, type Library } from "@jforge/rules/core";
-import { pathColumns } from "./paths";
+import { sourcesOf, type Archetype, type Library } from "@jforge/rules/core";
+import { pathColumns, pathRows } from "./paths";
 
 interface PathsViewProps {
   library: Library;
   onOpenClass: (id: string) => void;
 }
 
-/** The class graph: base classes (tier 0) first, each tier on in the next column. */
+/**
+ * The class graph as a table: a column per tier, base classes (tier 0)
+ * first, a row per path; a class's cell spans every path through it.
+ */
 export function PathsView({ library, onOpenClass }: PathsViewProps) {
   const { columns, apart } = pathColumns(library);
+  const rows = pathRows(library);
+  const card = (a: Archetype, note?: string) => (
+    <button
+      type="button"
+      className="class-card"
+      onClick={() => onOpenClass(a.id)}
+    >
+      <span className="class-card-name">{a.name}</span>
+      {note && <span className="class-card-note">{note}</span>}
+    </button>
+  );
+  const alsoFrom = (a: Archetype, from?: Archetype) => {
+    const others = sourcesOf(library, a)
+      .filter((s) => s.id !== from?.id)
+      .map((s) => s.name);
+    return others.length > 0 ? `also from ${others.join(" or ")}` : undefined;
+  };
   return (
     <div className="paths">
       {columns.length === 0 && (
         <p className="muted">No class here leads to another.</p>
       )}
-      <div className="path-columns">
-        {columns.map((column, depth) => (
-          <section
-            key={depth}
-            className="path-column"
-            aria-label={depth === 0 ? "Base classes" : `Tier ${depth}`}
-          >
-            <h2>{depth === 0 ? "Base" : `Tier ${depth}`}</h2>
-            {column.map((a) => {
-              const from = sourcesOf(library, a).map((s) => s.name);
-              return (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="class-card"
-                  onClick={() => onOpenClass(a.id)}
-                >
-                  <span className="class-card-name">{a.name}</span>
-                  {from.length > 0 && (
-                    <span className="class-card-note">
-                      from {from.join(" or ")}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </section>
-        ))}
-      </div>
+      {rows.length > 0 && (
+        <div className="path-table-scroll">
+          <table className="path-table" aria-label="Class paths">
+            <thead>
+              <tr>
+                {columns.map((_, tier) => (
+                  <th key={tier} scope="col">
+                    {tier === 0 ? "Base" : `Tier ${tier}`}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell) => (
+                    <td
+                      key={cell.tier}
+                      rowSpan={cell.span > 1 ? cell.span : undefined}
+                    >
+                      {cell.archetype &&
+                        card(
+                          cell.archetype,
+                          alsoFrom(cell.archetype, cell.from),
+                        )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {apart.length > 0 && (
         <section className="panel" aria-label="Not on a path">
           <h2>Not on a path yet</h2>
           <div className="chips">
             {apart.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                className="class-card"
-                onClick={() => onOpenClass(a.id)}
-              >
-                <span className="class-card-name">{a.name}</span>
-              </button>
+              <span key={a.id}>{card(a)}</span>
             ))}
           </div>
         </section>

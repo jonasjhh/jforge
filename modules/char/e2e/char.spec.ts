@@ -39,16 +39,15 @@ test("follows a class to a skill and back to who knows it", async ({
 test("shows the class paths and what one game uses", async ({ page }) => {
   await page.goto("/char/");
   await page.getByRole("tab", { name: "Paths" }).click();
-  await expect(page.getByRole("region", { name: "Tier 1" })).toContainText(
-    "Warrior",
-  );
+  const table = page.getByRole("table", { name: "Class paths" });
+  await expect(table).toContainText("Warrior");
+  // The Monk comes from the Warrior and the Duelist: a row under each.
+  await expect(table.getByRole("button", { name: /^Monk/ })).toHaveCount(2);
 
   await page.getByRole("radio", { name: "JRPG" }).click();
 
   await expect(
     page.getByRole("region", { name: "Not on a path" }),
   ).toContainText("Necromancer");
-  await expect(page.getByRole("region", { name: "Tier 2" })).not.toContainText(
-    "Necromancer",
-  );
+  await expect(table).not.toContainText("Necromancer");
 });

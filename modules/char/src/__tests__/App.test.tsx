@@ -58,12 +58,15 @@ describe("char App", () => {
     },
   );
 
-  it("given the codex open, when the Paths tab is picked, then the base classes show", () => {
+  it("given the codex open, when the Paths tab is picked, then the class paths table shows a column per tier", () => {
     render(<App />);
 
     tab("Paths");
 
-    expect(screen.getByRole("region", { name: "Base classes" })).toBeTruthy();
+    const headers = screen
+      .getAllByRole("columnheader")
+      .map((th) => th.textContent);
+    expect(headers).toEqual(["Base", "Tier 1", "Tier 2"]);
   });
 
   it("given anything in the codex, when it is looked at, then nothing offers to change it", () => {

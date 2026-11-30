@@ -1292,9 +1292,13 @@ tier-2 classes are in jrpg, each with a hero (`CLASS_HEROES` in
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 
-**Paths** shows the graph in columns by **tier**, a class's depth: the
-base classes (tier 0), then Tier 1, Tier 2 and so on, each class one
-tier after the deepest class it comes from; classes not in the graph are listed apart. A
+**Paths** shows the graph as a table with merged cells, a column per
+**tier**, a class's depth: the base classes (tier 0), then Tier 1, Tier 2
+and so on, each class one tier after the deepest class it comes from. A
+row is a path from a base class to a class nothing comes from, and a
+class's cell spans every path through it. A class from two classes is on
+a row under each, noting the other ("also from ..."); a path that skips
+a tier leaves that cell empty. Classes not in the graph are listed apart. A
 game can use the classes alone, as jrpg and autob do, or the classes and
 the graph.
 
