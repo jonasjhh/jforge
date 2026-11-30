@@ -18,11 +18,11 @@ export interface Grouping<T> {
   order: string[];
 }
 
-/** Classes by their place in the class graph: base, each step, apart. */
+/** Classes by their place in the class graph: base (tier 0), each tier, apart. */
 export function classGroups(library: Library): Grouping<Archetype> {
   const { columns, apart } = pathColumns(library);
   const label = (depth: number) =>
-    depth === 0 ? "Base classes" : `Step ${depth}`;
+    depth === 0 ? "Base classes" : `Tier ${depth}`;
   const byId = new Map<string, string>();
   columns.forEach((column, depth) =>
     column.forEach((a) => byId.set(a.id, label(depth))),

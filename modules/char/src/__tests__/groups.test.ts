@@ -24,7 +24,7 @@ describe("groups", () => {
     expect(group).toBe("Base classes");
   });
 
-  it("given a class one step from a base, when it is grouped, then it is in Step 1", () => {
+  it("given a class one step from a base, when it is grouped, then it is in Tier 1", () => {
     const grouping = classGroups(library);
     const step = classes.find((a) =>
       (a.comesFrom ?? []).some(
@@ -36,7 +36,7 @@ describe("groups", () => {
 
     const group = grouping.groupOf(step);
 
-    expect(group).toMatch(/^Step \d+$/);
+    expect(group).toMatch(/^Tier \d+$/);
     expect(grouping.order).toContain(group);
   });
 

@@ -1292,8 +1292,9 @@ third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 
-**Paths** shows the graph in columns by depth: the base classes, then
-each step after them; classes not in the graph are listed apart. A
+**Paths** shows the graph in columns by **tier**, a class's depth: the
+base classes (tier 0), then Tier 1, Tier 2 and so on, each class one
+tier after the deepest class it comes from; classes not in the graph are listed apart. A
 game can use the classes alone, as jrpg and autob do, or the classes and
 the graph.
 

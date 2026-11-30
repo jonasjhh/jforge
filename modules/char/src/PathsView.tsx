@@ -6,7 +6,7 @@ interface PathsViewProps {
   onOpenClass: (id: string) => void;
 }
 
-/** The class graph: base classes first, each step on in the next column. */
+/** The class graph: base classes (tier 0) first, each tier on in the next column. */
 export function PathsView({ library, onOpenClass }: PathsViewProps) {
   const { columns, apart } = pathColumns(library);
   return (
@@ -19,9 +19,9 @@ export function PathsView({ library, onOpenClass }: PathsViewProps) {
           <section
             key={depth}
             className="path-column"
-            aria-label={depth === 0 ? "Base classes" : `Step ${depth}`}
+            aria-label={depth === 0 ? "Base classes" : `Tier ${depth}`}
           >
-            <h2>{depth === 0 ? "Base" : `Step ${depth}`}</h2>
+            <h2>{depth === 0 ? "Base" : `Tier ${depth}`}</h2>
             {column.map((a) => {
               const from = sourcesOf(library, a).map((s) => s.name);
               return (

@@ -39,7 +39,7 @@ test("follows a class to a skill and back to who knows it", async ({
 test("shows the class paths and what one game uses", async ({ page }) => {
   await page.goto("/char/");
   await page.getByRole("tab", { name: "Paths" }).click();
-  await expect(page.getByRole("region", { name: "Step 1" })).toContainText(
+  await expect(page.getByRole("region", { name: "Tier 1" })).toContainText(
     "Warrior",
   );
 
@@ -47,6 +47,8 @@ test("shows the class paths and what one game uses", async ({ page }) => {
 
   await expect(
     page.getByRole("region", { name: "Not on a path" }),
-  ).toBeVisible();
-  await expect(page.getByRole("region", { name: "Step 1" })).toHaveCount(0);
+  ).toContainText("Necromancer");
+  await expect(page.getByRole("region", { name: "Tier 2" })).not.toContainText(
+    "Necromancer",
+  );
 });
