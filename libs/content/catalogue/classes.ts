@@ -248,11 +248,11 @@ const STARTER_COMES_FROM: Record<string, string[]> = {
   lancer: ["class-spearman"],
   phalanx: ["class-spearman"],
   paladin: ["class-warrior", "class-healer"],
-  rogue: ["class-thief"],
+  rogue: ["class-duelist"],
   sage: ["class-enchanter"],
   chronomancer: ["class-mage", "class-enchanter"],
   warlock: ["class-mage", "class-summoner"],
-  geomancer: ["class-summoner", "class-hunter"],
+  geomancer: ["class-summoner", "class-mage"],
 };
 
 /** A starter type as a class, with its starter stats. */

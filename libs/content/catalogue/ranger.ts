@@ -132,6 +132,6 @@ export function ranger(): Archetype {
     traits: [],
     resistances: {},
     preferredRow: 2,
-    comesFrom: ["class-archer", "class-hunter"],
+    comesFrom: ["class-archer"],
   };
 }

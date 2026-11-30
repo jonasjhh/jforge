@@ -206,8 +206,8 @@ follows. jrpg ignores the graph.
 
 - **Start** as a base class: Squire (strength), Scout (agility) or
   Apprentice (magic), from the catalogue. Each leads to the
-  second level of broad roles (Warrior, Fighter, Spearman; Thief,
-  Archer, Duelist, Hunter; Mage, Healer, Enchanter, Summoner);
+  second level of broad roles (Warrior, Fighter, Spearman; Archer,
+  Duelist; Mage, Healer, Enchanter, Summoner);
   specialisation starts at the third level.
 - **Forward only:** a character takes links out of the class it holds,
   never back.

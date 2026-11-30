@@ -1141,9 +1141,8 @@ attack x1.3 for 150); the Apprentice **Magic Missile** (4 MP, arcane
 magic x0.9 on one exposed foe) and **Mend** (6 MP, heals one ally x1.2
 magic, where Heal is x1.6). Each base leads to a **second level** of broad roles, linked in
 the catalogue: Squire to **Warrior** (tank), **Fighter**
-(two-handed fighter) and **Spearman**; Scout to **Thief**, **Archer**,
-**Duelist** (agile front-line fighter) and **Hunter** (fights with a
-pet); Apprentice to **Mage** (offensive magic), **Healer**, **Enchanter**
+(two-handed fighter) and **Spearman**; Scout to **Archer** and
+**Duelist** (agile front-line fighter); Apprentice to **Mage** (offensive magic), **Healer**, **Enchanter**
 (buffs, debuffs and control) and **Summoner**. Second-level names stay
 generic; specialised names (Guardian, Lancer, Beastmaster, Cleric) are
 for the **third level**, designed one class at a time. The first is the
@@ -1159,8 +1158,8 @@ speed 14, fire and lightning resistance x0.75, with **Arc Slash** (6 MP,
 a lightning strike x1.0, half from magic, that jumps at half power),
 **Fire Shield** (7 MP, on itself for 300 game time: defence x1.3, melee
 attackers take 0.4 x its magic in fire) and **Blink Strike** (8 MP, a
-blinking strike x1.1). The third is the **Ranger** (from Archer and
-Hunter; `ranger.ts`): a back-row bowman with a pet, 92 HP, attack 19,
+blinking strike x1.1). The third is the **Ranger** (from Archer;
+`ranger.ts`): a back-row bowman with a pet, 92 HP, attack 19,
 speed 13, bow, dagger and leather, with **Hunter's Mark** (6 MP, an
 expose on one foe past cover for 300 game time: it takes x1.5),
 **Piercing Arrow** (7 MP, a strike x0.8 down the aimed column) and
@@ -1173,7 +1172,7 @@ Skeleton: 60 HP, attack 14, defence 12, speed 8, sword, to hold the
 front), **Wither** (6 MP, shadow damage over time on one foe past cover:
 0.3 x magic every 50 game time, 5 ticks) and **Soul Harvest** (8 MP,
 shadow magic x0.6 on a plus that drains 25%). The fifth is the
-**Druid** (from Hunter and Healer; `druid.ts`): a middle-row keeper of
+**Druid** (from Healer and Warrior; `druid.ts`): a middle-row keeper of
 one ally at a time, 100 HP, 34 MP, attack 10, magic 15, poison
 resistance x0.5, with four skills, all single-target: **Rejuvenation**
 (7 MP, heals 0.3 x magic every 50 game time, 8 ticks), **Thorns** (7 MP,
@@ -1204,7 +1203,7 @@ defence 12, speed 11, with a two-handed Greatsword (slash), up to leather, and f
 as a harmful modifier, as a pin), **Bloodletting Strike** (6 MP, a strike
 x1.2 that drains 30% and leaves a bleed) and **Frenzy** (4 MP, on
 itself for 300 game time: deals x1.4, takes x1.25, speed x1.5). The
-ninth is the **Assassin** (from Thief and Duelist; `assassin.ts`): a
+ninth is the **Assassin** (from Duelist; `assassin.ts`): a
 middle-row dagger fighter, 80 HP, 30 MP, attack 22, defence 8, speed
 18, with plain Daggers (pierce) and four skills: **Garrote** (6 MP, a
 strike x0.3 that leaves a long slash bleed on a survivor: `leaves:
@@ -1278,14 +1277,16 @@ come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
 defence 11, speed 16, with a plain one-handed sword, swords and up to
 leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
 **Puncture** and **Disarm** (above). The rest of the second level (the
-Thief, the Hunter, the Enchanter and the Summoner) has no skills yet and
-is in no game yet. The other eight starter classes are on the third level, with
+Enchanter and the Summoner) has no skills yet and is in no game yet.
+Two third-level classes have no skills yet either and are in no game
+yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
+92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are on the third level, with
 their starter stats and skills until each gets its own pass: the
 **Lancer** and the **Phalanx** from the Spearman, the **Paladin** from the Warrior and the Healer, the
-**Rogue** from the Thief, the **Sage** from the Enchanter, the
+**Rogue** from the Duelist, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Hunter. The three bases, the Warrior, the Spearman, the Duelist and the thirteen designed
+the Mage. The three bases, the Warrior, the Spearman, the Duelist and the thirteen designed
 third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in
 `classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric, Corwin and Valen; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)

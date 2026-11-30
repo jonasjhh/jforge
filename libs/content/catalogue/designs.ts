@@ -150,6 +150,7 @@ export function designs(): Library {
       },
       ...baseClasses(),
       ...secondClasses(),
+      ...skilllessThirdClasses(),
       eldritchKnight(),
       spellblade(),
       ranger(),
@@ -268,7 +269,8 @@ function skillless(
  * The class graph's second level (see docs/progression.md, section 6):
  * one class per broad role, each coming from its base. The Warrior, the
  * Spearman and the Duelist have their skills (warrior.ts, spearman.ts,
- * duelist.ts); the rest have none yet and no game uses them yet.
+ * duelist.ts); the Enchanter and the Summoner have none yet and no game
+ * uses them yet.
  * The level's Fighter, Archer, Mage and Healer are the starter classes
  * (classes.ts).
  */
@@ -316,22 +318,7 @@ function secondClasses(): Archetype[] {
       }),
       skills: SPEARMAN_SKILLS.map((s) => s.id),
     },
-    // Scout: speed and reach.
-    scout("class-thief", "Thief", "thief", {
-      baseStats: {
-        maxHp: 78,
-        maxMp: 20,
-        attack: 18,
-        magic: 4,
-        defence: 8,
-        spirit: 9,
-        speed: 17,
-      },
-      weapon: daggers,
-      preferredRow: 1,
-      proficiencies: ["dagger", "sword", "leather"],
-      passives: ["dualWield"],
-    }),
+    // Scout: speed and reach (the Archer is a starter class).
     {
       ...scout("class-duelist", "Duelist", "duelist", {
         baseStats: {
@@ -349,20 +336,6 @@ function secondClasses(): Archetype[] {
       }),
       skills: DUELIST_SKILLS.map((s) => s.id),
     },
-    scout("class-hunter", "Hunter", "hunter", {
-      baseStats: {
-        maxHp: 92,
-        maxMp: 24,
-        attack: 16,
-        magic: 8,
-        defence: 11,
-        spirit: 12,
-        speed: 12,
-      },
-      weapon: bow,
-      preferredRow: 1,
-      proficiencies: ["bow", "crossbow", "spear", "axe", "dagger", "leather"],
-    }),
     // Apprentice: magic, to hurt, heal, bend or call.
     apprentice("class-enchanter", "Enchanter", "enchanter", {
       baseStats: {
@@ -391,6 +364,46 @@ function secondClasses(): Archetype[] {
       weapon: grimoire,
       preferredRow: 2,
       proficiencies: ["staff", "wand", "focus", "cloth"],
+    }),
+  ];
+}
+
+/**
+ * Third-level classes with no skills yet, which no game uses yet: the
+ * Thief (from the Duelist) and the Hunter (from the Archer).
+ */
+function skilllessThirdClasses(): Archetype[] {
+  return [
+    skillless("class-thief", "Thief", "thief", {
+      baseStats: {
+        maxHp: 78,
+        maxMp: 20,
+        attack: 18,
+        magic: 4,
+        defence: 8,
+        spirit: 9,
+        speed: 17,
+      },
+      weapon: daggers,
+      preferredRow: 1,
+      proficiencies: ["dagger", "sword", "leather"],
+      passives: ["dualWield"],
+      comesFrom: ["class-duelist"],
+    }),
+    skillless("class-hunter", "Hunter", "hunter", {
+      baseStats: {
+        maxHp: 92,
+        maxMp: 24,
+        attack: 16,
+        magic: 8,
+        defence: 11,
+        spirit: 12,
+        speed: 12,
+      },
+      weapon: bow,
+      preferredRow: 1,
+      proficiencies: ["bow", "crossbow", "spear", "axe", "dagger", "leather"],
+      comesFrom: ["class-archer"],
     }),
   ];
 }

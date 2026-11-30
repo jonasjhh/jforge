@@ -87,6 +87,6 @@ export function assassin(): Archetype {
     skills: ASSASSIN_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 1,
-    comesFrom: ["class-thief", "class-duelist"],
+    comesFrom: ["class-duelist"],
   };
 }

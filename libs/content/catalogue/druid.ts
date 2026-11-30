@@ -139,6 +139,6 @@ export function druid(): Archetype {
     traits: [],
     resistances: { poison: 0.5 },
     preferredRow: 1,
-    comesFrom: ["class-hunter", "class-healer"],
+    comesFrom: ["class-healer", "class-warrior"],
   };
 }
