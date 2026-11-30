@@ -3,6 +3,7 @@ import {
   POOL_COPIES,
   SHOP_ODDS,
   SHOP_SIZE,
+  drawFromPool,
   fullPool,
   returnToPool,
   rollShop,
@@ -99,4 +100,35 @@ describe("rollShop", () => {
 
     expect(shop.every((id) => id === "b")).toBe(true);
   });
+});
+
+describe("drawFromPool", () => {
+  it("given level 3 odds of 75 and 25 and a roll of exactly 0.75, when a unit is drawn, then it is of tier 2", () => {
+    const drawn = drawFromPool(fullPool(tiers), tiers, 3, sequence(0.75, 0.5));
+
+    expect(drawn).toBe("c");
+  });
+
+  it("given tier 2 drawn and empty, when a unit is drawn, then the cheaper tier stands in before the dearer one", () => {
+    const pool = { ...fullPool(tiers), c: 0 };
+
+    const drawn = drawFromPool(pool, tiers, 10, sequence(0.2, 0.25));
+
+    expect(drawn).toBe("a");
+  });
+
+  it.each([
+    ["the first has most copies", { a: 17, b: 1 }, 0.5, "a"],
+    ["a pick on the line between two", { a: 1, b: 1 }, 0.5, "b"],
+    ["a pick at the very top", { a: 1, b: 1 }, 1, "b"],
+  ])(
+    "given two classes of a tier where %s, when one is picked, then it is the copies' share of the pick",
+    (_, copies, pick, want) => {
+      const pool = { ...copies, c: 0, d: 0 };
+
+      const drawn = drawFromPool(pool, tiers, 1, sequence(0.1, pick));
+
+      expect(drawn).toBe(want);
+    },
+  );
 });

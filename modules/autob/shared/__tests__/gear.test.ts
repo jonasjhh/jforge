@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { autobLibrary } from "@jforge/content/autob";
 import { BENCH_SIZE, SHOP_SIZE } from "../shop";
-import { dropFor, takeOff, wear } from "../gear";
+import { dropFor, slotFor, takeOff, wear, wornBy } from "../gear";
 import { buy, finishRound, sell, startRun, type Run } from "../run";
 import type { OwnedUnit } from "../units";
 
@@ -12,6 +12,9 @@ const rogue = "autob-class-rogue";
 const dagger = "weapon-dagger";
 const mail = "armour-scale";
 const jerkin = "armour-jerkin";
+const wand = "weapon-wand";
+const rod = "weapon-rod";
+const orb = "offhand-orb";
 
 const unit = (
   uid: string,
@@ -184,5 +187,199 @@ describe("dual wielding", () => {
 
     expect(next?.stash).toEqual([dagger, dagger]);
     expect(next?.bench[0]?.gear).toEqual({});
+  });
+});
+
+describe("wear and takeOff, refused", () => {
+  it.each([
+    ["a stranger", "nobody", mail, "playing"],
+    ["a piece the library lacks", "a", "armour-lost", "playing"],
+    ["a run that is over", "a", mail, "won"],
+  ] as const)(
+    "given %s, when a unit wears stashed gear, then it is refused",
+    (_, uid, piece, outcome) => {
+      const run = fresh({
+        bench: bench(unit("a")),
+        stash: [piece],
+        outcome,
+      });
+
+      const next = wear(run, uid, piece);
+
+      expect(next).toBeNull();
+    },
+  );
+
+  it.each([
+    ["a stranger", "nobody", "body", "playing"],
+    ["an empty slot", "a", "weapon", "playing"],
+    ["a run that is over", "a", "body", "lost"],
+  ] as const)(
+    "given %s, when gear is taken off, then it is refused",
+    (_, uid, slot, outcome) => {
+      const run = fresh({
+        bench: bench(unit("a", phalanx, { body: mail })),
+        outcome,
+      });
+
+      const next = takeOff(run, uid, slot);
+
+      expect(next).toBeNull();
+    },
+  );
+});
+
+describe("gear on units wherever they stand", () => {
+  it("given a Mage and a Phalanx on the board, when the Phalanx wears mail, then only it changes", () => {
+    const run = fresh({
+      board: [
+        { unit: unit("a", mage), position: { col: 0, row: 0 } },
+        { unit: unit("b"), position: { col: 1, row: 0 } },
+      ],
+      stash: [mail],
+    });
+
+    const next = wear(run, "b", mail)!;
+
+    expect(next.board.map((b) => b.unit.gear)).toEqual([
+      undefined,
+      { body: mail },
+    ]);
+  });
+
+  it("given a unit behind empty bench places, when it wears mail, then it is found and wears it", () => {
+    const run = fresh({
+      bench: [null, null, unit("a"), unit("b")],
+      stash: [mail],
+    });
+
+    const next = wear(run, "a", mail)!;
+
+    expect(next.bench[2]?.gear).toEqual({ body: mail });
+    expect(next.bench[3]).toBe(run.bench[3]);
+  });
+});
+
+describe("two hands and the off hand", () => {
+  const mageWith = (stash: string[]) =>
+    fresh({
+      bench: bench(
+        unit("a", mage, {
+          weapon: wand,
+          offHand: orb,
+          body: "armour-vestments",
+        }),
+      ),
+      stash: [jerkin, ...stash, mail],
+    });
+
+  it("given a Mage with a wand and an orb, when it takes up a staff, then the wand and the orb go back in the stash after what stays there", () => {
+    const run = mageWith([rod]);
+
+    const next = wear(run, "a", rod)!;
+
+    expect(next.bench[0]?.gear).toEqual({
+      weapon: rod,
+      body: "armour-vestments",
+    });
+    expect(next.stash).toEqual([jerkin, mail, wand, orb]);
+  });
+
+  it("given a Mage with a wand and an orb, when it takes up another wand, then the orb stays", () => {
+    const run = mageWith([wand]);
+
+    const next = wear(run, "a", wand)!;
+
+    expect(next.bench[0]?.gear).toEqual({
+      weapon: wand,
+      offHand: orb,
+      body: "armour-vestments",
+    });
+    expect(next.stash).toEqual([jerkin, mail, wand]);
+  });
+
+  it("given a Mage with a wand and an orb, when it puts on a ring, then the orb stays", () => {
+    const run = mageWith(["accessory-might"]);
+
+    const next = wear(run, "a", "accessory-might")!;
+
+    expect(next.bench[0]?.gear?.offHand).toBe(orb);
+    expect(next.stash).toEqual([jerkin, mail]);
+  });
+
+  it("given a Mage in no gear, when it takes up a staff, then it holds it", () => {
+    const run = fresh({ bench: bench(unit("a", mage)), stash: [rod] });
+
+    const next = wear(run, "a", rod)!;
+
+    expect(next.bench[0]?.gear).toEqual({ weapon: rod });
+    expect(next.stash).toEqual([]);
+  });
+
+  it("given a unit in no gear, when its weapon is taken off, then it is refused", () => {
+    const run = fresh({ bench: bench(unit("a")) });
+
+    const next = takeOff(run, "a", "weapon");
+
+    expect(next).toBeNull();
+  });
+
+  it.each([
+    ["its robe", "body", { weapon: wand, offHand: orb }, ["armour-vestments"]],
+    ["its orb", "offHand", { weapon: wand, body: "armour-vestments" }, [orb]],
+  ] as const)(
+    "given a Mage with a wand, an orb and a robe, when %s is taken off, then the rest stays on",
+    (_, slot, kept, stash) => {
+      const run = mageWith([]);
+
+      const next = takeOff({ ...run, stash: [] }, "a", slot)!;
+
+      expect(next.bench[0]?.gear).toEqual(kept);
+      expect(next.stash).toEqual(stash);
+    },
+  );
+});
+
+describe("slotFor and wornBy", () => {
+  it.each([
+    ["no weapon", undefined, "weapon"],
+    ["a dagger in each hand", { weapon: dagger, offHand: dagger }, "weapon"],
+    ["a dagger in the main hand", { weapon: dagger }, "offHand"],
+  ] as const)(
+    "given a Rogue with %s, when a dagger's slot is found, then it is the %s",
+    (_, gear, slot) => {
+      const run = fresh();
+      const piece = library.gear.find((g) => g.id === dagger)!;
+
+      const found = slotFor(run, unit("a", rogue, gear), piece);
+
+      expect(found).toBe(slot);
+    },
+  );
+
+  it("given a unit with an emptied slot, when its gear is listed, then only the pieces count", () => {
+    const worn = wornBy(
+      unit("a", phalanx, { weapon: dagger, body: undefined }),
+    );
+
+    expect(worn).toEqual([dagger]);
+  });
+
+  it("given forty rounds, when the drops are drawn, then most of the library's gear turns up", () => {
+    const run = fresh();
+
+    const drops = new Set(
+      Array.from({ length: 40 }, (_, round) => dropFor(run, round)?.id),
+    );
+
+    expect(drops.size).toBeGreaterThan(library.gear.length / 2);
+  });
+
+  it("given a library with no gear, when the drop is drawn, then there is none", () => {
+    const run = fresh();
+
+    const drop = dropFor({ ...run, library: { ...run.library, gear: [] } }, 1);
+
+    expect(drop).toBeUndefined();
   });
 });

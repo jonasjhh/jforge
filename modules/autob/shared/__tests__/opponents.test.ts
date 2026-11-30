@@ -12,8 +12,10 @@ import {
   teamUnits,
 } from "../opponents";
 import { randomFrom } from "../random";
+import { POOL_COPIES } from "../shop";
 import {
   autobCharacters,
+  copiesIn,
   costTiers,
   strengthOf,
   type OwnedUnit,
@@ -134,5 +136,113 @@ describe("roundTeam", () => {
     const ids = new Set(team.map((o) => o.def.id));
     expect(ids.size).toBe(team.length);
     expect(team.every((o) => o.def.portrait)).toBe(true);
+  });
+});
+
+describe("teamUnits, one class at a time", () => {
+  const phalanx = "autob-class-phalanx";
+  /** Draws the same middling roll every time. */
+  const even = () => 0.5;
+
+  it("given a class costing the whole first budget, when the team is drawn, then it is that one unit", () => {
+    const team = teamUnits({ [phalanx]: BASE_BUDGET }, 1, even);
+
+    expect(team).toEqual([{ uid: "h1", characterId: phalanx, stars: 1 }]);
+  });
+
+  it("given a class dearer than the first budget, when the team is drawn, then it is empty", () => {
+    const team = teamUnits({ [phalanx]: BASE_BUDGET + 1 }, 1, even);
+
+    expect(team).toEqual([]);
+  });
+
+  it("given nothing to draw, when the team is drawn, then it is empty", () => {
+    const team = teamUnits({}, ROUNDS, even);
+
+    expect(team).toEqual([]);
+  });
+
+  it("given one class of 1 gold, when the last round's team is drawn, then it fills the level, numbered in turn, and uses every copy the pool has", () => {
+    const tiers = { [phalanx]: 1 };
+
+    const team = teamUnits(tiers, ROUNDS, even);
+
+    expect(team.map((u) => u.uid)).toEqual(
+      Array.from({ length: houseLevel(ROUNDS) }, (_, i) => `h${i + 1}`),
+    );
+    expect(team.reduce((sum, u) => sum + copiesIn(u.stars), 0)).toBe(
+      POOL_COPIES[0],
+    );
+    expect(team.map((u) => u.stars)).toEqual([1, 1, 2, 3, 2, 1]);
+  });
+
+  it.each([
+    [3, 10, [1, 2, 2, 1]],
+    [2, 20, [1, 1, 3, 2, 1]],
+  ])(
+    "given one class of %i gold, when round %i's team is drawn with even rolls, then its stars are %j",
+    (cost, round, stars) => {
+      const team = teamUnits({ [phalanx]: cost }, round, even);
+
+      expect(team.map((u) => u.stars)).toEqual(stars);
+    },
+  );
+
+  it("given rolls that pick the last unit to raise, when the team is drawn, then the stars go to the later units", () => {
+    const team = teamUnits({ [phalanx]: 3 }, 10, () => 0.99);
+
+    expect(team.map((u) => u.stars)).toEqual([1, 1, 2, 2]);
+  });
+});
+
+describe("roundTeam, where units stand", () => {
+  it.each([3, 11, 29])(
+    "given the last round and seed %i, when the team is drawn, then each unit stands in its own row",
+    (seed) => {
+      const team = roundTeam(library, characters, tiers, ROUNDS, seed);
+
+      expect(team.map((o) => o.position.row)).toEqual(
+        team.map((o) => o.def.preferredRow),
+      );
+    },
+  );
+
+  it("given an archer, a ranged class of the middle row, when the house fields it, then it stands in its own row, not the back", () => {
+    const archer = "autob-class-archer";
+
+    const team = roundTeam(library, characters, { [archer]: 1 }, 1, 1);
+
+    expect(team.map((o) => o.position.row)).toEqual([1]);
+  });
+
+  it("given one class filling a row, when the team is drawn, then no two units share a hex", () => {
+    const team = roundTeam(
+      library,
+      characters,
+      { "autob-class-phalanx": 1 },
+      ROUNDS,
+      2,
+    );
+
+    const cells = new Set(team.map((o) => o.position.col));
+    expect(cells.size).toBe(houseLevel(ROUNDS));
+  });
+
+  it("given ten seeds, when the first round's team is drawn, then its unit does not always stand in the same column", () => {
+    const columns = new Set(
+      Array.from(
+        { length: 10 },
+        (_, seed) =>
+          roundTeam(library, characters, tiers, 1, seed)[0]!.position.col,
+      ),
+    );
+
+    expect(columns.size).toBeGreaterThan(1);
+  });
+
+  it("given characters the library cannot make, when the team is drawn, then they are left out", () => {
+    const team = roundTeam(library, [], tiers, ROUNDS, 1);
+
+    expect(team).toEqual([]);
   });
 });
