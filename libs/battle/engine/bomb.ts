@@ -5,7 +5,7 @@ import {
   resistance,
   sufferDamage,
 } from "./damage";
-import { isAlive } from "./stats";
+import { isAlive, statusOf } from "./stats";
 import type { BattleEvent, BattleState, Cell, Status, Unit } from "./types";
 
 // A time bomb (the Chronomancer's Time Bomb) is a status that explodes
@@ -56,5 +56,5 @@ export function explode(
 
 /** The bomb `unit` carries, if any. */
 export function bombOn(unit: Unit): Status | undefined {
-  return unit.statuses.find((s) => s.effect === "bomb");
+  return statusOf(unit, "bomb");
 }

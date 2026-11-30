@@ -19,7 +19,7 @@ import {
   isCellOnGrid,
   unitAt,
 } from "./grid";
-import { effectiveStat, isAlive } from "./stats";
+import { effectiveStat, isAlive, hasStatus } from "./stats";
 import type { BattleState, Cell, Skill, Unit } from "./types";
 
 // Aiming a skill: whether a unit can use it now and aimed where (its price,
@@ -44,7 +44,7 @@ export function validateSkill(
   cell: Cell,
 ): string | null {
   if (!skill) return "Unknown skill";
-  if (isSpell(skill) && unit.statuses.some((s) => s.effect === "silence")) {
+  if (isSpell(skill) && hasStatus(unit, "silence")) {
     return `${unit.name} is silenced and can't cast ${skill.name}`;
   }
   const locked = formBlock(unit, skill);

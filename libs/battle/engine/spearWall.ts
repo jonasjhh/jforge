@@ -1,5 +1,5 @@
 import { SPEAR_WALL_TAKEN } from "@jforge/rules/core";
-import { effectiveStat, isAlive } from "./stats";
+import { effectiveStat, isAlive, hasStatus } from "./stats";
 import type { BattleState, Position, Unit } from "./types";
 
 // Spear Wall (the Spearman): a `spearWall` status on its bearer. While the
@@ -10,9 +10,7 @@ import type { BattleState, Position, Unit } from "./types";
 
 /** Whether `bearer` is holding up a Spear Wall. */
 function holdsWall(bearer: Unit): boolean {
-  return (
-    isAlive(bearer) && bearer.statuses.some((s) => s.effect === "spearWall")
-  );
+  return isAlive(bearer) && hasStatus(bearer, "spearWall");
 }
 
 /** Whether a wall held by `bearer` faces the enemy column `col`. */

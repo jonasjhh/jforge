@@ -1,3 +1,4 @@
+import { hasStatus } from "./stats";
 import type { Unit } from "./types";
 
 // Stone Skin (Geomancer): a helpful `stoneSkin` status. While it lasts the
@@ -6,5 +7,5 @@ import type { Unit } from "./types";
 
 /** Whether pushes and pulls leave `unit` where it stands. */
 export function isRooted(unit: Unit): boolean {
-  return unit.statuses.some((s) => s.effect === "stoneSkin");
+  return hasStatus(unit, "stoneSkin");
 }

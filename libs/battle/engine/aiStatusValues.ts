@@ -2,7 +2,7 @@ import { resistance } from "./damage";
 import { statusAmount } from "./status";
 import { blastCells } from "./bomb";
 import { cellOf, unitAt } from "./grid";
-import { effectiveStat, isAlive } from "./stats";
+import { effectiveStat, isAlive, hasStatus } from "./stats";
 import type { BattleState, StatusDef, TargetingProfile, Unit } from "./types";
 
 import {
@@ -52,7 +52,7 @@ export function bombValue(
   carrier: Unit,
   status: StatusDef,
 ): number {
-  if (carrier.statuses.some((s) => s.effect === "bomb")) return 0;
+  if (hasStatus(carrier, "bomb")) return 0;
   const amount = Math.max(
     1,
     Math.round(status.power * effectiveStat(unit, status.stat)),
@@ -91,7 +91,7 @@ export function sacrificeValue(
  * are frail next to the taunter: nothing alone, little for a hurt taunter.
  */
 export function tauntValue(state: BattleState, taunter: Unit): number {
-  if (taunter.statuses.some((s) => s.effect === "taunt")) return 0;
+  if (hasStatus(taunter, "taunt")) return 0;
   const allies = state.units.filter(
     (u) =>
       u.side === taunter.side &&
@@ -110,7 +110,7 @@ export function tauntValue(state: BattleState, taunter: Unit): number {
  * ally already guarded.
  */
 export function guardValue(guardian: Unit, ally: Unit): number {
-  if (ally.statuses.some((s) => s.effect === "guard")) return 0;
+  if (hasStatus(ally, "guard")) return 0;
   const health = guardian.hp / guardian.base.maxHp;
   return 2 * SUPPORT_VALUE * frailer(ally, guardian) * health;
 }
@@ -188,7 +188,7 @@ export function groundLoss(
  * fighter in the columns it faces, up to twice that; nothing with none.
  */
 export function spearWallValue(state: BattleState, bearer: Unit): number {
-  if (bearer.statuses.some((s) => s.effect === "spearWall")) return 0;
+  if (hasStatus(bearer, "spearWall")) return 0;
   const faced = state.units.filter(
     (u) =>
       u.side !== bearer.side &&
@@ -206,7 +206,7 @@ export function spearWallValue(state: BattleState, bearer: Unit): number {
  * spears already set.
  */
 export function setSpearsValue(state: BattleState, bearer: Unit): number {
-  if (bearer.statuses.some((s) => s.effect === "setSpears")) return 0;
+  if (hasStatus(bearer, "setSpears")) return 0;
   const faced = state.units.filter(
     (u) =>
       u.side !== bearer.side &&
@@ -224,7 +224,7 @@ export function setSpearsValue(state: BattleState, bearer: Unit): number {
  * Parry already up.
  */
 export function parryValue(state: BattleState, bearer: Unit): number {
-  if (bearer.statuses.some((s) => s.effect === "parry")) return 0;
+  if (hasStatus(bearer, "parry")) return 0;
   const faced = state.units.some(
     (u) =>
       u.side !== bearer.side &&
@@ -241,7 +241,7 @@ export function parryValue(state: BattleState, bearer: Unit): number {
  * holder is, as guardValue counts it; nothing with no ally next to it.
  */
 export function closeRanksValue(state: BattleState, holder: Unit): number {
-  if (holder.statuses.some((s) => s.effect === "closeRanks")) return 0;
+  if (hasStatus(holder, "closeRanks")) return 0;
   const health = holder.hp / holder.base.maxHp;
   let best = 0;
   for (const ally of state.units) {

@@ -1,13 +1,14 @@
+import { hasStatus, statusOf } from "./stats";
 import type { BattleEvent, Unit } from "./types";
 
 /** The ambush of a stealthed unit's first damaging action, times (1 if none). */
 export function ambushPower(unit: Unit): number {
-  const stealth = unit.statuses.find((s) => s.effect === "stealth");
+  const stealth = statusOf(unit, "stealth");
   return stealth ? (stealth.ambush ?? 1) : 1;
 }
 
 export function isStealthed(unit: Unit): boolean {
-  return unit.statuses.some((s) => s.effect === "stealth");
+  return hasStatus(unit, "stealth");
 }
 
 /**

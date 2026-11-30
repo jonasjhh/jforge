@@ -1,5 +1,5 @@
 import { POISON } from "./poison";
-import { isAlive } from "./stats";
+import { isAlive, hasStatus } from "./stats";
 import { applyStatus } from "./status";
 import type { BattleEvent, BattleState, Unit } from "./types";
 
@@ -8,7 +8,7 @@ import type { BattleEvent, BattleState, Unit } from "./types";
 // Built in, not a general second effect.
 
 export function isCoated(unit: Unit): boolean {
-  return unit.statuses.some((s) => s.effect === "coat");
+  return hasStatus(unit, "coat");
 }
 
 /** Poisons `target` if `unit`'s blade is coated and the hit got through. */

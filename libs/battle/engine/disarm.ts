@@ -1,3 +1,4 @@
+import { hasStatus } from "./stats";
 import type { StatusDef, Unit, Weapon } from "./types";
 
 // Disarm (the Duelist): a strike that knocks its target's main-hand
@@ -53,7 +54,7 @@ export function disarmWeapon(target: Unit): boolean {
  * (Bear Form), the weapon it goes back to.
  */
 export function rearm(unit: Unit): void {
-  if (!unit.disarmed || unit.statuses.some((s) => s.effect === "disarm")) {
+  if (!unit.disarmed || hasStatus(unit, "disarm")) {
     return;
   }
   if (unit.shifted) unit.shifted.weapon = unit.disarmed;

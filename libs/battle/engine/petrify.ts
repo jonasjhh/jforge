@@ -1,3 +1,4 @@
+import { hasStatus, statusOf } from "./stats";
 import type { BattleEvent, BattleState, Unit } from "./types";
 import { dropReady } from "./units";
 
@@ -8,12 +9,12 @@ import { dropReady } from "./units";
 // it straight back once the stone wears off.
 
 export function isPetrified(unit: Unit): boolean {
-  return unit.statuses.some((s) => s.effect === "petrify");
+  return hasStatus(unit, "petrify");
 }
 
 /** When the unit's petrification wears off, if it is petrified. */
 export function petrifiedUntil(unit: Unit): number | undefined {
-  const status = unit.statuses.find((s) => s.effect === "petrify");
+  const status = statusOf(unit, "petrify");
   return status
     ? status.nextTickAt + (status.ticksLeft - 1) * status.interval
     : undefined;

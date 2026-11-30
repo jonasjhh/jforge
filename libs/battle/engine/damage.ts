@@ -5,7 +5,7 @@ import { nextRandom } from "./rng";
 import { dropReady, vanish } from "./units";
 import { stanceFactor } from "./stance";
 import { spearWallFactor } from "./spearWall";
-import { effectiveStat } from "./stats";
+import { effectiveStat, hasStatus, statusOf } from "./stats";
 import { shiftBack } from "./shapeshift";
 import { rearm } from "./disarm";
 import type {
@@ -376,9 +376,7 @@ export function sufferDamage(
       shieldBroken = true;
     }
   }
-  const manaShield = pierce
-    ? undefined
-    : target.statuses.find((s) => s.effect === "manaShield");
+  const manaShield = pierce ? undefined : statusOf(target, "manaShield");
   let mpSpent = 0;
   if (manaShield && rest > 0 && target.mp > 0) {
     mpSpent = Math.min(target.mp, Math.ceil(rest / MANA_SHIELD_RATIO));
@@ -387,7 +385,7 @@ export function sufferDamage(
     absorbed += soaked;
     rest -= soaked;
   }
-  const lifeline = target.statuses.find((s) => s.effect === "lifeline");
+  const lifeline = statusOf(target, "lifeline");
   const saved = lifeline !== undefined && rest >= target.hp && target.hp > 0;
   const lost = saved ? target.hp - 1 : Math.min(target.hp, rest);
   target.hp -= lost;
@@ -442,10 +440,10 @@ export function reportDefences(
  */
 export function wouldKnockOut(target: Unit, amount: number): boolean {
   const shield = target.statuses.find(isShield)?.amount ?? 0;
-  const mana = target.statuses.some((s) => s.effect === "manaShield")
+  const mana = hasStatus(target, "manaShield")
     ? target.mp * MANA_SHIELD_RATIO
     : 0;
-  const held = target.statuses.some((s) => s.effect === "lifeline");
+  const held = hasStatus(target, "lifeline");
   return !held && amount > 0 && amount - shield - mana >= target.hp;
 }
 

@@ -1,4 +1,4 @@
-import { isAlive } from "./stats";
+import { isAlive, statusOf } from "./stats";
 import type { BattleState, Unit } from "./types";
 
 /**
@@ -12,7 +12,7 @@ export function guardianOf(
   target: Unit,
 ): Unit | null {
   if (attacker.side === target.side) return null;
-  const guard = target.statuses.find((s) => s.effect === "guard");
+  const guard = statusOf(target, "guard");
   if (!guard) return null;
   const guardian = state.units.find((u) => u.id === guard.sourceId);
   return guardian &&

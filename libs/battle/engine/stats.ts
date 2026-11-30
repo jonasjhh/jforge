@@ -1,4 +1,4 @@
-import type { StatName, Unit } from "./types";
+import type { StatName, Status, StatusDef, Unit } from "./types";
 
 /** (base + sum of adds) x product of muls, never below 0. */
 export function effectiveStat(unit: Unit, stat: StatName): number {
@@ -21,4 +21,17 @@ export function effectiveStat(unit: Unit, stat: StatName): number {
 
 export function isAlive(unit: Unit): boolean {
   return unit.hp > 0;
+}
+
+/** The first status of kind `effect` on `unit`, if any. */
+export function statusOf(
+  unit: Unit,
+  effect: StatusDef["effect"],
+): Status | undefined {
+  return unit.statuses.find((s) => s.effect === effect);
+}
+
+/** Whether `unit` carries a status of kind `effect`. */
+export function hasStatus(unit: Unit, effect: StatusDef["effect"]): boolean {
+  return statusOf(unit, effect) !== undefined;
 }

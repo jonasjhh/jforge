@@ -1,7 +1,8 @@
+import { hasStatus } from "./stats";
 import type { Unit } from "./types";
 
 export function isTaunting(unit: Unit): boolean {
-  return unit.statuses.some((s) => s.effect === "taunt");
+  return hasStatus(unit, "taunt");
 }
 
 /**

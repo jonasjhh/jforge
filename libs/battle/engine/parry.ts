@@ -2,7 +2,7 @@ import { PARRY_RIPOSTE } from "@jforge/rules/core";
 import { landHit } from "./closeRanks";
 import { physicalHit } from "./damage";
 import { isPetrified } from "./petrify";
-import { isAlive } from "./stats";
+import { isAlive, statusOf } from "./stats";
 import type { BattleEvent, BattleState, Skill, Status, Unit } from "./types";
 
 // Parry (the Duelist): a `parry` status on its bearer. The first melee
@@ -37,7 +37,7 @@ export function parries(
   ) {
     return undefined;
   }
-  return target.statuses.find((s) => s.effect === "parry");
+  return statusOf(target, "parry");
 }
 
 /** `target` parries `attacker`: its Parry is spent. */

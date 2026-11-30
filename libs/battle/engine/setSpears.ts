@@ -2,7 +2,7 @@ import { SET_SPEARS_HIT } from "@jforge/rules/core";
 import { landHit } from "./closeRanks";
 import { physicalHit } from "./damage";
 import { isPetrified } from "./petrify";
-import { effectiveStat, isAlive } from "./stats";
+import { effectiveStat, isAlive, hasStatus } from "./stats";
 import type { BattleEvent, BattleState, Unit } from "./types";
 
 // Set Spears (the Phalanx): a `setSpears` status on its bearer. While the
@@ -32,7 +32,7 @@ export function spearsAgainst(
       Math.abs(u.position.col - attacker.position.col) > 1 ||
       !isAlive(u) ||
       isPetrified(u) ||
-      !u.statuses.some((s) => s.effect === "setSpears")
+      !hasStatus(u, "setSpears")
     ) {
       continue;
     }

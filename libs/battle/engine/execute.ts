@@ -1,3 +1,4 @@
+import { hasStatus } from "./stats";
 import { resistance, type Hit } from "./damage";
 import type { DamagePreview } from "./preview";
 import { isPetrified } from "./petrify";
@@ -30,6 +31,6 @@ export function executePreview(
   damageType: DamageType,
 ): DamagePreview {
   const { amount, multiplier } = executeHit(target, damageType);
-  const held = target.statuses.some((s) => s.effect === "lifeline");
+  const held = hasStatus(target, "lifeline");
   return { amount, multiplier, knocksOut: amount > 0 && !held };
 }

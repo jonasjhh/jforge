@@ -7,7 +7,7 @@ import { isSpell, strengthsOf } from "@jforge/rules/core";
 import { pushDestination } from "./push";
 import { healAmount } from "./skills";
 import { skillCells, skillVictims } from "./skillAim";
-import { effectiveStat, isAlive } from "./stats";
+import { effectiveStat, isAlive, hasStatus } from "./stats";
 import { GAUGE_FULL } from "./timeline";
 import { findSkill } from "./units";
 import type {
@@ -118,7 +118,7 @@ function castWorth(state: BattleState, foe: Unit): number {
  * silence blocks spells only.
  */
 function silenceValue(state: BattleState, foe: Unit): number {
-  if (foe.statuses.some((s) => s.effect === "silence")) return 0;
+  if (hasStatus(foe, "silence")) return 0;
   const usable = foe.skills.some((s) => isSpell(s) && s.mpCost <= foe.mp);
   const cast = foe.casting && findSkill(foe, foe.casting.skillId);
   const breaks = cast && isSpell(cast) ? castWorth(state, foe) : 0;

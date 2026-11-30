@@ -1,6 +1,6 @@
 import { CLOSE_RANKS_SHARE } from "@jforge/rules/core";
 import { applyDamage, type Hit } from "./damage";
-import { isAlive } from "./stats";
+import { isAlive, hasStatus } from "./stats";
 import type { BattleEvent, BattleState, Unit } from "./types";
 
 // Close Ranks (the Spearman): a `closeRanks` status on its holder. While
@@ -36,7 +36,7 @@ function rankCloser(
         u !== target &&
         isAlive(u) &&
         nextTo(u, target) &&
-        u.statuses.some((s) => s.effect === "closeRanks"),
+        hasStatus(u, "closeRanks"),
     ) ?? null
   );
 }

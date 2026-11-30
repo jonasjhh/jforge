@@ -13,7 +13,7 @@ export {
   sameCell,
   unitAt,
 } from "./grid";
-export { effectiveStat, isAlive } from "./stats";
+export { effectiveStat, hasStatus, isAlive, statusOf } from "./stats";
 export { attackTargets, canReach, reachableTargets } from "./reach";
 export { canAfford, canUseNow, validateSkill } from "./skillAim";
 export { skillArea, skillCells, skillVictims } from "./skillAim";

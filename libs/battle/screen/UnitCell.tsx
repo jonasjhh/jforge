@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   GAUGE_FULL,
+  hasStatus,
   isAlive,
   type Casting,
   type DamagePreview,
@@ -100,11 +101,9 @@ export function UnitCell({
     emphasized ? "emphasized" : "",
     covered ? "covered" : "",
     unit.obstacle ? "boulder" : "",
-    unit.statuses.some((st) => st.effect === "stealth" || st.effect === "smoke")
-      ? "stealthed"
-      : "",
-    unit.statuses.some((st) => st.effect === "taunt") ? "taunting" : "",
-    unit.statuses.some((st) => st.effect === "petrify") ? "petrified" : "",
+    hasStatus(unit, "stealth") || hasStatus(unit, "smoke") ? "stealthed" : "",
+    hasStatus(unit, "taunt") ? "taunting" : "",
+    hasStatus(unit, "petrify") ? "petrified" : "",
     hits.some((h) => h.kind === "damage") ? "hit" : "",
   ]
     .filter(Boolean)
