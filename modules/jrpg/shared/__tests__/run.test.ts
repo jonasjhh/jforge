@@ -583,10 +583,13 @@ describe("travelling the map", () => {
 });
 
 describe("packFor", () => {
-  const pool = monsterPool(startRun(library, 1));
-  const packs = SEEDS.map((seed) => packFor(pool, seed));
+  // Built in each test, not here, so mutation testing sees every test
+  // run packFor itself.
+  const poolOf = () => monsterPool(startRun(library, 1));
+  const packsOf = (pool = poolOf()) => SEEDS.map((seed) => packFor(pool, seed));
 
   it("given one seed, when the pack is picked twice, then both are the same", () => {
+    const pool = poolOf();
     const first = packFor(pool, 3);
 
     const second = packFor(pool, 3);
@@ -595,6 +598,8 @@ describe("packFor", () => {
   });
 
   it("given forty seeds, when packs are picked, then each holds one to the most kinds, all different", () => {
+    const packs = packsOf();
+
     const wrong = packs.filter(
       (pack) =>
         pack.length === 0 ||
@@ -606,30 +611,59 @@ describe("packFor", () => {
   });
 
   it("given forty seeds, when packs are picked, then every size up to the most kinds turns up", () => {
+    const packs = packsOf();
+
     const sizes = new Set(packs.map((pack) => pack.length));
 
     expect(sizes.size).toBe(MAX_PACK_KINDS);
   });
 
   it("given a pool with front-liners, when packs are picked, then each starts with one", () => {
+    const packs = packsOf();
+
     const wrong = packs.filter((pack) => isBackLiner(pack[0]!));
 
     expect(wrong).toEqual([]);
   });
 
   it("given forty seeds, when packs are picked, then every enemy is met", () => {
-    const met = new Set(packs.flatMap((pack) => pack.map((d) => d.name)));
+    const pool = poolOf();
+
+    const met = new Set(
+      packsOf(pool).flatMap((pack) => pack.map((d) => d.name)),
+    );
 
     expect(met.size).toBe(pool.length);
   });
 
   it("given a pool of one, when the pack is picked, then it is the whole pool", () => {
-    const small = pool.slice(0, 1);
+    const small = poolOf().slice(0, 1);
 
     const pack = packFor(small, 3);
 
     expect(pack).toEqual(small);
   });
+
+  it.each([
+    ["back-liners", true],
+    ["front-liners", false],
+  ])(
+    "given a pool of %s only, when packs are picked, then they still fill up from it, all different",
+    (_, back) => {
+      const pool = poolOf().filter((def) => isBackLiner(def) === back);
+
+      const packs = packsOf(pool);
+
+      expect(pool.length).toBeGreaterThan(MAX_PACK_KINDS);
+      expect(new Set(packs.map((pack) => pack.length)).size).toBe(
+        MAX_PACK_KINDS,
+      );
+      expect(packs.every((pack) => new Set(pack).size === pack.length)).toBe(
+        true,
+      );
+      expect(packs.flat().every((def) => pool.includes(def))).toBe(true);
+    },
+  );
 });
 
 describe("battleFor", () => {
@@ -668,10 +702,23 @@ describe("battleFor", () => {
       const enemies = setup.placements.filter((p) => p.side === "enemy");
       const party = setup.placements.filter((p) => p.side === "player");
 
+      expect(enemies.length).toBeGreaterThan(0);
       expect(enemies.every((p) => (p.def.boss ?? false) === bosses)).toBe(true);
       expect(party.some((p) => p.def.boss)).toBe(false);
     },
   );
+
+  it("given a member of no known class, when the battle is set up and weighed, then they are left out", () => {
+    const run = at([battle]);
+    const ghost = { ...run.party[0]!, id: "ghost", archetypeId: "class-none" };
+    const haunted = { ...run, party: [...run.party, ghost] };
+
+    const setup = battleFor(haunted)!;
+
+    const players = setup.placements.filter((p) => p.side === "player");
+    expect(players.map((p) => p.def.name).sort()).toEqual(["Aldric", "Mira"]);
+    expect(threatBudget(haunted, "easy")).toBe(threatBudget(run, "easy"));
+  });
 
   it("given a run, when the enemies of a higher rank are pooled, then they are stronger", () => {
     const run = at([battle]);
@@ -752,6 +799,18 @@ describe("monsterPool", () => {
     expect(first!.threat!).toBeGreaterThan(monsterPool(run)[0]!.threat!);
   });
 
+  it("given a library character of no known kind, when the enemies are pooled, then it is left out", () => {
+    const stray = { ...run.library.characters.at(-1)!, archetypeId: "none" };
+    const library = {
+      ...run.library,
+      characters: [...run.library.characters, stray],
+    };
+
+    const pool = monsterPool({ ...run, library });
+
+    expect(pool).toEqual(monsterPool(run));
+  });
+
   it("given a library with no enemies, when the enemies are pooled, then there are none", () => {
     const classes = new Set(
       run.library.archetypes.filter((a) => a.kind === "class").map((a) => a.id),
@@ -820,11 +879,46 @@ describe("winBattle", () => {
     expect(shared).toBeLessThan(xpFor(setup, 2));
   });
 
-  it("given a run at an ally, when a battle is won, then there is nothing to win", () => {
-    const won = winBattle(at([ally]));
+  it("given enemies of threat 2, 1.5 and unknown and a member of threat 10, when the XP is shared over two, then each gets 40 per enemy threat, halved", () => {
+    const def = battleFor(at([battle]))!.placements[0]!.def;
+    const placed = (threat: number | undefined, side: "player" | "enemy") => ({
+      def: { ...def, threat },
+      side,
+      position: { row: 0, col: 0 },
+    });
+    const setup = {
+      placements: [
+        placed(10, "player"),
+        placed(2, "enemy"),
+        placed(1.5, "enemy"),
+        placed(undefined, "enemy"),
+      ],
+    };
 
-    expect(won).toBeNull();
+    const xp = [xpFor(setup, 2), xpFor(setup, 0)];
+
+    expect(xp).toEqual([(40 * 4.5) / 2, 40 * 4.5]);
   });
+
+  it("given a party far from its next level, when the battle is won, then nobody levels up", () => {
+    const run = at([battle]);
+
+    const { reward } = winBattle(run)!;
+
+    expect(reward.levelUps).toEqual([]);
+  });
+
+  it.each([
+    ["at an ally", [ally]],
+    ["at no stop", []],
+  ])(
+    "given a run %s, when a battle is won, then there is nothing to win",
+    (_, encounters) => {
+      const won = winBattle(at(encounters));
+
+      expect(won).toBeNull();
+    },
+  );
 });
 
 describe("committing to a battle", () => {
@@ -976,11 +1070,17 @@ describe("resolveAlly", () => {
     expect(after).toBe(run);
   });
 
-  it("given a run at a battle, when the recruit is looked up, then there is none", () => {
-    const recruit = recruitOf(at([battle]));
+  it.each([
+    ["at a battle", [battle]],
+    ["at no stop", []],
+  ])(
+    "given a run %s, when the recruit is looked up, then there is none",
+    (_, encounters) => {
+      const recruit = recruitOf(at(encounters));
 
-    expect(recruit).toBeNull();
-  });
+      expect(recruit).toBeNull();
+    },
+  );
 
   it("given an ally in their kit, when they are recruited, then they bring it along", () => {
     const kit = recruitOf(at([ally]))!.gear;
@@ -1012,6 +1112,25 @@ describe("resolveAlly", () => {
       ...Object.values(leaving.gear).filter((id) => id !== undefined),
     ]);
     expect(after.position).toBe(1);
+  });
+
+  it("given a full party, when an ally takes the lowest member's place, then they join at the lowest level of those staying, the member's cell is theirs alone and gear that no longer exists is dropped", () => {
+    const full = fullParty(at([ally]));
+    full.party[0] = {
+      ...full.party[0]!,
+      gear: { weapon: "weapon-sword", ring1: "gone" },
+    };
+    full.formation = formationOf(full);
+    const before = { ...full.formation };
+
+    const after = resolveAlly(full, true, "m0");
+
+    expect(after.party[0]).toMatchObject({ id: "new", level: 5 });
+    const { m0, ...others } = before;
+    expect(after.formation).toEqual({ ...others, new: m0 });
+    expect(full.formation).toEqual(before);
+    expect(after.bag).toEqual([...full.bag, "weapon-sword"]);
+    expect(after.party.slice(1)).toEqual(full.party.slice(1));
   });
 
   it("given room in the party, when an ally replaces a member, then they join and the member stays", () => {
@@ -1068,13 +1187,19 @@ describe("resolveGear", () => {
     },
   );
 
-  it("given a run at a battle, when gear is taken, then nothing changes", () => {
-    const run = at([battle]);
+  it.each([
+    ["at a battle", [battle]],
+    ["at no stop", []],
+  ])(
+    "given a run %s, when gear is taken, then nothing changes",
+    (_, encounters) => {
+      const run = at(encounters);
 
-    const after = resolveGear(run, "accessory-ring", null);
+      const after = resolveGear(run, "accessory-ring", null);
 
-    expect(after).toBe(run);
-  });
+      expect(after).toBe(run);
+    },
+  );
 });
 
 describe("resolveTraining", () => {
@@ -1092,13 +1217,19 @@ describe("resolveTraining", () => {
     expect(run.position).toBe(1);
   });
 
-  it("given a run at a battle, when a member is trained, then nothing changes", () => {
-    const run = at([battle]);
+  it.each([
+    ["at a battle", [battle]],
+    ["at no stop", []],
+  ])(
+    "given a run %s, when a member is trained, then nothing changes",
+    (_, encounters) => {
+      const run = at(encounters);
 
-    const after = resolveTraining(run, ALDRIC);
+      const after = resolveTraining(run, ALDRIC);
 
-    expect(after).toBe(run);
-  });
+      expect(after).toBe(run);
+    },
+  );
 });
 
 describe("changeGear", () => {
@@ -1177,6 +1308,81 @@ describe("changeGear", () => {
     expect(after.bag).toEqual(
       expect.arrayContaining(["weapon-spear", "offhand-kite"]),
     );
+  });
+
+  it("given a spear the phalanx could wield but the bag lacks, when it is put on, then nothing changes", () => {
+    const empty = at([battle]);
+
+    const after = changeGear(empty, ALDRIC, "weapon", "weapon-spear");
+
+    expect(after).toBe(empty);
+  });
+
+  it("given a committed battle, when gear is changed, then nothing changes", () => {
+    const committed = { ...run, committed: true };
+
+    const after = changeGear(committed, ALDRIC, "weapon", "weapon-spear");
+
+    expect(after).toBe(committed);
+  });
+
+  it("given a worn ring that no longer exists, when a ring replaces it, then only the new ring leaves the bag and the old one is gone", () => {
+    const lost = at([battle], {
+      bag: ["accessory-ring"],
+      party: pair(library).map((m) =>
+        m.id === ALDRIC ? { ...m, gear: { ...m.gear, ring1: "gone" } } : m,
+      ),
+    });
+
+    const after = changeGear(lost, ALDRIC, "ring1", "accessory-ring");
+
+    expect(after.party[0]!.gear.ring1).toBe("accessory-ring");
+    expect(after.bag).toEqual([]);
+    expect(after.party[1]).toBe(lost.party[1]);
+  });
+
+  it.each([
+    ["a kite shield", "offhand-kite", ["weapon-blade", "offhand-kite"]],
+    ["a shield that no longer exists", "gone", ["weapon-blade"]],
+  ])(
+    "given a fighter with a sword and %s, when a claymore goes in the main hand, then the off hand is freed into the bag if it exists",
+    (_, offHand, bag) => {
+      const fighter = {
+        ...library.characters.find((c) => c.id === "hero-fighter")!,
+        level: 3,
+        xp: 0,
+        gear: { weapon: "weapon-blade", offHand },
+      };
+      const armed = at([battle], {
+        party: [fighter],
+        bag: ["weapon-greatsword"],
+      });
+
+      const after = changeGear(
+        armed,
+        fighter.id,
+        "weapon",
+        "weapon-greatsword",
+      );
+
+      expect(after.party[0]!.gear).toEqual({ weapon: "weapon-greatsword" });
+      expect(after.bag).toEqual(bag);
+    },
+  );
+
+  it("given a fighter with a sword and a shield, when a ring is worn, then the shield stays", () => {
+    const fighter = {
+      ...library.characters.find((c) => c.id === "hero-fighter")!,
+      level: 3,
+      xp: 0,
+      gear: { weapon: "weapon-blade", offHand: "offhand-kite" },
+    };
+    const armed = at([battle], { party: [fighter], bag: ["accessory-ring"] });
+
+    const after = changeGear(armed, fighter.id, "ring1", "accessory-ring");
+
+    expect(after.party[0]!.gear.offHand).toBe("offhand-kite");
+    expect(after.bag).toEqual([]);
   });
 
   it("given a sage without Dual Wield, when a dagger goes in the off hand, then nothing changes", () => {
