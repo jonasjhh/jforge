@@ -1,29 +1,17 @@
 import { layGround } from "./ground";
 import { applyDamage, magicalHit } from "./damage";
-import { COLLISION_POWER, moveBy, pushBlocker, pushDestination } from "./push";
+import { moveBy, pushDestination } from "./push";
 import { breakStealth } from "./stealth";
-import { poisonOnHit } from "./coat";
-import { drainInto, strikeHit, strikePower, strikeType } from "./strikeHit";
-import { mendMostHurt } from "./judgment";
+import { drainInto } from "./strikeHit";
 import { isRooted } from "./stoneSkin";
 import { charge } from "./charge";
-import { landHit } from "./closeRanks";
 import { spearMover } from "./spearHit";
 import { strengthOn } from "./strengths";
 import { blink } from "./blink";
 import { chainTarget } from "./chain";
-import { answer, meet, meleeReactions, parried } from "./meleeReactions";
-import { DISARM, disarmWeapon } from "./disarm";
+import { answer, meleeReactions } from "./meleeReactions";
 import { CHILL_SLOW } from "./chill";
-import { IGNITE_BURN } from "./ignite";
-import { BLEED } from "./bleed";
-import { PIN_SLOW } from "./pin";
-import { SUNDER_DEFENCE } from "./sunder";
-import { GARROTE, GARROTE_SILENCE, bleedOut } from "./garrote";
-import { stagger, strikeStagger } from "./stagger";
-import { executeHit } from "./execute";
-import { stealMp } from "./steal";
-import { WEAKEN_STATUS } from "./weaken";
+import { stagger } from "./stagger";
 import { rescue } from "./rescue";
 import { mpPrice, shapeshift } from "./shapeshift";
 import { unitAt } from "./grid";
@@ -41,6 +29,7 @@ import type {
 } from "./types";
 
 import { skillArea, skillVictims } from "./skillAim";
+import { strike } from "./strike";
 
 // Using a skill: paying for it, casting it now or starting a delayed cast,
 // and what each kind of effect does when it lands.
@@ -316,134 +305,9 @@ function applySkill(
           state.ready.splice(state.ready[0] === unit.id ? 1 : 0, 0, target.id);
         }
         break;
-      case "strike": {
-        if (parried(reactions, unit, target, events, skill)) break;
-        if (effect.execute) {
-          meet(state, reactions, unit, target, false);
-          const hit = executeHit(target, strikeType(unit, effect));
-          applyDamage(state, target, hit, events, true);
-          break;
-        }
-        // Decide the move first: a blocked push hits harder instead, and
-        // the crash is reported before the blow it causes.
-        // Stone Skin holds its ground: no move, and no crash either.
-        const rooted = effect.push !== undefined && isRooted(target);
-        if (rooted) events.push({ type: "unmoved", unitId: target.id });
-        const to =
-          effect.push && !rooted
-            ? pushDestination(state, target, effect.push)
-            : undefined;
-        const blocked = to === null;
-        if (blocked && effect.push) {
-          const blocker = pushBlocker(state, target, effect.push);
-          events.push({
-            type: "collided",
-            unitId: target.id,
-            ...(blocker ? { blockerId: blocker.id } : {}),
-          });
-        }
-        const power =
-          strikePower(unit, target, skill, effect) *
-          (blocked ? COLLISION_POWER : 1) *
-          ambush;
-        const hit = strikeHit(
-          state,
-          unit,
-          target,
-          skill,
-          effect,
-          power,
-          // A crash into something is impact damage.
-          blocked ? "impact" : strikeType(unit, effect),
-        );
-        // Close Ranks and Set Spears answer a melee blow, not a thrown one.
-        const melee = !effect.thrown;
-        meet(state, reactions, unit, target, melee);
-        const suffered = landHit(state, unit, target, hit, events, melee);
-        // Dual Strike: the same blow again while the target stands.
-        for (let i = 1; i < (effect.hits ?? 1) && isAlive(target); i++) {
-          const again = strikeHit(
-            state,
-            unit,
-            target,
-            skill,
-            effect,
-            power,
-            strikeType(unit, effect),
-          );
-          suffered.lost += landHit(
-            state,
-            unit,
-            target,
-            again,
-            events,
-            melee,
-          ).lost;
-        }
-        if (effect.bleedOut && isAlive(target)) {
-          bleedOut(state, target, effect.bleedOut, events);
-        }
-        if (effect.chain) {
-          const next = chainTarget(state, target);
-          if (next) {
-            meet(state, reactions, unit, next, false);
-            const jump = strikeHit(
-              state,
-              unit,
-              next,
-              skill,
-              effect,
-              strikePower(unit, next, skill, effect) * effect.chain * ambush,
-              strikeType(unit, effect),
-            );
-            applyDamage(state, next, jump, events);
-          }
-        }
-        if (effect.mend && isAlive(unit)) {
-          mendMostHurt(state, unit, suffered.lost, effect.mend, events);
-        }
-        if (effect.drain && isAlive(unit)) {
-          drainInto(unit, suffered.lost, effect.drain, events);
-        }
-        poisonOnHit(state, unit, target, hit.amount, events);
-        if (to && isAlive(target)) moveBy(target, to, events);
-        if (effect.leaves && isAlive(target) && !target.obstacle) {
-          if (effect.leaves === "pin") {
-            applyModifier(state, target, PIN_SLOW, events);
-          } else if (effect.leaves === "sunder") {
-            applyModifier(state, target, SUNDER_DEFENCE, events);
-          } else if (effect.leaves === "chill") {
-            applyModifier(state, target, CHILL_SLOW, events);
-          } else if (effect.leaves === "disarm") {
-            if (disarmWeapon(target)) {
-              applyStatus(state, unit, target, DISARM, events);
-            }
-          } else if (effect.leaves === "garrote") {
-            applyStatus(state, unit, target, GARROTE, events);
-            applyStatus(state, unit, target, GARROTE_SILENCE, events);
-          } else {
-            const left = effect.leaves === "ignite" ? IGNITE_BURN : BLEED;
-            applyStatus(state, unit, target, left, events);
-          }
-        }
-        if (effect.weaken && isAlive(target) && !target.obstacle) {
-          applyStatus(
-            state,
-            unit,
-            target,
-            { ...WEAKEN_STATUS, dealt: effect.weaken },
-            events,
-          );
-        }
-        const staggered = strikeStagger(unit, effect);
-        if (staggered > 0 && isAlive(target) && !target.obstacle) {
-          stagger(state, target, staggered, events);
-        }
-        if (effect.stealMp && isAlive(target)) {
-          stealMp(unit, target, effect.stealMp, events);
-        }
+      case "strike":
+        strike(state, reactions, unit, target, skill, effect, ambush, events);
         break;
-      }
       case "damage": {
         const hit = magicalHit(
           state,
