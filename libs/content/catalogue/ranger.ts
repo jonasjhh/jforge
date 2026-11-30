@@ -1,6 +1,7 @@
 import type { Archetype, Creature, Skill } from "@jforge/rules/core";
 import { summonFromStarter } from "./classes";
 import { bow } from "./starter";
+import { marker } from "./statuses";
 
 // The Ranger, a tier-2 class from the Archer: a
 // back-row bowman who sets up kills. Hunter's Mark makes one foe take far
@@ -20,17 +21,14 @@ export const huntersMark: Skill = {
   ignoreCover: true,
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "hunters-mark",
       name: "Hunter's Mark",
       effect: "expose",
       harmful: true,
-      stat: "attack",
-      power: 0,
       interval: 300,
-      ticks: 1,
       taken: 1.5,
-    },
+    }),
   },
 };
 

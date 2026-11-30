@@ -1,5 +1,6 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { tome } from "./weapons";
+import { marker } from "../statuses";
 
 // The Sage: its skills, then the class as a creature.
 
@@ -18,16 +19,14 @@ export const expose: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "exposed",
       name: "Exposed",
       effect: "expose",
       harmful: true,
       stat: "magic",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -47,16 +46,14 @@ export const silence: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "silenced",
       name: "Silenced",
       effect: "silence",
       harmful: true,
       stat: "magic",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 

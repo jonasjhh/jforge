@@ -1,4 +1,5 @@
 import type { Skill } from "@jforge/rules/core";
+import { marker } from "./statuses";
 
 // The Duelist, a tier-1 class from the Scout: a fencer with a
 // one-handed sword who fights in the front row. Its skills are stronger
@@ -36,16 +37,12 @@ export const parry: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "parry",
       name: "Parry",
       effect: "parry",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 

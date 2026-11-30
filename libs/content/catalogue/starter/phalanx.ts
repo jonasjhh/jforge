@@ -1,5 +1,6 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { pike } from "./weapons";
+import { marker } from "../statuses";
 
 // The Phalanx, from the Spearman: the line of spears and shields. Its
 // skills, then the class as a creature.
@@ -47,16 +48,12 @@ export const guard: Skill = {
   adjacent: true,
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "guarded",
       name: "Guarded",
       effect: "guard",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -92,16 +89,12 @@ export const setSpears: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "set-spears",
       name: "Set Spears",
       effect: "setSpears",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 

@@ -1,4 +1,5 @@
 import type { Skill } from "@jforge/rules/core";
+import { marker } from "./statuses";
 
 // The Spearman, a tier-1 class from the Squire: a foot soldier with
 // a spear and the company's banner. Its skills are stronger than the
@@ -38,16 +39,12 @@ export const spearWall: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "spear-wall",
       name: "Spear Wall",
       effect: "spearWall",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -67,16 +64,12 @@ export const rally: Skill = {
   effect: {
     type: "status",
     hasten: 0.2,
-    status: {
+    status: marker({
       id: "rally",
       name: "Rally",
       effect: "rally",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -95,16 +88,12 @@ export const closeRanks: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "close-ranks",
       name: "Close Ranks",
       effect: "closeRanks",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 

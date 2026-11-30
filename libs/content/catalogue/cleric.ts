@@ -1,5 +1,6 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { staff } from "./starter";
+import { marker } from "./statuses";
 
 // The Cleric, a tier-2 class from the Healer and the Enchanter: a
 // middle-row priest of light and shadow. Ward and Grace keep one ally up,
@@ -18,18 +19,15 @@ export const ward: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "warded",
       name: "Ward",
       effect: "bless",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 150,
-      ticks: 1,
       dealt: 1,
       taken: 0.4,
-    },
+    }),
   },
 };
 

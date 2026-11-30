@@ -1,5 +1,6 @@
 import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
+import { marker } from "./statuses";
 
 // The Berserker, a tier-2 class from the Warrior and the Fighter: a
 // front-line axeman in leather who trades safety for damage. Whirlwind sweeps the
@@ -58,19 +59,15 @@ export const frenzy: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "frenzy",
       name: "Frenzy",
       effect: "bless",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 300,
-      ticks: 1,
       dealt: 1.4,
       taken: 1.25,
       speed: 1.5,
-    },
+    }),
   },
 };
 

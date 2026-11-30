@@ -1,5 +1,6 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { claws, staff } from "./starter";
+import { marker } from "./statuses";
 
 // The Druid, a tier-2 class from the Healer and the Warrior: a
 // middle-row keeper of one ally at a time. Rejuvenation mends slowly,
@@ -70,17 +71,14 @@ export const barkskin: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "barkskin",
       name: "Barkskin",
       effect: "stoneSkin",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 300,
-      ticks: 1,
       defence: 1.3,
-    },
+    }),
   },
 };
 

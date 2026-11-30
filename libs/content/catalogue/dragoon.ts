@@ -1,5 +1,6 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { spear } from "./starter";
+import { marker } from "./statuses";
 
 // The Dragoon, a tier-2 class from the Spearman and the Duelist: a
 // front-line lancer with a dragon's fury. Lancet keeps its MP up, Dragon
@@ -48,17 +49,14 @@ const dragonRoar: Skill = {
   frontRow: true,
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "cowed",
       name: "Cowed",
       effect: "weaken",
       harmful: true,
-      stat: "attack",
-      power: 0,
       interval: 300,
-      ticks: 1,
       dealt: 0.8,
-    },
+    }),
     stagger: 0.15,
   },
 };

@@ -1,4 +1,5 @@
 import type { Skill } from "@jforge/rules/core";
+import { marker } from "./statuses";
 
 // The Warrior, a tier-1 class from the Squire: the front line's
 // wall. It holds the line (Provoke, Iron Stance: the Squire's Brace made
@@ -21,16 +22,12 @@ export const provoke: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "taunt",
       name: "Provoke",
       effect: "taunt",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 

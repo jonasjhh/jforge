@@ -1,5 +1,6 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { blessedBlade } from "./weapons";
+import { marker } from "../statuses";
 
 // The Paladin: its skills, then the class as a creature.
 
@@ -16,16 +17,13 @@ export const blessing: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "blessing",
       name: "Blessing",
       effect: "bless",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -104,16 +102,13 @@ export const lastRites: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "last-rites",
       name: "Last Rites",
       effect: "lifeline",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 120,
-      ticks: 1,
-    },
+    }),
   },
 };
 

@@ -1,5 +1,6 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { rod, noWeapon } from "./weapons";
+import { marker } from "../statuses";
 
 // The Geomancer: its skills, then the class as a creature, and what it summons.
 
@@ -62,16 +63,13 @@ export const stoneSkin: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "stoneSkin",
       name: "Stone Skin",
       effect: "stoneSkin",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -87,16 +85,14 @@ export const petrifySkill: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "petrified",
       name: "Petrified",
       effect: "petrify",
       harmful: true,
       stat: "magic",
-      power: 0,
       interval: 60,
-      ticks: 1,
-    },
+    }),
   },
 };
 

@@ -1,5 +1,6 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { fists } from "./starter";
+import { marker } from "./statuses";
 
 // The Monk, a tier-2 class from the Warrior and the Duelist: an
 // unarmed fighter of punches and kicks, all skills, so silence never stops
@@ -57,18 +58,14 @@ export const meditate: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "meditation",
       name: "Meditation",
       effect: "bless",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 300,
-      ticks: 1,
       dealt: 1.3,
       taken: 1,
-    },
+    }),
   },
 };
 
@@ -84,19 +81,15 @@ export const goldenBell: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "goldenBell",
       name: "Golden Bell",
       effect: "bless",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 300,
-      ticks: 1,
       dealt: 1,
       taken: 0.7,
       speed: 0.8,
-    },
+    }),
   },
 };
 

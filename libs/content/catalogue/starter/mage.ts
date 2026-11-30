@@ -1,5 +1,6 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { staff } from "./weapons";
+import { marker } from "../statuses";
 
 // The Mage: a plain arcane damage dealer, its skills, then the class as a
 // creature. Arcane Blast grows with each cast in a row, Arcane Explosion
@@ -53,16 +54,13 @@ export const manaShield: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "manaShield",
       name: "Mana Shield",
       effect: "manaShield",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 300,
-      ticks: 1,
-    },
+    }),
   },
 };
 

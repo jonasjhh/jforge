@@ -1,5 +1,6 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { daggers } from "./weapons";
+import { marker } from "../statuses";
 
 // The Rogue: its skills, then the class as a creature.
 
@@ -18,16 +19,13 @@ export const vanish: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "stealth",
       name: "Stealth",
       effect: "stealth",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 150,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -46,16 +44,12 @@ export const poisonBlade: Skill = {
   area: "single",
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "poisonBlade",
       name: "Poison Blade",
       effect: "coat",
-      harmful: false,
-      stat: "attack",
-      power: 0,
       interval: 450,
-      ticks: 1,
-    },
+    }),
   },
 };
 
@@ -75,16 +69,13 @@ export const smokeBomb: Skill = {
   notSelf: true,
   effect: {
     type: "status",
-    status: {
+    status: marker({
       id: "smoke",
       name: "Smoke",
       effect: "smoke",
-      harmful: false,
       stat: "magic",
-      power: 0,
       interval: 100,
-      ticks: 1,
-    },
+    }),
   },
 };
 
