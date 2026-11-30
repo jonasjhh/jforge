@@ -107,6 +107,7 @@ function isArchetype(v: unknown): boolean {
     typeof v.portrait === "string" &&
     isStats(v.baseStats) &&
     isRecord(v.weapon) &&
+    (v.offHand === undefined || isRecord(v.offHand)) &&
     Array.isArray(v.skills) &&
     v.skills.every((id) => typeof id === "string") &&
     Array.isArray(v.traits) &&

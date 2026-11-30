@@ -95,6 +95,22 @@ export interface Weapon {
    */
   power?: number;
   /**
+   * Other types it can deal (a halberd's chop and pierce beside its
+   * slash): each hit of its own type uses whichever of these and
+   * `damageType` the target takes most from.
+   */
+  bestOf?: DamageType[];
+  /**
+   * A staff's close type: with its holder in the front row and the target
+   * in the enemy's front row within a column of it, a hit is melee of
+   * this type instead of ranged of `damageType`.
+   */
+  close?: DamageType;
+  /**
+   * Speed counted on top of attack for its hits (a Monk's fists: 0.5).
+   */
+  speedShare?: number;
+  /**
    * The holder's gauge at the start of a battle; absent means 0. Below 0
    * it acts later than its speed alone would make it (a bow: -500).
    */

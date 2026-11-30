@@ -139,6 +139,7 @@ export function cleric(): Archetype {
       ...structuredClone(staff),
       id: "class-cleric-weapon",
       name: "Prayer Staff",
+      damageType: "holy",
     },
     proficiencies: ["staff", "robe"],
     skills: CLERIC_SKILLS.map((s) => s.id),

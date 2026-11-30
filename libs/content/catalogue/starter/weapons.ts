@@ -36,14 +36,66 @@ export const bow: Weapon = {
   startGauge: -500,
 };
 
-/** Any column, but only the front-most unit in it, as a bow. */
+/**
+ * Any column, but only the front-most unit in it, as a bow: arcane bolts.
+ * From the front row, on the enemy's front row within a column, it is
+ * swung as a blunt melee weapon instead (`close`).
+ */
 export const staff: Weapon = {
   id: "staff",
   name: "Staff",
   columns: "any",
   depth: 1,
-  damageType: "blunt",
+  damageType: "arcane",
   kind: "ranged",
+  close: "blunt",
+};
+
+/** Healer: a staff whose bolts are holy. */
+export const holyStaff: Weapon = {
+  ...staff,
+  id: "holy-staff",
+  name: "Holy Staff",
+  damageType: "holy",
+};
+
+/**
+ * Two-handed reach like a spear's; each hit slashes, chops or pierces,
+ * whichever its target takes most from.
+ */
+export const halberd: Weapon = {
+  id: "halberd",
+  name: "Halberd",
+  columns: 1,
+  depth: 2,
+  damageType: "slash",
+  kind: "melee",
+  bestOf: ["chop", "pierce"],
+};
+
+/**
+ * Any column, and past the front-most unit to the one behind it; slower
+ * to load than a bow.
+ */
+export const crossbow: Weapon = {
+  id: "crossbow",
+  name: "Crossbow",
+  columns: "any",
+  depth: 2,
+  damageType: "pierce",
+  kind: "ranged",
+  startGauge: -700,
+};
+
+/** Monk: fists and feet, counting speed beside attack. */
+export const fists: Weapon = {
+  id: "fists",
+  name: "Fists",
+  columns: 1,
+  depth: 1,
+  damageType: "blunt",
+  kind: "melee",
+  speedShare: 0.5,
 };
 
 /** Natural melee weapons of monsters. */
@@ -154,6 +206,7 @@ export const rod: Weapon = {
   depth: 1,
   damageType: "blunt",
   kind: "ranged",
+  close: "blunt",
 };
 
 /** For obstacles, which never attack. */
@@ -171,6 +224,10 @@ export const weapons = [
   spear,
   bow,
   staff,
+  holyStaff,
+  halberd,
+  crossbow,
+  fists,
   slam,
   fangs,
   venomFangs,

@@ -112,3 +112,15 @@ describe("characterHands", () => {
     expect(hands.weapon).toBe(archetypeOf(library, rogue)!.weapon);
   });
 });
+
+describe("the Monk's fists", () => {
+  it("given a Monk holding no weapon, when its hands are found, then both fists hit and together count as one weapon", () => {
+    const monk = type("class-monk");
+
+    const hands = characterHands(library, monk, wearing("class-monk", {}));
+
+    expect(hands.weapon.name).toBe("Fists");
+    expect(hands.offHand?.name).toBe("Fists");
+    expect(hands.weapon.power! + hands.offHand!.power!).toBeCloseTo(1);
+  });
+});

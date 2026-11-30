@@ -119,7 +119,16 @@ export function characterHands(
 ): Hands {
   const worn = wornGear(library, character);
   const main = worn.weapon;
-  if (!main?.weapon) return { weapon: archetype.weapon };
+  if (!main?.weapon) {
+    // Its own weapons: one as its whole kit, or two as both hands.
+    const own = archetype.offHand;
+    return own
+      ? {
+          weapon: { ...archetype.weapon, power: ONE_HANDED_POWER },
+          offHand: { ...own, power: OFF_HAND_POWER },
+        }
+      : { weapon: archetype.weapon };
+  }
   const oneHanded = handsFor(archetype, main) === 1;
   const off = worn.offHand;
   return {

@@ -1,5 +1,5 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
-import { sword } from "./starter";
+import { fists } from "./starter";
 
 // The Monk, a third-level class from the Warrior and the Duelist: an
 // unarmed fighter of punches and kicks, all skills, so silence never stops
@@ -119,19 +119,18 @@ export function monk(): Archetype {
     baseStats: {
       maxHp: 105,
       maxMp: 20,
-      attack: 20,
+      // Its fists add half its speed (15) to this.
+      attack: 13,
       magic: 6,
       defence: 13,
       spirit: 13,
       speed: 15,
     },
-    weapon: {
-      ...structuredClone(sword),
-      id: "class-monk-weapon",
-      name: "Fists",
-      damageType: "blunt",
-    },
+    weapon: { ...structuredClone(fists), id: "class-monk-weapon" },
+    // Its other fist: with no weapon held, both hit, one after the other.
+    offHand: { ...structuredClone(fists), id: "class-monk-off-hand" },
     proficiencies: ["light"],
+    passives: ["dualWield"],
     skills: MONK_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,

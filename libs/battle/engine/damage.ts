@@ -94,13 +94,60 @@ export const ROW_TAKEN = [1, 0.75, 0.5];
  * Ranged weapons ignore rows, and a flying unit's melee hits ignore them,
  * as do melee hits on one.
  */
-export function rowFactor(attacker: Unit, target: Unit): number {
-  if (attacker.weapon.kind !== "melee") return 1;
-  if (attacker.weapon.flying || target.weapon.flying) return 1;
+export function rowFactor(
+  attacker: Unit,
+  target: Unit,
+  weapon: Weapon = attacker.weapon,
+): number {
+  if (weapon.kind !== "melee") return 1;
+  if (weapon.flying || target.weapon.flying) return 1;
   return (
     (ROW_DEALT[attacker.position.row] ?? 1) *
     (ROW_TAKEN[target.position.row] ?? 1)
   );
+}
+
+/**
+ * `weapon` as it strikes `target`: a staff (`close`) swung as a melee
+ * weapon of its close type when its holder is in the front row and the
+ * target in the enemy's front row within a column of it.
+ */
+export function heldAt(weapon: Weapon, attacker: Unit, target: Unit): Weapon {
+  if (!weapon.close) return weapon;
+  const close =
+    attacker.position.row === 0 &&
+    target.position.row === 0 &&
+    Math.abs(attacker.position.col - target.position.col) <= 1;
+  return close
+    ? { ...weapon, kind: "melee", damageType: weapon.close }
+    : weapon;
+}
+
+/**
+ * The type a hit of `weapon` deals `target`: `asked` when a skill or a
+ * collision names one; otherwise the weapon's, or for a weapon with
+ * other types (a halberd) whichever the target takes most from.
+ */
+export function hitType(
+  weapon: Weapon,
+  target: Unit,
+  asked: DamageType,
+  own: DamageType,
+): DamageType {
+  if (asked !== own) return asked;
+  if (!weapon.bestOf) return weapon.damageType;
+  return [weapon.damageType, ...weapon.bestOf].reduce((best, type) =>
+    resistance(target, type) > resistance(target, best) ? type : best,
+  );
+}
+
+/** What a weapon's hit counts: `stat`, plus speed for fists. */
+function hitStat(attacker: Unit, weapon: Weapon, stat: StatName): number {
+  const speed =
+    stat === "attack" && weapon.speedShare
+      ? effectiveStat(attacker, "speed") * weapon.speedShare
+      : 0;
+  return effectiveStat(attacker, stat) + speed;
 }
 
 /**
@@ -120,14 +167,19 @@ export function expectedDamage(
   byRow = true,
   stat: StatName = "attack",
 ): number {
-  const multiplier = resistance(target, damageType);
+  const weapon = heldAt(attacker.weapon, attacker, target);
+  const type =
+    delivery === "physical"
+      ? hitType(weapon, target, damageType, attacker.weapon.damageType)
+      : damageType;
+  const multiplier = resistance(target, type);
   if (multiplier === 0) return 0;
   const raw =
     delivery === "physical"
-      ? effectiveStat(attacker, stat) *
-        (attacker.weapon.power ?? 1) *
+      ? hitStat(attacker, weapon, stat) *
+        (weapon.power ?? 1) *
         (1 - (target.block ?? 0)) *
-        (byRow ? rowFactor(attacker, target) : 1) *
+        (byRow ? rowFactor(attacker, target, weapon) : 1) *
         defenceFactor(effectiveStat(target, "defence") * defenceShare)
       : effectiveStat(attacker, "magic") *
         defenceFactor(effectiveStat(target, "spirit"));
@@ -212,26 +264,29 @@ export function weaponHit(
   byRow = true,
   stat: StatName = "attack",
 ): Hit {
+  const held = heldAt(weapon, attacker, target);
+  const type = hitType(held, target, damageType, weapon.damageType);
   if (target.block && nextRandom(state) < target.block) {
     return {
       amount: 0,
-      damageType,
-      multiplier: resistance(target, damageType),
+      damageType: type,
+      multiplier: resistance(target, type),
       blocked: true,
     };
   }
   return mitigate(
     state,
-    effectiveStat(attacker, stat) *
-      (weapon.power ?? 1) *
+    hitStat(attacker, held, stat) *
+      (held.power ?? 1) *
       (byRow
-        ? rowFactor(attacker, target) * spearWallFactor(state, attacker, target)
+        ? rowFactor(attacker, target, held) *
+          spearWallFactor(state, attacker, target)
         : 1) *
       power *
       dealtFactor(attacker),
     effectiveStat(target, "defence") * defenceShare,
     target,
-    damageType,
+    type,
   );
 }
 

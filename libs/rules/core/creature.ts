@@ -11,6 +11,11 @@ const isCount = (v: unknown) =>
 const isChance = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
 
+const isType = (v: unknown) => DAMAGE_TYPES.includes(v as never);
+/** Absent, or a number of at least 0. */
+const isShare = (v: unknown) =>
+  v === undefined || (typeof v === "number" && Number.isFinite(v) && v >= 0);
+
 function isWeapon(v: unknown): boolean {
   return (
     isRecord(v) &&
@@ -20,8 +25,11 @@ function isWeapon(v: unknown): boolean {
     isCount(v.depth) &&
     DAMAGE_TYPES.includes(v.damageType as never) &&
     (v.kind === "melee" || v.kind === "ranged") &&
-    (v.power === undefined ||
-      (typeof v.power === "number" && Number.isFinite(v.power) && v.power >= 0))
+    isShare(v.power) &&
+    isShare(v.speedShare) &&
+    (v.close === undefined || isType(v.close)) &&
+    (v.bestOf === undefined ||
+      (Array.isArray(v.bestOf) && v.bestOf.every(isType)))
   );
 }
 

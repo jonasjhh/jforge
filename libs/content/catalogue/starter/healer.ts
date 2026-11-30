@@ -1,5 +1,5 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
-import { staff } from "./weapons";
+import { holyStaff } from "./weapons";
 
 // The Healer: its skills, then the class as a creature.
 
@@ -88,7 +88,7 @@ export const healer: Creature = {
     spirit: 20,
     speed: 11,
   },
-  weapon: staff,
+  weapon: holyStaff,
   skills: [heal, regen, cure, revive, smite],
   preferredRow: 2,
 };

@@ -109,8 +109,10 @@ function skillDamage(def: Creature, skill: Skill, t: PowerTuning): number {
 export function offenceOf(def: Creature, t: PowerTuning): number {
   const { stats, weapon } = def;
   // How it holds its weapons: a one-hander's hit, and an off hand's.
+  // Fists count speed beside attack.
+  const hitStat = stats.attack + stats.speed * (weapon.speedShare ?? 0);
   let weaponDamage =
-    stats.attack * ((weapon.power ?? 1) + (def.offHand?.power ?? 0));
+    hitStat * ((weapon.power ?? 1) + (def.offHand?.power ?? 0));
   const onHit = weapon.onHit;
   if (onHit?.effect === "damage") {
     weaponDamage +=

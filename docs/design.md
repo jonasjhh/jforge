@@ -72,6 +72,17 @@ an empty front cell leaves the unit behind it exposed.
 | Sword, claws | Own column and both neighbours | Front-most unit only          |
 | Spear        | Own column and both neighbours | Front-most and the one behind |
 | Bow, staff   | Any                            | Front-most unit only          |
+| Crossbow     | Any                            | Front-most and the one behind |
+| Halberd      | Own column and both neighbours | Front-most and the one behind |
+
+A **staff** (and the Geomancer's rod) casts bolts of its own type at
+range (arcane; a Healer's or Cleric's holy, a Necromancer's shadow, a
+Stormcaller's lightning, an Elementalist's fire; the rod's blunt), but
+from the front row, on the enemy's front row within a column, it is
+swung in melee for blunt damage (`Weapon.close`), so a caster up front
+does not hit as a back-row archer would. A **crossbow** loads slower
+than a bow (it starts further back on the gauge, -700) but reaches
+past the front-most unit. A wand has no `close`: it only casts.
 
 **Cover holds against skills too** (done): a skill aimed at a single
 enemy (damage, a debuff, a heave) can only pick an **exposed** one, the
@@ -226,7 +237,10 @@ Two separate axes:
 
 **One type per hit.** A weapon has one **primary** type for basic
 attacks; a skill may strike with another (a sword's thrust is pierce, a
-halberd's spike is pierce, a warhammer's pick is pierce).
+halberd's spike is pierce, a warhammer's pick is pierce). A **halberd**
+picks for each hit of its own: it slashes, chops or pierces, whichever
+its target takes most from (`Weapon.bestOf`); a skill or collision that
+names a type still uses that one.
 
 **Physical types**
 
@@ -355,7 +369,7 @@ creatures get and char shows (the Viper is immune to poison).
 | armoured  | slash/pierce x0.75, chop/blunt/lightning x1.25, acid x1.5     |
 
 **Current content:** Sword, Claws: slash. Spear, Bow, Fangs, Venom
-Fangs, Daggers, Talons, Piercing Arrow, Thorns: pierce. Staff, Slam, Hourglass, Rod: blunt. Blessed
+Fangs, Daggers, Talons, Piercing Arrow, Thorns, Crossbow: pierce. Halberd: slash, chop or pierce. Fists, Slam, Hourglass, Rod: blunt. Staff: arcane bolts, blunt up close (Holy Staff, Prayer Staff: holy; Bone Staff: shadow; Storm Staff: lightning; Elemental Staff: fire). Blessed
 Blade, Atonement: holy. Grimoire, Drain, Blood Bolt, Shadow Edge, Umbral Sweep, Wither, Soul Harvest, Torment: shadow. Fireball,
 Firewall, Firebolt, Fire Shield: fire. Frost Lance, Frost Blade, Frost Nova: cold. Lightning Bolt, Arc Slash, Chain Lightning, Storm Cloud, Thunderclap: lightning. Arcane Blast, Arcane Explosion, Mana Burn, Rebuke, Arcane Wave: arcane. Shatter, Meteor and collisions: impact. Slime: ooze. Wolf,
 Giant Spider: beast. Viper: beast + reptile, immune to poison. Imp:
@@ -1177,7 +1191,11 @@ time: a shield of 2.5 x magic, defence x1.3, chills melee attackers,
 shatters with its shield) and **Frost Nova** (8 MP, a spell: cold x0.7
 on the whole enemy front row). The eleventh is the **Monk** (from
 Warrior and Duelist; `monk.ts`): an unarmed front-row fighter, 105 HP,
-20 MP, attack 20, defence 13, speed 15, with Fists (blunt), no weapon
+20 MP, attack 13, defence 13, speed 15, with Fists (blunt) in both
+hands (`Archetype.offHand`, and Dual Wield): each fist hits with attack
+plus half of speed (`Weapon.speedShare`), the first at a one-hander's
+power and the second at an off hand's, together x1, so its attack was
+lowered from 20 to keep its damage; no weapon
 gear and five skills, all skills and no spells, so silence never stops
 it: **Hundred Fists** (5 MP, four strikes x0.35 on one foe: `hits: 4`),
 **Koppo Strike** (5 MP, a strike x1.1 that ignores half of defence),
@@ -1418,8 +1436,8 @@ Between encounters gear can be swapped with the bag.
 **The world**: the run plays with jrpg's content (`@jforge/content/jrpg`),
 copied when the run starts so later changes don't break it. Besides the starter classes and heroes, jrpg picks the world's content from the
 catalogue (`libs/content/catalogue/world.ts`): 12 enemy types
-and 27 pieces of gear, each weapon, off-hand piece and armour with a
-category (one-handed and two-handed weapons of each kind, the Kite and
+and 29 pieces of gear, each weapon, off-hand piece and armour with a
+category (one-handed and two-handed weapons of each kind, a halberd (Bardiche) and a Heavy Crossbow, the Kite and
 Tower Shields, and two foci, Seer's Orb and Black Tome, so every class
 has finds); the catalogue provides the heroes and their
 basic gear, which finds and drops leave out. The names of travellers

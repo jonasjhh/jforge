@@ -145,6 +145,12 @@ export interface Archetype {
    * as its whole kit, so at full damage and with nothing in the off hand.
    */
   weapon: Weapon;
+  /**
+   * A second weapon of its own (a Monk's other fist): with nothing in its
+   * main hand it then hits with both, its weapon as a one-hander and this
+   * as an off hand.
+   */
+  offHand?: Weapon;
   /** The ids of the skills it has. */
   skills: string[];
   traits: Trait[];

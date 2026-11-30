@@ -305,7 +305,17 @@ const focus = (id: string, name: string, bonuses: Gear["bonuses"]): Gear => ({
 });
 const axe: Weapon = { ...c.sword, damageType: "chop" };
 const mace: Weapon = { ...c.sword, damageType: "blunt" };
-const wand: Weapon = { ...c.staff, damageType: "arcane" };
+// A wand only casts: unlike a staff it is never swung (no `close`).
+const wand: Weapon = {
+  id: c.staff.id,
+  name: c.staff.name,
+  columns: c.staff.columns,
+  depth: c.staff.depth,
+  damageType: "arcane",
+  kind: "ranged",
+};
+const fireStaff: Weapon = { ...c.staff, damageType: "fire" };
+const holyStaff: Weapon = { ...c.staff, damageType: "holy" };
 
 export const WORLD_GEAR: Gear[] = [
   held("blade", "Steel Sword", "sword", c.sword, [add("attack", 7)]),
@@ -329,8 +339,12 @@ export const WORLD_GEAR: Gear[] = [
   ]),
   held("spear", "Ash Spear", "spear", c.spear, [add("attack", 5)]),
   held("longbow", "Longbow", "bow", c.bow, [add("attack", 6)]),
-  held("rod", "Ember Rod", "staff", c.staff, [add("magic", 7)]),
-  held("crook", "Shepherd's Crook", "staff", c.staff, [
+  held("halberd", "Bardiche", "halberd", c.halberd, [add("attack", 6)]),
+  held("crossbow", "Heavy Crossbow", "crossbow", c.crossbow, [
+    add("attack", 8),
+  ]),
+  held("rod", "Ember Rod", "staff", fireStaff, [add("magic", 7)]),
+  held("crook", "Shepherd's Crook", "staff", holyStaff, [
     add("magic", 3),
     add("spirit", 5),
   ]),

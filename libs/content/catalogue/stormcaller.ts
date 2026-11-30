@@ -95,6 +95,7 @@ export function stormcaller(): Archetype {
       ...structuredClone(staff),
       id: "class-stormcaller-weapon",
       name: "Storm Staff",
+      damageType: "lightning",
     },
     proficiencies: ["staff", "wand", "focus", "robe"],
     skills: STORMCALLER_SKILLS.map((s) => s.id),

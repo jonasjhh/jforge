@@ -120,6 +120,7 @@ export function necromancer(): Archetype {
       ...structuredClone(staff),
       id: "class-necromancer-weapon",
       name: "Bone Staff",
+      damageType: "shadow",
     },
     proficiencies: ["staff", "wand", "focus", "robe"],
     skills: NECROMANCER_SKILLS.map((s) => s.id),

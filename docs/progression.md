@@ -47,7 +47,10 @@ it wins.
 - **Hands:** a two-handed weapon hits at x1, a one-handed one at x1/1.75
   (`ONE_HANDED_POWER`) and a Dual Wield off-hand weapon at 0.75 of that
   (`OFF_HAND_POWER`), so two blades make x1. A class with nothing in its
-  main hand hits with its own weapon at x1. A shield's block chance
+  main hand hits with its own weapon at x1 (the Monk, with two fists of
+  its own, hits with both: x1 together). A weapon hit counts attack;
+  fists add half of speed (`Weapon.speedShare`), in battle and in the
+  power estimate alike. A shield's block chance
   counts in threat as durability x1 / (1 − block/2). See "Hands" in
   [design.md](design.md).
 - **Restrictions:** a class can use only its categories; gear it can't
