@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Skill } from "../format";
+import type { Creature, Skill, StatusDef, Weapon } from "../format";
 import { effectSummary, skillProblems } from "../skills";
 import { EFFECT, skill } from "./skill";
 
@@ -533,4 +533,327 @@ describe("effectSummary of a staggering status", () => {
 
     expect(summary).toContain(", staggers 15%");
   });
+});
+
+describe("effectSummary of every status", () => {
+  const base = (EFFECT.status as Extract<Skill["effect"], { type: "status" }>)
+    .status;
+  /** A self-targeted skill putting a status with `effect` on for 30. */
+  const statusSkill = (effect: StatusDef["effect"], more: object = {}) =>
+    withEffect({ type: "status", status: { ...base, effect, ...more } });
+
+  it.each<[StatusDef["effect"], object, string]>([
+    ["damage", {}, "poison damage ×0.3 magic over 5 ticks"],
+    ["heal", {}, "heals ×0.3 magic over 5 ticks"],
+    ["bomb", {}, "bomb: poison damage ×0.3 magic after 30"],
+    ["shield", {}, "shield of ×0.3 magic for 30"],
+    ["manaShield", {}, "mana shield: damage drains MP instead of HP for 30"],
+    ["stealth", {}, "stealth for 30: ambush ×2"],
+    ["smoke", {}, "hides an ally: can't be singled out for 30"],
+    ["lifeline", {}, "can't be knocked out for 30"],
+    ["taunt", {}, "taunts for 30"],
+    ["guard", {}, "guards for 30"],
+    ["coat", {}, "coats the blade: weapon hits poison for 30"],
+    ["bless", {}, "blesses: deals ×1.2, takes ×0.8 for 30"],
+    ["bless", { dealt: 1 }, "wards: takes ×0.8 for 30"],
+    ["stoneSkin", {}, "stone skin: defence ×1.5, unpushable for 30"],
+    ["expose", {}, "exposes: takes ×1.3 for 30"],
+    ["weaken", {}, "weakens: deals ×0.75 for 30"],
+    ["silence", {}, "silences for 30"],
+    ["petrify", {}, "petrifies for 30: can't act, takes ×0.5"],
+    [
+      "flameShield",
+      {},
+      "defence ×1.3, melee attackers take poison damage ×0.3 magic for 30",
+    ],
+    [
+      "flameShield",
+      { defence: 1, damageType: undefined },
+      "melee attackers take fire damage ×0.3 magic for 30",
+    ],
+    [
+      "frostArmour",
+      {},
+      "frost armour: shield of ×0.3 magic, defence ×1.3, chills melee attackers for 30",
+    ],
+    [
+      "spearWall",
+      {},
+      "spear wall: the front row facing it deals ×0.75 in melee to its row, and foes moving in take a ×0.8 hit for 30",
+    ],
+    [
+      "closeRanks",
+      {},
+      "closes ranks: takes 50% of each melee hit on allies next to it for 30",
+    ],
+    ["rally", {}, "rallies: healing received ×1.25 for 30"],
+    [
+      "setSpears",
+      {},
+      "sets spears: foes hitting its row in melee take a ×0.5 thrust back for 30",
+    ],
+    ["parry", {}, "parries the next melee hit and ripostes ×1 for 30"],
+    ["disarm", {}, "disarms: fights with bare hands for 30"],
+  ])(
+    "given a %s status changed by %o, when it is summed up, then it reads: %s",
+    (effect, more, text) => {
+      const skill = statusSkill(effect, more);
+
+      const summary = effectSummary(skill);
+
+      expect(summary).toBe(text);
+    },
+  );
+
+  it("given a status that hastens and does not stagger, when it is summed up, then only the haste follows it", () => {
+    const skill = withEffect({
+      type: "status",
+      status: { ...base, effect: "taunt" },
+      hasten: 0.2,
+    });
+
+    const summary = effectSummary(skill);
+
+    expect(summary).toBe("taunts for 30, hastens 20%");
+  });
+});
+
+describe("effectSummary of every other effect", () => {
+  const ground = {
+    ...(EFFECT.status as Extract<Skill["effect"], { type: "status" }>).status,
+  };
+  const creature = (name: string) => ({ name }) as Creature;
+
+  it.each<[string, Skill, string]>([
+    [
+      "a ground on a row",
+      withEffect({ type: "ground", ground }, { area: "row" }),
+      "sets the ground alight: poison damage ×0.3 magic over 5 ticks on whoever stands there, row",
+    ],
+    [
+      "a cleanse of a row",
+      withEffect({ type: "cleanse" }, { area: "row" }),
+      "removes harmful statuses and debuffs, row",
+    ],
+    [
+      "a teleport",
+      withEffect({ type: "teleport" }),
+      "moves the caster to an empty cell on its side",
+    ],
+    [
+      "a summon",
+      withEffect({ type: "summon", creature: creature("Imp") }),
+      "summons a Imp",
+    ],
+    [
+      "a summon of one at a time",
+      withEffect({ type: "summon", creature: creature("Imp"), limit: 1 }),
+      "summons a Imp",
+    ],
+    [
+      "a summon of three on either side",
+      withEffect({
+        type: "summon",
+        creature: creature("Boulder"),
+        limit: 3,
+        anySide: true,
+      }),
+      "summons a Boulder, up to 3, either side",
+    ],
+    [
+      "a shatter",
+      withEffect({ type: "shatter", power: 1.2, element: "arcane" }),
+      "shatters a boulder: arcane damage ×1.2 around it",
+    ],
+    [
+      "a revive",
+      withEffect({ type: "revive", power: 0.5 }),
+      "revives with ×0.5 magic HP",
+    ],
+    [
+      "a rescue",
+      withEffect({ type: "rescue" }),
+      "pulls an ally back, the caster takes its place",
+    ],
+    [
+      "a sacrifice",
+      withEffect(EFFECT.sacrifice),
+      "gives up a summon: heals by its HP, magic ×1.5 for 100",
+    ],
+    [
+      "a rewind",
+      withEffect({ type: "rewind" }),
+      "gives back the HP lost since its last turn",
+    ],
+    [
+      "a shapeshift",
+      withEffect({
+        type: "shapeshift",
+        form: {
+          name: "Bear",
+          weapon: { name: "Claws" } as Weapon,
+          maxHp: 1.5,
+          attack: 1.2,
+          defence: 1.1,
+        },
+      }),
+      "becomes a Bear until used again: Claws, max HP ×1.5, attack ×1.2, defence ×1.1, no other skills",
+    ],
+    [
+      "a gain of nothing",
+      withEffect({
+        type: "modify",
+        modifier: { ...EFFECT.modify.modifier, op: "add", value: 0 },
+      }),
+      "attack +0 for 100",
+    ],
+    [
+      "a spell that jumps once",
+      withEffect({ ...EFFECT.damage, chain: 0.5, jumps: 1 }),
+      "fire damage ×1, jumps once to the weakest neighbour at 50%",
+    ],
+    [
+      "a spell past cover",
+      withEffect(EFFECT.damage, { ignoreCover: true }),
+      "fire damage ×1, past cover",
+    ],
+  ])("given %s, when it is summed up, then it reads as said", (_, s, text) => {
+    const summary = effectSummary(s);
+
+    expect(summary).toBe(text);
+  });
+});
+
+describe("skillProblems of sound and unsound skills", () => {
+  const strike = (more: object, skill: Partial<Skill> = {}) =>
+    withEffect({ type: "strike", power: 1, ...more }, skill);
+  const groundSkill = (more: object) =>
+    withEffect(
+      {
+        type: "ground",
+        ground: {
+          ...(EFFECT.status as Extract<Skill["effect"], { type: "status" }>)
+            .status,
+          ...more,
+        },
+      },
+      { area: "row" },
+    );
+
+  it.each<[string, Skill]>([
+    ["a strike at one enemy", strike({})],
+    [
+      "a wave strike from its caster",
+      strike({}, { target: "self", area: "wave" }),
+    ],
+    ["a blinking strike at one enemy", strike({ blink: true })],
+    ["a jumping strike at one enemy", strike({ chain: 0.5 })],
+    ["a charging strike", strike({ advance: true })],
+    ["a thrown strike", strike({ thrown: true })],
+    ["an execution below a fifth", strike({ execute: 0.2 })],
+    ["an execution just short of full", strike({ execute: 0.99 })],
+    [
+      "a jumping spell at one enemy",
+      withEffect({ ...EFFECT.damage, chain: 0.5 }),
+    ],
+    ["a plain spell on a plus", withEffect(EFFECT.damage, { area: "plus" })],
+    [
+      "a front-row spell at an enemy",
+      withEffect(EFFECT.damage, { frontRow: true }),
+    ],
+    ["a ground on a row", groundSkill({})],
+    ["a ground of one tick", groundSkill({ ticks: 1 })],
+    ["a ground of the shortest interval", groundSkill({ interval: 0.01 })],
+    [
+      "a shapeshift of its caster",
+      withEffect({ type: "shapeshift", form: {} as never }, { target: "self" }),
+    ],
+  ])("given %s, when it is checked, then nothing is wrong", (_, s) => {
+    const problems = skillProblems(s);
+
+    expect(problems).toEqual([]);
+  });
+
+  it.each<[string, Skill, string]>([
+    [
+      "a wave strike at an enemy",
+      strike({}, { area: "wave" }),
+      "A wave starts from its caster: target self.",
+    ],
+    [
+      "a blinking strike on a plus",
+      strike({ blink: true }, { area: "plus" }),
+      "A blink or a jump needs a single target.",
+    ],
+    [
+      "a jumping strike on a plus",
+      strike({ chain: 0.5 }, { area: "plus" }),
+      "A blink or a jump needs a single target.",
+    ],
+    [
+      "a strike that blinks and charges",
+      strike({ blink: true, advance: true }),
+      "A strike can blink or charge, not both.",
+    ],
+    [
+      "a thrown strike that blinks",
+      strike({ thrown: true, blink: true }),
+      "A thrown strike can't blink or charge.",
+    ],
+    [
+      "an execution on a plus",
+      strike({ execute: 0.2 }, { area: "plus" }),
+      "An execution needs a single target and a share of HP between 0 and 1.",
+    ],
+    [
+      "an execution of no HP",
+      strike({ execute: 0 }),
+      "An execution needs a single target and a share of HP between 0 and 1.",
+    ],
+    [
+      "an execution at full HP",
+      strike({ execute: 1 }),
+      "An execution needs a single target and a share of HP between 0 and 1.",
+    ],
+    [
+      "a front-row spell at an ally with no other fault",
+      withEffect(
+        { type: "heal", power: 1 },
+        { target: "ally", frontRow: true },
+      ),
+      "A front-row skill targets an enemy.",
+    ],
+    [
+      "a ground with a padded blank name",
+      groundSkill({ name: "  " }),
+      "Name the ground.",
+    ],
+    [
+      "a ground of no ticks",
+      groundSkill({ ticks: 0 }),
+      "A ground needs a duration.",
+    ],
+    [
+      "a ground of no interval",
+      groundSkill({ interval: 0 }),
+      "A ground needs a duration.",
+    ],
+    [
+      "a ground that heals",
+      groundSkill({ effect: "heal" }),
+      "A ground only deals damage for now.",
+    ],
+    [
+      "a shapeshift aimed at an enemy",
+      withEffect({ type: "shapeshift", form: {} as never }),
+      "A shapeshift targets its caster.",
+    ],
+  ])(
+    "given %s, when it is checked, then exactly that problem is reported",
+    (_, s, problem) => {
+      const problems = skillProblems(s);
+
+      expect(problems).toEqual([problem]);
+    },
+  );
 });
