@@ -1,6 +1,7 @@
 import * as content from "./starter";
 import { designs } from "./designs";
 import {
+  MELEE_WEAPONS,
   canUse,
   fitsSlot,
   type Archetype,
@@ -86,7 +87,7 @@ export const STARTER_PROFICIENCIES: Record<string, GearCategory[]> = {
   chronomancer: ["staff", "wand", "focus", "robe"],
   warlock: ["staff", "wand", "focus", "dagger", "robe", "light"],
   geomancer: ["staff", "wand", "focus", "robe", "light"],
-  knight: ["spear", "halberd", "shield", "heavy", "light"],
+  knight: [...MELEE_WEAPONS, "shield", "heavy", "light"],
   sage: ["staff", "wand", "focus", "robe"],
 };
 

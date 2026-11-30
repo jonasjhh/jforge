@@ -358,7 +358,7 @@ export const WORLD_GEAR: Gear[] = [
   ]),
   worn("robe", "cloak", "Warded Cloak", [add("spirit", 9)]),
   worn("robe", "vestments", "Vestments", [add("maxMp", 20), add("spirit", 3)]),
-  accessory("amulet", "Amulet of Vigor", [add("maxHp", 25)]),
+  accessory("amulet", "Amulet of Vigour", [add("maxHp", 25)]),
   accessory("band", "Power Band", [add("attack", 4)]),
   accessory("charm", "Sage's Charm", [add("magic", 4), add("maxMp", 10)]),
   accessory("bracers", "Iron Bracers", [add("defence", 5)]),

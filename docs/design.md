@@ -1336,7 +1336,7 @@ category:
 | Healer                   | staff                                  | robe, light  |            |
 | Warlock                  | staff, wand, focus, dagger             | robe, light  |            |
 | Geomancer                | staff, wand, focus                     | robe, light  |            |
-| Knight                   | spear, halberd, shield                 | heavy, light | Strong     |
+| Knight                   | any melee weapon, shield               | heavy, light | Strong     |
 
 **Heroes and basic gear**: with the classes come a named hero of each
 (`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
