@@ -9,6 +9,7 @@ import {
 } from "../engine";
 import { MANA_SHIELD_RATIO } from "../engine/damage";
 import { Portrait } from "@jforge/look";
+import { STAT_LABELS } from "@jforge/rules/core";
 import { TIME_SCALE } from "./useBattle";
 
 interface UnitDetailsProps {
@@ -20,13 +21,8 @@ interface UnitDetailsProps {
   onClose: () => void;
 }
 
-const STATS: [StatName, string][] = [
-  ["attack", "Attack"],
-  ["defence", "Defence"],
-  ["magic", "Magic"],
-  ["spirit", "Spirit"],
-  ["speed", "Speed"],
-];
+/** The stats listed, in order; HP and MP have their own line. */
+const STATS: StatName[] = ["attack", "defence", "magic", "spirit", "speed"];
 
 /** Game time as real seconds at the battle's speed: "4s". */
 function seconds(gameTime: number, speed: number): string {
@@ -155,12 +151,12 @@ export function UnitDetails({ unit, time, speed, onClose }: UnitDetailsProps) {
         {!unit.obstacle && (
           <>
             <dl className="details-stats">
-              {STATS.map(([stat, label]) => {
+              {STATS.map((stat) => {
                 const now = Math.round(effectiveStat(unit, stat));
                 const base = unit.base[stat];
                 return (
                   <div key={stat}>
-                    <dt>{label}</dt>
+                    <dt>{STAT_LABELS[stat]}</dt>
                     <dd
                       className={now > base ? "good" : now < base ? "bad" : ""}
                     >

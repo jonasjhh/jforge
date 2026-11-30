@@ -2,23 +2,21 @@ import {
   ARMOUR_KINDS,
   GEAR_CATEGORY_NAMES,
   KIND_NAMES,
+  STAT_LABELS,
   blockText,
   type Gear,
+  type StatName,
 } from "@jforge/rules/core";
 import type { BattleSetup } from "@jforge/battle";
 import type { Encounter } from "./run";
 
 // Wording for the run screens, kept out of the components so it is tested.
 
-const STAT_WORDS = {
-  maxHp: "HP",
-  maxMp: "MP",
-  attack: "attack",
-  magic: "magic",
-  defence: "defence",
-  spirit: "spirit",
-  speed: "speed",
-} as const;
+/** A stat's name in a sentence: "attack", but "HP". */
+function statWord(stat: StatName): string {
+  const label = STAT_LABELS[stat];
+  return /^[A-Z]+$/.test(label) ? label : label.toLowerCase();
+}
 
 /**
  * What sort of gear it is: a weapon's or off hand's category ("Spear"),
@@ -37,8 +35,8 @@ export function gearKind(gear: Gear): string {
 export function gearSummary(gear: Gear): string {
   const bonuses = gear.bonuses.map((b) =>
     b.op === "add"
-      ? `${b.value < 0 ? "−" : "+"}${Math.abs(b.value)} ${STAT_WORDS[b.stat]}`
-      : `×${b.value} ${STAT_WORDS[b.stat]}`,
+      ? `${b.value < 0 ? "−" : "+"}${Math.abs(b.value)} ${statWord(b.stat)}`
+      : `×${b.value} ${statWord(b.stat)}`,
   );
   const parts = gear.block ? [blockText(gear.block), ...bonuses] : bonuses;
   return parts.join(", ") || "no bonuses";
