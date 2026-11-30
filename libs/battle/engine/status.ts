@@ -125,7 +125,7 @@ export function runDueTicks(
     for (const status of [...unit.statuses]) {
       if (status.nextTickAt > state.time + EPSILON) continue;
       ran = true;
-      tick(state, unit, status, events);
+      TICKS[status.effect]?.(state, unit, status, events);
       // A damage tick can knock the unit out, which clears its statuses.
       if (!isAlive(unit)) break;
       // A bomb takes itself off when it goes off.
@@ -148,82 +148,56 @@ export function runDueTicks(
   return ran;
 }
 
-function tick(
+type Tick = (
   state: BattleState,
   unit: Unit,
   status: Unit["statuses"][number],
   events: BattleEvent[],
-): void {
-  switch (status.effect) {
-    case "stealth":
-    case "shield":
-    case "lifeline":
-    case "taunt":
-    case "expose":
-    case "silence":
-    case "guard":
-    case "weaken":
-    case "coat":
-    case "smoke":
-    case "bless":
-    case "stoneSkin":
-    case "petrify":
-    case "flameShield":
-    case "frostArmour":
-    case "manaShield":
-    case "spearWall":
-    case "closeRanks":
-    case "rally":
-    case "setSpears":
-    case "parry":
-    case "disarm":
-      // Nothing happens on their single tick: they just end.
-      break;
-    case "bomb":
-      explode(state, unit, status, cellOf(unit), events);
-      break;
-    case "damage": {
-      const multiplier = status.damageType
-        ? resistance(unit, status.damageType)
-        : 1;
-      const suffered = sufferDamage(
-        unit,
-        Math.round(status.amount * multiplier),
-      );
-      events.push({
-        type: "statusTick",
-        unitId: unit.id,
-        statusId: status.id,
-        name: status.name,
-        effect: status.effect,
-        amount: suffered.lost,
-        hp: unit.hp,
-        ...(status.damageType ? { damageType: status.damageType } : {}),
-        multiplier,
-        ...(suffered.absorbed ? { absorbed: suffered.absorbed } : {}),
-      });
-      reportDefences(unit, suffered, events);
-      knockOutIfDown(state, unit, events);
-      break;
-    }
-    case "heal": {
-      const amount = restoreHp(
-        unit,
-        Math.round(status.amount * strengthOn(unit, "healed")),
-      );
-      events.push({
-        type: "statusTick",
-        unitId: unit.id,
-        statusId: status.id,
-        name: status.name,
-        effect: status.effect,
-        amount,
-        hp: unit.hp,
-      });
-      break;
-    }
-  }
-}
+) => void;
+
+/**
+ * What a status does on each of its ticks, by effect. One with none here
+ * (Taunt, Parry, Stone Skin) does nothing on its single tick: it just ends.
+ */
+const TICKS: Partial<Record<StatusDef["effect"], Tick>> = {
+  bomb: (state, unit, status, events) =>
+    explode(state, unit, status, cellOf(unit), events),
+  damage: (state, unit, status, events) => {
+    const multiplier = status.damageType
+      ? resistance(unit, status.damageType)
+      : 1;
+    const suffered = sufferDamage(unit, Math.round(status.amount * multiplier));
+    events.push({
+      type: "statusTick",
+      unitId: unit.id,
+      statusId: status.id,
+      name: status.name,
+      effect: status.effect,
+      amount: suffered.lost,
+      hp: unit.hp,
+      ...(status.damageType ? { damageType: status.damageType } : {}),
+      multiplier,
+      ...(suffered.absorbed ? { absorbed: suffered.absorbed } : {}),
+    });
+    reportDefences(unit, suffered, events);
+    knockOutIfDown(state, unit, events);
+  },
+  heal: (_state, unit, status, events) => {
+    const amount = restoreHp(
+      unit,
+      Math.round(status.amount * strengthOn(unit, "healed")),
+    );
+    events.push({
+      type: "statusTick",
+      unitId: unit.id,
+      statusId: status.id,
+      name: status.name,
+      effect: status.effect,
+      amount,
+      hp: unit.hp,
+    });
+  },
+};
 
 /**
  * Empowered: casting, or with a helpful status (Regen, a shield) or a

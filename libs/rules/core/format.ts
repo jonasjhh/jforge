@@ -138,8 +138,9 @@ export interface StatusDef {
    * must pick it while they can. expose: takes more from every damage type
    * (its `taken` strength, see strengths.ts). guard: single-target hits from enemies land on
    * the unit that applied it instead, while it stands (see guard.ts).
-   * weaken: every hit it deals is weaker (its `dealt` strength). The last
-   * eight just last until they end. bomb: when it ends, or the unit falls
+   * weaken: every hit it deals is weaker (its `dealt` strength). Only
+   * heal, damage and bomb do anything on a tick (`TICKS` in the battle
+   * engine's status.ts); the rest just last until they end. bomb: when it ends, or the unit falls
    * first, it explodes for its amount on the unit and its neighbours on
    * its side (see bomb.ts). coat: its weapon hits poison (see coat.ts).
    * smoke: enemies can't single it out, as with stealth, but it gives no
