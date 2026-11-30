@@ -45,7 +45,7 @@ export const STARTER_HEROES: Record<string, string> = {
 };
 
 /**
- * A hero of each base, designed second-level and third-level class of the
+ * A hero of each base, designed tier-1 and tier-2 class of the
  * class graph, by class id.
  */
 export const CLASS_HEROES: Record<string, string> = {
@@ -238,7 +238,7 @@ export const BASIC_ARMOUR: Gear[] = [
 /**
  * The classes each starter class comes from in the class graph
  * (docs/progression.md, section 6): the Fighter, Archer, Mage and Healer
- * are on its second level, the rest on its third.
+ * are in its tier 1, the rest in its tier 2.
  */
 const STARTER_COMES_FROM: Record<string, string[]> = {
   fighter: ["class-squire"],

@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { staff } from "./starter";
 
-// The Cleric, a third-level class from the Healer and the Enchanter: a
+// The Cleric, a tier-2 class from the Healer and the Enchanter: a
 // middle-row priest of light and shadow. Ward and Grace keep one ally up,
 // Prayer heals a crowd, Rebirth brings the fallen back, and Atonement and
 // Torment hurt foes, the first healing the Cleric as it does.

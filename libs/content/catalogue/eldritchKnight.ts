@@ -1,7 +1,7 @@
 import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
-// The Eldritch Knight, a third-level class from the Fighter and the Mage:
+// The Eldritch Knight, a tier-2 class from the Fighter and the Mage:
 // a front-line swordsman who turns his own HP into shadow power. Blood
 // Pact spends HP, Shadow Edge wins it back, Umbral Sweep finishes a crowd.
 

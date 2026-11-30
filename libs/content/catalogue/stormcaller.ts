@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { staff } from "./starter";
 
-// The Stormcaller, a third-level class from the Mage and the Enchanter: a
+// The Stormcaller, a tier-2 class from the Mage and the Enchanter: a
 // back-row caster of lightning. Chain Lightning leaps through a crowd,
 // Storm Cloud keeps striking an area, and Thunderclap rattles the enemy
 // front row so its turns come later.

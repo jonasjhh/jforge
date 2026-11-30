@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { spear } from "./starter";
 
-// The Dragoon, a third-level class from the Spearman and the Duelist: a
+// The Dragoon, a tier-2 class from the Spearman and the Duelist: a
 // front-line lancer with a dragon's fury. Lancet keeps its MP up, Dragon
 // Breath burns through two foes, and its signature, Dragon Roar, cows the
 // whole enemy front row.

@@ -2,7 +2,7 @@ import type { Archetype, Creature, Skill } from "@jforge/rules/core";
 import { summonFromStarter } from "./classes";
 import { bow } from "./starter";
 
-// The Ranger, a third-level class from the Archer and the Hunter: a
+// The Ranger, a tier-2 class from the Archer: a
 // back-row bowman who sets up kills. Hunter's Mark makes one foe take far
 // more from everyone, Piercing Arrow runs down a whole column, and its
 // Falcon dives at the enemy from any row.

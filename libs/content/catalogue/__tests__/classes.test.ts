@@ -279,7 +279,7 @@ describe("starter proficiencies", () => {
   });
 });
 
-describe("third-level heroes", () => {
+describe("tier-2 heroes", () => {
   it("given the catalogue, when its heroes are listed, then each class in CLASS_HEROES has its named hero in basic armour", () => {
     const library = starterLibrary();
 

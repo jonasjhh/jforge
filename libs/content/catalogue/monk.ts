@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { fists } from "./starter";
 
-// The Monk, a third-level class from the Warrior and the Duelist: an
+// The Monk, a tier-2 class from the Warrior and the Duelist: an
 // unarmed fighter of punches and kicks, all skills, so silence never stops
 // it. Hundred Fists rains blows on one foe, Koppo Strike breaks through
 // defence, Flying Kick leaps to another column and kicks its target back,

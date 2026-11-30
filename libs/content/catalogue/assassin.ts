@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { daggers } from "./starter";
 
-// The Assassin, a third-level class from the Thief and the Duelist: a
+// The Assassin, a tier-2 class from the Duelist: a
 // dagger fighter who finishes the weak and wears down the strong. Garrote
 // leaves a long bleed that grows with its target's max HP and silences
 // it, Bleed Out cashes that bleed in at once, Assassinate blinks past

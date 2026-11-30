@@ -205,10 +205,10 @@ to jrpg2 and are decided so far as
 follows. jrpg ignores the graph.
 
 - **Start** as a base class: Squire (strength), Scout (agility) or
-  Apprentice (magic), from the catalogue. Each leads to the
-  second level of broad roles (Warrior, Fighter, Spearman; Archer,
+  Apprentice (magic), from the catalogue. Each leads to
+  tier 1 of broad roles (Warrior, Fighter, Spearman; Archer,
   Duelist; Mage, Healer, Enchanter, Summoner);
-  specialisation starts at the third level.
+  specialisation starts at tier 2.
 - **Forward only:** a character takes links out of the class it holds,
   never back.
 - **Taking two links at once** (a Fighter becoming both Paladin and

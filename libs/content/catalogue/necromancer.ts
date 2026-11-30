@@ -2,7 +2,7 @@ import type { Archetype, Creature, Skill } from "@jforge/rules/core";
 import { summonFromStarter } from "./classes";
 import { staff, sword } from "./starter";
 
-// The Necromancer, a third-level class from the Summoner and the
+// The Necromancer, a tier-2 class from the Summoner and the
 // Enchanter: a slow back-row caster of shadow. Its Skeleton holds the
 // front, Wither rots one foe wherever it stands, and Soul Harvest feeds
 // the Necromancer on what it hurts.

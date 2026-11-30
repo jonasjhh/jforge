@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { claws, staff } from "./starter";
 
-// The Druid, a third-level class from the Hunter and the Healer: a
+// The Druid, a tier-2 class from the Healer and the Warrior: a
 // middle-row keeper of one ally at a time. Rejuvenation mends slowly,
 // Thorns punishes whoever strikes the ally, Barkskin hardens it, and Bear
 // Form turns the Druid itself into a front-line brawler.

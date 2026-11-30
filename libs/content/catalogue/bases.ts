@@ -1,7 +1,7 @@
 import type { Skill } from "@jforge/rules/core";
 
-// The base classes' skills: two each, plain and weaker than what the
-// second level does with the same idea. The Squire strikes hard and
+// The base classes' skills: two each, plain and weaker than what
+// tier 1 does with the same idea. The Squire strikes hard and
 // braces, the Scout throws a knife and focuses, the Apprentice casts a
 // missile and mends.
 

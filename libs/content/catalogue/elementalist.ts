@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { fireball, frostLance, lightningBolt, staff } from "./starter";
 
-// The Elementalist, a third-level class from the Mage: the master of fire,
+// The Elementalist, a tier-2 class from the Mage: the master of fire,
 // cold and lightning. It holds the elemental spells the Mage gave up for
 // arcane ones, and its own signature spell, Firewall.
 

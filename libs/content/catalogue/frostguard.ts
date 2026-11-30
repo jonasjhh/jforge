@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
-// The Frostguard, a third-level class from the Warrior and the Mage: a
+// The Frostguard, a tier-2 class from the Warrior and the Mage: a
 // front-line phalanx of ice who slows whoever fights it. Freezing Strike
 // chills its target, Frost Armour shields it, hardens it and chills each
 // melee attacker until the shield is spent and the armour shatters, and

@@ -13,15 +13,15 @@ export const BASE_SET: string[] = [
   "class-apprentice",
 ];
 
-/** The designed second-level classes of the class graph, which jrpg uses. */
-export const SECOND_LEVEL_SET: string[] = [
+/** The designed tier-1 classes of the class graph, which jrpg uses. */
+export const TIER_1_SET: string[] = [
   "class-warrior",
   "class-spearman",
   "class-duelist",
 ];
 
-/** The third-level classes of the class graph jrpg uses, and their summons. */
-export const THIRD_LEVEL_SET: string[] = [
+/** The tier-2 classes of the class graph jrpg uses, and their summons. */
+export const TIER_2_SET: string[] = [
   "class-eldritch-knight",
   "class-spellblade",
   "class-ranger",
@@ -41,13 +41,13 @@ export const THIRD_LEVEL_SET: string[] = [
 
 /**
  * The archetypes jrpg uses: the starter set, the base, designed
- * second-level and third-level classes and the world's enemies.
+ * tier-1 and tier-2 classes and the world's enemies.
  */
 export const JRPG_ARCHETYPES: string[] = [
   ...STARTER_SET,
   ...BASE_SET,
-  ...SECOND_LEVEL_SET,
-  ...THIRD_LEVEL_SET,
+  ...TIER_1_SET,
+  ...TIER_2_SET,
   ...WORLD_ENEMY_IDS,
 ];
 

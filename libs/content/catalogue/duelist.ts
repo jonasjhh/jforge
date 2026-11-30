@@ -1,6 +1,6 @@
 import type { Skill } from "@jforge/rules/core";
 
-// The Duelist, a second-level class from the Scout: a fencer with a
+// The Duelist, a tier-1 class from the Scout: a fencer with a
 // one-handed sword who fights in the front row. Its skills are stronger
 // than the Scout's and lesser than those of the classes that come from
 // it: it closes in (Lunge), turns a blow aside and answers it (Parry),

@@ -51,7 +51,7 @@ describe("starterLibrary's class graph", () => {
     ],
     ["class-summoner", ["Geomancer", "Necromancer", "Warlock"]],
   ])(
-    "given the starter library, when the second-level %s's next classes are asked, then they are %j",
+    "given the starter library, when the tier-1 %s's next classes are asked, then they are %j",
     (from, expected) => {
       const library = starterLibrary();
 
@@ -85,7 +85,7 @@ describe("starterLibrary's class graph", () => {
     expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
-  it("given the starter library, when its second-level classes are read, then the starter ones, the Warrior, the Spearman and the Duelist have skills", () => {
+  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Warrior, the Spearman and the Duelist have skills", () => {
     const library = starterLibrary();
 
     const bases = ["class-squire", "class-scout", "class-apprentice"];
@@ -150,7 +150,7 @@ describe("starterLibrary's class graph", () => {
     ).toBe(true);
   });
 
-  it("given the starter library, when the Thief and the Hunter are read, then they are third-level classes from the Duelist and the Archer, with no skills yet", () => {
+  it("given the starter library, when the Thief and the Hunter are read, then they are tier-2 classes from the Duelist and the Archer, with no skills yet", () => {
     const library = starterLibrary();
 
     const from = (id: string) => {

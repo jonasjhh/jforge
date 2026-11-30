@@ -9,7 +9,7 @@ import { withWorldContent } from "./world";
 
 /**
  * All the content: the catalogue's own designs, the starter classes, a
- * hero of each third-level class, and the world's enemies and gear.
+ * hero of each tier-2 class, and the world's enemies and gear.
  */
 export function catalogue(): Library {
   return withWorldContent(withClassHeroes(withStarterClasses(designs())));

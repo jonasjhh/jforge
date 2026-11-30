@@ -1,6 +1,6 @@
 import type { Skill } from "@jforge/rules/core";
 
-// The Warrior, a second-level class from the Squire: the front line's
+// The Warrior, a tier-1 class from the Squire: the front line's
 // wall. It holds the line (Provoke, Iron Stance: the Squire's Brace made
 // stronger, Second Wind) and hits back with its weight (Heavy Blow: the
 // Squire's Power Strike made stronger) and its shield (Shield Slam, which

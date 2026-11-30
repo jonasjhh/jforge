@@ -1,7 +1,7 @@
 import type { Archetype, Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
-// The Spellblade, a third-level class from the Duelist and the Mage: a
+// The Spellblade, a tier-2 class from the Duelist and the Mage: a
 // quick front-line fencer who works fire and lightning into the blade.
 // Arc Slash jumps to the weakest foe nearby, Fire Shield burns whoever
 // cuts at it, Blink Strike reaches any foe down a column.

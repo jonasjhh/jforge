@@ -1,6 +1,6 @@
 import type { Skill } from "@jforge/rules/core";
 
-// The Spearman, a second-level class from the Squire: a foot soldier with
+// The Spearman, a tier-1 class from the Squire: a foot soldier with
 // a spear and the company's banner. Its skills are stronger than the
 // Squire's and lesser than those of the classes that come from it (the
 // Phalanx, the Lancer, the Huntsman): it strikes from the second row

@@ -1046,7 +1046,7 @@ Ideas to build in small steps, roughly in this order when they fit:
 - **Signature effects** for the other types (puncture, stagger,
   knockback, chill, interrupt, corrode) as skills call for them.
 - **Sonic** damage type, with a future Bard.
-- **Spellbreaker**: a later third-level class that fights magic users,
+- **Spellbreaker**: a later tier-2 class that fights magic users,
   apart from the Mage, which stays a plain arcane damage dealer.
 - **Blocking skills**: as silence blocks spells, effects on movement
   (a root, a bind) may later block skills.
@@ -1132,20 +1132,20 @@ leather), **Scout** (agility: speed and attack, middle row,
 daggers, swords, bows and leather) and **Apprentice** (magic:
 magic, spirit and MP, back row, staves, wands, foci and cloth; it is to fork into offensive and defensive
 magic). Their stats are close to the starter Fighter, Rogue, and Mage and
-Healer. Each has two plain skills (`bases.ts`), weaker than what the
-second level does with the same idea, both learned at level 1 in jrpg:
+Healer. Each has two plain skills (`bases.ts`), weaker than what
+tier 1 does with the same idea, both learned at level 1 in jrpg:
 the Squire **Power Strike** (4 MP, a strike x1.4) and **Brace** (3 MP,
 on itself: defence x1.5 for 150 game time); the Scout **Throwing
 Knife** (3 MP, a thrown strike x0.8) and **Focus** (4 MP, on itself:
 attack x1.3 for 150); the Apprentice **Magic Missile** (4 MP, arcane
 magic x0.9 on one exposed foe) and **Mend** (6 MP, heals one ally x1.2
-magic, where Heal is x1.6). Each base leads to a **second level** of broad roles, linked in
+magic, where Heal is x1.6). Each base leads to **tier 1** of broad roles, linked in
 the catalogue: Squire to **Warrior** (tank), **Fighter**
 (two-handed fighter) and **Spearman**; Scout to **Archer** and
 **Duelist** (agile front-line fighter); Apprentice to **Mage** (offensive magic), **Healer**, **Enchanter**
-(buffs, debuffs and control) and **Summoner**. Second-level names stay
+(buffs, debuffs and control) and **Summoner**. Tier 1 names stay
 generic; specialised names (Guardian, Lancer, Beastmaster, Cleric) are
-for the **third level**, designed one class at a time. The first is the
+for **tier 2**, designed one class at a time. The first is the
 **Eldritch Knight** (from Fighter and Mage; `eldritchKnight.ts`): a
 front-line swordsman of shadow magic, 115 HP, attack 20, magic 14,
 shadow resistance x0.5, with **Shadow Edge** (6 MP, a shadow strike
@@ -1256,7 +1256,7 @@ a burn and the gain against the Dragoon's own MP bar), **Dragon
 Breath** (7 MP, fire x1.1 on the target and the unit behind it) and its
 signature, **Dragon Roar** (7 MP, on the whole enemy front row: Cowed,
 deals x0.8 for 300 game time, and staggers 15%: `stagger` on a status
-effect). The second level's Fighter, Archer, Mage and Healer are
+effect). Tier 1's Fighter, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below). The
 **Warrior** (from the Squire; `warrior.ts`) is the front line's wall,
 130 HP, 14 MP, attack 16, defence 24, speed 8, with a sword, swords,
@@ -1276,18 +1276,18 @@ come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
 `duelist.ts`) is the fencer of the front row, 90 HP, 16 MP, attack 21,
 defence 11, speed 16, with a plain one-handed sword, swords and up to
 leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
-**Puncture** and **Disarm** (above). The rest of the second level (the
+**Puncture** and **Disarm** (above). The rest of tier 1 (the
 Enchanter and the Summoner) has no skills yet and is in no game yet.
-Two third-level classes have no skills yet either and are in no game
+Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
-92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are on the third level, with
+92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are in tier 2, with
 their starter stats and skills until each gets its own pass: the
 **Lancer** and the **Phalanx** from the Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Duelist, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
 the Mage. The three bases, the Warrior, the Spearman, the Duelist and the thirteen designed
-third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in
+tier-2 classes are in jrpg, each with a hero (`CLASS_HEROES` in
 `classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric, Corwin and Valen; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
@@ -1525,7 +1525,7 @@ others are the starter skills. The world's Imp enemy is not the
 Warlock's Imp summon.
 
 **The player chooses the party**: two of the heroes (every class
-character in jrpg's content: the starter heroes and the third-level
+character in jrpg's content: the starter heroes and the tier-2
 classes' heroes), both at
 level 1 (`START_LEVEL`). The start screen preselects two drawn by
 the run's seed and can draw again; choosing a third lets go of the first.

@@ -1,7 +1,7 @@
 import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
-// The Berserker, a third-level class from the Warrior and the Fighter: a
+// The Berserker, a tier-2 class from the Warrior and the Fighter: a
 // front-line axeman in leather who trades safety for damage. Whirlwind sweeps the
 // enemy front row, Sunder splits armour, Bloodletting Strike feeds on the
 // wounds it opens, and Frenzy makes it faster and deadlier but easier to

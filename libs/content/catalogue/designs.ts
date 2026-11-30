@@ -38,7 +38,7 @@ const {
 /**
  * The catalogue's own designs, beside the starter classes: a few skills
  * and gear lifted from the starter content, the goblin, the class graph's
- * base classes and the rest of its second level, and its third-level
+ * base classes and the rest of its tier 1, and its tier-2
  * classes so far (the Eldritch Knight, the Spellblade, the Ranger with
  * its Falcon, the Necromancer with its Skeleton, the Druid, the
  * Stormcaller, the Cleric, the Berserker, the Assassin, the Frostguard,
@@ -266,7 +266,7 @@ function skillless(
 }
 
 /**
- * The class graph's second level (see docs/progression.md, section 6):
+ * The class graph's tier 1 (see docs/progression.md, section 6):
  * one class per broad role, each coming from its base. The Warrior, the
  * Spearman and the Duelist have their skills (warrior.ts, spearman.ts,
  * duelist.ts); the Enchanter and the Summoner have none yet and no game
@@ -369,7 +369,7 @@ function secondClasses(): Archetype[] {
 }
 
 /**
- * Third-level classes with no skills yet, which no game uses yet: the
+ * Tier-2 classes with no skills yet, which no game uses yet: the
  * Thief (from the Duelist) and the Hunter (from the Archer).
  */
 function skilllessThirdClasses(): Archetype[] {
