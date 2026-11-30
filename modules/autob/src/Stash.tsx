@@ -8,7 +8,14 @@ import {
   type Run,
 } from "../shared";
 
-const SLOTS: GearSlot[] = ["weapon", "armour", "accessory"];
+const SLOTS: GearSlot[] = ["weapon", "offHand", "armour", "accessory"];
+
+const SLOT_WORDS: Record<GearSlot, string> = {
+  weapon: "weapon",
+  offHand: "off hand",
+  armour: "armour",
+  accessory: "accessory",
+};
 
 interface StashProps {
   run: Run;
@@ -36,10 +43,12 @@ export function Stash({ run, unit, onChange }: StashProps) {
                 type="button"
                 className="gear"
                 disabled={!gear}
-                aria-label={gear ? `Take off ${gear.name}` : `No ${slot}`}
+                aria-label={
+                  gear ? `Take off ${gear.name}` : `No ${SLOT_WORDS[slot]}`
+                }
                 onClick={() => change(takeOff(run, unit.uid, slot))}
               >
-                <strong>{gear?.name ?? `No ${slot}`}</strong>
+                <strong>{gear?.name ?? `No ${SLOT_WORDS[slot]}`}</strong>
                 {gear && <span className="small">{gearBonuses(gear)}</span>}
               </button>
             );

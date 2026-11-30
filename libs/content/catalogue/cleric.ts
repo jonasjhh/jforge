@@ -140,7 +140,7 @@ export function cleric(): Archetype {
       id: "class-cleric-weapon",
       name: "Prayer Staff",
     },
-    proficiencies: ["staff", "focus", "robe"],
+    proficiencies: ["staff", "robe"],
     skills: CLERIC_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { holy: 0.5 },

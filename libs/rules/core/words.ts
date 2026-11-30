@@ -18,6 +18,14 @@ export const STAT_LABELS: Record<StatName, string> = {
 export const bonusText = (b: Gear["bonuses"][number]) =>
   `${STAT_LABELS[b.stat]} ${b.op === "mul" ? `×${b.value}` : b.value < 0 ? b.value : `+${b.value}`}`;
 
-/** What a piece of gear gives, in one line: "Attack +3, Defence +1". */
-export const gearBonuses = (gear: Gear) =>
-  gear.bonuses.length > 0 ? gear.bonuses.map(bonusText).join(", ") : "nothing";
+/** A shield's chance to block, in words: "Block 43%". */
+export const blockText = (block: number) => `Block ${Math.round(block * 100)}%`;
+
+/** What a piece of gear gives, in one line: "Block 50%, Defence +2". */
+export function gearBonuses(gear: Gear): string {
+  const parts = [
+    ...(gear.block ? [blockText(gear.block)] : []),
+    ...gear.bonuses.map(bonusText),
+  ];
+  return parts.length > 0 ? parts.join(", ") : "nothing";
+}

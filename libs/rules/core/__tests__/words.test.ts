@@ -41,6 +41,18 @@ describe("gearBonuses", () => {
     expect(text).toBe("Attack +3, Defence +1");
   });
 
+  it("given a shield that blocks and adds defence, when worded, then its block comes first, as a percentage", () => {
+    const shield: Gear = {
+      ...gear([{ stat: "defence", op: "add", value: 2 }]),
+      slot: "offHand",
+      block: 0.5,
+    };
+
+    const text = gearBonuses(shield);
+
+    expect(text).toBe("Block 50%, Defence +2");
+  });
+
   it("given gear with no bonuses, when worded, then it gives nothing", () => {
     const text = gearBonuses(gear([]));
 

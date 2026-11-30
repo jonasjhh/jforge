@@ -89,6 +89,12 @@ export interface Weapon {
   /** A status every damaging hit puts on the target, e.g. venom. */
   onHit?: StatusDef;
   /**
+   * Its hits' damage, times; absent means 1. Set by how it is held: a
+   * one-handed weapon ONE_HANDED_POWER, one in the off hand OFF_HAND_POWER
+   * (see compile.ts).
+   */
+  power?: number;
+  /**
    * The holder's gauge at the start of a battle; absent means 0. Below 0
    * it acts later than its speed alone would make it (a bow: -500).
    */
@@ -571,6 +577,10 @@ export interface Creature {
   name: string;
   stats: Stats;
   weapon: Weapon;
+  /** A second weapon in the off hand: it hits after `weapon` on each attack. */
+  offHand?: Weapon;
+  /** A shield's chance to block a physical hit outright. */
+  block?: number;
   skills?: Skill[];
   /** Default resistances come from traits; `resistances` overrides them. */
   traits?: Trait[];
@@ -588,6 +598,14 @@ export interface Creature {
    */
   portrait?: string;
 }
+
+/**
+ * A one-handed weapon's damage, times a two-hander's: a two-hander deals
+ * 1.75 of a one-hander.
+ */
+export const ONE_HANDED_POWER = 1 / 1.75;
+/** A weapon in the off hand: 0.75 of what it deals in the main hand. */
+export const OFF_HAND_POWER = ONE_HANDED_POWER * 0.75;
 
 /** Below this share of max HP a target counts as badly hurt (a finisher's default). */
 export const FINISH_BELOW = 0.3;

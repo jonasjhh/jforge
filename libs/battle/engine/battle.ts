@@ -2,7 +2,7 @@ import { poisonOnHit } from "./coat";
 import { chooseCommand } from "./ai";
 import { dropReady, findSkill, makeUnit } from "./units";
 import { afterAction } from "./arcaneCharge";
-import { physicalHit } from "./damage";
+import { weaponHit } from "./damage";
 import { landHit } from "./closeRanks";
 import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
@@ -261,15 +261,22 @@ function resolveCommand(
     events.push({ type: "guarded", unitId: aimed.id, byId: target.id });
   }
   const ambush = breakStealth(unit, events);
-  const hit = physicalHit(state, unit, target, ambush);
   // Fetched first: knocking its holder out clears the shield.
   const shield = shieldAgainst(unit, target);
-  landHit(state, unit, target, hit, events);
-  // Venom and the like: a damaging hit on a target still standing.
-  if (unit.weapon.onHit && hit.amount > 0 && isAlive(target)) {
-    applyStatus(state, unit, target, unit.weapon.onHit, events);
+  // The main hand, then the off hand's weapon (Dual Wield) on the same
+  // target while it stands.
+  for (const weapon of unit.offHand
+    ? [unit.weapon, unit.offHand]
+    : [unit.weapon]) {
+    if (!isAlive(target)) break;
+    const hit = weaponHit(state, unit, weapon, target, ambush);
+    landHit(state, unit, target, hit, events);
+    // Venom and the like: a damaging hit on a target still standing.
+    if (weapon.onHit && hit.amount > 0 && isAlive(target)) {
+      applyStatus(state, unit, target, weapon.onHit, events);
+    }
+    poisonOnHit(state, unit, target, hit.amount, events);
   }
-  poisonOnHit(state, unit, target, hit.amount, events);
   burnAttacker(state, unit, shield, events);
   finishTurn(state, unit);
   worsenOnAction(unit, events);

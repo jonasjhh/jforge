@@ -14,6 +14,7 @@ import type {
   StatName,
   Status,
   Unit,
+  Weapon,
 } from "./types";
 
 /** Higher K means defence matters less. */
@@ -30,6 +31,8 @@ export interface Hit {
   amount: number;
   damageType: DamageType;
   multiplier: number;
+  /** A shield blocked it: it does nothing (see applyDamage). */
+  blocked?: boolean;
 }
 
 /** The target's multiplier for a damage type (1 if not listed). */
@@ -122,6 +125,8 @@ export function expectedDamage(
   const raw =
     delivery === "physical"
       ? effectiveStat(attacker, stat) *
+        (attacker.weapon.power ?? 1) *
+        (1 - (target.block ?? 0)) *
         (byRow ? rowFactor(attacker, target) : 1) *
         defenceFactor(effectiveStat(target, "defence") * defenceShare)
       : effectiveStat(attacker, "magic") *
@@ -134,14 +139,29 @@ export function expectedDamage(
   );
 }
 
-/** A weapon attack without the random spread, for the AI to plan with. */
+/**
+ * A weapon attack without the random spread, for the AI to plan with:
+ * the main hand's hit and the off hand's after it.
+ */
 export function expectedPhysicalDamage(attacker: Unit, target: Unit): number {
-  return expectedDamage(
+  const main = expectedDamage(
     attacker,
     target,
     "physical",
     1,
     attacker.weapon.damageType,
+  );
+  const off = attacker.offHand;
+  if (!off) return main;
+  return (
+    main +
+    expectedDamage(
+      attacker,
+      target,
+      "physical",
+      (off.power ?? 1) / (attacker.weapon.power ?? 1),
+      off.damageType,
+    )
   );
 }
 
@@ -163,9 +183,47 @@ export function physicalHit(
   /** What it counts in place of attack (Shield Slam: defence). */
   stat: StatName = "attack",
 ): Hit {
+  return weaponHit(
+    state,
+    attacker,
+    attacker.weapon,
+    target,
+    power,
+    damageType,
+    defenceShare,
+    byRow,
+    stat,
+  );
+}
+
+/**
+ * A hit with `weapon`, the attacker's main one or its off hand's: as
+ * physicalHit, times the weapon's power (how it is held). A shield on the
+ * target may block it outright.
+ */
+export function weaponHit(
+  state: BattleState,
+  attacker: Unit,
+  weapon: Weapon,
+  target: Unit,
+  power = 1,
+  damageType: DamageType = weapon.damageType,
+  defenceShare = 1,
+  byRow = true,
+  stat: StatName = "attack",
+): Hit {
+  if (target.block && nextRandom(state) < target.block) {
+    return {
+      amount: 0,
+      damageType,
+      multiplier: resistance(target, damageType),
+      blocked: true,
+    };
+  }
   return mitigate(
     state,
     effectiveStat(attacker, stat) *
+      (weapon.power ?? 1) *
       (byRow
         ? rowFactor(attacker, target) * spearWallFactor(state, attacker, target)
         : 1) *
@@ -205,6 +263,10 @@ export function applyDamage(
   events: BattleEvent[],
   pierce = false,
 ): Suffered {
+  if (hit.blocked) {
+    events.push({ type: "blocked", unitId: target.id });
+    return { lost: 0, absorbed: 0, shieldBroken: false, mpSpent: 0 };
+  }
   const suffered = sufferDamage(target, hit.amount, pierce);
   events.push({
     type: "damage",

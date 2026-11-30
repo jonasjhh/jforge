@@ -64,6 +64,7 @@ export const skillGroups: Grouping<Skill> = {
 
 const SLOT_GROUPS: Record<Gear["slot"], string> = {
   weapon: "Weapons",
+  offHand: "Shields and foci",
   armour: "Armour",
   accessory: "Accessories",
 };

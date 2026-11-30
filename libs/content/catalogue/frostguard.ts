@@ -83,7 +83,7 @@ export function frostguard(): Archetype {
       name: "Frost Blade",
       damageType: "cold",
     },
-    proficiencies: ["blade", "heavy"],
+    proficiencies: ["sword", "axe", "mace", "shield", "heavy"],
     skills: FROSTGUARD_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,

@@ -72,7 +72,7 @@ export function designs(): Library {
         id: "weapon-sword",
         name: "Iron Sword",
         slot: "weapon",
-        category: "blade",
+        category: "sword",
         bonuses: [{ stat: "attack", op: "add", value: 6 }],
         weapon: { ...sword, id: "weapon-sword", name: "Iron Sword" },
       },
@@ -204,7 +204,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: sword,
       preferredRow: 0,
-      proficiencies: ["blade", "polearm", "heavy", "light"],
+      proficiencies: ["sword", "axe", "mace", "shield", "heavy", "light"],
     }),
     base("class-scout", "Scout", "scout", {
       baseStats: {
@@ -218,7 +218,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: daggers,
       preferredRow: 1,
-      proficiencies: ["dagger", "bow", "light"],
+      proficiencies: ["dagger", "sword", "bow", "light"],
     }),
     base("class-apprentice", "Apprentice", "apprentice", {
       baseStats: {
@@ -232,7 +232,7 @@ function baseClasses(): Archetype[] {
       },
       weapon: staff,
       preferredRow: 2,
-      proficiencies: ["staff", "focus", "robe"],
+      proficiencies: ["staff", "wand", "focus", "robe"],
     }),
   ];
 }
@@ -240,7 +240,7 @@ function baseClasses(): Archetype[] {
 /** What sets a skill-less starter class apart from another. */
 type ClassShape = Pick<
   Archetype,
-  "baseStats" | "weapon" | "preferredRow" | "proficiencies"
+  "baseStats" | "weapon" | "preferredRow" | "proficiencies" | "passives"
 > & { comesFrom?: string[] };
 
 /** A class with no skills or traits that no game uses yet. */
@@ -299,7 +299,7 @@ function secondClasses(): Archetype[] {
         },
         weapon: sword,
         preferredRow: 0,
-        proficiencies: ["blade", "polearm", "heavy"],
+        proficiencies: ["sword", "axe", "mace", "shield", "heavy"],
       }),
       skills: WARRIOR_SKILLS.map((s) => s.id),
     },
@@ -316,7 +316,7 @@ function secondClasses(): Archetype[] {
         },
         weapon: spear,
         preferredRow: 0,
-        proficiencies: ["polearm", "heavy", "light"],
+        proficiencies: ["spear", "halberd", "heavy", "light"],
       }),
       skills: SPEARMAN_SKILLS.map((s) => s.id),
     },
@@ -333,7 +333,8 @@ function secondClasses(): Archetype[] {
       },
       weapon: daggers,
       preferredRow: 1,
-      proficiencies: ["dagger", "light"],
+      proficiencies: ["dagger", "sword", "light"],
+      passives: ["dualWield"],
     }),
     scout("class-duelist", "Duelist", "duelist", {
       baseStats: {
@@ -347,7 +348,8 @@ function secondClasses(): Archetype[] {
       },
       weapon: renamed(sword, "Rapier"),
       preferredRow: 0,
-      proficiencies: ["blade", "dagger", "light"],
+      proficiencies: ["sword", "dagger", "light"],
+      passives: ["dualWield"],
     }),
     scout("class-hunter", "Hunter", "hunter", {
       baseStats: {
@@ -359,9 +361,9 @@ function secondClasses(): Archetype[] {
         spirit: 12,
         speed: 12,
       },
-      weapon: daggers,
+      weapon: bow,
       preferredRow: 1,
-      proficiencies: ["dagger", "bow", "light"],
+      proficiencies: ["bow", "crossbow", "spear", "axe", "dagger", "light"],
     }),
     // Apprentice: magic, to hurt, heal, bend or call.
     apprentice("class-enchanter", "Enchanter", "enchanter", {
@@ -376,7 +378,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: tome,
       preferredRow: 2,
-      proficiencies: ["staff", "focus", "robe"],
+      proficiencies: ["staff", "wand", "focus", "robe"],
     }),
     apprentice("class-summoner", "Summoner", "summoner", {
       baseStats: {
@@ -390,7 +392,7 @@ function secondClasses(): Archetype[] {
       },
       weapon: grimoire,
       preferredRow: 2,
-      proficiencies: ["staff", "focus", "robe"],
+      proficiencies: ["staff", "wand", "focus", "robe"],
     }),
   ];
 }

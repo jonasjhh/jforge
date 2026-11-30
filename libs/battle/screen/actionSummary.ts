@@ -47,8 +47,10 @@ function outcome(state: BattleState, events: BattleEvent[]): string | null {
   const healed = new Map<string, number>();
   const knockedOut: string[] = [];
   const revived: string[] = [];
+  const blocked = new Set<string>();
   for (const e of events) {
     if (e.type === "damage") damaged.set(e.unitId, e);
+    else if (e.type === "blocked") blocked.add(e.unitId);
     else if (e.type === "heal" && e.amount > 0)
       healed.set(e.unitId, (healed.get(e.unitId) ?? 0) + e.amount);
     else if (e.type === "knockedOut") knockedOut.push(e.unitId);
@@ -62,6 +64,8 @@ function outcome(state: BattleState, events: BattleEvent[]): string | null {
   } else if (damaged.size > 1) {
     parts.push(`${damaged.size} hit`);
   }
+  if (blocked.size === 1) parts.push("blocked");
+  else if (blocked.size > 1) parts.push(`${blocked.size} blocked`);
   if (healed.size === 1) {
     const [amount] = healed.values();
     parts.push(`+${amount} HP`);

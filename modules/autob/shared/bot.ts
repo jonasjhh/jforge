@@ -1,5 +1,5 @@
 import { runFight } from "./fight";
-import { canWearOn, gearOf, wear } from "./gear";
+import { canWearOn, gearOf, slotFor, wear } from "./gear";
 import { BOARD_COLUMNS, BOARD_ROWS } from "./hex";
 import { MAX_LEVEL, XP_COST } from "./economy";
 import {
@@ -119,7 +119,9 @@ function equip(start: Run): Run {
     const unit = gear
       ? run.board
           .map((b) => b.unit)
-          .find((u) => !u.gear?.[gear.slot] && canWearOn(run, u, gear))
+          .find(
+            (u) => !u.gear?.[slotFor(run, u, gear)] && canWearOn(run, u, gear),
+          )
       : undefined;
     if (unit) run = wear(run, unit.uid, id) ?? run;
   }

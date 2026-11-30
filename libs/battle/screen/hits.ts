@@ -7,8 +7,11 @@ export interface Hit {
   unitId: string;
   amount: number;
   kind: "damage" | "heal";
-  /** How the target's resistance changed a damage hit, or a shield took it. */
-  tag?: "weak" | "resist" | "immune" | "shield";
+  /**
+   * How the target's resistance changed a damage hit, a shield status took
+   * it, or a shield in hand blocked it.
+   */
+  tag?: "weak" | "resist" | "immune" | "shield" | "block";
   /** Damage from an effect over time, e.g. poison. */
   overTime?: boolean;
 }
@@ -34,6 +37,17 @@ export function hitsFrom(events: BattleEvent[], nextKey: () => number): Hit[] {
           amount: e.amount,
           kind: "damage",
           overTime: true,
+        },
+      ];
+    }
+    if (e.type === "blocked") {
+      return [
+        {
+          key: nextKey(),
+          unitId: e.unitId,
+          amount: 0,
+          kind: "damage",
+          tag: "block",
         },
       ];
     }

@@ -81,6 +81,8 @@ export function strikeHit(
   );
   if (magic === 0) return physical;
   const magical = magicalHit(state, unit, target, power * magic, damageType);
+  // A shield stops the blade, not the magic on it.
+  if (physical.blocked) return magical;
   return { ...physical, amount: physical.amount + magical.amount };
 }
 

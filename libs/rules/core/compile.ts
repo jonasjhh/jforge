@@ -1,5 +1,12 @@
-import type { Creature, Skill, Stats, Weapon } from "./format";
-import { applyBonuses, equippedGear } from "./gear";
+import {
+  OFF_HAND_POWER,
+  ONE_HANDED_POWER,
+  type Creature,
+  type Skill,
+  type Stats,
+  type Weapon,
+} from "./format";
+import { applyBonuses, equippedGear, handsFor, wornGear } from "./gear";
 import type { Archetype, Character, Library } from "./types";
 
 // Turns content into creatures, what every game builds its units from.
@@ -92,16 +99,47 @@ export function compileSkill(
   return creature ? { ...skill, effect: { ...effect, creature } } : skill;
 }
 
-/** The equipped weapon, or the archetype's own when the slot is empty. */
+/** What a character holds: its weapon, a second one, a shield's block. */
+export interface Hands {
+  weapon: Weapon;
+  offHand?: Weapon;
+  block?: number;
+}
+
+/**
+ * What a character holds. The main hand's weapon hits at full damage when
+ * it takes both hands, at ONE_HANDED_POWER when it takes one; a weapon in
+ * the off hand at OFF_HAND_POWER, and a shield there blocks. With the main
+ * hand empty, the archetype's own weapon, at full damage, alone.
+ */
+export function characterHands(
+  library: Library,
+  archetype: Archetype,
+  character: Character,
+): Hands {
+  const worn = wornGear(library, character);
+  const main = worn.weapon;
+  if (!main?.weapon) return { weapon: archetype.weapon };
+  const oneHanded = handsFor(archetype, main) === 1;
+  const off = worn.offHand;
+  return {
+    weapon: oneHanded
+      ? { ...main.weapon, power: ONE_HANDED_POWER }
+      : main.weapon,
+    ...(off?.weapon
+      ? { offHand: { ...off.weapon, power: OFF_HAND_POWER } }
+      : {}),
+    ...(off?.block ? { block: off.block } : {}),
+  };
+}
+
+/** The weapon a character attacks with (see characterHands). */
 export function characterWeapon(
   library: Library,
   archetype: Archetype,
   character: Character,
 ): Weapon {
-  const held = equippedGear(library, character).find(
-    (g) => g.slot === "weapon",
-  );
-  return held?.weapon ?? archetype.weapon;
+  return characterHands(library, archetype, character).weapon;
 }
 
 /**
@@ -121,7 +159,7 @@ export function toCreature(
     id: `char-${character.id}`,
     name: character.name,
     stats: stats.total,
-    weapon: characterWeapon(library, archetype, character),
+    ...characterHands(library, archetype, character),
     skills: archetypeSkills(library, archetype),
     traits: [...archetype.traits],
     ...(archetype.resistances

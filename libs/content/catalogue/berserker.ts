@@ -1,8 +1,8 @@
-import type { Archetype, Skill } from "@jforge/rules/core";
+import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
 // The Berserker, a third-level class from the Warrior and the Fighter: a
-// front-line swordsman in leather who trades safety for damage. Whirlwind sweeps the
+// front-line axeman in leather who trades safety for damage. Whirlwind sweeps the
 // enemy front row, Sunder splits armour, Bloodletting Strike feeds on the
 // wounds it opens, and Frenzy makes it faster and deadlier but easier to
 // hurt.
@@ -77,7 +77,7 @@ export const frenzy: Skill = {
 /** The Berserker's skills. */
 export const BERSERKER_SKILLS = [whirlwind, sunder, bloodlettingStrike, frenzy];
 
-/** The Berserker: a front-line swordsman in leather, all attack and little defence. */
+/** The Berserker: a front-line axeman in leather, all attack and little defence. */
 export function berserker(): Archetype {
   return {
     id: "class-berserker",
@@ -96,9 +96,10 @@ export function berserker(): Archetype {
     weapon: {
       ...structuredClone(sword),
       id: "class-berserker-weapon",
-      name: "Greatsword",
+      name: "Greataxe",
+      damageType: "chop",
     },
-    proficiencies: ["blade", "light"],
+    proficiencies: [...MELEE_WEAPONS, "light"],
     skills: BERSERKER_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,

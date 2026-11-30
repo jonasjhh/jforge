@@ -8,6 +8,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const isCount = (v: unknown) =>
   v === "any" || (typeof v === "number" && Number.isFinite(v) && v >= 0);
 
+const isChance = (v: unknown) =>
+  typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
+
 function isWeapon(v: unknown): boolean {
   return (
     isRecord(v) &&
@@ -16,7 +19,9 @@ function isWeapon(v: unknown): boolean {
     isCount(v.columns) &&
     isCount(v.depth) &&
     DAMAGE_TYPES.includes(v.damageType as never) &&
-    (v.kind === "melee" || v.kind === "ranged")
+    (v.kind === "melee" || v.kind === "ranged") &&
+    (v.power === undefined ||
+      (typeof v.power === "number" && Number.isFinite(v.power) && v.power >= 0))
   );
 }
 
@@ -45,6 +50,8 @@ export function isCreature(v: unknown): v is Creature {
   );
   if (!numbers || (stats.maxHp as number) < 1) return false;
   if (!isWeapon(v.weapon)) return false;
+  if (v.offHand !== undefined && !isWeapon(v.offHand)) return false;
+  if (v.block !== undefined && !isChance(v.block)) return false;
   return v.skills === undefined
     ? true
     : Array.isArray(v.skills) && v.skills.every(isSkill);

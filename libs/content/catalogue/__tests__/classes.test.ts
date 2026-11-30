@@ -132,7 +132,7 @@ describe("withStarterClasses", () => {
 
 describe("basic gear", () => {
   it("given the fighter, when its basic weapon is made, then it is the fighter's own weapon adding to attack", () => {
-    const sword = basicWeapon(fighter);
+    const sword = basicWeapon(classFromStarter(fighter))!;
 
     expect(sword).toMatchObject({
       id: starterWeaponId("fighter"),
@@ -149,7 +149,7 @@ describe("basic gear", () => {
   });
 
   it("given the mage, when its basic weapon is made, then it adds to magic, its best stat", () => {
-    const staff = basicWeapon(mage);
+    const staff = basicWeapon(classFromStarter(mage))!;
 
     expect(staff.bonuses[0]!.stat).toBe("magic");
   });
@@ -254,14 +254,14 @@ describe("starter heroes", () => {
 describe("starter proficiencies", () => {
   it.each(playerIds)(
     "given the starter %s, when its class and hero are added, then it can use its own weapon and wears it with armour",
-    (id, def) => {
+    (id) => {
       const library = withStarterClasses(emptyLibrary());
 
       const type = library.archetypes.find((a) => a.id === starterClassId(id))!;
       const hero = library.characters.find((c) => c.id === starterHeroId(id))!;
 
       expect(type.proficiencies).toEqual(STARTER_PROFICIENCIES[id]);
-      expect(canUse(type, basicWeapon(def))).toBe(true);
+      expect(canUse(type, basicWeapon(type)!)).toBe(true);
       expect(hero.gear.weapon).toBe(starterWeaponId(id));
       expect(hero.gear.armour).toBeDefined();
     },

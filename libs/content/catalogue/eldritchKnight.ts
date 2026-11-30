@@ -1,4 +1,4 @@
-import type { Archetype, Skill } from "@jforge/rules/core";
+import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
 // The Eldritch Knight, a third-level class from the Fighter and the Mage:
@@ -90,7 +90,7 @@ export function eldritchKnight(): Archetype {
       id: "class-eldritch-knight-weapon",
       name: "Greatsword",
     },
-    proficiencies: ["blade", "heavy", "light"],
+    proficiencies: [...MELEE_WEAPONS, "heavy", "light"],
     skills: ELDRITCH_KNIGHT_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { shadow: 0.5 },

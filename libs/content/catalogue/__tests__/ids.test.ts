@@ -4,6 +4,7 @@ import { catalogue } from "..";
 
 const GEAR_PREFIX: Record<Gear["slot"], string> = {
   weapon: "weapon-",
+  offHand: "offhand-",
   armour: "armour-",
   accessory: "accessory-",
 };

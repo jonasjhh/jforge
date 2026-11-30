@@ -9,7 +9,14 @@ export const GEAR_TIERS = ["", "Fine", "Superior", "Masterwork"] as const;
 export const tierId = (id: string, tier: number) =>
   tier > 0 ? `${id}+${tier}` : id;
 
-/** `gear` at a tier: its additions grow, its multipliers stay. */
+/** What each tier adds to a shield's block chance, and the most it gets. */
+const TIER_BLOCK = 0.05;
+const MAX_BLOCK = 0.75;
+
+/**
+ * `gear` at a tier: its additions grow, its multipliers stay, a shield
+ * blocks more.
+ */
 export function atTier(gear: Gear, tier: number): Gear {
   if (tier <= 0) return gear;
   const name = `${GEAR_TIERS[tier]} ${gear.name}`;
@@ -22,6 +29,9 @@ export function atTier(gear: Gear, tier: number): Gear {
         ? { ...b, value: Math.round(b.value * (1 + tier / 2)) }
         : b,
     ),
+    ...(gear.block
+      ? { block: Math.min(MAX_BLOCK, gear.block + TIER_BLOCK * tier) }
+      : {}),
     ...(gear.weapon
       ? { weapon: { ...gear.weapon, id: tierId(gear.id, tier), name } }
       : {}),

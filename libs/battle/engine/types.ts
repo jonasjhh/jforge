@@ -157,6 +157,10 @@ export interface Unit {
   position: Position;
   base: Stats;
   weapon: Weapon;
+  /** A second weapon, hitting after `weapon` on each attack (Dual Wield). */
+  offHand?: Weapon;
+  /** A shield's chance to block a physical hit outright. */
+  block?: number;
   skills: Skill[];
   targeting: TargetingProfile;
   resistances: Resistances;
@@ -363,6 +367,8 @@ export type BattleEvent =
   | { type: "speared"; unitId: string; byId: string }
   /** `byId` closes ranks: it takes part of a melee hit on `unitId`. */
   | { type: "shared"; unitId: string; byId: string }
+  /** A shield blocked a physical hit on the unit: it took nothing. */
+  | { type: "blocked"; unitId: string }
   /** A hit aimed at `unitId` lands on its guardian `byId` instead. */
   | { type: "guarded"; unitId: string; byId: string }
   | {

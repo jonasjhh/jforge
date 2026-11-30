@@ -1,5 +1,6 @@
 import {
   GEAR_CATEGORY_NAMES,
+  PASSIVE_NAMES,
   archetypeSkills,
   effectSummary,
   type Archetype,
@@ -82,6 +83,12 @@ export function ArchetypeView({
               : uses.length === 0
                 ? "only gear anyone can use"
                 : uses.join(", ")}
+          </p>
+        )}
+        {archetype.passives && archetype.passives.length > 0 && (
+          <p className="fact">
+            <span className="fact-label">Passives</span>{" "}
+            {archetype.passives.map((p) => PASSIVE_NAMES[p]).join(", ")}
           </p>
         )}
       </div>

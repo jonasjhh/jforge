@@ -1,11 +1,14 @@
 import * as content from "./starter";
+import { designs } from "./designs";
 import {
   canUse,
+  fitsSlot,
   type Archetype,
   type Creature,
   type Character,
   type Gear,
   type GearCategory,
+  type GearSlot,
   type Library,
   type Skill,
 } from "@jforge/rules/core";
@@ -66,45 +69,133 @@ export const CLASS_HEROES: Record<string, string> = {
 };
 
 /**
- * What each starter class can use. Fighters and lancers take blades and
- * polearms and any armour but robes; archers and rogues bows and daggers
- * in light armour; casters staves and foci in robes, some also in light
- * armour. Each class's own weapon is among its categories.
+ * What each starter class can use. Fighters take the big blades and axes,
+ * lancers spears and halberds, the knight a spear and a shield, the
+ * paladin a sword or mace and a shield, archers and rogues bows and
+ * daggers in light armour, casters staves, wands and foci in robes, some
+ * also in light armour. Each class's own weapon is among its categories.
  */
 export const STARTER_PROFICIENCIES: Record<string, GearCategory[]> = {
-  fighter: ["blade", "polearm", "heavy", "light"],
-  lancer: ["polearm", "blade", "heavy", "light"],
-  paladin: ["blade", "heavy", "light"],
-  archer: ["bow", "dagger", "light"],
-  rogue: ["dagger", "bow", "light"],
-  mage: ["staff", "focus", "robe"],
+  fighter: ["greatsword", "greataxe", "maul", "sword", "axe", "heavy", "light"],
+  lancer: ["spear", "halberd", "sword", "heavy", "light"],
+  paladin: ["sword", "mace", "shield", "heavy", "light"],
+  archer: ["bow", "crossbow", "dagger", "light"],
+  rogue: ["dagger", "sword", "light"],
+  mage: ["staff", "wand", "focus", "robe"],
   healer: ["staff", "robe", "light"],
-  chronomancer: ["focus", "staff", "robe"],
-  warlock: ["focus", "dagger", "robe", "light"],
-  geomancer: ["staff", "focus", "robe", "light"],
-  knight: ["polearm", "blade", "heavy", "light"],
-  sage: ["focus", "staff", "robe"],
+  chronomancer: ["staff", "wand", "focus", "robe"],
+  warlock: ["staff", "wand", "focus", "dagger", "robe", "light"],
+  geomancer: ["staff", "wand", "focus", "robe", "light"],
+  knight: ["spear", "halberd", "shield", "heavy", "light"],
+  sage: ["staff", "wand", "focus", "robe"],
 };
 
-/** The category of each starter class's own weapon, by starter type id. */
-const STARTER_WEAPON_CATEGORY: Record<string, GearCategory> = {
-  fighter: "blade",
-  lancer: "polearm",
-  paladin: "blade",
-  archer: "bow",
-  rogue: "dagger",
-  mage: "staff",
-  healer: "staff",
-  chronomancer: "focus",
-  warlock: "focus",
-  geomancer: "staff",
-  knight: "polearm",
-  sage: "focus",
+/** What each starter class can do with its hands (see PASSIVES). */
+const STARTER_PASSIVES: Record<string, Archetype["passives"]> = {
+  rogue: ["dualWield"],
+  knight: ["strong"],
+};
+
+/**
+ * What a class sets out with: its own weapon as basic gear of `weapon`'s
+ * category (named `name` if given), and a basic off-hand piece. A class
+ * without a kit sets out with armour only.
+ */
+export interface ClassKit {
+  weapon: GearCategory;
+  name?: string;
+  offHand?: string;
+}
+
+/**
+ * A basic shield's block chance: worth about 0.75 of a one-handed hit,
+ * against physical hits. Better shields block more.
+ */
+export const SHIELD_BLOCK = 0.43;
+
+const BUCKLER = "offhand-travellers-buckler";
+const FOCUS = "offhand-travellers-focus";
+const DAGGER = "weapon-travellers-dagger";
+
+/** Each class's kit, by class id. */
+export const CLASS_KITS: Record<string, ClassKit> = {
+  "class-squire": { weapon: "sword", offHand: BUCKLER },
+  "class-scout": { weapon: "dagger" },
+  "class-apprentice": { weapon: "staff" },
+  "class-warrior": { weapon: "sword", offHand: BUCKLER },
+  "class-fighter": { weapon: "greatsword" },
+  "class-spearman": { weapon: "spear" },
+  "class-thief": { weapon: "dagger", offHand: DAGGER },
+  "class-duelist": { weapon: "sword", offHand: DAGGER },
+  "class-archer": { weapon: "bow" },
+  "class-hunter": { weapon: "bow" },
+  "class-mage": { weapon: "staff" },
+  "class-healer": { weapon: "staff" },
+  "class-enchanter": {
+    weapon: "wand",
+    name: "Enchanter's Wand",
+    offHand: FOCUS,
+  },
+  "class-summoner": { weapon: "wand", name: "Summoner's Wand", offHand: FOCUS },
+  "class-lancer": { weapon: "spear" },
+  "class-knight": { weapon: "spear", offHand: BUCKLER },
+  "class-paladin": { weapon: "sword", offHand: BUCKLER },
+  "class-rogue": { weapon: "dagger", offHand: DAGGER },
+  "class-assassin": { weapon: "dagger", offHand: DAGGER },
+  "class-spellblade": { weapon: "sword", offHand: DAGGER },
+  "class-berserker": { weapon: "greataxe" },
+  "class-eldritch-knight": { weapon: "greatsword" },
+  "class-frostguard": { weapon: "sword", offHand: BUCKLER },
+  "class-dragoon": { weapon: "spear" },
+  "class-ranger": { weapon: "bow" },
+  "class-druid": { weapon: "staff" },
+  "class-geomancer": { weapon: "staff" },
+  "class-sage": { weapon: "wand", name: "Sage's Wand", offHand: FOCUS },
+  "class-chronomancer": {
+    weapon: "wand",
+    name: "Chronomancer's Wand",
+    offHand: FOCUS,
+  },
+  "class-warlock": { weapon: "wand", name: "Warlock's Wand", offHand: FOCUS },
+  "class-necromancer": { weapon: "staff" },
+  "class-stormcaller": { weapon: "staff" },
+  "class-elementalist": { weapon: "staff" },
+  "class-cleric": { weapon: "staff" },
 };
 
 /** What a basic weapon adds to its class's best of these. */
 const BASIC_WEAPON_BONUS = 3;
 const WEAPON_STATS = ["attack", "magic", "spirit"] as const;
+
+/**
+ * The basic off-hand pieces: a buckler, a focus, and a plain dagger for a
+ * second hand that wields one.
+ */
+export const BASIC_OFF_HAND: Gear[] = [
+  {
+    id: BUCKLER,
+    name: "Traveller's Buckler",
+    slot: "offHand",
+    category: "shield",
+    block: SHIELD_BLOCK,
+    bonuses: [],
+  },
+  {
+    id: FOCUS,
+    name: "Traveller's Focus",
+    slot: "offHand",
+    category: "focus",
+    bonuses: [{ stat: "magic", op: "add", value: 2 }],
+  },
+  {
+    id: DAGGER,
+    name: "Traveller's Dagger",
+    slot: "weapon",
+    category: "dagger",
+    bonuses: [{ stat: "attack", op: "add", value: 1 }],
+    weapon: { ...structuredClone(content.daggers), id: DAGGER, name: "Dagger" },
+  },
+];
 
 /** Basic armour: a jerkin, or a robe for casters. */
 export const BASIC_ARMOUR: Gear[] = [
@@ -162,8 +253,9 @@ const STARTER_COMES_FROM: Record<string, string[]> = {
 
 /** A starter type as a class, with its starter stats. */
 export function classFromStarter(def: Creature): Archetype {
+  const id = starterClassId(def.id);
   return {
-    id: starterClassId(def.id),
+    id,
     name: def.name,
     kind: "class",
     portrait: def.id,
@@ -171,6 +263,9 @@ export function classFromStarter(def: Creature): Archetype {
     weapon: structuredClone(def.weapon),
     ...(STARTER_PROFICIENCIES[def.id]
       ? { proficiencies: [...STARTER_PROFICIENCIES[def.id]!] }
+      : {}),
+    ...(STARTER_PASSIVES[def.id]
+      ? { passives: [...STARTER_PASSIVES[def.id]!] }
       : {}),
     skills: (def.skills ?? []).map((skill) => skill.id),
     traits: [...(def.traits ?? [])],
@@ -181,28 +276,49 @@ export function classFromStarter(def: Creature): Archetype {
   };
 }
 
-/** A starter class's own weapon as plain gear, adding to its best stat. */
-export function basicWeapon(def: Creature): Gear {
+/** The id of a class's basic weapon: `weapon-<class id without class->`. */
+export const basicWeaponId = (classId: string) =>
+  `weapon-${classId.replace(/^class-/, "")}`;
+
+/**
+ * A class's own weapon as plain gear of its kit's category, adding to its
+ * best stat. Null for a class without a kit.
+ */
+export function basicWeapon(type: Archetype): Gear | null {
+  const kit = CLASS_KITS[type.id];
+  if (!kit) return null;
   const stat = WEAPON_STATS.reduce((top, at) =>
-    def.stats[at] > def.stats[top] ? at : top,
+    type.baseStats[at] > type.baseStats[top] ? at : top,
   );
-  const id = starterWeaponId(def.id);
-  const name = `${def.name}'s ${def.weapon.name}`;
+  const id = basicWeaponId(type.id);
+  const name = kit.name ?? `${type.name}'s ${type.weapon.name}`;
   return {
     id,
     name,
     slot: "weapon",
-    ...(STARTER_WEAPON_CATEGORY[def.id]
-      ? { category: STARTER_WEAPON_CATEGORY[def.id] }
-      : {}),
+    category: kit.weapon,
     bonuses: [{ stat, op: "add", value: BASIC_WEAPON_BONUS }],
-    weapon: { ...structuredClone(def.weapon), id, name },
+    weapon: { ...structuredClone(type.weapon), id, name },
   };
 }
 
-/** Every piece of basic gear: each starter class's weapon, and the armour. */
+/** Every class with a kit: the starter classes and the designed ones. */
+function kittedClasses(): Archetype[] {
+  return [...starterClasses(), ...designs().archetypes].filter(
+    (a) => a.kind === "class" && CLASS_KITS[a.id],
+  );
+}
+
+/**
+ * Every piece of basic gear: each class's weapon, the off-hand pieces and
+ * the armour.
+ */
 export function basicGear(): Gear[] {
-  return [...content.playerTypes.map(basicWeapon), ...BASIC_ARMOUR];
+  return [
+    ...kittedClasses().flatMap((type) => basicWeapon(type) ?? []),
+    ...BASIC_OFF_HAND,
+    ...BASIC_ARMOUR,
+  ];
 }
 
 /**
@@ -226,17 +342,22 @@ export function starterKit(library: Library, character: Character): Character {
         "armour-travellers-jerkin",
         "armour-travellers-robe",
       ];
-  const wanted = [
-    content.playerTypes
-      .filter((def) => starterClassId(def.id) === type.id)
-      .map((def) => starterWeaponId(def.id))[0],
-    ...armour,
+  const kit = CLASS_KITS[type.id];
+  const wanted: [GearSlot, string][] = [
+    ...(kit ? [["weapon", basicWeaponId(type.id)] as [GearSlot, string]] : []),
+    ...(kit?.offHand ? [["offHand", kit.offHand] as [GearSlot, string]] : []),
+    ...armour.map((id) => ["armour", id] as [GearSlot, string]),
   ];
   const gear = { ...character.gear };
-  for (const id of wanted) {
+  for (const [slot, id] of wanted) {
     const piece = library.gear.find((g) => g.id === id);
-    if (piece && gear[piece.slot] === undefined && canUse(type, piece)) {
-      gear[piece.slot] = piece.id;
+    if (
+      piece &&
+      gear[slot] === undefined &&
+      fitsSlot(type, piece, slot) &&
+      canUse(type, piece)
+    ) {
+      gear[slot] = piece.id;
     }
   }
   return { ...character, gear };

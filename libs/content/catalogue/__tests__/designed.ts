@@ -31,7 +31,7 @@ export const DESIGNED_CLASSES: Archetype[] = [
     skills: [cleave.id],
     traits: [],
     preferredRow: 0,
-    proficiencies: ["blade", "polearm", "heavy", "light"],
+    proficiencies: ["sword", "spear", "heavy", "light"],
   },
   {
     id: "type-scholar",

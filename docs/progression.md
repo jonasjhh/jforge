@@ -44,11 +44,17 @@ it wins.
   rounded. HP is always at least 1.
 - **Weapons:** a weapon also replaces the class's unarmed attack, so it
   changes reach, damage type and melee or ranged, not only numbers.
+- **Hands:** a two-handed weapon hits at x1, a one-handed one at x1/1.75
+  (`ONE_HANDED_POWER`) and a Dual Wield off-hand weapon at 0.75 of that
+  (`OFF_HAND_POWER`), so two blades make x1. A class with nothing in its
+  main hand hits with its own weapon at x1. A shield's block chance
+  counts in threat as durability x1 / (1 − block/2). See "Hands" in
+  [design.md](design.md).
 - **Restrictions:** a class can use only its categories; gear it can't
   use adds nothing. See "Gear restrictions" in [design.md](design.md).
 - **Tiers** (jrpg, `world.ts`): Fine, Superior and Masterwork increase a
-  piece's positive adds by +50%, +100% and +150%. Multipliers and
-  drawbacks stay the same.
+  piece's positive adds by +50%, +100% and +150%, and a shield's block
+  by 5% a tier, up to 75%. Multipliers and drawbacks stay the same.
 
 ## 3. Levels (`modules/jrpg/shared/progression.ts`, `growth.ts`, `learning.ts`)
 

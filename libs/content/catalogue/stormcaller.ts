@@ -96,7 +96,7 @@ export function stormcaller(): Archetype {
       id: "class-stormcaller-weapon",
       name: "Storm Staff",
     },
-    proficiencies: ["staff", "focus", "robe"],
+    proficiencies: ["staff", "wand", "focus", "robe"],
     skills: STORMCALLER_SKILLS.map((s) => s.id),
     traits: [],
     resistances: { lightning: 0.5 },

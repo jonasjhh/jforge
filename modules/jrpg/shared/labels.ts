@@ -1,4 +1,4 @@
-import { GEAR_CATEGORY_NAMES, type Gear } from "@jforge/rules/core";
+import { GEAR_CATEGORY_NAMES, blockText, type Gear } from "@jforge/rules/core";
 import type { BattleSetup } from "@jforge/battle";
 import type { Encounter } from "./run";
 
@@ -14,20 +14,28 @@ const STAT_WORDS = {
   speed: "speed",
 } as const;
 
-/** What sort of gear it is: its category ("Polearm"), else its slot. */
+const SLOT_WORDS = {
+  weapon: "Weapon",
+  offHand: "Off hand",
+  armour: "Armour",
+  accessory: "Accessory",
+} as const;
+
+/** What sort of gear it is: its category ("Spear"), else its slot. */
 export function gearKind(gear: Gear): string {
   return gear.category
     ? GEAR_CATEGORY_NAMES[gear.category]
-    : gear.slot[0]!.toUpperCase() + gear.slot.slice(1);
+    : SLOT_WORDS[gear.slot];
 }
 
-/** What a piece of gear does: "+6 attack, x0.9 speed". */
+/** What a piece of gear does: "+6 attack, x0.9 speed", "Block 50%". */
 export function gearSummary(gear: Gear): string {
-  const parts = gear.bonuses.map((b) =>
+  const bonuses = gear.bonuses.map((b) =>
     b.op === "add"
       ? `${b.value < 0 ? "−" : "+"}${Math.abs(b.value)} ${STAT_WORDS[b.stat]}`
       : `×${b.value} ${STAT_WORDS[b.stat]}`,
   );
+  const parts = gear.block ? [blockText(gear.block), ...bonuses] : bonuses;
   return parts.join(", ") || "no bonuses";
 }
 

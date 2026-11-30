@@ -1,12 +1,14 @@
 import { STAT_NAMES, type Stats } from "./format";
 import {
   GEAR_SLOTS,
+  TWO_HANDED,
   type Archetype,
   type Character,
   type Gear,
   type GearCategory,
   type GearSlot,
   type Library,
+  type Passive,
   type StatBonus,
 } from "./types";
 
@@ -69,9 +71,50 @@ export function canWear(
   );
 }
 
-/** Puts `gear` in its slot, replacing what was there. */
-export function equip<C extends Character>(character: C, gear: Gear): C {
-  return { ...character, gear: { ...character.gear, [gear.slot]: gear.id } };
+/** Whether characters of `type` have `passive`. */
+export function hasPassive(
+  type: Archetype | undefined,
+  passive: Passive,
+): boolean {
+  return type?.passives?.includes(passive) ?? false;
+}
+
+/**
+ * The hands a weapon takes in the hands of `type`: two for a two-handed
+ * one (or one with no category), unless the class is Strong; one for the
+ * rest.
+ */
+export function handsFor(type: Archetype | undefined, gear: Gear): 1 | 2 {
+  const twoHanded =
+    gear.category === undefined || TWO_HANDED.includes(gear.category);
+  return twoHanded && !hasPassive(type, "strong") ? 2 : 1;
+}
+
+/**
+ * Whether `gear` goes in `slot` for characters of `type`: its own slot,
+ * and for a Dual Wield class a one-handed weapon in the off hand too.
+ */
+export function fitsSlot(
+  type: Archetype | undefined,
+  gear: Gear,
+  slot: GearSlot,
+): boolean {
+  if (gear.slot === slot) return true;
+  return (
+    slot === "offHand" &&
+    gear.slot === "weapon" &&
+    hasPassive(type, "dualWield") &&
+    handsFor(type, gear) === 1
+  );
+}
+
+/** Puts `gear` in `slot` (its own unless given), replacing what was there. */
+export function equip<C extends Character>(
+  character: C,
+  gear: Gear,
+  slot: GearSlot = gear.slot,
+): C {
+  return { ...character, gear: { ...character.gear, [slot]: gear.id } };
 }
 
 /** Empties a slot. */
@@ -82,15 +125,30 @@ export function unequip<C extends Character>(character: C, slot: GearSlot): C {
 }
 
 /**
- * The gear a character wears, in slot order. A slot pointing at gear that
- * no longer exists, belongs in another slot or that their class cannot
- * use counts as empty.
+ * The gear a character wears, by slot. A slot pointing at gear that no
+ * longer exists, doesn't fit the slot or that their class cannot use
+ * counts as empty, and so does the off hand while the main hand is empty
+ * (the class's own weapon takes both) or holds a two-handed weapon.
  */
+export function wornGear(
+  library: Library,
+  character: Character,
+): Partial<Record<GearSlot, Gear>> {
+  const type = library.archetypes.find((a) => a.id === character.archetypeId);
+  const worn: Partial<Record<GearSlot, Gear>> = {};
+  for (const slot of GEAR_SLOTS) {
+    const gear = library.gear.find((g) => g.id === character.gear[slot]);
+    if (gear && fitsSlot(type, gear, slot) && canUse(type, gear)) {
+      worn[slot] = gear;
+    }
+  }
+  const main = worn.weapon;
+  if (!main || handsFor(type, main) === 2) delete worn.offHand;
+  return worn;
+}
+
+/** The gear a character wears, in slot order (see wornGear). */
 export function equippedGear(library: Library, character: Character): Gear[] {
-  return GEAR_SLOTS.flatMap((slot) => {
-    const worn = library.gear.find((g) => g.id === character.gear[slot]);
-    return worn && worn.slot === slot && canWear(library, character, worn)
-      ? [worn]
-      : [];
-  });
+  const worn = wornGear(library, character);
+  return GEAR_SLOTS.flatMap((slot) => (worn[slot] ? [worn[slot]] : []));
 }

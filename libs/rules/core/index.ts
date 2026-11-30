@@ -15,21 +15,27 @@ export {
   type PowerTuning,
 } from "./power";
 export { POISON } from "./statuses";
-export { STAT_LABELS, bonusText, gearBonuses } from "./words";
+export { STAT_LABELS, blockText, bonusText, gearBonuses } from "./words";
 export {
   applyBonuses,
   canUse,
   canWear,
   equip,
   equippedGear,
+  fitsSlot,
+  handsFor,
+  hasPassive,
   unequip,
+  wornGear,
 } from "./gear";
 export {
   archetypeOf,
   archetypeSkills,
   characterStats,
+  characterHands,
   characterWeapon,
   compileRoster,
+  type Hands,
   type Roster,
   compileSkill,
   creatureOf,

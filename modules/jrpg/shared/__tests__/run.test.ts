@@ -1153,6 +1153,47 @@ describe("changeGear", () => {
     },
   );
 
+  it("given a Strong knight with a spear, when a shield goes in the off hand, then it is worn beside the spear", () => {
+    const armed = changeGear(
+      at([battle], { bag: ["weapon-spear", "offhand-kite"] }),
+      ALDRIC,
+      "weapon",
+      "weapon-spear",
+    );
+
+    const after = changeGear(armed, ALDRIC, "offHand", "offhand-kite");
+
+    expect(after.party[0]!.gear).toMatchObject({
+      weapon: "weapon-spear",
+      offHand: "offhand-kite",
+    });
+  });
+
+  it("given a knight with a spear and a shield, when the main hand is emptied, then the shield goes back in the bag too", () => {
+    const armed = at([battle], {
+      party: pair(library).map((m) =>
+        m.id === ALDRIC
+          ? { ...m, gear: { weapon: "weapon-spear", offHand: "offhand-kite" } }
+          : m,
+      ),
+    });
+
+    const after = changeGear(armed, ALDRIC, "weapon", null);
+
+    expect(after.party[0]!.gear).toEqual({});
+    expect(after.bag).toEqual(
+      expect.arrayContaining(["weapon-spear", "offhand-kite"]),
+    );
+  });
+
+  it("given a sage without Dual Wield, when a dagger goes in the off hand, then nothing changes", () => {
+    const run = at([battle], { bag: ["weapon-dagger"] });
+
+    const after = changeGear(run, MIRA, "offHand", "weapon-dagger");
+
+    expect(after).toBe(run);
+  });
+
   it("given two rings in the bag, when one is worn, then the other stays", () => {
     const two = at([battle], { bag: ["accessory-ring", "accessory-ring"] });
 

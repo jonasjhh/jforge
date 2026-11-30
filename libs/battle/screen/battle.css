@@ -448,7 +448,8 @@
   box-shadow: inset 0 0 0 2px #c24a4a;
 }
 
-.damage.shield {
+.damage.shield,
+.damage.block {
   color: #dfe5ee;
   text-shadow:
     0 0 4px #7d8aa0,

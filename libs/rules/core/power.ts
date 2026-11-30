@@ -108,7 +108,9 @@ function skillDamage(def: Creature, skill: Skill, t: PowerTuning): number {
 /** Damage per game time: its best action times its speed. */
 export function offenceOf(def: Creature, t: PowerTuning): number {
   const { stats, weapon } = def;
-  let weaponDamage = stats.attack;
+  // How it holds its weapons: a one-hander's hit, and an off hand's.
+  let weaponDamage =
+    stats.attack * ((weapon.power ?? 1) + (def.offHand?.power ?? 0));
   const onHit = weapon.onHit;
   if (onHit?.effect === "damage") {
     weaponDamage +=
@@ -156,9 +158,11 @@ export function durabilityOf(def: Creature, t: PowerTuning): number {
   const revives = (def.skills ?? []).some(
     (s) => s.effect.type === "revive" && s.mpCost <= stats.maxMp,
   );
+  // A shield blocks physical hits, about half of what it faces.
+  const block = 1 / (1 - (def.block ?? 0) / 2);
   // Immune to everything would be unbeatable; cap it at 10x.
   return (
-    (stats.maxHp * guard * (revives ? REVIVE_DURABILITY : 1)) /
+    (stats.maxHp * guard * block * (revives ? REVIVE_DURABILITY : 1)) /
     Math.max(0.1, taken)
   );
 }

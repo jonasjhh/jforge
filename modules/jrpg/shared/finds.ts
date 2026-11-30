@@ -1,6 +1,9 @@
 import {
+  archetypeOf,
   canWear,
   equip,
+  fitsSlot,
+  handsFor,
   unequip,
   type Character,
   type GearSlot,
@@ -127,18 +130,26 @@ export function changeGear(
     if (
       at < 0 ||
       !gear ||
-      gear.slot !== slot ||
+      !fitsSlot(archetypeOf(run.library, character), gear, slot) ||
       !canWear(run.library, character, gear)
     ) {
       return run;
     }
     bag.splice(at, 1);
-    changed = equip(character, gear);
+    changed = equip(character, gear, slot);
   } else {
     changed = unequip(character, slot);
   }
   const worn = character.gear[slot];
   if (worn !== undefined && gearOf(run, worn)) bag.push(worn);
+  // An empty or two-handed main hand leaves no hand for the off hand.
+  const main = gearOf(run, changed.gear.weapon);
+  const freed = changed.gear.offHand;
+  const type = archetypeOf(run.library, character);
+  if (freed !== undefined && (!main || handsFor(type, main) === 2)) {
+    changed = unequip(changed, "offHand");
+    if (gearOf(run, freed)) bag.push(freed);
+  }
   return {
     ...run,
     bag,

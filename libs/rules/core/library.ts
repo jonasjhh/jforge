@@ -6,6 +6,7 @@ import {
   ALL_GEAR_CATEGORIES,
   GEAR_CATEGORIES,
   GEAR_SLOTS,
+  PASSIVES,
   type Archetype,
   type GearSlot,
   type Character,
@@ -86,6 +87,8 @@ function isGear(v: unknown): boolean {
       (GEAR_CATEGORIES[v.slot as GearSlot] as readonly unknown[]).includes(
         v.category,
       )) &&
+    (v.block === undefined ||
+      (isNumber(v.block) && v.block >= 0 && v.block <= 1)) &&
     Array.isArray(v.bonuses) &&
     v.bonuses.every(
       (b) =>
@@ -114,6 +117,9 @@ function isArchetype(v: unknown): boolean {
         v.proficiencies.every((c) =>
           ALL_GEAR_CATEGORIES.includes(c as never),
         ))) &&
+    (v.passives === undefined ||
+      (Array.isArray(v.passives) &&
+        v.passives.every((p) => PASSIVES.includes(p as never)))) &&
     (v.obstacle === undefined || typeof v.obstacle === "boolean") &&
     (v.comesFrom === undefined ||
       (Array.isArray(v.comesFrom) &&

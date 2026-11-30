@@ -116,6 +116,28 @@ describe("atTier", () => {
     });
   });
 
+  it.each([
+    [1, 0.55],
+    [3, 0.65],
+  ])(
+    "given a shield blocking half, when it is taken at tier %i, then it blocks %f",
+    (tier, block) => {
+      const shield = { ...mail, slot: "offHand" as const, block: 0.5 };
+
+      const tiered = atTier(shield, tier);
+
+      expect(tiered.block).toBeCloseTo(block);
+    },
+  );
+
+  it("given a shield blocking 70%, when it is taken at tier 3, then it blocks no more than 75%", () => {
+    const shield = { ...mail, slot: "offHand" as const, block: 0.7 };
+
+    const tiered = atTier(shield, 3);
+
+    expect(tiered.block).toBe(0.75);
+  });
+
   it("given gear with a drawback, when it is taken at tier 3, then the drawback is no deeper", () => {
     const heavy = {
       ...mail,

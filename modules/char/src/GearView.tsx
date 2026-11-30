@@ -1,6 +1,8 @@
 import {
+  blockText,
   bonusText,
   GEAR_CATEGORY_NAMES,
+  TWO_HANDED,
   canUse,
   type Archetype,
   type Character,
@@ -39,14 +41,20 @@ export function GearView({
       <Hero
         name={gear.name}
         badges={[
-          gear.slot,
+          gear.slot === "offHand" ? "off hand" : gear.slot,
           gear.category ? GEAR_CATEGORY_NAMES[gear.category] : "",
+          gear.category && TWO_HANDED.includes(gear.category)
+            ? "two-handed"
+            : "",
         ]}
       />
       <div className="callout">
         <span className="fact-label">Gives:</span>{" "}
-        {gear.bonuses.length > 0 ? (
+        {gear.bonuses.length > 0 || gear.block ? (
           <ul className="bonuses" aria-label="Bonuses">
+            {gear.block ? (
+              <li className="bonus good">{blockText(gear.block)}</li>
+            ) : null}
             {gear.bonuses.map((b) => (
               <li
                 key={`${b.stat}-${b.op}`}

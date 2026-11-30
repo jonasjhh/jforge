@@ -3,6 +3,7 @@ import {
   GEAR_SLOTS,
   archetypeOf,
   canWear,
+  fitsSlot,
   type Character,
   type GearSlot,
 } from "@jforge/rules/core";
@@ -10,6 +11,7 @@ import { changeGear, gearOf, gearSummary, xpToNext, type Run } from "../shared";
 
 const SLOT_LABELS: Record<GearSlot, string> = {
   weapon: "Weapon",
+  offHand: "Off hand",
   armour: "Armour",
   accessory: "Accessory",
 };
@@ -25,7 +27,10 @@ export function PartyPanel({ run, onChange }: PartyPanelProps) {
   const inBag = (member: Character, slot: GearSlot) =>
     [...new Set(run.bag)].flatMap((id) => {
       const gear = gearOf(run, id);
-      return gear && gear.slot === slot && canWear(run.library, member, gear)
+      const type = archetypeOf(run.library, member);
+      return gear &&
+        fitsSlot(type, gear, slot) &&
+        canWear(run.library, member, gear)
         ? [gear]
         : [];
     });

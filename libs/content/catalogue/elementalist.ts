@@ -62,7 +62,7 @@ export function elementalist(): Archetype {
       name: "Elemental Staff",
       damageType: "fire",
     },
-    proficiencies: ["staff", "focus", "robe"],
+    proficiencies: ["staff", "wand", "focus", "robe"],
     skills: ELEMENTALIST_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 2,

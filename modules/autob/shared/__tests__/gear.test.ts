@@ -8,6 +8,8 @@ import type { OwnedUnit } from "../units";
 const library = autobLibrary();
 const knight = "autob-class-knight";
 const mage = "autob-class-mage";
+const rogue = "autob-class-rogue";
+const dagger = "weapon-dagger";
 const plate = "armour-plate";
 const scale = "armour-scale";
 
@@ -120,5 +122,41 @@ describe("gear on the run", () => {
 
     expect(next.bench[0]?.gear).toEqual({ armour: plate });
     expect(next.stash).toEqual([scale]);
+  });
+});
+
+describe("dual wielding", () => {
+  it("given a Rogue with a dagger in hand and another in the stash, when it wears the second, then it goes in the off hand", () => {
+    const run = fresh({
+      bench: bench(unit("a", rogue, { weapon: dagger })),
+      stash: [dagger],
+    });
+
+    const next = wear(run, "a", dagger);
+
+    expect(next?.bench[0]?.gear).toEqual({ weapon: dagger, offHand: dagger });
+  });
+
+  it("given a Knight with a weapon in hand, when it wears a dagger in the off hand, then it is refused", () => {
+    const run = fresh({
+      bench: bench(unit("a", knight, { weapon: "weapon-spear" })),
+      stash: [dagger],
+    });
+
+    const next = wear(run, "a", dagger, "offHand");
+
+    expect(next).toBeNull();
+  });
+
+  it("given a Rogue with two daggers, when the main hand is taken off, then both go back in the stash", () => {
+    const run = fresh({
+      bench: bench(unit("a", rogue, { weapon: dagger, offHand: dagger })),
+      stash: [],
+    });
+
+    const next = takeOff(run, "a", "weapon");
+
+    expect(next?.stash).toEqual([dagger, dagger]);
+    expect(next?.bench[0]?.gear).toEqual({});
   });
 });

@@ -13,7 +13,8 @@ import * as content from "./starter";
 // The world's content: enemy types to meet and gear to find, built from
 // the starter weapons and skills, and the starter skills those enemies use. jrpg
 // picks the enemies (@jforge/content/jrpg). Enemy ids start with
-// "enemy-", gear ids with its slot: "weapon-", "armour-" or "accessory-".
+// "enemy-", gear ids with its slot: "weapon-", "offhand-", "armour-" or
+// "accessory-".
 
 const c = content;
 
@@ -282,31 +283,62 @@ const accessory = (
   bonuses,
 });
 
+const shield = (
+  id: string,
+  name: string,
+  block: number,
+  bonuses: Gear["bonuses"],
+): Gear => ({
+  id: `offhand-${id}`,
+  name,
+  slot: "offHand",
+  category: "shield",
+  block,
+  bonuses,
+});
+const focus = (id: string, name: string, bonuses: Gear["bonuses"]): Gear => ({
+  id: `offhand-${id}`,
+  name,
+  slot: "offHand",
+  category: "focus",
+  bonuses,
+});
+const axe: Weapon = { ...c.sword, damageType: "chop" };
+const mace: Weapon = { ...c.sword, damageType: "blunt" };
+const wand: Weapon = { ...c.staff, damageType: "arcane" };
+
 export const WORLD_GEAR: Gear[] = [
-  held("blade", "Steel Blade", "blade", c.sword, [add("attack", 7)]),
-  held("axe", "War Axe", "blade", c.sword, [
-    add("attack", 11),
-    mul("speed", 0.9),
+  held("blade", "Steel Sword", "sword", c.sword, [add("attack", 7)]),
+  held("axe", "War Axe", "axe", axe, [add("attack", 11), mul("speed", 0.9)]),
+  held("mace", "Iron Mace", "mace", mace, [
+    add("attack", 6),
+    add("defence", 2),
   ]),
-  held("spear", "Ash Spear", "polearm", c.spear, [add("attack", 5)]),
-  held("daggers", "Twin Daggers", "dagger", c.daggers, [
+  held("dagger", "Steel Dagger", "dagger", c.daggers, [
     add("attack", 3),
     mul("speed", 1.1),
   ]),
+  held("greatsword", "Claymore", "greatsword", c.sword, [add("attack", 12)]),
+  held("greataxe", "Great Axe", "greataxe", axe, [
+    add("attack", 16),
+    mul("speed", 0.9),
+  ]),
+  held("maul", "War Maul", "maul", mace, [
+    add("attack", 12),
+    add("defence", 3),
+  ]),
+  held("spear", "Ash Spear", "spear", c.spear, [add("attack", 5)]),
   held("longbow", "Longbow", "bow", c.bow, [add("attack", 6)]),
   held("rod", "Ember Rod", "staff", c.staff, [add("magic", 7)]),
-  held("orb", "Seer's Orb", "focus", c.hourglass, [
-    add("magic", 5),
-    add("maxMp", 10),
-  ]),
-  held("tome", "Black Tome", "focus", c.grimoire, [
-    add("magic", 9),
-    add("spirit", -3),
-  ]),
   held("crook", "Shepherd's Crook", "staff", c.staff, [
     add("magic", 3),
     add("spirit", 5),
   ]),
+  held("wand", "Ash Wand", "wand", wand, [add("magic", 4)]),
+  shield("kite", "Kite Shield", 0.5, [add("defence", 2)]),
+  shield("tower", "Tower Shield", 0.6, [add("defence", 4), mul("speed", 0.9)]),
+  focus("orb", "Seer's Orb", [add("magic", 5), add("maxMp", 10)]),
+  focus("tome", "Black Tome", [add("magic", 9), add("spirit", -3)]),
   worn("heavy", "plate", "Plate Armour", [
     add("defence", 12),
     mul("speed", 0.85),
@@ -329,7 +361,7 @@ export const WORLD_GEAR: Gear[] = [
   accessory("amulet", "Amulet of Vigor", [add("maxHp", 25)]),
   accessory("band", "Power Band", [add("attack", 4)]),
   accessory("charm", "Sage's Charm", [add("magic", 4), add("maxMp", 10)]),
-  accessory("buckler", "Iron Buckler", [add("defence", 5)]),
+  accessory("bracers", "Iron Bracers", [add("defence", 5)]),
   accessory("boots", "Fleet Boots", [mul("speed", 1.2), add("defence", -2)]),
 ];
 
