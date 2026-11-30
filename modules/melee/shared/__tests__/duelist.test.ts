@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { parryValue } from "@jforge/battle/engine/aiStatusValues.ts";
-import { BARE_HANDS } from "@jforge/battle/engine/disarm.ts";
+import { BARE_HANDS, disarmWeapon } from "@jforge/battle/engine/disarm.ts";
 import { knockOutIfDown } from "@jforge/battle/engine/damage.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
@@ -264,6 +264,34 @@ describe("Disarm", () => {
     cleanse(foe, []);
 
     expect(foe.weapon.name).toBe("Blade");
+  });
+
+  it("given a disarmed foe, when it is disarmed again, then it still gets its own weapon back", () => {
+    const { state } = disarmed(blade);
+    const foe = unit(state, "enemy-2-0");
+
+    disarmWeapon(foe);
+    cleanse(foe, []);
+
+    expect(foe.weapon.name).toBe("Blade");
+  });
+
+  it("given a disarmed foe in a form, when it is cleansed, then its weapon waits for it out of the form", () => {
+    const { state } = disarmed(blade);
+    const foe = unit(state, "enemy-2-0");
+    foe.shifted = {
+      skillId: "bear-form",
+      name: "Bear Form",
+      base: { ...foe.base },
+      weapon: BARE_HANDS,
+      hpGained: 0,
+    };
+    foe.weapon = fangs;
+
+    cleanse(foe, []);
+
+    expect(foe.shifted.weapon.name).toBe("Blade");
+    expect(foe.weapon.name).toBe("Fangs");
   });
 });
 

@@ -22,7 +22,7 @@
     "coverage": "vitest run --coverage",
     "mutation": "stryker run",
     "e2e": "playwright test",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm coverage && pnpm build",
     "worker:dev": "wrangler dev",
     "worker:deploy": "pnpm build && wrangler deploy",
     "portraits": "node libs/look/scripts/portraits.mjs && prettier --write libs/look/portraitIcons.ts"

@@ -146,6 +146,13 @@ describe("UnitDetails", () => {
     ],
     ["bomb", "Explodes when time runs out or it falls: 4 poison damage"],
     ["manaShield", "Damage drains MP instead of HP, 2 damage per MP."],
+    ["spearWall", "Spear Wall: enemies in the front row facing it"],
+    ["setSpears", "Set Spears: enemies hitting its row in melee"],
+    ["parry", "Parrying: the next melee blow on it is parried"],
+    ["disarm", "Disarmed: fights with bare hands in its main hand."],
+    ["closeRanks", "Close Ranks: takes half of each melee hit"],
+    ["rally", "Rallied: receives ×1 healing."],
+    ["flameShield", "Poison: melee attackers take 4 poison damage."],
   ] as const)(
     "given a %s status, when the details show, then it is explained",
     (effect, explained) => {
@@ -239,5 +246,39 @@ describe("UnitDetails", () => {
     act(container);
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [
+      "with a defence of its own",
+      { name: "Fire Shield", defence: 1.2 },
+      "Fire Shield: defence ×1.2; melee attackers take 4 poison damage.",
+    ],
+    [
+      "with no damage type",
+      { name: "Fire Shield", damageType: undefined },
+      "Fire Shield: melee attackers take 4 fire damage.",
+    ],
+  ] as const)(
+    "given a flame shield %s, when the details show, then it is explained",
+    (_, changes, explained) => {
+      const shield = status({ effect: "flameShield", ...changes });
+      const unit = { ...base(), statuses: [shield] };
+
+      show(unit);
+
+      expect(text()).toContain(explained);
+    },
+  );
+
+  it("given a bomb with no damage type, when the details show, then its damage is named without one", () => {
+    const bomb = status({ effect: "bomb", damageType: undefined });
+    const unit = { ...base(), statuses: [bomb] };
+
+    show(unit);
+
+    expect(text()).toContain(
+      "Explodes when time runs out or it falls: 4  damage",
+    );
   });
 });

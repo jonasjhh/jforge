@@ -109,7 +109,7 @@ ESLint enforces these imports (`no-restricted-imports` in
 
 ```
 pnpm install
-pnpm check            # lint, format, typecheck, test, build
+pnpm check            # lint, format, typecheck, tests with coverage floors, build
 ```
 
 Whole site through the real Worker (landing, all modules and APIs):

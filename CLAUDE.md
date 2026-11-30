@@ -42,9 +42,10 @@ Object bindings and classes with the module name.
 
 ## Checks
 
-    pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+    pnpm lint && pnpm format:check && pnpm typecheck && pnpm coverage && pnpm build
 
-(`pnpm check` runs all of them.)
+(`pnpm check` runs all of them; `pnpm coverage` is the tests with the
+coverage floors CI holds them to.)
 
 ## Tests
 

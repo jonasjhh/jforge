@@ -309,6 +309,47 @@ describe("describeEvent", () => {
       "Fighter takes the blow for Mage",
     ],
     [
+      "a shared blow",
+      { type: "shared", unitId: MAGE, byId: FIGHTER },
+      "Fighter shares the blow on Mage",
+    ],
+    [
+      "a block",
+      { type: "blocked", unitId: FIGHTER },
+      "Fighter blocks the blow",
+    ],
+    [
+      "a foe on the spears",
+      { type: "speared", unitId: WOLF, byId: FIGHTER },
+      "Wolf is caught by Fighter's spears",
+    ],
+    [
+      "a blink",
+      {
+        type: "teleported",
+        unitId: MAGE,
+        from: at(0, 1),
+        to: at(0, 0),
+        blink: true,
+      },
+      "Mage blinks to the front",
+    ],
+    [
+      "a form taken",
+      { type: "shifted", unitId: FIGHTER, form: "Bear Form", hp: 10 },
+      "Fighter takes Bear Form",
+    ],
+    [
+      "a form left",
+      { type: "shiftedBack", unitId: FIGHTER, form: "Bear Form", hp: 10 },
+      "Fighter leaves Bear Form",
+    ],
+    [
+      "a tick of untyped damage",
+      { ...tick("damage", 3), damageType: undefined } as BattleEvent,
+      "Wolf takes 3  damage (Poison)",
+    ],
+    [
       "a rescue",
       { type: "rescued", unitId: MAGE, byId: FIGHTER },
       "Fighter pulls Mage back",

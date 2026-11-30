@@ -94,7 +94,7 @@ describe("Garrote", () => {
 
 describe("Bleed Out", () => {
   /** The Assassin's turn with a foe already garroted for 10 a tick, 4 left. */
-  function garrotedTurn(): BattleState {
+  function garrotedTurn(typed = true): BattleState {
     const state = structuredClone(
       assassinTurn([place(dummy("foe"), "enemy", 2, 0)]),
     );
@@ -102,7 +102,7 @@ describe("Bleed Out", () => {
       id: "garroted",
       name: "Garrote",
       effect: "damage",
-      damageType: "slash",
+      ...(typed ? { damageType: "slash" as const } : {}),
       harmful: true,
       amount: 10,
       interval: 60,
@@ -127,6 +127,50 @@ describe("Bleed Out", () => {
     );
     expect(burst).toMatchObject({ amount: 60 });
     expect(garroteOn(after, "enemy-2-0")).toBeUndefined();
+  });
+
+  it("given a Garrote with no damage type, when the Assassin bleeds it out, then it bleeds as a slash", () => {
+    const state = garrotedTurn(false);
+
+    const { events } = act(state, {
+      type: "skill",
+      skillId: bleedOut.id,
+      cell: enemyCell(2, 0),
+    });
+
+    const burst = events.find(
+      (e) => e.type === "statusTick" && e.statusId === "garroted",
+    );
+    expect(burst).toMatchObject({ amount: 60, damageType: "slash" });
+  });
+
+  it("given a garroted foe behind a shield, when the Assassin bleeds it out, then the shield soaks what it can", () => {
+    const state = garrotedTurn();
+    unit(state, "enemy-2-0").statuses.push({
+      id: "aegis",
+      name: "Aegis",
+      effect: "shield",
+      harmful: false,
+      amount: 25,
+      interval: 600,
+      nextTickAt: state.time + 600,
+      ticksLeft: 1,
+      sourceId: "enemy-2-0",
+    });
+
+    const { events } = act(state, {
+      type: "skill",
+      skillId: bleedOut.id,
+      cell: enemyCell(2, 0),
+    });
+
+    const burst = events.find(
+      (e) => e.type === "statusTick" && e.statusId === "garroted",
+    );
+    // Bleed Out's own blow takes the shield first; the burst meets the rest.
+    const { amount, absorbed } = burst as { amount: number; absorbed: number };
+    expect(absorbed).toBeGreaterThan(0);
+    expect(amount + absorbed).toBe(60);
   });
 
   it("given a garroted foe and one without, when the AI weighs Bleed Out, then the garroted one is worth more", () => {

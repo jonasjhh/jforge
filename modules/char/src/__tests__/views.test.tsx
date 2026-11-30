@@ -8,10 +8,11 @@ import {
   within,
 } from "@testing-library/react";
 import { catalogue } from "@jforge/content/catalogue";
-import { characterStats } from "@jforge/rules/core";
+import { TWO_HANDED, characterStats } from "@jforge/rules/core";
 import { ArchetypeView } from "../ArchetypeView";
 import { CharacterView } from "../CharacterView";
 import { GearView } from "../GearView";
+import { PathsView } from "../PathsView";
 import { SkillView } from "../SkillView";
 import { statScale } from "../scale";
 
@@ -112,6 +113,103 @@ describe("GearView", () => {
 
     expect(screen.getByText("Gives:")).toBeTruthy();
     expect(screen.getByRole("group", { name: "Usable by" })).toBeTruthy();
+  });
+
+  it("given a shield, when it shows, then its block is among what it gives", () => {
+    const shield = library.gear.find((g) => g.block)!;
+
+    render(
+      <GearView
+        gear={shield}
+        library={library}
+        onOpenArchetype={vi.fn()}
+        onOpenCharacter={vi.fn()}
+      />,
+    );
+
+    const bonuses = screen.getByRole("list", { name: "Bonuses" });
+    expect(bonuses.textContent).toMatch(/block/i);
+  });
+
+  it("given a two-handed weapon, when it shows, then it is badged two-handed", () => {
+    const twoHanded = library.gear.find(
+      (g) => g.category && TWO_HANDED.includes(g.category),
+    )!;
+
+    render(
+      <GearView
+        gear={twoHanded}
+        library={library}
+        onOpenArchetype={vi.fn()}
+        onOpenCharacter={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("two-handed")).toBeTruthy();
+  });
+
+  it("given gear a character wears, when its wearer is pressed, then that character is opened", () => {
+    const wearer = library.characters.find((c) => c.gear.weapon)!;
+    const gear = library.gear.find((g) => g.id === wearer.gear.weapon)!;
+    const onOpenCharacter = vi.fn();
+    render(
+      <GearView
+        gear={gear}
+        library={library}
+        onOpenArchetype={vi.fn()}
+        onOpenCharacter={onOpenCharacter}
+      />,
+    );
+
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Worn by" })).getByRole(
+        "button",
+        { name: new RegExp(wearer.name) },
+      ),
+    );
+
+    expect(onOpenCharacter).toHaveBeenCalledWith(wearer);
+  });
+});
+
+describe("PathsView", () => {
+  it("given the class paths, when a class in the table is pressed, then that class is opened", () => {
+    const onOpenClass = vi.fn();
+    render(<PathsView library={library} onOpenClass={onOpenClass} />);
+
+    fireEvent.click(
+      within(screen.getByRole("table", { name: "Class paths" })).getByRole(
+        "button",
+        { name: /^Warrior/ },
+      ),
+    );
+
+    expect(onOpenClass).toHaveBeenCalledWith("class-warrior");
+  });
+
+  it("given a class on no path, when it is pressed, then that class is opened", () => {
+    const onOpenClass = vi.fn();
+    const lonely = {
+      ...library.archetypes.find((a) => a.id === "class-warrior")!,
+      id: "class-lonely",
+      name: "Lonely",
+      comesFrom: undefined,
+    };
+    render(
+      <PathsView
+        library={{ ...library, archetypes: [...library.archetypes, lonely] }}
+        onOpenClass={onOpenClass}
+      />,
+    );
+
+    fireEvent.click(
+      within(screen.getByRole("region", { name: "Not on a path" })).getByRole(
+        "button",
+        { name: /^Lonely/ },
+      ),
+    );
+
+    expect(onOpenClass).toHaveBeenCalledWith("class-lonely");
   });
 });
 

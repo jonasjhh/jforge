@@ -358,6 +358,36 @@ describe("skillProblems", () => {
         },
       }),
     ],
+    ...(
+      [
+        ["Name the ground.", { name: " " }],
+        ["A ground needs a duration.", { ticks: 0 }],
+        ["A ground needs a duration.", { interval: 0 }],
+        ["A ground only deals damage for now.", { effect: "heal" }],
+      ] as const
+    ).map(
+      ([problem, changes]) =>
+        [
+          problem,
+          withEffect(
+            {
+              type: "ground",
+              ground: {
+                id: "w",
+                name: "Wall",
+                effect: "damage",
+                harmful: true,
+                stat: "magic",
+                power: 0.3,
+                interval: 50,
+                ticks: 5,
+                ...changes,
+              },
+            },
+            { area: "row" },
+          ),
+        ] as [string, Skill],
+    ),
   ])(
     "given a skill that breaks a rule, when it is checked, then it reports: %s",
     (problem, skill) => {
