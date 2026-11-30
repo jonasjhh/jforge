@@ -26,7 +26,7 @@ const LOOT_CHANCE = 0.4;
 type Find = "ally" | "gear" | "training";
 const FINDS: Find[] = ["ally", "gear", "training"];
 /** Rows that offer finds, at most; never two such rows in a row. */
-const FIND_ROWS = 6;
+export const FIND_ROWS = 6;
 /** Chance that a battle row past the middle has a tougher fight on it. */
 const ELITE_CHANCE = 0.35;
 

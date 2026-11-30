@@ -243,15 +243,13 @@ describe("startRun and the world", () => {
 });
 
 describe("generateLevel", () => {
-  const cache = new Map<string, Stop[][]>();
-  /** The level for a seed and depth, made once and shared between tests. */
+  /**
+   * The level for a seed and depth. Made afresh in every test, not shared:
+   * mutation testing runs only the tests that ran the code it changed.
+   */
   const level = (seed: number, depth = 1) => {
-    const key = `${seed}:${depth}`;
-    if (!cache.has(key)) {
-      const run = startRun(library, seed);
-      cache.set(key, generateLevel(run.library, run.party, seed, depth));
-    }
-    return cache.get(key)!;
+    const run = startRun(library, seed);
+    return generateLevel(run.library, run.party, seed, depth);
   };
   const levels = () => SEEDS.map((seed) => level(seed));
   const isFind = (stop: Stop) => stop.encounter.kind !== "battle";
