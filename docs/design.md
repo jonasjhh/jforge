@@ -456,6 +456,34 @@ Expose without new code.
   as the Haste-like gain it is.
 - **Piercing Thrust** (Spearman): a strike x0.8 with half the target's
   defence counted (`armourPierce: 0.5`), 5 MP.
+- **Lunge** (Duelist): the Duelist steps to its own front-row cell in
+  the target's column, which must be empty (or its own), and strikes
+  at x0.9 (`blink` on a strike, as Blink Strike), 5 MP.
+- **Parry** (Duelist): a **parry** status on itself for 150 game time,
+  4 MP. The first melee blow on the Duelist while it lasts, a weapon
+  attack (both hands, if the attacker dual wields) or a single-target
+  strike that isn't thrown, is parried: the Duelist takes none of it, the
+  status ends, and after the blow the Duelist ripostes with a weapon hit
+  at x1 (`PARRY_RIPOSTE`; `parry.ts`). Ranged hits, thrown strikes,
+  spells, area strikes and damage over time get through and leave the
+  Parry up. A Duelist turned to stone doesn't parry. A blow it would
+  parry previews as 0, so the AI looks elsewhere; the AI raises a Parry
+  (SUPPORT_VALUE) only with an enemy melee fighter in its column or
+  either neighbour, and not while one is up.
+- **Footwork** (Duelist): its own speed x1.3 for 150 game time, 4 MP.
+- **Puncture** (Duelist): a strike x0.9 with half the target's defence
+  counted (`armourPierce: 0.5`), 4 MP.
+- **Disarm** (Duelist): a strike x0.6 that knocks the target's
+  main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
+  (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
+  (`BARE_HANDS`: melee, blunt, the front-most unit of its column, x0.3
+  weapon power); the off hand keeps what it holds. The weapon comes back
+  when the status ends, is cleansed or its holder is knocked out (in a
+  form, Bear Form, it is the weapon the unit goes back to;
+  `disarm.ts`). A **natural** weapon (`Weapon.natural`: fists, claws,
+  fangs, slam, talons, an obstacle's none) can't be knocked away: the
+  blow lands but leaves nothing. The AI values a disarm at
+  SUPPORT_VALUE, nothing on a natural weapon or one already away.
 - **Cleave** (Fighter): a slash strike at x0.7 on **every enemy the
   sword can reach** (the `reach` area: whatever the weapon could attack
   right now, so covered units are safe and the aimed cell only picks the
@@ -580,8 +608,8 @@ Expose without new code.
 - **Pinning Shot** (Archer): a bow strike at x0.7 that **pins** a target
   it doesn't knock out: speed x0.7 for 120 game time (the "Pinned"
   modifier, `leaves: "pin"` on a strike, see pin.ts), 5 MP. A strike
-  leaves at most one such mark (`StrikeMark`: pin, ignite, bleed, sunder, garrote or chill, the
-  last the "Chilled" slow of chill.ts). Pinned stacks with Slow. The AI
+  leaves at most one such mark (`StrikeMark`: pin, ignite, bleed, sunder, garrote, chill or disarm,
+  chill the "Chilled" slow of chill.ts, disarm Disarm's bare hands). Pinned stacks with Slow. The AI
   values the pin like a slow, and nothing on a target already pinned.
 - **Quick Shot** (Archer): a bow strike at x0.6 that costs only **half a
   turn** (`halfTurn`, as Shadowstep), 3 MP. The AI counts a half-turn
@@ -1245,16 +1273,21 @@ with a spear and the company's banner, 105 HP, 16 MP, attack 20, defence
 14, speed 11, with spears, halberds and up to mail. Its skills are
 stronger than the Squire's and lesser than those of the classes that
 come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
-**Piercing Thrust** (above). The rest of the second level has no skills
-yet and is in no game yet. The other eight starter classes are on the third level, with
+**Piercing Thrust** (above). The **Duelist** (from the Scout;
+`duelist.ts`) is the fencer of the front row, 90 HP, 16 MP, attack 21,
+defence 11, speed 16, with a plain one-handed sword, swords and up to
+leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
+**Puncture** and **Disarm** (above). The rest of the second level (the
+Thief, the Hunter, the Enchanter and the Summoner) has no skills yet and
+is in no game yet. The other eight starter classes are on the third level, with
 their starter stats and skills until each gets its own pass: the
 **Lancer** and the **Phalanx** from the Spearman, the **Paladin** from the Warrior and the Healer, the
 **Rogue** from the Thief, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Hunter. The three bases, the Warrior, the Spearman and the thirteen designed
+the Hunter. The three bases, the Warrior, the Spearman, the Duelist and the thirteen designed
 third-level classes are in jrpg, each with a hero (`CLASS_HEROES` in
-`classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric and Corwin; Thorne, Selka, Rook, Morwen,
+`classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric, Corwin and Valen; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 
@@ -1305,7 +1338,7 @@ and taking a weapon off never pays.
 
 **Passives** (`Archetype.passives`, `PASSIVE_NAMES`):
 
-- **Dual Wield** (Thief, Duelist, Rogue, Assassin, Spellblade): a
+- **Dual Wield** (Thief, Rogue, Assassin, Spellblade): a
   one-handed weapon may go in the off hand. It hits after the main hand,
   on the same target, at 0.75 of a one-hander (`OFF_HAND_POWER`, about
   0.43), with its own damage type and on-hit effects; a target that falls

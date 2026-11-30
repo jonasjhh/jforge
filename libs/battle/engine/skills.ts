@@ -14,6 +14,8 @@ import { blink } from "./blink";
 import { chainTarget } from "./chain";
 import { burnAttacker, shieldAgainst } from "./flameShield";
 import { spearsAgainst, thrustBack } from "./setSpears";
+import { parries, parry, riposte } from "./parry";
+import { DISARM, disarmWeapon } from "./disarm";
 import { CHILL_SLOW } from "./chill";
 import { IGNITE_BURN } from "./ignite";
 import { BLEED } from "./bleed";
@@ -274,6 +276,8 @@ function applySkill(
   let shield: Status | undefined;
   // Set Spears in the struck row answers a melee strike, once.
   let spears: Unit | null = null;
+  // A Parry turns a melee strike aside and answers it, once.
+  let riposter: Unit | null = null;
   // Victims are fixed before any effect lands, so order doesn't matter.
   const victims = skillVictims(state, unit, skill, cell);
   const guardian = victims[0];
@@ -319,6 +323,12 @@ function applySkill(
         }
         break;
       case "strike": {
+        const parried = parries(unit, target, skill);
+        if (parried) {
+          parry(target, unit, parried, events);
+          riposter = target;
+          break;
+        }
         if (effect.execute) {
           shield ??= shieldAgainst(unit, target);
           const hit = executeHit(target, strikeType(unit, effect));
@@ -416,6 +426,10 @@ function applySkill(
             applyModifier(state, target, SUNDER_DEFENCE, events);
           } else if (effect.leaves === "chill") {
             applyModifier(state, target, CHILL_SLOW, events);
+          } else if (effect.leaves === "disarm") {
+            if (disarmWeapon(target)) {
+              applyStatus(state, unit, target, DISARM, events);
+            }
           } else if (effect.leaves === "garrote") {
             applyStatus(state, unit, target, GARROTE, events);
             applyStatus(state, unit, target, GARROTE_SILENCE, events);
@@ -479,6 +493,7 @@ function applySkill(
   }
   burnAttacker(state, unit, shield, events);
   thrustBack(state, spears, unit, events);
+  riposte(state, riposter, unit, events);
 }
 
 /**

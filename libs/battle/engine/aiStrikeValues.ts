@@ -7,6 +7,7 @@ import { BLEED } from "./bleed";
 import { GARROTE } from "./garrote";
 import { PIN_SLOW } from "./pin";
 import { SUNDER_DEFENCE } from "./sunder";
+import { canDisarm } from "./disarm";
 import { staggeredGauge, strikeStagger } from "./stagger";
 import { stolenMp } from "./steal";
 import { WEAKEN_STATUS } from "./weaken";
@@ -66,7 +67,8 @@ export function staggerValue(
 /**
  * What a strike leaves behind on a foe it doesn't knock out: a stagger
  * (worth the gauge lost, as a gauge effect is), a pin, a burn, a bleed or
- * a Garrote (worth its damage over time, as a status is). A Garrote's
+ * a Garrote (worth its damage over time, as a status is), or a disarm
+ * (worth SUPPORT_VALUE, nothing on a natural weapon). A Garrote's
  * silence is valued with the other silences (aiSkills.ts).
  */
 export function strikeExtra(
@@ -84,6 +86,7 @@ export function strikeExtra(
       ? modifierValue(victim, SUNDER_DEFENCE.name)
       : 0) +
     (effect.leaves === "chill" ? chillMarkValue(victim) : 0) +
+    (effect.leaves === "disarm" ? disarmValue(victim) : 0) +
     (effect.leaves === "ignite"
       ? statusValue(p, unit, victim, IGNITE_BURN, false)
       : 0) +
@@ -129,6 +132,14 @@ export function stealValue(
  */
 function modifierValue(victim: Unit, name: string): number {
   return victim.modifiers.some((m) => m.source === name) ? 0 : SUPPORT_VALUE;
+}
+
+/**
+ * Disarming a unit is worth SUPPORT_VALUE; nothing if its weapon is
+ * natural, or already away (refreshing it is worth little).
+ */
+function disarmValue(victim: Unit): number {
+  return canDisarm(victim) && !victim.disarmed ? SUPPORT_VALUE : 0;
 }
 
 /** A strike's chill: a small slow, worth half SUPPORT_VALUE, as a spell's. */

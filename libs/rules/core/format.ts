@@ -111,6 +111,11 @@ export interface Weapon {
    */
   speedShare?: number;
   /**
+   * Part of its holder's body (fangs, claws, fists): it can't be knocked
+   * out of the hand, so Disarm leaves it alone.
+   */
+  natural?: boolean;
+  /**
    * The holder's gauge at the start of a battle; absent means 0. Below 0
    * it acts later than its speed alone would make it (a bow: -500).
    */
@@ -160,6 +165,11 @@ export interface StatusDef {
    * row in melee, from its column or either neighbour, takes a spear
    * thrust back from it at SET_SPEARS_HIT, once per attack (see
    * setSpears.ts).
+   * parry: the first melee weapon hit on the unit (a plain attack, or a
+   * single-target strike that isn't thrown) is parried: it takes none of
+   * it, the status ends, and it strikes back at PARRY_RIPOSTE (see
+   * parry.ts). disarm: the unit's main-hand weapon is knocked away and it
+   * fights with bare hands until the status ends (see disarm.ts).
    */
   effect:
     | "heal"
@@ -184,7 +194,9 @@ export interface StatusDef {
     | "spearWall"
     | "closeRanks"
     | "rally"
-    | "setSpears";
+    | "setSpears"
+    | "parry"
+    | "disarm";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
   /** For damage ticks: the type resistances apply to. */
@@ -225,10 +237,11 @@ export interface StatusDef {
  * pin.ts), "ignite" sets it burning (ignite.ts), "bleed" leaves it
  * bleeding (bleed.ts), "sunder" lowers its defence (sunder.ts),
  * "garrote" leaves a long bleed by its max HP and silences (garrote.ts),
- * "chill" slows it a little (chill.ts).
+ * "chill" slows it a little (chill.ts), "disarm" knocks its main-hand
+ * weapon away for a while (disarm.ts; not a natural weapon).
  */
 export type StrikeMark =
-  "pin" | "ignite" | "bleed" | "sunder" | "garrote" | "chill";
+  "pin" | "ignite" | "bleed" | "sunder" | "garrote" | "chill" | "disarm";
 
 export type SkillEffect =
   | {
@@ -641,6 +654,8 @@ export const SPEAR_WALL_HIT = 0.8;
 
 /** Set Spears' thrust back at a melee attacker, times a weapon hit. */
 export const SET_SPEARS_HIT = 0.5;
+/** A Parry's riposte at the attacker it parried, times a weapon hit. */
+export const PARRY_RIPOSTE = 1;
 /** Share of a melee hit on an ally next to it that Close Ranks takes. */
 export const CLOSE_RANKS_SHARE = 0.5;
 

@@ -7,6 +7,7 @@ import { expectedDamage, resistance, wouldKnockOut } from "./damage";
 import { ambushPower } from "./stealth";
 import { spellPower } from "./status";
 import { executePreview } from "./execute";
+import { parries } from "./parry";
 import type { Cell, DamageType, Skill, Unit } from "./types";
 
 /** What a hit on one target would likely do, for the targeting UI. */
@@ -25,7 +26,8 @@ export interface DamagePreview {
  * the random spread and collisions from pushes. A charge is previewed from
  * the front row. `shared` is how many units the skill hits, for a split
  * spell, and `aim` the aimed cell, for a spell weaker off it. Dual Strike
- * counts every hit, Bleed Out its burst too.
+ * counts every hit, Bleed Out its burst too. A blow the target would
+ * parry deals nothing.
  */
 export function previewDamage(
   attacker: Unit,
@@ -38,6 +40,21 @@ export function previewDamage(
   const ambush = ambushPower(attacker);
   const effect = skill?.effect;
   let hit: ["physical" | "magical", number, DamageType];
+  if (
+    (!effect || effect.type === "strike") &&
+    parries(attacker, target, skill)
+  ) {
+    return {
+      amount: 0,
+      multiplier: resistance(
+        target,
+        effect?.type === "strike"
+          ? strikeType(attacker, effect)
+          : attacker.weapon.damageType,
+      ),
+      knocksOut: false,
+    };
+  }
   if (effect?.type === "strike" && effect.execute) {
     return executePreview(target, strikeType(attacker, effect));
   }

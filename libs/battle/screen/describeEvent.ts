@@ -31,6 +31,10 @@ export function describeEvent(
       return `${name(event.unitId)} blocks the blow`;
     case "speared":
       return `${name(event.unitId)} is caught by ${name(event.byId)}'s spears`;
+    case "parried":
+      return `${name(event.unitId)} parries ${name(event.byId)}'s blow`;
+    case "riposted":
+      return `${name(event.byId)} ripostes against ${name(event.unitId)}`;
     case "rescued":
       return `${name(event.byId)} pulls ${name(event.unitId)} back`;
     case "heldOn":

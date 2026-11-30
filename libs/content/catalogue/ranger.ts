@@ -56,6 +56,7 @@ const talons = {
   damageType: "pierce",
   kind: "melee",
   flying: true,
+  natural: true,
 } as const;
 
 /** The Ranger's Falcon: fast and fierce, but it falls to a single blow. */

@@ -7,6 +7,7 @@ import { stanceFactor } from "./stance";
 import { spearWallFactor } from "./spearWall";
 import { effectiveStat } from "./stats";
 import { shiftBack } from "./shapeshift";
+import { rearm } from "./disarm";
 import type {
   BattleEvent,
   BattleState,
@@ -461,6 +462,7 @@ export function knockOutIfDown(
   target.gauge = 0;
   target.defending = undefined;
   target.statuses = [];
+  rearm(target);
   shiftBack(target, events);
   if (target.casting) {
     events.push({

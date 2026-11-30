@@ -159,6 +159,8 @@ export interface Unit {
   weapon: Weapon;
   /** A second weapon, hitting after `weapon` on each attack (Dual Wield). */
   offHand?: Weapon;
+  /** Its main-hand weapon while Disarm has it away (see disarm.ts). */
+  disarmed?: Weapon;
   /** A shield's chance to block a physical hit outright. */
   block?: number;
   skills: Skill[];
@@ -365,6 +367,10 @@ export type BattleEvent =
   | { type: "mpRestored"; unitId: string; amount: number; mp: number }
   /** `unitId` moved into the reach of `byId`'s Spear Wall: a free hit follows. */
   | { type: "speared"; unitId: string; byId: string }
+  /** `unitId` parried `byId`'s melee blow: it took none of it. */
+  | { type: "parried"; unitId: string; byId: string }
+  /** `byId` ripostes against `unitId` after parrying its blow. */
+  | { type: "riposted"; unitId: string; byId: string }
   /** `byId` closes ranks: it takes part of a melee hit on `unitId`. */
   | { type: "shared"; unitId: string; byId: string }
   /** A shield blocked a physical hit on the unit: it took nothing. */

@@ -219,6 +219,24 @@ export function setSpearsValue(state: BattleState, bearer: Unit): number {
 }
 
 /**
+ * Parrying is worth SUPPORT_VALUE if an enemy melee fighter faces the
+ * bearer's column or either neighbour; nothing with none, or with a
+ * Parry already up.
+ */
+export function parryValue(state: BattleState, bearer: Unit): number {
+  if (bearer.statuses.some((s) => s.effect === "parry")) return 0;
+  const faced = state.units.some(
+    (u) =>
+      u.side !== bearer.side &&
+      isAlive(u) &&
+      !u.obstacle &&
+      u.weapon.kind === "melee" &&
+      Math.abs(u.position.col - bearer.position.col) <= 1,
+  );
+  return faced ? SUPPORT_VALUE : 0;
+}
+
+/**
  * Closing ranks is worth what guarding the frailest ally next to the
  * holder is, as guardValue counts it; nothing with no ally next to it.
  */

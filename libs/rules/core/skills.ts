@@ -2,6 +2,7 @@ import {
   CLOSE_RANKS_SHARE,
   DEFENCE_STAGGER_MAX,
   FINISH_BELOW,
+  PARRY_RIPOSTE,
   SET_SPEARS_HIT,
   SPEAR_WALL_HIT,
   SPEAR_WALL_TAKEN,
@@ -23,6 +24,7 @@ const LEFT: Record<StrikeMark, string> = {
   sunder: "sunders defence",
   garrote: "garrotes (bleeds by max HP, silences)",
   chill: "chills",
+  disarm: "disarms (bare hands)",
 };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
@@ -148,6 +150,10 @@ function statusSummary(st: StatusDef): string {
       return `rallies: healing received ×${s.healed} ${lasts}`;
     case "setSpears":
       return `sets spears: foes hitting its row in melee take a ×${SET_SPEARS_HIT} thrust back ${lasts}`;
+    case "parry":
+      return `parries the next melee hit and ripostes ×${PARRY_RIPOSTE} ${lasts}`;
+    case "disarm":
+      return `disarms: fights with bare hands ${lasts}`;
   }
 }
 

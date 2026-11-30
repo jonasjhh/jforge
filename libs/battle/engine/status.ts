@@ -12,6 +12,7 @@ import { chargePower } from "./arcaneCharge";
 import { cellOf, sameCell } from "./grid";
 import { effectiveStat, isAlive } from "./stats";
 import { restoreHp } from "./units";
+import { rearm } from "./disarm";
 import type {
   BattleEvent,
   BattleState,
@@ -138,6 +139,7 @@ export function runDueTicks(
           statusId: status.id,
           name: status.name,
         });
+        rearm(unit);
       } else {
         status.nextTickAt += status.interval;
       }
@@ -173,6 +175,8 @@ function tick(
     case "closeRanks":
     case "rally":
     case "setSpears":
+    case "parry":
+    case "disarm":
       // Nothing happens on their single tick: they just end.
       break;
     case "bomb":
@@ -275,6 +279,7 @@ export function cleanse(target: Unit, events: BattleEvent[]): void {
     });
   }
   target.statuses = target.statuses.filter((s) => !s.harmful);
+  rearm(target);
   for (const modifier of target.modifiers.filter((m) => m.harmful)) {
     events.push({
       type: "statusRemoved",

@@ -37,6 +37,7 @@ import {
   tauntValue,
   guardValue,
   setSpearsValue,
+  parryValue,
   spearWallValue,
   closeRanksValue,
 } from "./aiStatusValues";
@@ -242,6 +243,7 @@ function victimValue(
       if (effect.status.effect === "setSpears") {
         return setSpearsValue(state, victim);
       }
+      if (effect.status.effect === "parry") return parryValue(state, victim);
       if (effect.status.effect === "closeRanks") {
         return closeRanksValue(state, victim);
       }

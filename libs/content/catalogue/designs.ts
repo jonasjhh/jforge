@@ -15,6 +15,7 @@ import { DRAGOON_SKILLS, dragoon } from "./dragoon";
 import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
 import { WARRIOR_SKILLS } from "./warrior";
 import { SPEARMAN_SKILLS } from "./spearman";
+import { DUELIST_SKILLS } from "./duelist";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -66,6 +67,7 @@ export function designs(): Library {
       ...BASE_SKILLS,
       ...WARRIOR_SKILLS,
       ...SPEARMAN_SKILLS,
+      ...DUELIST_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -262,17 +264,11 @@ function skillless(
   };
 }
 
-/** A starter weapon under another name. */
-const renamed = (weapon: Archetype["weapon"], name: string) => ({
-  ...weapon,
-  name,
-});
-
 /**
  * The class graph's second level (see docs/progression.md, section 6):
- * one class per broad role, each coming from its base. The Warrior and the
- * Spearman have their skills (warrior.ts, spearman.ts); the rest have none
- * yet and no game uses them yet.
+ * one class per broad role, each coming from its base. The Warrior, the
+ * Spearman and the Duelist have their skills (warrior.ts, spearman.ts,
+ * duelist.ts); the rest have none yet and no game uses them yet.
  * The level's Fighter, Archer, Mage and Healer are the starter classes
  * (classes.ts).
  */
@@ -336,21 +332,23 @@ function secondClasses(): Archetype[] {
       proficiencies: ["dagger", "sword", "leather"],
       passives: ["dualWield"],
     }),
-    scout("class-duelist", "Duelist", "duelist", {
-      baseStats: {
-        maxHp: 90,
-        maxMp: 16,
-        attack: 21,
-        magic: 4,
-        defence: 11,
-        spirit: 8,
-        speed: 16,
-      },
-      weapon: renamed(sword, "Rapier"),
-      preferredRow: 0,
-      proficiencies: ["sword", "dagger", "leather"],
-      passives: ["dualWield"],
-    }),
+    {
+      ...scout("class-duelist", "Duelist", "duelist", {
+        baseStats: {
+          maxHp: 90,
+          maxMp: 16,
+          attack: 21,
+          magic: 4,
+          defence: 11,
+          spirit: 8,
+          speed: 16,
+        },
+        weapon: sword,
+        preferredRow: 0,
+        proficiencies: ["sword", "leather"],
+      }),
+      skills: DUELIST_SKILLS.map((s) => s.id),
+    },
     scout("class-hunter", "Hunter", "hunter", {
       baseStats: {
         maxHp: 92,

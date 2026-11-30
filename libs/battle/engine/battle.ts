@@ -7,6 +7,7 @@ import { landHit } from "./closeRanks";
 import { burnAttacker, shieldAgainst } from "./flameShield";
 import { hitVictim } from "./guard";
 import { spearsAgainst, thrustBack } from "./setSpears";
+import { parries, parry, riposte } from "./parry";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
 import { canReach, reachableTargets } from "./reach";
 import { tauntBlock } from "./taunt";
@@ -265,11 +266,16 @@ function resolveCommand(
   // Fetched first: knocking its holder out clears the shield.
   const shield = shieldAgainst(unit, target);
   const spears = spearsAgainst(state, unit, target);
+  // A parried blow lands nothing, off hand included; a riposte follows.
+  const parried = parries(unit, target);
+  if (parried) parry(target, unit, parried, events);
   // The main hand, then the off hand's weapon (Dual Wield) on the same
   // target while it stands.
-  for (const weapon of unit.offHand
-    ? [unit.weapon, unit.offHand]
-    : [unit.weapon]) {
+  for (const weapon of parried
+    ? []
+    : unit.offHand
+      ? [unit.weapon, unit.offHand]
+      : [unit.weapon]) {
     if (!isAlive(target)) break;
     const hit = weaponHit(state, unit, weapon, target, ambush);
     landHit(state, unit, target, hit, events);
@@ -281,6 +287,7 @@ function resolveCommand(
   }
   burnAttacker(state, unit, shield, events);
   thrustBack(state, spears, unit, events);
+  riposte(state, parried ? target : null, unit, events);
   finishTurn(state, unit);
   worsenOnAction(unit, events);
 }

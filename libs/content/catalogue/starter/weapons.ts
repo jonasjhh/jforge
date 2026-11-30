@@ -96,6 +96,7 @@ export const fists: Weapon = {
   damageType: "blunt",
   kind: "melee",
   speedShare: 0.5,
+  natural: true,
 };
 
 /** Natural melee weapons of monsters. */
@@ -106,6 +107,7 @@ export const slam: Weapon = {
   depth: 1,
   damageType: "blunt",
   kind: "melee",
+  natural: true,
 };
 
 export const fangs: Weapon = {
@@ -115,6 +117,7 @@ export const fangs: Weapon = {
   depth: 1,
   damageType: "pierce",
   kind: "melee",
+  natural: true,
 };
 
 /** A bite that leaves venom: poisons whoever it wounds. */
@@ -126,6 +129,7 @@ export const venomFangs: Weapon = {
   damageType: "pierce",
   kind: "melee",
   onHit: POISON,
+  natural: true,
 };
 
 /** A weak ranged poke: any column, front-most unit only. */
@@ -156,6 +160,7 @@ export const claws: Weapon = {
   depth: 1,
   damageType: "slash",
   kind: "melee",
+  natural: true,
 };
 
 /** Rogue: quick melee blades. */
@@ -220,6 +225,7 @@ export const noWeapon: Weapon = {
   depth: 1,
   damageType: "blunt",
   kind: "melee",
+  natural: true,
 };
 
 export const weapons = [

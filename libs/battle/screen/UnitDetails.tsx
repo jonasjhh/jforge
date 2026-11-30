@@ -60,6 +60,10 @@ function statusText(status: Status, speed: number): string {
       return "Spear Wall: enemies in the front row facing it deal less melee damage to its row; enemies stepping in take a spear hit.";
     case "setSpears":
       return "Set Spears: enemies hitting its row in melee take a spear thrust back.";
+    case "parry":
+      return "Parrying: the next melee blow on it is parried and answered with a riposte.";
+    case "disarm":
+      return "Disarmed: fights with bare hands in its main hand.";
     case "closeRanks":
       return "Close Ranks: takes half of each melee hit on an ally next to it.";
     case "rally":

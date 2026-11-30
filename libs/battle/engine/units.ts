@@ -1,5 +1,6 @@
 import { DEFAULT_TARGETING } from "./ai";
 import { resistancesFor } from "@jforge/rules/core";
+import { rearm } from "./disarm";
 import type {
   BattleState,
   CombatantDef,
@@ -55,6 +56,7 @@ export function vanish(unit: Unit): void {
   unit.hp = 0;
   unit.gauge = 0;
   unit.statuses = [];
+  rearm(unit);
   unit.position = { col: -1, row: -1 };
 }
 

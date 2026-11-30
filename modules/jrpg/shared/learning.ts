@@ -117,6 +117,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     "rally",
     "close-ranks",
   ],
+  "class-duelist": ["lunge", "parry", "footwork", "puncture", "disarm"],
   // The third-level classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
   "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],
