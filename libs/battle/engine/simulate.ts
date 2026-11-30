@@ -5,6 +5,7 @@ import type { BattleEvent, BattleSetup, Side } from "./types";
 export interface BattleSummary {
   winner: Side | null;
   time: number;
+  /** Attacks and skills used (a delayed skill counts when it lands). */
   actions: number;
   survivors: string[];
 }
@@ -28,5 +29,5 @@ export function simulate(setup: BattleSetup, seed: number): BattleSummary {
 }
 
 function countActions(events: BattleEvent[]): number {
-  return events.filter((e) => e.type === "attack").length;
+  return events.filter((e) => e.type === "attack" || e.type === "skill").length;
 }

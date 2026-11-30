@@ -1,5 +1,5 @@
 import { sourcesOf, type Archetype, type Library } from "@jforge/rules/core";
-import { pathColumns, pathRows } from "./paths";
+import { pathTable } from "./paths";
 
 interface PathsViewProps {
   library: Library;
@@ -11,8 +11,7 @@ interface PathsViewProps {
  * first, a row per path; a class's cell spans every path through it.
  */
 export function PathsView({ library, onOpenClass }: PathsViewProps) {
-  const { columns, apart } = pathColumns(library);
-  const rows = pathRows(library);
+  const { columns, apart, rows } = pathTable(library);
   const card = (a: Archetype, note?: string) => (
     <button
       type="button"

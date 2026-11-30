@@ -22,7 +22,7 @@ function nextTo(a: Unit, b: Unit): boolean {
  * living unit next to the target with Close Ranks up. Null for a ranged
  * attacker or one on the target's side.
  */
-export function rankCloser(
+function rankCloser(
   state: BattleState,
   attacker: Unit,
   target: Unit,

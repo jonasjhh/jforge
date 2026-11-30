@@ -107,7 +107,7 @@ export function strikeExtra(
  * has skills to spend it on, as a burn is, and SUPPORT_VALUE per the
  * striker's whole bar for what it gains.
  */
-export function stealValue(
+function stealValue(
   unit: Unit,
   victim: Unit,
   amount: number | undefined,

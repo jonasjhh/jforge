@@ -59,9 +59,12 @@ export interface PathCell {
  * base class to a class nothing comes from, one column per tier. A class
  * with two sources is on a path under each. A row holds only the cells
  * that start in it; a cell spans the rows of the paths that share it.
+ * Comes with the columns and the classes apart it is laid out from.
  */
-export function pathRows(library: Library): PathCell[][] {
-  const { columns } = pathColumns(library);
+export function pathTable(
+  library: Library,
+): PathColumns & { rows: PathCell[][] } {
+  const { columns, apart } = pathColumns(library);
   const tierOf = new Map<string, number>();
   columns.forEach((column, tier) =>
     column.forEach((a) => tierOf.set(a.id, tier)),
@@ -94,7 +97,7 @@ export function pathRows(library: Library): PathCell[][] {
     }
     return row;
   });
-  return slots.map((row, r) =>
+  const rows = slots.map((row, r) =>
     row.flatMap(({ key, ...cell }) => {
       if (slots[r - 1]?.[cell.tier]?.key === key) return [];
       let span = 1;
@@ -102,4 +105,5 @@ export function pathRows(library: Library): PathCell[][] {
       return [{ ...cell, span }];
     }),
   );
+  return { columns, apart, rows };
 }

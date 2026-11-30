@@ -20,7 +20,7 @@ export const lancet: Skill = {
 };
 
 /** Dragoon: dragon fire through the lance, through two foes. */
-export const dragonBreath: Skill = {
+const dragonBreath: Skill = {
   id: "dragon-breath",
   name: "Dragon Breath",
   category: "skill",
@@ -36,7 +36,7 @@ export const dragonBreath: Skill = {
  * Its signature: a roar at the enemy front row. Each foe there deals less
  * for a while and loses some of its turn gauge.
  */
-export const dragonRoar: Skill = {
+const dragonRoar: Skill = {
   id: "dragon-roar",
   name: "Dragon Roar",
   category: "skill",

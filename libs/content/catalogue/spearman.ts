@@ -109,7 +109,7 @@ export const closeRanks: Skill = {
 };
 
 /** Spearman: a thrust through the joints of armour. */
-export const piercingThrust: Skill = {
+const piercingThrust: Skill = {
   id: "piercing-thrust",
   name: "Piercing Thrust",
   category: "skill",

@@ -6,7 +6,7 @@ import type { Skill } from "@jforge/rules/core";
 // missile and mends.
 
 /** Squire: a heavier blow with its weapon. */
-export const powerStrike: Skill = {
+const powerStrike: Skill = {
   id: "power-strike",
   name: "Power Strike",
   category: "skill",
@@ -40,7 +40,7 @@ export const brace: Skill = {
 };
 
 /** Scout: throws a knife at any exposed foe, as a bow reaches. */
-export const throwingKnife: Skill = {
+const throwingKnife: Skill = {
   id: "throwing-knife",
   name: "Throwing Knife",
   category: "skill",
@@ -75,7 +75,7 @@ export const focus: Skill = {
 };
 
 /** Apprentice: a bolt of raw magic at any exposed foe. */
-export const magicMissile: Skill = {
+const magicMissile: Skill = {
   id: "magic-missile",
   name: "Magic Missile",
   category: "spell",

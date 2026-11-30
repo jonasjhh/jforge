@@ -119,7 +119,7 @@ export function guardValue(guardian: Unit, ally: Unit): number {
  * Share of a ground's ticks the AI expects a foe to stand in it: some step
  * out, and the rest may move on.
  */
-export const GROUND_STAY = 0.6;
+const GROUND_STAY = 0.6;
 
 /** A ground's damage per tick on `victim`, after its resistance. */
 function groundHit(amount: number, def: StatusDef, victim: Unit): number {

@@ -17,8 +17,8 @@ import {
 // The twelve starter classes (starter/) and their summons in the
 // catalogue, so every one of them can be geared and used by the games like
 // any other class, each class with a hero of it in basic gear. Four of
-// them (Fighter, Archer, Mage, Healer) are also the class graph's second
-// level, coming from its base classes (designs.ts).
+// them (Fighter, Archer, Mage, Healer) are also tier 1 of the class
+// graph, coming from its base classes (designs.ts).
 
 export const starterClassId = (id: string) => `class-${id}`;
 export const starterHeroId = (id: string) => `hero-${id}`;
@@ -105,7 +105,7 @@ const STARTER_PASSIVES: Record<string, Archetype["passives"]> = {
  * category (named `name` if given), and a basic off-hand piece. A class
  * without a kit sets out with armour only.
  */
-export interface ClassKit {
+interface ClassKit {
   weapon: GearCategory;
   name?: string;
   offHand?: string;
@@ -115,14 +115,14 @@ export interface ClassKit {
  * A basic shield's block chance: worth about 0.75 of a one-handed hit,
  * against physical hits. Better shields block more.
  */
-export const SHIELD_BLOCK = 0.43;
+const SHIELD_BLOCK = 0.43;
 
 const BUCKLER = "offhand-travellers-buckler";
 const FOCUS = "offhand-travellers-focus";
 const DAGGER = "weapon-travellers-dagger";
 
 /** Each class's kit, by class id. */
-export const CLASS_KITS: Record<string, ClassKit> = {
+const CLASS_KITS: Record<string, ClassKit> = {
   "class-squire": { weapon: "sword", offHand: BUCKLER },
   "class-scout": { weapon: "dagger" },
   "class-apprentice": { weapon: "staff" },
@@ -175,7 +175,7 @@ const WEAPON_STATS = ["attack", "magic", "spirit"] as const;
  * The basic off-hand pieces: a buckler, a focus, and a plain dagger for a
  * second hand that wields one.
  */
-export const BASIC_OFF_HAND: Gear[] = [
+const BASIC_OFF_HAND: Gear[] = [
   {
     id: BUCKLER,
     name: "Traveller's Buckler",
@@ -281,7 +281,7 @@ export function classFromStarter(def: Creature): Archetype {
 }
 
 /** The id of a class's basic weapon: `weapon-<class id without class->`. */
-export const basicWeaponId = (classId: string) =>
+const basicWeaponId = (classId: string) =>
   `weapon-${classId.replace(/^class-/, "")}`;
 
 /**

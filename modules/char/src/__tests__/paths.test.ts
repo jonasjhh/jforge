@@ -5,7 +5,7 @@ import {
   type Archetype,
   type Library,
 } from "@jforge/rules/core";
-import { pathColumns, pathRows, type PathCell } from "../paths";
+import { pathColumns, pathTable, type PathCell } from "../paths";
 
 const type = (
   id: string,
@@ -69,7 +69,7 @@ describe("pathColumns", () => {
   });
 });
 
-describe("pathRows", () => {
+describe("pathTable", () => {
   it("given a base with two classes from it, one with two of its own, when tabled, then the shared cells span the rows below them", () => {
     const lib = library(
       type("a"),
@@ -79,7 +79,7 @@ describe("pathRows", () => {
       type("e", ["b"]),
     );
 
-    const rows = pathRows(lib);
+    const { rows } = pathTable(lib);
 
     expect(cells(rows)).toEqual([
       ["a×3", "b×2<a", "d×1<b"],
@@ -96,7 +96,7 @@ describe("pathRows", () => {
       type("d", ["b", "c"]),
     );
 
-    const rows = pathRows(lib);
+    const { rows } = pathTable(lib);
 
     expect(cells(rows)).toEqual([
       ["a×2", "b×1<a", "d×1<b"],
@@ -107,7 +107,7 @@ describe("pathRows", () => {
   it("given a class from a base and from a class after it, when tabled, then its row under the base leaves the tier between empty", () => {
     const lib = library(type("a"), type("b", ["a"]), type("c", ["a", "b"]));
 
-    const rows = pathRows(lib);
+    const { rows } = pathTable(lib);
 
     expect(cells(rows)).toEqual([
       ["a×2", "b×1<a", "c×1<b"],
@@ -118,7 +118,7 @@ describe("pathRows", () => {
   it("given only classes linked to nothing, when tabled, then there are no rows", () => {
     const lib = library(type("a"), type("b"));
 
-    const rows = pathRows(lib);
+    const { rows } = pathTable(lib);
 
     expect(rows).toEqual([]);
   });

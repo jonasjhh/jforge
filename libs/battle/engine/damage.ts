@@ -113,7 +113,7 @@ export function rowFactor(
  * weapon of its close type when its holder is in the front row and the
  * target in the enemy's front row within a column of it.
  */
-export function heldAt(weapon: Weapon, attacker: Unit, target: Unit): Weapon {
+function heldAt(weapon: Weapon, attacker: Unit, target: Unit): Weapon {
   if (!weapon.close) return weapon;
   const close =
     attacker.position.row === 0 &&
@@ -129,7 +129,7 @@ export function heldAt(weapon: Weapon, attacker: Unit, target: Unit): Weapon {
  * collision names one; otherwise the weapon's, or for a weapon with
  * other types (a halberd) whichever the target takes most from.
  */
-export function hitType(
+function hitType(
   weapon: Weapon,
   target: Unit,
   asked: DamageType,
