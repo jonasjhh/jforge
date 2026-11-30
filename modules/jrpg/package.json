@@ -16,7 +16,7 @@
     "@jforge/content": "workspace:*",
     "@jforge/look": "workspace:*",
     "@jforge/rules": "workspace:*",
-    "hono": "^4.13.19",
+    "hono": "^4.13.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
