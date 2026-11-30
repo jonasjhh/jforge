@@ -160,7 +160,7 @@ it would cost much more time without reading better.
 ```
 pnpm test             # unit tests
 pnpm coverage         # unit tests with a coverage report (coverage/) and its floors
-pnpm mutation         # mutation testing of modules/*/shared and libs (reports/mutation/)
+pnpm mutation         # mutation testing of the logic in .ts files (reports/mutation/)
 pnpm build && pnpm e2e   # starts the Worker on :8791 and drives Chromium
 ```
 
@@ -172,7 +172,12 @@ the floors in `vitest.config.ts`; raise them as tests are added.
 Every night, `.github/workflows/nightly.yml` runs coverage and mutation
 testing (Stryker, configured in `stryker.config.json`). Mutation testing
 leaves out the balance tests (`*.balance.test.ts`, see
-`vitest.stryker.config.ts`), which play hundreds of whole battles. It writes the
+`vitest.stryker.config.ts`), which play hundreds of whole battles. It mutates
+every `.ts` file in the modules, the libs and the Worker; components
+(`.tsx`) and `libs/look`'s generated portraits are left out, and so is
+code that only runs when a file loads (content tables, for one). That config
+also points each `@jforge/<lib>` import at Stryker's copy of the lib:
+through `node_modules` it would reach the unmutated original. It writes the
 coverage percentages and each module's mutation score to the job summary
 and keeps both HTML reports as artifacts for 14 days. It can also be run
 by hand from the Actions tab.

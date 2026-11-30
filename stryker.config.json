@@ -7,7 +7,10 @@
   },
   "mutate": [
     "modules/*/shared/**/*.ts",
+    "modules/*/src/**/*.ts",
     "libs/**/*.ts",
+    "worker/**/*.ts",
+    "!libs/look/**",
     "!**/__tests__/**",
     "!**/node_modules/**"
   ],
