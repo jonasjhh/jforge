@@ -2,8 +2,10 @@ name: Nightly quality
 
 on:
   schedule:
-    # Every night at 02:17 UTC.
-    - cron: "17 2 * * *"
+    # 15:43 UTC each afternoon. GitHub has been starting scheduled runs
+    # eight to ten hours late, and a full run takes about four hours, so
+    # this has the report ready by the next morning.
+    - cron: "43 15 * * *"
   workflow_dispatch:
     inputs:
       full:
@@ -19,7 +21,9 @@ jobs:
   quality:
     name: Coverage & mutation testing
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # A full run (every Sunday, or after a dependency or test-setup
+    # change) takes about four hours; 360 is GitHub's limit.
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
 
