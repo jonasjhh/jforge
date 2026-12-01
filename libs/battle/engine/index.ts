@@ -21,7 +21,7 @@ export { MOVE_GAUGE_LEFT, validateMove } from "./move";
 export { DEFEND_FACTOR, WAIT_GAUGE_LEFT } from "./stance";
 export { ambushPower, isHidden, isStealthed } from "./stealth";
 export { isTaunting } from "./taunt";
-export { guardianOf, hitVictim } from "./covering";
+export { guardianOf, hitVictim } from "./intercepting";
 export { applyStatus } from "./status";
 export { GAUGE_FULL, fillRate, turnOrder } from "./timeline";
 export {

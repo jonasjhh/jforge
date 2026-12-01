@@ -77,7 +77,7 @@ import {
 } from "./geomancer";
 import {
   shieldWall,
-  cover,
+  intercept,
   shieldBash,
   setSpears,
   pushOfPike,
@@ -157,7 +157,7 @@ export const skills = [
   stoneSkin,
   petrifySkill,
   shieldWall,
-  cover,
+  intercept,
   shieldBash,
   setSpears,
   pushOfPike,

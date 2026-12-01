@@ -32,15 +32,15 @@ export const shieldWall: Skill = {
 };
 
 /**
- * Phalanx: covers an ally next to it; for a while, enemies'
+ * Phalanx: intercepts for an ally next to it; for a while, enemies'
  * single-target hits on that ally land on the Phalanx instead.
  */
-export const cover: Skill = {
-  id: "cover",
-  name: "Cover",
+export const intercept: Skill = {
+  id: "intercept",
+  name: "Intercept",
   category: "skill",
   description:
-    "Cover an ally next to you: for a while, single-target hits on it land on you instead.",
+    "Intercept for an ally next to you: for a while, single-target hits on it land on you instead.",
   mpCost: 4,
   target: "ally",
   area: "single",
@@ -49,9 +49,9 @@ export const cover: Skill = {
   effect: {
     type: "status",
     status: marker({
-      id: "covered",
-      name: "Covered",
-      effect: "cover",
+      id: "intercepted",
+      name: "Intercepted",
+      effect: "intercept",
       interval: 150,
     }),
   },
@@ -154,6 +154,6 @@ export const phalanx: Creature = {
     speed: 8,
   },
   weapon: pike,
-  skills: [shieldWall, setSpears, pushOfPike, shieldBash, cover],
+  skills: [shieldWall, setSpears, pushOfPike, shieldBash, intercept],
   preferredRow: 0,
 };

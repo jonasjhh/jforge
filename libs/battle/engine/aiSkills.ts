@@ -34,7 +34,7 @@ import {
   groundValue,
   sacrificeValue,
   tauntValue,
-  coverValue,
+  interceptValue,
   parryValue,
   spearsValue,
   closeRanksValue,
@@ -197,7 +197,7 @@ const STATUS_VALUES: Partial<
   Record<StatusDef["effect"], (c: StatusCase) => number>
 > = {
   taunt: (c) => tauntValue(c.state, c.victim),
-  cover: (c) => coverValue(c.unit, c.victim),
+  intercept: (c) => interceptValue(c.unit, c.victim),
   spearWall: (c) => spearsValue(c.state, c.victim),
   setSpears: (c) => spearsValue(c.state, c.victim),
   parry: (c) => parryValue(c.state, c.victim),

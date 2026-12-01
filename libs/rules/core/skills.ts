@@ -122,8 +122,8 @@ function statusSummary(st: StatusDef): string {
       return `can't be knocked out ${lasts}`;
     case "taunt":
       return `taunts ${lasts}`;
-    case "cover":
-      return `covers ${lasts}`;
+    case "intercept":
+      return `intercepts ${lasts}`;
     case "coat":
       return `coats the blade: weapon hits poison ${lasts}`;
     case "bless":

@@ -14,7 +14,7 @@ import {
   frailer,
 } from "./aiValues";
 // What a status put on a unit is worth to the AI: over time, a bomb, a
-// taunt, a cover, and giving up a summon.
+// taunt, an intercept, and giving up a summon.
 
 export function statusValue(
   p: TargetingProfile,
@@ -103,10 +103,10 @@ export function tauntValue(state: BattleState, taunter: Unit): number {
 }
 
 /**
- * Covering an ally is worth as much as the ally is frailer than
+ * Intercepting for an ally is worth as much as the ally is frailer than
  * the guardian, and less the more the guardian is hurt.
  */
-export function coverValue(guardian: Unit, ally: Unit): number {
+export function interceptValue(guardian: Unit, ally: Unit): number {
   const health = guardian.hp / guardian.base.maxHp;
   return 2 * SUPPORT_VALUE * frailer(ally, guardian) * health;
 }
@@ -212,8 +212,8 @@ export function parryValue(state: BattleState, bearer: Unit): number {
 }
 
 /**
- * Closing ranks is worth what covering the frailest ally next to the
- * holder is, as coverValue counts it; nothing with no ally next to it.
+ * Closing ranks is worth what intercepting for the frailest ally next to the
+ * holder is, as interceptValue counts it; nothing with no ally next to it.
  */
 export function closeRanksValue(state: BattleState, holder: Unit): number {
   const health = holder.hp / holder.base.maxHp;

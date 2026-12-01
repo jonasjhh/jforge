@@ -50,8 +50,8 @@ function statusText(status: Status, speed: number): string {
       return `Exposed: takes ×${status.taken ?? 1} damage of every type.`;
     case "silence":
       return "Silenced: can't cast spells.";
-    case "cover":
-      return "Covered: enemies' single-target hits on it land on its guardian.";
+    case "intercept":
+      return "Intercepted: enemies' single-target hits on it land on its guardian.";
     case "spearWall":
       return "Spear Wall: enemies in the front row facing it deal less melee damage to its row; enemies stepping in take a spear hit.";
     case "setSpears":

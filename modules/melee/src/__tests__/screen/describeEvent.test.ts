@@ -302,10 +302,10 @@ describe("describeEvent", () => {
     ],
     ["a knockout", { type: "knockedOut", unitId: WOLF }, "Wolf is knocked out"],
     ["the battle won", { type: "battleOver", winner: "player" }, "Victory!"],
-    // Covering, rescuing and MP
+    // Intercepting, rescuing and MP
     [
-      "a cover",
-      { type: "covered", unitId: MAGE, byId: WARRIOR },
+      "an intercept",
+      { type: "intercepted", unitId: MAGE, byId: WARRIOR },
       "Warrior takes the blow for Mage",
     ],
     [

@@ -12,7 +12,7 @@ import {
   fireball,
   meteor,
   firebolt,
-  cover,
+  intercept,
   lancer,
   phalanx,
   pushOfPike,
@@ -97,7 +97,7 @@ describe("Phalanx and Sage", () => {
     const skills = [phalanx.skills, sage.skills];
 
     expect(skills).toEqual([
-      [shieldWall, setSpears, pushOfPike, shieldBash, cover],
+      [shieldWall, setSpears, pushOfPike, shieldBash, intercept],
       [expose, silence, manaBurn, rebuke, arcaneWave],
     ]);
   });
@@ -189,58 +189,64 @@ describe("Expose", () => {
   });
 });
 
-describe("Cover", () => {
+describe("Intercept", () => {
   const PHALANX = "player-2-0";
   const BESIDE = "player-0-0";
   const BEHIND = "player-2-1";
   const FOE = "enemy-2-0";
   const behind = { side: "player", col: 2, row: 1 } as const;
-  const coverOn = (id: string, state = turnOf(phalanx)) =>
-    skillOn(cover.id, { side: "player", ...unit(state, id).position });
-  /** The Phalanx covers the ally behind it; then it is the foe's turn. */
+  const interceptOn = (id: string, state = turnOf(phalanx)) =>
+    skillOn(intercept.id, { side: "player", ...unit(state, id).position });
+  /** The Phalanx intercepts for the ally behind it; then it is the foe's turn. */
   const foeTurn = () => {
     const state = turnOf(phalanx);
-    const after = act(state, coverOn(BEHIND, state)).state;
+    const after = act(state, interceptOn(BEHIND, state)).state;
     const foe = unit(after, FOE);
-    // Past cover, so the covered ally behind the Phalanx can be aimed at.
+    // Past cover, so the ally behind the Phalanx can be aimed at.
     foe.skills = [{ ...firebolt, ignoreCover: true }, fireball];
     foe.mp = 99;
     foe.base.magic = 10;
     after.phase = { kind: "awaitingCommand", unitId: FOE };
     return after;
   };
-  const coverValue = (state: BattleState) =>
-    skillValue(state, unit(state, PHALANX), cover, behind);
+  const interceptValue = (state: BattleState) =>
+    skillValue(state, unit(state, PHALANX), intercept, behind);
 
   it.each([
     ["the ally behind it", BEHIND, null],
     ["an ally two away", BESIDE, /next to you/],
     ["itself", PHALANX, /caster/],
   ])(
-    "given the Phalanx, when it covers %s, then it is allowed only next to it",
+    "given the Phalanx, when it intercepts for %s, then it is allowed only next to it",
     (_, id, problem) => {
       const state = turnOf(phalanx);
 
-      const result = validateCommand(state, unit(state, PHALANX), coverOn(id));
+      const result = validateCommand(
+        state,
+        unit(state, PHALANX),
+        interceptOn(id),
+      );
 
       if (problem === null) expect(result).toBeNull();
       else expect(result).toMatch(problem);
     },
   );
 
-  it("given the Phalanx, when it covers an ally, then the ally carries the Phalanx's cover, for 5 MP", () => {
+  it("given the Phalanx, when it intercepts for an ally, then the ally carries the Phalanx's intercept, for 5 MP", () => {
     const state = turnOf(phalanx);
 
-    const after = act(state, coverOn(BEHIND, state)).state;
+    const after = act(state, interceptOn(BEHIND, state)).state;
 
     expect(unit(after, BEHIND).statuses[0]).toMatchObject({
-      effect: "cover",
+      effect: "intercept",
       sourceId: PHALANX,
     });
-    expect(unit(after, PHALANX).mp).toBe(phalanx.stats.maxMp - cover.mpCost);
+    expect(unit(after, PHALANX).mp).toBe(
+      phalanx.stats.maxMp - intercept.mpCost,
+    );
   });
 
-  it("given a covered ally, when it is attacked, then the blow lands on the Phalanx", () => {
+  it("given an ally the Phalanx intercepts for, when it is attacked, then the blow lands on the Phalanx", () => {
     const state = foeTurn();
 
     const { state: after, events } = act(state, {
@@ -249,7 +255,7 @@ describe("Cover", () => {
     });
 
     expect(events).toContainEqual({
-      type: "covered",
+      type: "intercepted",
       unitId: BEHIND,
       byId: PHALANX,
     });
@@ -257,7 +263,7 @@ describe("Cover", () => {
     expect(unit(after, PHALANX).hp).toBeLessThan(phalanx.stats.maxHp);
   });
 
-  it("given a covered ally, when a single-target spell hits it, then the Phalanx takes it", () => {
+  it("given an ally the Phalanx intercepts for, when a single-target spell hits it, then the Phalanx takes it", () => {
     const state = foeTurn();
 
     const after = act(state, skillOn(firebolt.id, behind)).state;
@@ -266,7 +272,7 @@ describe("Cover", () => {
     expect(unit(after, PHALANX).hp).toBeLessThan(phalanx.stats.maxHp);
   });
 
-  it("given a covered ally, when an area spell hits it, then the ally takes it", () => {
+  it("given an ally the Phalanx intercepts for, when an area spell hits it, then the ally takes it", () => {
     const state = foeTurn();
 
     const after = act(state, skillOn(fireball.id, behind)).state;
@@ -274,7 +280,7 @@ describe("Cover", () => {
     expect(unit(after, BEHIND).hp).toBeLessThan(100);
   });
 
-  it("given a covered ally and a fallen Phalanx, when the ally is attacked, then it takes the blow", () => {
+  it("given an ally the Phalanx intercepts for and a fallen Phalanx, when the ally is attacked, then it takes the blow", () => {
     const state = foeTurn();
     unit(state, PHALANX).hp = 0;
 
@@ -283,21 +289,21 @@ describe("Cover", () => {
     expect(unit(after, BEHIND).hp).toBeLessThan(100);
   });
 
-  it("given a frail ally, when the AI values covering it, then it is worth casting", () => {
+  it("given a frail ally, when the AI values intercepting for it, then it is worth casting", () => {
     const state = turnOf(phalanx);
 
-    const value = coverValue(state);
+    const value = interceptValue(state);
 
     expect(value).toBeGreaterThan(0);
   });
 
-  it("given a tough ally, when the AI values covering it, then it is not worth casting", () => {
+  it("given a tough ally, when the AI values intercepting for it, then it is not worth casting", () => {
     const tough = turnOf(phalanx);
     const ally = unit(tough, BEHIND);
     ally.base.maxHp = 500;
     ally.base.defence = 50;
 
-    const value = coverValue(tough);
+    const value = interceptValue(tough);
 
     expect(value).toBeLessThanOrEqual(0);
   });

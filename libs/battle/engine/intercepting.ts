@@ -2,9 +2,9 @@ import { isAlive, statusOf } from "./stats";
 import type { BattleState, Unit } from "./types";
 
 /**
- * The unit guarding `target` from `attacker`: the living ally that put a
- * cover status on it (the Phalanx's Cover). Null for an attacker on the
- * target's own side, or when no one covers it.
+ * The unit guarding `target` from `attacker`: the living ally that put an
+ * intercept status on it (the Phalanx's Intercept). Null for an attacker on the
+ * target's own side, or when no one intercepts for it.
  */
 export function guardianOf(
   state: BattleState,
@@ -12,9 +12,9 @@ export function guardianOf(
   target: Unit,
 ): Unit | null {
   if (attacker.side === target.side) return null;
-  const cover = statusOf(target, "cover");
-  if (!cover) return null;
-  const guardian = state.units.find((u) => u.id === cover.sourceId);
+  const intercept = statusOf(target, "intercept");
+  if (!intercept) return null;
+  const guardian = state.units.find((u) => u.id === intercept.sourceId);
   return guardian &&
     guardian !== target &&
     guardian.side === target.side &&

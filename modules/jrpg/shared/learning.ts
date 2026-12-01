@@ -88,7 +88,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.shieldWall.id,
     c.shieldBash.id,
     c.setSpears.id,
-    c.cover.id,
+    c.intercept.id,
     c.pushOfPike.id,
   ],
   [starterClassId(c.sage.id)]: [

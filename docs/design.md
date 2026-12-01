@@ -447,7 +447,7 @@ Expose without new code.
   The split is of the hit as the ally's defence leaves it. It ends when
   the Spearman is knocked out (`closeRanks.ts`). The AI casts it only
   with an ally next to it, more the frailer that ally is, as it does
-  Cover.
+  Intercept.
 - **Rally** (Spearman): the banner raised, on the `near` area, 5 MP.
   Each ally there gets 20% of a full gauge at once (`hasten` on a status
   effect; not one casting or already ready, and not the Spearman, whose
@@ -517,16 +517,16 @@ Expose without new code.
   ally in its row get defence x1.5 for 150 game time, 4 MP. It hardens
   the front line against weapons; spells go through spirit and are not
   affected.
-- **Cover** (Phalanx): a **cover** status on an ally **next to** the
+- **Intercept** (Phalanx): an **intercept** status on an ally **next to** the
   Phalanx (one cell across or along; `adjacent` on the skill), 150 game
   time, 4 MP. While it lasts and the Phalanx stands, an enemy's
   single-target hit on that ally (a weapon attack, or a strike or damage
   spell with the `single` area) lands on the Phalanx instead, against the
   Phalanx's own defence, row and resistances, and the log says so. Area
-  skills, statuses and debuffs still reach the ally. The cover holds for
+  skills, statuses and debuffs still reach the ally. The intercept holds for
   its time even if the two move apart. The AI casts it the more the ally
   is frailer than the Phalanx (HP and defence), and less the more the
-  Phalanx is hurt; an AI attacker scores a covered target as the Phalanx.
+  Phalanx is hurt; an AI attacker scores an intercepted-for target as the Phalanx.
 - **Shield Bash** (Phalanx): a pike strike at x0.8 that pushes the enemy
   one row back (5 MP); blocked, it crashes for x1.5 impact instead (the
   same rule as other pushes).
@@ -1026,7 +1026,7 @@ freezes a foe, Meteor crushes a zone after a delay),
 with a pike over a shield (Strong); Shield Wall hardens its whole row,
 Set Spears thrusts back at whoever hits its row in melee, Push of Pike
 drives the enemy front row back, Shield Bash knocks an enemy a row back,
-Cover takes the hits meant for an ally next to it),
+Intercept takes the hits meant for an ally next to it),
 **Sage** (knowledge and counter-magic, with a
 tome of arcane words; Expose makes an enemy take more of everything, Silence stops its spells and breaks its spell casts, Mana Burn burns its MP, Rebuke hits harder the empowered, Arcane Wave splits x2 across a row).
 

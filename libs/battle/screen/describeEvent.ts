@@ -23,7 +23,7 @@ export function describeEvent(
         : `${name(event.unitId)} takes ${event.amount} ${event.damageType ?? ""} damage (${event.name})`;
     case "shieldBroken":
       return `${name(event.unitId)}'s ${event.name} breaks`;
-    case "covered":
+    case "intercepted":
       return `${name(event.byId)} takes the blow for ${name(event.unitId)}`;
     case "shared":
       return `${name(event.byId)} shares the blow on ${name(event.unitId)}`;

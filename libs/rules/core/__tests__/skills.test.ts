@@ -552,7 +552,7 @@ describe("effectSummary of every status", () => {
     ["smoke", {}, "hides an ally: can't be singled out for 30"],
     ["lifeline", {}, "can't be knocked out for 30"],
     ["taunt", {}, "taunts for 30"],
-    ["cover", {}, "covers for 30"],
+    ["intercept", {}, "intercepts for 30"],
     ["coat", {}, "coats the blade: weapon hits poison for 30"],
     ["bless", {}, "blesses: deals ×1.2, takes ×0.8 for 30"],
     ["bless", { dealt: 1 }, "wards: takes ×0.8 for 30"],

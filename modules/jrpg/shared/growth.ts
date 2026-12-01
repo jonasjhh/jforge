@@ -195,7 +195,7 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   stoneSkin: {},
   petrify: {},
   "shield-wall": {},
-  cover: {},
+  intercept: {},
   "shield-bash": {},
   "set-spears": {},
   "push-of-pike": {},

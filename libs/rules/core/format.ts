@@ -136,8 +136,8 @@ export interface StatusDef {
    * absorbs `power x stat` damage before HP. ward: can't be knocked out
    * (a lethal hit leaves 1 HP). taunt: enemies that single out a target
    * must pick it while they can. expose: takes more from every damage type
-   * (its `taken` strength, see strengths.ts). cover: single-target hits from enemies land on
-   * the unit that applied it instead, while it stands (see covering.ts).
+   * (its `taken` strength, see strengths.ts). intercept: single-target hits from enemies land on
+   * the unit that applied it instead, while it stands (see intercepting.ts).
    * weaken: every hit it deals is weaker (its `dealt` strength). Only
    * heal, damage and bomb do anything on a tick (`TICKS` in the battle
    * engine's status.ts); the rest just last until they end. bomb: when it ends, or the unit falls
@@ -181,7 +181,7 @@ export interface StatusDef {
     | "taunt"
     | "expose"
     | "silence"
-    | "cover"
+    | "intercept"
     | "weaken"
     | "bomb"
     | "coat"
@@ -581,7 +581,7 @@ export interface Skill {
   notSelf?: boolean;
   /**
    * True if it may only be aimed at a unit next to the caster: one cell
-   * across or along, on the same side (e.g. Cover).
+   * across or along, on the same side (e.g. Intercept).
    */
   adjacent?: boolean;
   /**
