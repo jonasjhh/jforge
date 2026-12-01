@@ -29,8 +29,8 @@ const spear = "weapon-spear";
 const kite = "offhand-kite";
 
 describe("handsFor", () => {
-  it("given a Fighter and a claymore, when its hands are counted, then it takes two", () => {
-    const hands = handsFor(type("class-fighter"), gear(claymore));
+  it("given a Warrior and a claymore, when its hands are counted, then it takes two", () => {
+    const hands = handsFor(type("class-warrior"), gear(claymore));
 
     expect(hands).toBe(2);
   });
@@ -65,13 +65,13 @@ describe("wornGear", () => {
     expect(worn.offHand).toBeUndefined();
   });
 
-  it("given a Fighter with a claymore and a shield, when its worn gear is listed, then the two-hander leaves no hand for the shield", () => {
-    const fighter = wearing("class-fighter", {
+  it("given a Warrior with a claymore and a shield, when its worn gear is listed, then the two-hander leaves no hand for the shield", () => {
+    const warrior = wearing("class-warrior", {
       weapon: claymore,
       offHand: kite,
     });
 
-    const worn = wornGear(library, fighter);
+    const worn = wornGear(library, warrior);
 
     expect(worn).toEqual({ weapon: gear(claymore) });
   });
@@ -96,10 +96,10 @@ describe("characterHands", () => {
     expect(hands.offHand?.power).toBe(OFF_HAND_POWER);
   });
 
-  it("given a Fighter with a claymore, when its hands are compiled, then it hits at full power", () => {
-    const fighter = wearing("class-fighter", { weapon: claymore });
+  it("given a Warrior with a claymore, when its hands are compiled, then it hits at full power", () => {
+    const warrior = wearing("class-warrior", { weapon: claymore });
 
-    const hands = characterHands(library, type("class-fighter"), fighter);
+    const hands = characterHands(library, type("class-warrior"), warrior);
 
     expect(hands.weapon.power ?? 1).toBe(1);
   });

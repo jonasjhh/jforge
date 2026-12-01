@@ -2,7 +2,7 @@ import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 import { marker } from "./statuses";
 
-// The Berserker, a tier-2 class from the Warrior and the Fighter: a
+// The Berserker, a tier-2 class from the Guard and the Warrior: a
 // front-line axeman in leather who trades safety for damage. Whirlwind sweeps the
 // enemy front row, Sunder splits armour, Bloodletting Strike feeds on the
 // wounds it opens, and Frenzy makes it faster and deadlier but easier to
@@ -100,6 +100,6 @@ export function berserker(): Archetype {
     skills: BERSERKER_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,
-    comesFrom: ["class-warrior", "class-fighter"],
+    comesFrom: ["class-guard", "class-warrior"],
   };
 }

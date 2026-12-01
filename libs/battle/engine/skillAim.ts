@@ -6,7 +6,7 @@ import { chargeBlock, charged } from "./charge";
 import { blinkBlock, blinkTargets, blinked } from "./blink";
 import { thrown } from "./thrown";
 import { executeBlock } from "./execute";
-import { guardianOf } from "./guard";
+import { guardianOf } from "./covering";
 import { rescueBlock } from "./rescue";
 import { waveCells } from "./wave";
 import { tauntBlock } from "./taunt";

@@ -55,9 +55,9 @@ describe("STAT_GROWTH", () => {
 
 describe("statGrowth", () => {
   it("given a type with a growth row, when its growth is found, then it is that row", () => {
-    const id = starterClassId(content.fighter.id);
+    const id = starterClassId(content.warrior.id);
 
-    const growth = statGrowth(id, content.fighter.stats);
+    const growth = statGrowth(id, content.warrior.stats);
 
     expect(growth).toBe(STAT_GROWTH[id]);
   });

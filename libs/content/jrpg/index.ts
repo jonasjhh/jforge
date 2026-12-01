@@ -7,14 +7,10 @@ import { STARTER_SET } from "../picks";
 // (`{ ...it, baseStats: { ... } }`), leaving the catalogue as it is.
 
 /** The base classes of the class graph, which jrpg uses. */
-const BASE_SET: string[] = ["class-squire", "class-scout", "class-apprentice"];
+const BASE_SET: string[] = ["class-fighter", "class-scout", "class-scholar"];
 
 /** The designed tier-1 classes of the class graph, which jrpg uses. */
-const TIER_1_SET: string[] = [
-  "class-warrior",
-  "class-spearman",
-  "class-duelist",
-];
+const TIER_1_SET: string[] = ["class-guard", "class-spearman", "class-duelist"];
 
 /** The tier-2 classes of the class graph jrpg uses, and their summons. */
 const TIER_2_SET: string[] = [

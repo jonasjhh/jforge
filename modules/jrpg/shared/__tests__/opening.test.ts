@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createBattle } from "@jforge/battle";
 import { jrpgUnit, openingBattleFor, previewOpeningBattle } from "../index";
 
-const [archer, fighter, healer, mage] = [
+const [archer, warrior, healer, mage] = [
   "class-archer",
-  "class-fighter",
+  "class-warrior",
   "class-healer",
   "class-mage",
 ].map(jrpgUnit) as [
@@ -35,7 +35,7 @@ describe("openingBattleFor", () => {
   it.each([1, 2, 3, 4, 5])(
     "given %i party members, when the opening battle is set up, then each has a cell and the battle accepts it",
     (size) => {
-      const party = [fighter, archer, mage, healer, fighter].slice(0, size);
+      const party = [warrior, archer, mage, healer, warrior].slice(0, size);
 
       const setup = openingBattleFor(party);
 

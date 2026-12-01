@@ -8,10 +8,10 @@ import {
   withLearnedSkills,
 } from "../learning";
 
-const { fighter, playerTypes } = content;
-const FIGHTER = starterClassId(fighter.id);
-const names = (level: number, classId = FIGHTER) =>
-  withLearnedSkills(fighter, classId, level).skills!.map((s) => s.name);
+const { warrior, playerTypes } = content;
+const WARRIOR = starterClassId(warrior.id);
+const names = (level: number, classId = WARRIOR) =>
+  withLearnedSkills(warrior, classId, level).skills!.map((s) => s.name);
 
 describe("LEARNING_ORDER", () => {
   // A class that gains a skill fails here until its order is rebalanced.
@@ -42,31 +42,31 @@ describe("skillsLearnedAt", () => {
 });
 
 describe("withLearnedSkills", () => {
-  it("given a level-1 fighter, when its skills are learned, then it knows the first two", () => {
+  it("given a level-1 warrior, when its skills are learned, then it knows the first two", () => {
     const learned = names(1);
 
     expect(learned).toEqual(["Cleave", "Mighty Swing"]);
   });
 
-  it("given a level-3 fighter, when its skills are learned, then it knows four, in the order learned", () => {
+  it("given a level-3 warrior, when its skills are learned, then it knows four, in the order learned", () => {
     const learned = names(3);
 
     expect(learned).toEqual(["Cleave", "Mighty Swing", "Rend", "War Cry"]);
   });
 
   it.each([5, 20])(
-    "given a level-%i fighter, past the end of its order, when its skills are learned, then it knows all of them",
+    "given a level-%i warrior, past the end of its order, when its skills are learned, then it knows all of them",
     (level) => {
       const learned = names(level);
 
-      expect(learned).toHaveLength(fighter.skills!.length);
+      expect(learned).toHaveLength(warrior.skills!.length);
     },
   );
 
-  it("given a fighter whose skills are listed backwards, when its skills are learned, then the learning order still decides", () => {
-    const shuffled = { ...fighter, skills: [...fighter.skills!].reverse() };
+  it("given a warrior whose skills are listed backwards, when its skills are learned, then the learning order still decides", () => {
+    const shuffled = { ...warrior, skills: [...warrior.skills!].reverse() };
 
-    const learned = withLearnedSkills(shuffled, FIGHTER, 1).skills!;
+    const learned = withLearnedSkills(shuffled, WARRIOR, 1).skills!;
 
     expect(learned.map((s) => s.name)).toEqual(["Cleave", "Mighty Swing"]);
   });
@@ -74,6 +74,6 @@ describe("withLearnedSkills", () => {
   it("given a class with no learning order, when its skills are learned, then it knows every skill it has", () => {
     const learned = names(1, "type-designed");
 
-    expect(learned).toEqual(fighter.skills!.map((s) => s.name));
+    expect(learned).toEqual(warrior.skills!.map((s) => s.name));
   });
 });

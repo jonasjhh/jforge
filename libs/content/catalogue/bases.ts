@@ -1,11 +1,11 @@
 import type { Skill } from "@jforge/rules/core";
 
 // The base classes' skills: two each, plain and weaker than what
-// tier 1 does with the same idea. The Squire strikes hard and
-// braces, the Scout throws a knife and focuses, the Apprentice casts a
+// tier 1 does with the same idea. The Fighter strikes hard and
+// braces, the Scout throws a knife and focuses, the Scholar casts a
 // missile and mends.
 
-/** Squire: a heavier blow with its weapon. */
+/** Fighter: a heavier blow with its weapon. */
 const powerStrike: Skill = {
   id: "power-strike",
   name: "Power Strike",
@@ -17,7 +17,7 @@ const powerStrike: Skill = {
   effect: { type: "strike", power: 1.4 },
 };
 
-/** Squire: braces for a while, taking hits better. */
+/** Fighter: braces for a while, taking hits better. */
 export const brace: Skill = {
   id: "brace",
   name: "Brace",
@@ -74,7 +74,7 @@ export const focus: Skill = {
   },
 };
 
-/** Apprentice: a bolt of raw magic at any exposed foe. */
+/** Scholar: a bolt of raw magic at any exposed foe. */
 const magicMissile: Skill = {
   id: "magic-missile",
   name: "Magic Missile",
@@ -86,7 +86,7 @@ const magicMissile: Skill = {
   effect: { type: "damage", kind: "magical", element: "arcane", power: 0.9 },
 };
 
-/** Apprentice: a small heal on one ally, weaker than the Healer's. */
+/** Scholar: a small heal on one ally, weaker than the Healer's. */
 export const mend: Skill = {
   id: "mend",
   name: "Mend",
@@ -100,9 +100,9 @@ export const mend: Skill = {
 
 /** Each base class's skills, by class id. */
 export const BASE_CLASS_SKILLS: Record<string, Skill[]> = {
-  "class-squire": [powerStrike, brace],
+  "class-fighter": [powerStrike, brace],
   "class-scout": [throwingKnife, focus],
-  "class-apprentice": [magicMissile, mend],
+  "class-scholar": [magicMissile, mend],
 };
 
 /** The base classes' skills. */

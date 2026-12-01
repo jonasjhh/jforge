@@ -13,7 +13,7 @@ import { MONK_SKILLS, monk } from "./monk";
 import { ELEMENTALIST_SKILLS, elementalist } from "./elementalist";
 import { DRAGOON_SKILLS, dragoon } from "./dragoon";
 import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
-import { WARRIOR_SKILLS } from "./warrior";
+import { GUARD_SKILLS } from "./guard";
 import { SPEARMAN_SKILLS } from "./spearman";
 import { DUELIST_SKILLS } from "./duelist";
 import {
@@ -65,7 +65,7 @@ export function designs(): Library {
       ...ELEMENTALIST_SKILLS,
       ...DRAGOON_SKILLS,
       ...BASE_SKILLS,
-      ...WARRIOR_SKILLS,
+      ...GUARD_SKILLS,
       ...SPEARMAN_SKILLS,
       ...DUELIST_SKILLS,
     ].map((s) => structuredClone(s)),
@@ -182,7 +182,7 @@ export function designs(): Library {
  * The base classes of the class graph (see docs/progression.md, section 6):
  * strength, agility and magic, where every path starts. Each has two plain
  * skills (bases.ts) and jrpg uses them; their stats are close to the starter
- * Fighter, Rogue, and Mage and Healer.
+ * Warrior, Rogue, and Mage and Healer.
  */
 function baseClasses(): Archetype[] {
   const base = (
@@ -195,7 +195,7 @@ function baseClasses(): Archetype[] {
     skills: (BASE_CLASS_SKILLS[id] ?? []).map((s) => s.id),
   });
   return [
-    base("class-squire", "Squire", "squire", {
+    base("class-fighter", "Fighter", "fighter", {
       baseStats: {
         maxHp: 120,
         maxMp: 10,
@@ -223,7 +223,7 @@ function baseClasses(): Archetype[] {
       preferredRow: 1,
       proficiencies: ["dagger", "sword", "bow", "leather"],
     }),
-    base("class-apprentice", "Apprentice", "apprentice", {
+    base("class-scholar", "Scholar", "scholar", {
       baseStats: {
         maxHp: 75,
         maxMp: 55,
@@ -267,11 +267,11 @@ function skillless(
 
 /**
  * The class graph's tier 1 (see docs/progression.md, section 6):
- * one class per broad role, each coming from its base. The Warrior, the
- * Spearman and the Duelist have their skills (warrior.ts, spearman.ts,
+ * one class per broad role, each coming from its base. The Guard, the
+ * Spearman and the Duelist have their skills (guard.ts, spearman.ts,
  * duelist.ts); the Enchanter and the Summoner have none yet and no game
  * uses them yet.
- * The level's Fighter, Archer, Mage and Healer are the starter classes
+ * The level's Warrior, Archer, Mage and Healer are the starter classes
  * (classes.ts).
  */
 function secondClasses(): Archetype[] {
@@ -279,13 +279,13 @@ function secondClasses(): Archetype[] {
     (base: string) =>
     (id: string, name: string, portrait: string, shape: ClassShape) =>
       skillless(id, name, portrait, { ...shape, comesFrom: [base] });
-  const squire = from("class-squire");
+  const fighter = from("class-fighter");
   const scout = from("class-scout");
-  const apprentice = from("class-apprentice");
+  const scholar = from("class-scholar");
   return [
-    // Squire: the front line.
+    // Fighter: the front line.
     {
-      ...squire("class-warrior", "Warrior", "warrior", {
+      ...fighter("class-guard", "Guard", "guard", {
         baseStats: {
           maxHp: 130,
           maxMp: 14,
@@ -299,10 +299,10 @@ function secondClasses(): Archetype[] {
         preferredRow: 0,
         proficiencies: ["sword", "axe", "mace", "shield", "plate"],
       }),
-      skills: WARRIOR_SKILLS.map((s) => s.id),
+      skills: GUARD_SKILLS.map((s) => s.id),
     },
     {
-      ...squire("class-spearman", "Spearman", "spearman", {
+      ...fighter("class-spearman", "Spearman", "spearman", {
         baseStats: {
           maxHp: 105,
           maxMp: 16,
@@ -336,8 +336,8 @@ function secondClasses(): Archetype[] {
       }),
       skills: DUELIST_SKILLS.map((s) => s.id),
     },
-    // Apprentice: magic, to hurt, heal, bend or call.
-    apprentice("class-enchanter", "Enchanter", "enchanter", {
+    // Scholar: magic, to hurt, heal, bend or call.
+    scholar("class-enchanter", "Enchanter", "enchanter", {
       baseStats: {
         maxHp: 75,
         maxMp: 55,
@@ -351,7 +351,7 @@ function secondClasses(): Archetype[] {
       preferredRow: 2,
       proficiencies: ["staff", "wand", "focus", "cloth"],
     }),
-    apprentice("class-summoner", "Summoner", "summoner", {
+    scholar("class-summoner", "Summoner", "summoner", {
       baseStats: {
         maxHp: 78,
         maxMp: 50,

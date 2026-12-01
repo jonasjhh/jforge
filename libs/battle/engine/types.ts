@@ -376,7 +376,7 @@ export type BattleEvent =
   /** A shield blocked a physical hit on the unit: it took nothing. */
   | { type: "blocked"; unitId: string }
   /** A hit aimed at `unitId` lands on its guardian `byId` instead. */
-  | { type: "guarded"; unitId: string; byId: string }
+  | { type: "covered"; unitId: string; byId: string }
   | {
       type: "teleported";
       unitId: string;

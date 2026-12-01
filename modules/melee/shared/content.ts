@@ -34,7 +34,7 @@ const classUnit = (def: Creature) =>
     skills: def.skills ?? [],
   });
 
-export const fighter = classUnit(starter.fighter);
+export const warrior = classUnit(starter.warrior);
 export const lancer = classUnit(starter.lancer);
 export const archer = classUnit(starter.archer);
 export const mage = classUnit(starter.mage);
@@ -48,7 +48,7 @@ export const phalanx = classUnit(starter.phalanx);
 export const sage = classUnit(starter.sage);
 
 export const playerTypes = [
-  fighter,
+  warrior,
   lancer,
   archer,
   mage,

@@ -1345,22 +1345,22 @@ describe("changeGear", () => {
     ["a kite shield", "offhand-kite", ["weapon-blade", "offhand-kite"]],
     ["a shield that no longer exists", "gone", ["weapon-blade"]],
   ])(
-    "given a fighter with a sword and %s, when a claymore goes in the main hand, then the off hand is freed into the bag if it exists",
+    "given a warrior with a sword and %s, when a claymore goes in the main hand, then the off hand is freed into the bag if it exists",
     (_, offHand, bag) => {
-      const fighter = {
-        ...library.characters.find((c) => c.id === "hero-fighter")!,
+      const warrior = {
+        ...library.characters.find((c) => c.id === "hero-warrior")!,
         level: 3,
         xp: 0,
         gear: { weapon: "weapon-blade", offHand },
       };
       const armed = at([battle], {
-        party: [fighter],
+        party: [warrior],
         bag: ["weapon-greatsword"],
       });
 
       const after = changeGear(
         armed,
-        fighter.id,
+        warrior.id,
         "weapon",
         "weapon-greatsword",
       );
@@ -1370,16 +1370,16 @@ describe("changeGear", () => {
     },
   );
 
-  it("given a fighter with a sword and a shield, when a ring is worn, then the shield stays", () => {
-    const fighter = {
-      ...library.characters.find((c) => c.id === "hero-fighter")!,
+  it("given a warrior with a sword and a shield, when a ring is worn, then the shield stays", () => {
+    const warrior = {
+      ...library.characters.find((c) => c.id === "hero-warrior")!,
       level: 3,
       xp: 0,
       gear: { weapon: "weapon-blade", offHand: "offhand-kite" },
     };
-    const armed = at([battle], { party: [fighter], bag: ["accessory-ring"] });
+    const armed = at([battle], { party: [warrior], bag: ["accessory-ring"] });
 
-    const after = changeGear(armed, fighter.id, "ring1", "accessory-ring");
+    const after = changeGear(armed, warrior.id, "ring1", "accessory-ring");
 
     expect(after.party[0]!.gear.offHand).toBe("offhand-kite");
     expect(after.bag).toEqual([]);

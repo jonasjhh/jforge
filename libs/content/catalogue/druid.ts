@@ -2,7 +2,7 @@ import type { Archetype, Skill } from "@jforge/rules/core";
 import { claws, staff } from "./starter";
 import { marker } from "./statuses";
 
-// The Druid, a tier-2 class from the Healer and the Warrior: a
+// The Druid, a tier-2 class from the Healer and the Guard: a
 // middle-row keeper of one ally at a time. Rejuvenation mends slowly,
 // Thorns punishes whoever strikes the ally, Barkskin hardens it, and Bear
 // Form turns the Druid itself into a front-line brawler.
@@ -137,6 +137,6 @@ export function druid(): Archetype {
     traits: [],
     resistances: { poison: 0.5 },
     preferredRow: 1,
-    comesFrom: ["class-healer", "class-warrior"],
+    comesFrom: ["class-healer", "class-guard"],
   };
 }

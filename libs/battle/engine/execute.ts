@@ -4,7 +4,7 @@ import type { DamagePreview } from "./preview";
 import { isPetrified } from "./petrify";
 import type { DamageType, Unit } from "./types";
 
-// An execution (the Fighter's Execute) is aimed only at a foe below a
+// An execution (the Warrior's Execute) is aimed only at a foe below a
 // share of its max HP, never a boss or one turned to stone, and takes all
 // the HP it has left, past shields and Mana Shield. A lifeline still holds
 // it at 1 HP, and immunity to its type still stops it.

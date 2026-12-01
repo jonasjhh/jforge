@@ -6,9 +6,11 @@ import { roundsCleared, startRun } from "../run";
 
 // The difficulty curve, measured by the simple bot of bot.ts: it should
 // get well into the run but not through it, leaving the last stages to
-// a player who plans better than it does.
+// a player who plans better than it does. The bot's runs vary a lot
+// (from 2 rounds to a win), so it plays many seeds: a handful would
+// pass or fail on the luck of the draw.
 
-const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
+const SEEDS = Array.from({ length: 48 }, (_, i) => i + 1);
 
 describe("difficulty", () => {
   it("given the starter library, when the bot plays many runs, then it lasts past the third stage on average but rarely wins", () => {

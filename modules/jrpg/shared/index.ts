@@ -15,7 +15,7 @@ const slime = jrpgUnit("enemy-slime");
 
 /** Who sets out when no party has been designed in char. */
 const defaultParty: CombatantDef[] = [
-  jrpgUnit("class-fighter"),
+  jrpgUnit("class-warrior"),
   jrpgUnit("class-healer"),
 ];
 

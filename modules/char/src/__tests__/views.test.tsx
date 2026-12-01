@@ -180,17 +180,17 @@ describe("PathsView", () => {
     fireEvent.click(
       within(screen.getByRole("table", { name: "Class paths" })).getByRole(
         "button",
-        { name: /^Warrior/ },
+        { name: /^Guard/ },
       ),
     );
 
-    expect(onOpenClass).toHaveBeenCalledWith("class-warrior");
+    expect(onOpenClass).toHaveBeenCalledWith("class-guard");
   });
 
   it("given a class on no path, when it is pressed, then that class is opened", () => {
     const onOpenClass = vi.fn();
     const lonely = {
-      ...library.archetypes.find((a) => a.id === "class-warrior")!,
+      ...library.archetypes.find((a) => a.id === "class-guard")!,
       id: "class-lonely",
       name: "Lonely",
       comesFrom: undefined,

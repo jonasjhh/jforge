@@ -40,8 +40,8 @@ test("shows the class paths and what one game uses", async ({ page }) => {
   await page.goto("/char/");
   await page.getByRole("tab", { name: "Paths" }).click();
   const table = page.getByRole("table", { name: "Class paths" });
-  await expect(table).toContainText("Warrior");
-  // The Monk comes from the Warrior and the Duelist: a row under each.
+  await expect(table).toContainText("Guard");
+  // The Monk comes from the Guard and the Duelist: a row under each.
   await expect(table.getByRole("button", { name: /^Monk/ })).toHaveCount(2);
 
   await page.getByRole("radio", { name: "JRPG" }).click();

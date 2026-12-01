@@ -2,7 +2,7 @@ import { defenceFactor } from "@jforge/rules/core";
 import { expectedPhysicalDamage, wouldKnockOut } from "./damage";
 import { bestMove } from "./aiMove";
 import { formCommand } from "./aiForm";
-import { hitVictim } from "./guard";
+import { hitVictim } from "./covering";
 import { bestSkill } from "./aiSkills";
 import { attackTargets } from "./reach";
 import { nextRandom } from "./rng";
@@ -61,7 +61,7 @@ export function chooseCommand(state: BattleState, unit: Unit): Command | null {
 
   let best: { command: Command; score: number } | null = null;
   for (const target of attackTargets(state, unit)) {
-    // A guarded target's blow lands on its guardian: score that one.
+    // A covered target's blow lands on its guardian: score that one.
     const score = targetScore(state, unit, hitVictim(state, unit, target));
     if (!best || score > best.score) {
       best = { command: { type: "attack", targetId: target.id }, score };

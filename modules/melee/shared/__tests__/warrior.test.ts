@@ -6,14 +6,22 @@ import {
   createBattle,
   validateCommand,
 } from "@jforge/battle/engine/battle.ts";
-import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
-import { catalogue } from "@jforge/content/catalogue";
-import { creatureOf } from "@jforge/rules/core";
-import { fireball, firebolt, vanish } from "../content";
+import {
+  aegis,
+  cleave,
+  execute,
+  warrior,
+  fireball,
+  firebolt,
+  lastRites,
+  mightySwing,
+  petrifySkill,
+  playerTypes,
+  rend,
+  warCry,
+} from "../content";
 import { effectiveStat } from "@jforge/battle/engine/stats.ts";
 import { applyStatus } from "@jforge/battle/engine/status.ts";
-import { previewDamage } from "@jforge/battle/engine/preview.ts";
-import { GAUGE_FULL } from "@jforge/battle/engine/timeline.ts";
 import type {
   BattleState,
   CombatantDef,
@@ -22,16 +30,7 @@ import type {
 } from "@jforge/battle/engine/types.ts";
 import { def, place } from "./helpers";
 
-/** The catalogue's Warrior, which melee doesn't field, to try its skills. */
-const warrior = creatureOf(catalogue(), "class-warrior")! as CombatantDef;
-const skillOf = (id: string) => warrior.skills!.find((s) => s.id === id)!;
-const provoke = skillOf("provoke");
-const ironStance = skillOf("iron-stance");
-const secondWind = skillOf("second-wind");
-const heavyBlow = skillOf("heavy-blow");
-const shieldSlam = skillOf("shield-slam");
-
-const statusOf = (skill: typeof provoke) =>
+const statusOf = (skill: typeof execute) =>
   (skill.effect as { type: "status"; status: StatusDef }).status;
 
 const WARRIOR = "player-1-0";
@@ -69,252 +68,143 @@ function warriorTurn(foe: Partial<CombatantDef> = {}): BattleState {
 
 const unit = (s: BattleState, id: string): Unit =>
   s.units.find((u) => u.id === id)!;
-const provoked = () =>
-  act(warriorTurn(), {
-    type: "skill",
-    skillId: "provoke",
-    cell: { side: "player", col: 1, row: 0 },
-  }).state;
 
-describe("Provoke", () => {
-  it("given the Warrior, when it provokes, then a taunt is put on it for 5 MP", () => {
-    const state = warriorTurn();
+const SELF = { side: "player", col: 1, row: 0 } as const;
+const cast = (skillId: string, state = warriorTurn()) =>
+  act(state, { type: "skill", skillId, cell: SELF }).state;
 
-    const after = act(state, {
-      type: "skill",
-      skillId: "provoke",
-      cell: { side: "player", col: 1, row: 0 },
-    }).state;
+describe("the Warrior's skills", () => {
+  it("given the Warrior, when its skills are listed, then they are five, none of them another class's", () => {
+    const others = playerTypes
+      .filter((t) => t !== warrior)
+      .flatMap((t) => t.skills ?? []);
 
-    const self = unit(after, WARRIOR);
-    expect(self.statuses[0]).toMatchObject({ id: "taunt", effect: "taunt" });
-    expect(self.mp).toBe(warrior.stats.maxMp - provoke.mpCost);
+    const skills = warrior.skills!;
+
+    expect(skills).toEqual([cleave, rend, warCry, mightySwing, execute]);
+    expect(skills.filter((s) => others.includes(s))).toEqual([]);
   });
+});
+
+describe("War Cry", () => {
+  it("given the Warrior beside an ally, when it cries, then both their attacks rise x1.3 and the foe's doesn't", () => {
+    const before = warriorTurn();
+
+    const after = cast(warCry.id, before);
+
+    const attack = (s: BattleState, id: string) =>
+      effectiveStat(unit(s, id), "attack");
+    expect(attack(after, WARRIOR)).toBeCloseTo(attack(before, WARRIOR) * 1.3);
+    expect(attack(after, ALLY)).toBeCloseTo(attack(before, ALLY) * 1.3);
+    expect(attack(after, FOE)).toBe(attack(before, FOE));
+  });
+});
+
+describe("Mighty Swing", () => {
+  it("given the Warrior, when it swings, then the foe is untouched until the wind-up ends and then takes the blow", () => {
+    const state = warriorTurn({
+      stats: { ...def("foe").stats, maxHp: 1_000, speed: 1 },
+    });
+
+    const started = act(state, {
+      type: "skill",
+      skillId: mightySwing.id,
+      cell: { side: "enemy", col: 2, row: 0 },
+    }).state;
+    const before = unit(started, FOE).hp;
+    let landed = started;
+    while (unit(landed, WARRIOR).casting) {
+      landed = advance(landed, { stopAfterAction: true }).state;
+      if (landed.ready.length > 0) landed = act(landed, { type: "wait" }).state;
+    }
+
+    expect(before).toBe(1_000);
+    expect(unit(landed, FOE).hp).toBeLessThan(1_000);
+  });
+});
+
+describe("Execute", () => {
+  const AT_FOE = { side: "enemy", col: 2, row: 0 } as const;
+  /** The Warrior's turn, its foe at `hp` of 100. */
+  const foeAt = (hp: number, foe: Partial<CombatantDef> = {}) => {
+    const state = warriorTurn(foe);
+    unit(state, FOE).hp = hp;
+    return state;
+  };
+  const executed = (state: BattleState) =>
+    act(state, { type: "skill", skillId: execute.id, cell: AT_FOE }).state;
+  const check = (state: BattleState) =>
+    validateCommand(state, unit(state, WARRIOR), {
+      type: "skill",
+      skillId: execute.id,
+      cell: AT_FOE,
+    });
 
   it.each([
-    ["attacks the ally", { type: "attack", targetId: ALLY }, /provoking/],
-    ["attacks the Warrior", { type: "attack", targetId: WARRIOR }, null],
-    [
-      "casts a single-target skill at the ally",
-      {
-        type: "skill",
-        skillId: firebolt.id,
-        cell: { side: "player", col: 3, row: 0 },
-      },
-      /provoking/,
-    ],
-    [
-      "casts an area skill at the ally",
-      {
-        type: "skill",
-        skillId: fireball.id,
-        cell: { side: "player", col: 3, row: 0 },
-      },
-      null,
-    ],
+    ["at 25 of 100 HP", 25, {}, /isn't hurt enough/],
+    ["a boss at 10 HP", 10, { boss: true }, /too mighty/],
+    ["at 10 HP", 10, {}, null],
   ] as const)(
-    "given the Warrior provoking, when the foe %s, then the check gives %s",
-    (_, command, problem) => {
-      const state = provoked();
+    "given a foe %s, when the Warrior aims Execute at it, then the check gives %s",
+    (_, hp, foe, problem) => {
+      const state = foeAt(hp, foe);
 
-      const result = validateCommand(state, unit(state, FOE), command);
+      const result = check(state);
 
       if (problem) expect(result).toMatch(problem);
       else expect(result).toBeNull();
     },
   );
 
-  it("given a foe that can't reach the provoking Warrior, when it attacks the ally, then it is allowed", () => {
-    const short = { columns: 0, depth: 1 } as const;
-    const state = warriorTurn({
-      weapon: { ...def("x").weapon, ...short, kind: "melee" },
-    });
-    // The foe stands in column 3, facing the ally only.
+  it("given a foe at 10 HP turned to stone, when the Warrior aims Execute at it, then it is refused", () => {
+    const state = foeAt(10);
     const foe = unit(state, FOE);
-    foe.position = { col: 3, row: 0 };
-    const self = unit(state, WARRIOR);
-    applyStatus(state, self, self, statusOf(provoke), []);
+    applyStatus(state, foe, foe, statusOf(petrifySkill), []);
 
-    const problem = validateCommand(state, foe, {
-      type: "attack",
-      targetId: ALLY,
-    });
+    const result = check(state);
 
-    expect(problem).toBeNull();
+    expect(result).toMatch(/turned to stone/);
   });
 
-  it("given the provoking Warrior hidden, when the foe attacks the ally, then it is allowed", () => {
-    const state = provoked();
-    const self = unit(state, WARRIOR);
-    applyStatus(state, self, self, statusOf(vanish), []);
-
-    const problem = validateCommand(state, unit(state, FOE), {
-      type: "attack",
-      targetId: ALLY,
-    });
-
-    expect(problem).toBeNull();
-  });
-
-  it("given an AI that wants the soft ally, when the Warrior provokes, then it attacks the Warrior", () => {
-    const state = provoked();
+  it("given a shielded foe at 15 HP, when the Warrior executes it, then it falls and its shield is untouched", () => {
+    const state = foeAt(15);
     const foe = unit(state, FOE);
-    foe.skills = [];
-    foe.targeting = { finish: 0, wounded: 0, soft: 10, noise: 0 };
+    applyStatus(state, foe, foe, statusOf(aegis), []);
+    foe.statuses[0]!.amount = 500;
 
-    const command = chooseCommand(state, foe);
+    const after = executed(state);
 
-    expect(command).toEqual({ type: "attack", targetId: WARRIOR });
+    expect(unit(after, FOE).hp).toBe(0);
+    expect(unit(after, WARRIOR).mp).toBe(warrior.stats.maxMp - execute.mpCost);
   });
 
-  it("given the Warrior provoking, when the battle runs on, then the taunt expires after 150", () => {
-    let state = provoked();
-    const from = state.time;
-    let expiredAt: number | null = null;
+  it("given a foe at 15 HP under Last Rites, when the Warrior executes it, then it holds on at 1 HP", () => {
+    const state = foeAt(15);
+    const foe = unit(state, FOE);
+    applyStatus(state, foe, foe, statusOf(lastRites), []);
 
-    while (expiredAt === null && state.time < from + 1000) {
-      const step = advance(state, { stopAfterAction: true });
-      state = step.state;
-      if (
-        step.events.some(
-          (e) => e.type === "statusExpired" && e.statusId === "taunt",
-        )
-      ) {
-        expiredAt = state.time;
-      }
-      if (state.ready.length > 0) state = act(state, { type: "wait" }).state;
-    }
+    const after = executed(state);
 
-    expect(expiredAt).not.toBeNull();
-    expect(expiredAt! - from).toBeCloseTo(150, 0);
+    expect(unit(after, FOE).hp).toBe(1);
   });
 
-  it.each([
-    ["an ally to cover", 1, true],
-    ["no ally standing", 0, false],
-  ])(
-    "given an AI Warrior with %s, when it chooses, then it provokes: %s",
-    (_, allyHp, provokes) => {
-      const state = warriorTurn();
-      const self = unit(state, WARRIOR);
-      self.targeting = { finish: 0, wounded: 0, soft: 0, noise: 0 };
-      self.skills = [provoke];
-      if (!allyHp) unit(state, ALLY).hp = 0;
+  it("given a foe at 15 HP immune to slashes, when the Warrior executes it, then it takes nothing", () => {
+    const state = foeAt(15, { resistances: { slash: 0 } });
 
-      const command = chooseCommand(state, self);
+    const after = executed(state);
 
-      expect(command?.type === "skill" && command.skillId === "provoke").toBe(
-        provokes,
-      );
-    },
-  );
-});
-
-const SELF = { side: "player", col: 1, row: 0 } as const;
-const cast = (skillId: string, state = warriorTurn()) =>
-  act(state, { type: "skill", skillId, cell: SELF }).state;
-
-describe("Iron Stance", () => {
-  it("given the Warrior beside an ally, when it takes Iron Stance, then only its own defence doubles, for the MP cost", () => {
-    const state = warriorTurn();
-
-    const after = cast(ironStance.id, state);
-
-    expect(effectiveStat(unit(after, WARRIOR), "defence")).toBe(
-      warrior.stats.defence * 2,
-    );
-    expect(effectiveStat(unit(after, ALLY), "defence")).toBe(0);
-    expect(unit(after, WARRIOR).mp).toBe(
-      warrior.stats.maxMp - ironStance.mpCost,
-    );
-  });
-});
-
-describe("Second Wind", () => {
-  const hurt = (hp: number) => {
-    const state = warriorTurn();
-    unit(state, WARRIOR).hp = hp;
-    return state;
-  };
-
-  it("given the Warrior at 30 HP, when it takes a Second Wind, then it heals a quarter of its max HP", () => {
-    const state = hurt(30);
-
-    const after = cast(secondWind.id, state);
-
-    expect(unit(after, WARRIOR).hp).toBe(
-      30 + Math.round(warrior.stats.maxHp / 4),
-    );
+    expect(unit(after, FOE).hp).toBe(15);
   });
 
-  it("given the Warrior 5 HP short, when it takes a Second Wind, then it stops at max HP", () => {
-    const state = hurt(warrior.stats.maxHp - 5);
-
-    const after = cast(secondWind.id, state);
-
-    expect(unit(after, WARRIOR).hp).toBe(warrior.stats.maxHp);
-  });
-
-  it.each([
-    ["hurt", () => hurt(30), true],
-    ["unhurt", () => warriorTurn(), false],
-  ])(
-    "given the Warrior %s, when the AI values Second Wind, then it is worth casting: %s",
-    (_, make, worth) => {
-      const state = make();
-
-      const value = skillValue(state, unit(state, WARRIOR), secondWind, SELF);
-
-      expect(value > 0).toBe(worth);
-    },
-  );
-});
-
-describe("Heavy Blow and Shield Slam", () => {
-  /** The Warrior's turn, with 10 attack and `defence`, its foe soft. */
-  const sturdy = (defence: number) => {
-    const state = warriorTurn({
-      stats: { ...def("foe").stats, maxHp: 1_000, speed: 1 },
+  it("given an AI Warrior and a foe at 10 HP, when it chooses, then it executes the foe", () => {
+    const state = foeAt(10, {
+      stats: { ...def("foe").stats, defence: 500, speed: 1 },
     });
     const self = unit(state, WARRIOR);
-    self.base = { ...self.base, attack: 10, defence };
-    return state;
-  };
+    self.skills = [execute];
 
-  it.each([
-    ["Heavy Blow", () => heavyBlow, 15],
-    ["Shield Slam", () => shieldSlam, 30],
-  ])(
-    "given a Warrior of 10 attack and 30 defence, when it previews %s on a soft foe, then it expects %i",
-    (_, skill, expected) => {
-      const state = sturdy(30);
+    const command = chooseCommand(state, self);
 
-      const preview = previewDamage(
-        unit(state, WARRIOR),
-        unit(state, FOE),
-        skill(),
-      );
-
-      expect(preview?.amount).toBe(expected);
-    },
-  );
-
-  it.each([
-    [24, 0.8 - 0.24],
-    [80, 0.8 - 0.5],
-  ])(
-    "given a Warrior of %i defence, when it slams a foe with 80%% of its gauge, then the foe is left with %f of it",
-    (defence, left) => {
-      const state = sturdy(defence);
-      unit(state, FOE).gauge = 0.8 * GAUGE_FULL;
-
-      const after = act(state, {
-        type: "skill",
-        skillId: shieldSlam.id,
-        cell: { side: "enemy", col: 2, row: 0 },
-      }).state;
-
-      expect(unit(after, FOE).gauge).toBeCloseTo(left * GAUGE_FULL);
-    },
-  );
+    expect(command).toMatchObject({ type: "skill", skillId: execute.id });
+  });
 });

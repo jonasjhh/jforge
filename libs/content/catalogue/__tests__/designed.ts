@@ -7,10 +7,10 @@ const { cleave, fireball, firebolt, heal } = content;
 /** Two classes designed in char (not the starter ones), as tests' examples. */
 export const DESIGNED_CLASSES: Archetype[] = [
   {
-    id: "type-squire",
-    name: "Squire",
+    id: "type-sentry",
+    name: "Sentry",
     kind: "class",
-    portrait: "fighter",
+    portrait: "warrior",
     baseStats: {
       maxHp: 110,
       maxMp: 10,
@@ -21,7 +21,7 @@ export const DESIGNED_CLASSES: Archetype[] = [
       speed: 10,
     },
     weapon: {
-      id: "type-squire-weapon",
+      id: "type-sentry-weapon",
       name: "Fists",
       columns: 1,
       depth: 1,
@@ -34,8 +34,8 @@ export const DESIGNED_CLASSES: Archetype[] = [
     proficiencies: ["sword", "spear", "mail"],
   },
   {
-    id: "type-scholar",
-    name: "Scholar",
+    id: "type-lorekeeper",
+    name: "Lorekeeper",
     kind: "class",
     portrait: "mage",
     baseStats: {
@@ -48,7 +48,7 @@ export const DESIGNED_CLASSES: Archetype[] = [
       speed: 11,
     },
     weapon: {
-      id: "type-scholar-weapon",
+      id: "type-lorekeeper-weapon",
       name: "Fists",
       columns: 1,
       depth: 1,
@@ -67,20 +67,20 @@ export const DESIGNED_CHARACTERS: Character[] = [
   {
     id: "unit-1",
     name: "Bram",
-    archetypeId: "type-squire",
+    archetypeId: "type-sentry",
     gear: { weapon: "weapon-sword", body: "armour-mail" },
   },
   {
     id: "unit-2",
     name: "Ilse",
-    archetypeId: "type-scholar",
+    archetypeId: "type-lorekeeper",
     gear: { weapon: "weapon-staff", body: "armour-robe" },
   },
 ];
 
 /**
  * The starter library with the designed classes and their characters
- * first: Bram (Squire), Ilse (Scholar), then the starter's own.
+ * first: Bram (Sentry), Ilse (Lorekeeper), then the starter's own.
  */
 export function designedLibrary(): Library {
   const library = starterLibrary();

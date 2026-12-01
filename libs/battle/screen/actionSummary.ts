@@ -25,7 +25,7 @@ export function findAction(events: BattleEvent[]): ActionEvent | undefined {
 
 /**
  * One line for the action in a step and what it did, e.g. "Wolf attacks
- * Fighter — 12" or "Mage casts Meteor at Slime A — 3 hit, Slime A KO".
+ * Warrior — 12" or "Mage casts Meteor at Slime A — 3 hit, Slime A KO".
  * Null when the step holds no action.
  */
 export function summarizeAction(

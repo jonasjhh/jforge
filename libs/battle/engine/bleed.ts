@@ -1,6 +1,6 @@
 import type { BattleEvent, StatusDef, Unit } from "./types";
 
-// A rending hit (the Fighter's Rend) leaves its target bleeding: slash
+// A rending hit (the Warrior's Rend) leaves its target bleeding: slash
 // damage over time that worsens each time the bleeding unit acts. A strike's
 // `leaves: "bleed"`, as Fire Arrow's burn is its `leaves: "ignite"`.
 

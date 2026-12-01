@@ -32,15 +32,15 @@ export const shieldWall: Skill = {
 };
 
 /**
- * Phalanx: stands guard over an ally next to it; for a while, enemies'
+ * Phalanx: covers an ally next to it; for a while, enemies'
  * single-target hits on that ally land on the Phalanx instead.
  */
-export const guard: Skill = {
-  id: "guard",
-  name: "Guard",
+export const cover: Skill = {
+  id: "cover",
+  name: "Cover",
   category: "skill",
   description:
-    "Stand guard over an ally next to you: for a while, single-target hits on it land on you instead.",
+    "Cover an ally next to you: for a while, single-target hits on it land on you instead.",
   mpCost: 4,
   target: "ally",
   area: "single",
@@ -49,9 +49,9 @@ export const guard: Skill = {
   effect: {
     type: "status",
     status: marker({
-      id: "guarded",
-      name: "Guarded",
-      effect: "guard",
+      id: "covered",
+      name: "Covered",
+      effect: "cover",
       interval: 150,
     }),
   },
@@ -138,7 +138,7 @@ export const rescue: Skill = {
 
 /**
  * Protector of the line: heavy and slow, with a pike over its shield
- * (Strong). Where the Fighter draws attacks, the Phalanx makes its row
+ * (Strong). Where the Warrior draws attacks, the Phalanx makes its row
  * harder to break and costly to strike.
  */
 export const phalanx: Creature = {
@@ -154,6 +154,6 @@ export const phalanx: Creature = {
     speed: 8,
   },
   weapon: pike,
-  skills: [shieldWall, setSpears, pushOfPike, shieldBash, guard],
+  skills: [shieldWall, setSpears, pushOfPike, shieldBash, cover],
   preferredRow: 0,
 };

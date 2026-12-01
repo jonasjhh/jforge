@@ -54,10 +54,10 @@ describe("costTiers", () => {
     );
   });
 
-  it("given the starter library, when tiers are set, then the Fighter costs more than the Mage", () => {
+  it("given the starter library, when tiers are set, then the Warrior costs more than the Mage", () => {
     const tiers = costTiers(characters);
 
-    expect(tiers["autob-class-fighter"]).toBeGreaterThan(
+    expect(tiers["autob-class-warrior"]).toBeGreaterThan(
       tiers["autob-class-mage"]!,
     );
   });

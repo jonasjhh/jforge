@@ -98,7 +98,7 @@ describe("move", () => {
       createBattle(
         {
           placements: [
-            place(def("fighter", { speed: 10 }), "player", 1, 0),
+            place(def("warrior", { speed: 10 }), "player", 1, 0),
             place(def("archer", { speed: 1 }), "player", 0, 1),
             place(brute, "enemy", 0, 0),
           ],
@@ -117,19 +117,19 @@ describe("move", () => {
         (u) => u.name,
       );
 
-    it("given a fighter in a sword's reach and a Fireball's spill, when the battle starts, then both would catch it", () => {
+    it("given a warrior in a sword's reach and a Fireball's spill, when the battle starts, then both would catch it", () => {
       const sword = reached(start);
       const fire = burned(start);
 
-      expect(sword).toEqual(["archer", "fighter"]);
-      expect(fire).toContain("fighter");
+      expect(sword).toEqual(["archer", "warrior"]);
+      expect(fire).toContain("warrior");
     });
 
-    it("given a fighter in harm's way, when it steps aside, then neither the sword nor the Fireball catches it", () => {
+    it("given a warrior in harm's way, when it steps aside, then neither the sword nor the Fireball catches it", () => {
       const moved = act(start, { type: "move", to: { col: 2, row: 0 } }).state;
 
       expect(reached(moved)).toEqual(["archer"]);
-      expect(burned(moved)).not.toContain("fighter");
+      expect(burned(moved)).not.toContain("warrior");
     });
   });
 });

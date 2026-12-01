@@ -10,9 +10,9 @@ const names = (ids: { name: string }[]) => ids.map((a) => a.name).sort();
 
 describe("starterLibrary's class graph", () => {
   it.each([
-    ["class-squire", ["Fighter", "Spearman", "Warrior"]],
+    ["class-fighter", ["Guard", "Spearman", "Warrior"]],
     ["class-scout", ["Archer", "Duelist"]],
-    ["class-apprentice", ["Enchanter", "Healer", "Mage", "Summoner"]],
+    ["class-scholar", ["Enchanter", "Healer", "Mage", "Summoner"]],
   ])(
     "given the starter library, when %s's next classes are asked, then they are %j",
     (base, expected) => {
@@ -25,7 +25,7 @@ describe("starterLibrary's class graph", () => {
   );
 
   it.each([
-    ["class-warrior", ["Berserker", "Druid", "Frostguard", "Monk", "Paladin"]],
+    ["class-guard", ["Berserker", "Druid", "Frostguard", "Monk", "Paladin"]],
     ["class-spearman", ["Dragoon", "Lancer", "Phalanx"]],
     ["class-archer", ["Hunter", "Ranger"]],
     [
@@ -62,9 +62,9 @@ describe("starterLibrary's class graph", () => {
   );
 
   it.each([
-    ["class-squire", ["power-strike", "brace"]],
+    ["class-fighter", ["power-strike", "brace"]],
     ["class-scout", ["throwing-knife", "focus"]],
-    ["class-apprentice", ["magic-missile", "mend"]],
+    ["class-scholar", ["magic-missile", "mend"]],
   ])(
     "given the starter library, when the base %s is read, then it has its two skills %j",
     (id, expected) => {
@@ -85,10 +85,10 @@ describe("starterLibrary's class graph", () => {
     expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
-  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Warrior, the Spearman and the Duelist have skills", () => {
+  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Guard, the Spearman and the Duelist have skills", () => {
     const library = starterLibrary();
 
-    const bases = ["class-squire", "class-scout", "class-apprentice"];
+    const bases = ["class-fighter", "class-scout", "class-scholar"];
     const second = library.archetypes.filter((a) =>
       (a.comesFrom ?? []).some((id) => bases.includes(id)),
     );
@@ -97,7 +97,7 @@ describe("starterLibrary's class graph", () => {
     expect(names(second.filter((a) => a.skills.length > 0))).toEqual([
       "Archer",
       "Duelist",
-      "Fighter",
+      "Guard",
       "Healer",
       "Mage",
       "Spearman",
@@ -105,13 +105,13 @@ describe("starterLibrary's class graph", () => {
     ]);
   });
 
-  it("given the starter library, when the Warrior is read, then it comes from the Squire with its five skills", () => {
+  it("given the starter library, when the Guard is read, then it comes from the Fighter with its five skills", () => {
     const library = starterLibrary();
 
-    const warrior = library.archetypes.find((a) => a.id === "class-warrior");
+    const guard = library.archetypes.find((a) => a.id === "class-guard");
 
-    expect(warrior?.comesFrom).toEqual(["class-squire"]);
-    expect(warrior?.skills).toEqual([
+    expect(guard?.comesFrom).toEqual(["class-fighter"]);
+    expect(guard?.skills).toEqual([
       "iron-stance",
       "provoke",
       "second-wind",
@@ -120,14 +120,14 @@ describe("starterLibrary's class graph", () => {
     ]);
   });
 
-  it("given the starter library, when the Eldritch Knight is read, then it comes from the Fighter and the Mage with three skills of its own", () => {
+  it("given the starter library, when the Eldritch Knight is read, then it comes from the Warrior and the Mage with three skills of its own", () => {
     const library = starterLibrary();
 
     const phalanx = library.archetypes.find(
       (a) => a.id === "class-eldritch-knight",
     );
 
-    expect(phalanx?.comesFrom).toEqual(["class-fighter", "class-mage"]);
+    expect(phalanx?.comesFrom).toEqual(["class-warrior", "class-mage"]);
     expect(phalanx?.skills).toEqual([
       "shadow-edge",
       "umbral-sweep",
@@ -201,12 +201,12 @@ describe("starterLibrary's class graph", () => {
     expect(skeleton?.traits).toEqual(["undead"]);
   });
 
-  it("given the starter library, when the Druid is read, then it comes from the Healer and the Warrior with four skills", () => {
+  it("given the starter library, when the Druid is read, then it comes from the Healer and the Guard with four skills", () => {
     const library = starterLibrary();
 
     const druid = library.archetypes.find((a) => a.id === "class-druid");
 
-    expect(druid?.comesFrom).toEqual(["class-healer", "class-warrior"]);
+    expect(druid?.comesFrom).toEqual(["class-healer", "class-guard"]);
     expect(druid?.skills).toEqual([
       "rejuvenation",
       "thorns",

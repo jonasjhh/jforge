@@ -12,7 +12,7 @@ export const FIRST_LEVEL_SKILLS = 2;
 
 /** The order each class learns its skills in, by class id. */
 export const LEARNING_ORDER: Record<string, string[]> = {
-  [starterClassId(c.fighter.id)]: [
+  [starterClassId(c.warrior.id)]: [
     c.cleave.id,
     c.mightySwing.id,
     c.rend.id,
@@ -88,7 +88,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.shieldWall.id,
     c.shieldBash.id,
     c.setSpears.id,
-    c.guard.id,
+    c.cover.id,
     c.pushOfPike.id,
   ],
   [starterClassId(c.sage.id)]: [
@@ -99,11 +99,11 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     c.arcaneWave.id,
   ],
   // The base classes of the class graph: both skills at level 1.
-  "class-squire": ["power-strike", "brace"],
+  "class-fighter": ["power-strike", "brace"],
   "class-scout": ["throwing-knife", "focus"],
-  "class-apprentice": ["magic-missile", "mend"],
+  "class-scholar": ["magic-missile", "mend"],
   // The designed tier-1 classes of the class graph.
-  "class-warrior": [
+  "class-guard": [
     "heavy-blow",
     "iron-stance",
     "provoke",

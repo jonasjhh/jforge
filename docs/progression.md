@@ -83,7 +83,7 @@ Char's classes and enemy types have their level-1 stats.
 
   | Class                                  | Level 1            | Level 3            | Level 10            |
   | -------------------------------------- | ------------------ | ------------------ | ------------------- |
-  | Fighter: HP / attack / defence / speed | 120 / 25 / 15 / 10 | 139 / 29 / 17 / 10 | 206 / 43 / 26 / 12  |
+  | Warrior: HP / attack / defence / speed | 120 / 25 / 15 / 10 | 139 / 29 / 17 / 10 | 206 / 43 / 26 / 12  |
   | Mage: HP / MP / magic / spirit         | 70 / 60 / 24 / 18  | 81 / 70 / 28 / 21  | 120 / 103 / 41 / 31 |
 
   Growth is linear, but defence and spirit give diminishing returns, so
@@ -119,7 +119,7 @@ constant, damage over time) as tuning.
 - **Offence:** stats, weapon reach and area skills.
 - **Durability:** HP, defence and spirit, with bonuses for support and
   revives.
-- **Growth:** threat grows with level and gear. The starter Fighter in basic
+- **Growth:** threat grows with level and gear. The starter Warrior in basic
   gear is about 5.5 at level 1 and about 8.1 at level 3.
 
 Threat decides how many enemies make up an encounter and how much
@@ -204,20 +204,20 @@ with progression along the class graph (see "Class graph" in
 to jrpg2 and are decided so far as
 follows. jrpg ignores the graph.
 
-- **Start** as a base class: Squire (strength), Scout (agility) or
-  Apprentice (magic), from the catalogue. Each leads to
-  tier 1 of broad roles (Warrior, Fighter, Spearman; Archer,
+- **Start** as a base class: Fighter (strength), Scout (agility) or
+  Scholar (magic), from the catalogue. Each leads to
+  tier 1 of broad roles (Guard, Warrior, Spearman; Archer,
   Duelist; Mage, Healer, Enchanter, Summoner);
   specialisation starts at tier 2.
 - **Forward only:** a character takes links out of the class it holds,
   never back.
-- **Taking two links at once** (a Fighter becoming both Paladin and
+- **Taking two links at once** (a Warrior becoming both Paladin and
   Berserker) makes a **multiclass** character. What a multiclass
   character can use from its classes is not decided.
 - **Skills start fresh:** after a change, the character has the new
   class's skills only. The class design rule of stand-ins for a source's
   key skills keeps that from feeling like a loss.
 - **Stats add up along the path:** each level's growth comes from the
-  class held at that level, so a long-time Fighter turned Mage stays
+  class held at that level, so a long-time Warrior turned Mage stays
   tougher than a Mage from the start.
 - **When a character may change class** is not decided.

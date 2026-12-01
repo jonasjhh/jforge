@@ -1,12 +1,12 @@
 import { type Creature, type Skill } from "@jforge/rules/core";
 import { sword } from "./weapons";
 
-// The Fighter: its skills, then the class as a creature. The Fighter is
+// The Warrior: its skills, then the class as a creature. The Warrior is
 // the attacker of the front line: wide swings, bleeding cuts, a rally, a
 // slow crushing blow and an execution. Holding the line (Provoke, Iron
-// Stance, Second Wind) is the Warrior's (../warrior.ts).
+// Stance, Second Wind) is the Guard's (../guard.ts).
 
-/** Fighter: one wide swing through every enemy the sword can reach. */
+/** Warrior: one wide swing through every enemy the sword can reach. */
 export const cleave: Skill = {
   id: "cleave",
   name: "Cleave",
@@ -18,7 +18,7 @@ export const cleave: Skill = {
   effect: { type: "strike", power: 0.7 },
 };
 
-/** Fighter: a tearing cut that leaves its target bleeding. */
+/** Warrior: a tearing cut that leaves its target bleeding. */
 export const rend: Skill = {
   id: "rend",
   name: "Rend",
@@ -31,7 +31,7 @@ export const rend: Skill = {
   effect: { type: "strike", power: 0.8, leaves: "bleed" },
 };
 
-/** Fighter: rallies its row; it and every ally in it hit harder. */
+/** Warrior: rallies its row; it and every ally in it hit harder. */
 export const warCry: Skill = {
   id: "war-cry",
   name: "War Cry",
@@ -55,8 +55,8 @@ export const warCry: Skill = {
 };
 
 /**
- * Fighter: winds up (castTime 40), then lands a crushing blow (x2.2): the
- * Squire's Power Strike grown slow and huge.
+ * Warrior: winds up (castTime 40), then lands a crushing blow (x2.2): the
+ * Fighter's Power Strike grown slow and huge.
  */
 export const mightySwing: Skill = {
   id: "mighty-swing",
@@ -72,7 +72,7 @@ export const mightySwing: Skill = {
 };
 
 /**
- * Fighter: finishes a foe below a fifth of its max HP, whatever its shield
+ * Warrior: finishes a foe below a fifth of its max HP, whatever its shield
  * (see execute.ts). Never a boss; a lifeline still holds.
  */
 export const execute: Skill = {
@@ -87,9 +87,9 @@ export const execute: Skill = {
   effect: { type: "strike", power: 1, execute: 0.2 },
 };
 
-export const fighter: Creature = {
-  id: "fighter",
-  name: "Fighter",
+export const warrior: Creature = {
+  id: "warrior",
+  name: "Warrior",
   stats: {
     maxHp: 120,
     maxMp: 14,

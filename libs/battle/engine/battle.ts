@@ -4,7 +4,7 @@ import { dropReady, findSkill, makeUnit } from "./units";
 import { afterAction } from "./arcaneCharge";
 import { weaponHit } from "./damage";
 import { landHit } from "./closeRanks";
-import { hitVictim } from "./guard";
+import { hitVictim } from "./covering";
 import { answer, meet, meleeReactions, parried } from "./meleeReactions";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
 import { canReach, reachableTargets } from "./reach";
@@ -258,7 +258,7 @@ function resolveCommand(
   events.push({ type: "attack", unitId: unit.id, targetId: aimed.id });
   const target = hitVictim(state, unit, aimed);
   if (target !== aimed) {
-    events.push({ type: "guarded", unitId: aimed.id, byId: target.id });
+    events.push({ type: "covered", unitId: aimed.id, byId: target.id });
   }
   const ambush = breakStealth(unit, events);
   const reactions = meleeReactions();

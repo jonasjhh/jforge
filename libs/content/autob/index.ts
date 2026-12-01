@@ -19,7 +19,7 @@ export const AUTOB_ARCHETYPES: string[] = [...STARTER_UNITS];
  * move in two casts.
  */
 const AUTOB_SKILLS: Record<string, string[]> = {
-  "class-fighter": ["cleave"],
+  "class-warrior": ["cleave"],
   "class-lancer": ["skewer"],
   "class-archer": ["volley"],
   "class-mage": ["arcane-explosion"],
@@ -40,7 +40,7 @@ const AUTOB_SKILLS: Record<string, string[]> = {
  * (a test checks); one missing would take the middle tier.
  */
 export const AUTOB_TIERS: Record<string, number> = {
-  "class-fighter": 3,
+  "class-warrior": 3,
   "class-lancer": 3,
   "class-rogue": 3,
   "class-paladin": 3,

@@ -1,15 +1,15 @@
 import type { Skill } from "@jforge/rules/core";
 import { marker } from "./statuses";
 
-// The Warrior, a tier-1 class from the Squire: the front line's
-// wall. It holds the line (Provoke, Iron Stance: the Squire's Brace made
+// The Guard, a tier-1 class from the Fighter: the front line's
+// wall. It holds the line (Provoke, Iron Stance: the Fighter's Brace made
 // stronger, Second Wind) and hits back with its weight (Heavy Blow: the
-// Squire's Power Strike made stronger) and its shield (Shield Slam, which
+// Fighter's Power Strike made stronger) and its shield (Shield Slam, which
 // counts its defence and staggers more the sturdier it is).
 
 /**
- * Warrior: for a while, enemies that single out a target must pick the
- * Warrior while they can reach it. Area attacks still go where they like.
+ * Guard: for a while, enemies that single out a target must pick the
+ * Guard while they can reach it. Area attacks still go where they like.
  */
 export const provoke: Skill = {
   id: "provoke",
@@ -31,7 +31,7 @@ export const provoke: Skill = {
   },
 };
 
-/** Warrior: braces for a while; its own defence doubles. */
+/** Guard: braces for a while; its own defence doubles. */
 export const ironStance: Skill = {
   id: "iron-stance",
   name: "Iron Stance",
@@ -53,7 +53,7 @@ export const ironStance: Skill = {
   },
 };
 
-/** Warrior: catches its breath and heals a quarter of its max HP. */
+/** Guard: catches its breath and heals a quarter of its max HP. */
 export const secondWind: Skill = {
   id: "second-wind",
   name: "Second Wind",
@@ -65,7 +65,7 @@ export const secondWind: Skill = {
   effect: { type: "heal", power: 0.25, of: "maxHp" },
 };
 
-/** Warrior: a heavier blow than the Squire's Power Strike. */
+/** Guard: a heavier blow than the Fighter's Power Strike. */
 export const heavyBlow: Skill = {
   id: "heavy-blow",
   name: "Heavy Blow",
@@ -78,7 +78,7 @@ export const heavyBlow: Skill = {
 };
 
 /**
- * Warrior: hits with its shield, counting defence instead of attack, and
+ * Guard: hits with its shield, counting defence instead of attack, and
  * knocks 1% of the target's turn gauge away per point of defence, up to
  * half (see stagger.ts). Iron Stance makes it hit and stagger harder.
  */
@@ -99,8 +99,8 @@ export const shieldSlam: Skill = {
   },
 };
 
-/** The Warrior's skills. */
-export const WARRIOR_SKILLS = [
+/** The Guard's skills. */
+export const GUARD_SKILLS = [
   ironStance,
   provoke,
   secondWind,

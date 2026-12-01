@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { BLEED, worsenOnAction } from "@jforge/battle/engine/bleed.ts";
-import { fighter, rend } from "../content";
+import { warrior, rend } from "../content";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import {
   applyStatus,
@@ -20,15 +20,15 @@ import { def, place } from "./helpers";
 
 type Tick = Extract<BattleEvent, { type: "statusTick" }>;
 
-const FIGHTER = "player-2-0";
+const WARRIOR = "player-2-0";
 const FOE = "enemy-2-0";
 const at = (col: number, row: number): Cell => ({ side: "enemy", col, row });
 const unit = (s: BattleState, id: string): Unit =>
   s.units.find((u) => u.id === id)!;
 
-/** The Fighter (fast) is ready, facing a slow, sturdy foe. */
-function fighterTurn(maxHp = 10_000, traits?: Trait[]): BattleState {
-  const fast = { ...fighter, stats: { ...fighter.stats, speed: 50 } };
+/** The Warrior (fast) is ready, facing a slow, sturdy foe. */
+function warriorTurn(maxHp = 10_000, traits?: Trait[]): BattleState {
+  const fast = { ...warrior, stats: { ...warrior.stats, speed: 50 } };
   return advance(
     createBattle(
       {
@@ -48,13 +48,13 @@ function fighterTurn(maxHp = 10_000, traits?: Trait[]): BattleState {
     ),
   ).state;
 }
-const rended = (state = fighterTurn()) =>
+const rended = (state = warriorTurn()) =>
   act(state, { type: "skill", skillId: rend.id, cell: at(2, 0) });
 const bleeding = (u: Unit) => u.statuses.find((s) => s.id === BLEED.id);
 
 describe("Rend", () => {
   it("given a sturdy foe, when Rend is previewed, then it strikes at x0.8", () => {
-    const state = fighterTurn();
+    const state = warriorTurn();
     const [self, target] = state.units;
     const plain = previewDamage(self!, target!)!.amount;
 
@@ -63,20 +63,20 @@ describe("Rend", () => {
     expect(Math.abs(cut - plain * 0.8)).toBeLessThan(1);
   });
 
-  it("given a sturdy foe, when the Fighter rends it, then it bleeds slash and the MP is spent", () => {
-    const state = fighterTurn();
+  it("given a sturdy foe, when the Warrior rends it, then it bleeds slash and the MP is spent", () => {
+    const state = warriorTurn();
 
     const after = rended(state).state;
 
     const status = bleeding(unit(after, FOE))!;
     expect(status).toMatchObject({ damageType: "slash", ticksLeft: 5 });
-    expect(status.amount).toBe(Math.round(BLEED.power * fighter.stats.attack));
+    expect(status.amount).toBe(Math.round(BLEED.power * warrior.stats.attack));
     expect(status.growth).toBe(Math.round(status.amount * 0.5));
-    expect(unit(after, FIGHTER).mp).toBe(fighter.stats.maxMp - rend.mpCost);
+    expect(unit(after, WARRIOR).mp).toBe(warrior.stats.maxMp - rend.mpCost);
   });
 
-  it("given a foe at 1 HP, when the Fighter rends it, then no bleed is left", () => {
-    const state = fighterTurn(1);
+  it("given a foe at 1 HP, when the Warrior rends it, then no bleed is left", () => {
+    const state = warriorTurn(1);
 
     const after = rended(state).state;
 
@@ -84,7 +84,7 @@ describe("Rend", () => {
   });
 
   it("given a bleeding construct, when the bleed ticks, then it takes half, as it resists slash", () => {
-    const after = rended(fighterTurn(10_000, ["construct"])).state;
+    const after = rended(warriorTurn(10_000, ["construct"])).state;
     after.time = bleeding(unit(after, FOE))!.nextTickAt;
     const events: BattleEvent[] = [];
 
@@ -95,8 +95,8 @@ describe("Rend", () => {
   });
 
   it("given the same cut without the bleed, when the AI values both, then Rend is worth more", () => {
-    const state = fighterTurn();
-    const self = unit(state, FIGHTER);
+    const state = warriorTurn();
+    const self = unit(state, WARRIOR);
     const plain = {
       ...rend,
       id: "plain",

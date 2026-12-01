@@ -18,8 +18,8 @@ const [aldric, mira, goblin] = library.characters as [
   Character,
   Character,
 ];
-const phalanx = library.archetypes.find((a) => a.id === "type-squire")!;
-const sage = library.archetypes.find((a) => a.id === "type-scholar")!;
+const phalanx = library.archetypes.find((a) => a.id === "type-sentry")!;
+const sage = library.archetypes.find((a) => a.id === "type-lorekeeper")!;
 const orphan: Character = { ...aldric, id: "lost", archetypeId: "gone" };
 
 describe("archetypeOf", () => {
@@ -37,10 +37,10 @@ describe("archetypeOf", () => {
 });
 
 describe("characterStats", () => {
-  it("given a squire with a sword and chain mail, when its stats are worked out, then the gear's bonuses go on top of the type's stats", () => {
+  it("given a sentry with a sword and chain mail, when its stats are worked out, then the gear's bonuses go on top of the type's stats", () => {
     const stats = characterStats(library, aldric)!;
 
-    // Squire: 16 attack; Iron Sword +6.
+    // Sentry: 16 attack; Iron Sword +6.
     expect(stats.base.attack).toBe(16);
     expect(stats.total.attack).toBe(22);
     // Chain Mail: +5 defence, speed x0.95.

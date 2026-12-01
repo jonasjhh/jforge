@@ -5,7 +5,7 @@
 // One file per class, holding its skills, the class as a creature and
 // what it summons; weapons.ts holds every weapon.
 
-import { cleave, rend, warCry, mightySwing, execute, fighter } from "./fighter";
+import { cleave, rend, warCry, mightySwing, execute, warrior } from "./warrior";
 import {
   armourPierce,
   staggeringThrust,
@@ -77,7 +77,7 @@ import {
 } from "./geomancer";
 import {
   shieldWall,
-  guard,
+  cover,
   shieldBash,
   setSpears,
   pushOfPike,
@@ -87,7 +87,7 @@ import {
 import { expose, silence, manaBurn, rebuke, arcaneWave, sage } from "./sage";
 
 export * from "./weapons";
-export * from "./fighter";
+export * from "./warrior";
 export * from "./lancer";
 export * from "./archer";
 export * from "./mage";
@@ -157,7 +157,7 @@ export const skills = [
   stoneSkin,
   petrifySkill,
   shieldWall,
-  guard,
+  cover,
   shieldBash,
   setSpears,
   pushOfPike,
@@ -172,7 +172,7 @@ export const skills = [
 ];
 
 export const playerTypes = [
-  fighter,
+  warrior,
   lancer,
   archer,
   mage,

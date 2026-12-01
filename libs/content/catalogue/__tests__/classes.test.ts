@@ -28,7 +28,7 @@ import {
 import { catalogue as starterLibrary } from "..";
 import { designedLibrary } from "./designed";
 
-const { fighter, healer, mage, playerTypes } = content;
+const { warrior, healer, mage, playerTypes } = content;
 
 const playerIds = playerTypes.map((def) => [def.id, def] as const);
 
@@ -78,7 +78,7 @@ describe("withStarterClasses", () => {
   });
 
   it("given a library with a renamed starter class, when the starter classes are added, then the renamed one is kept", () => {
-    const renamed = { ...classFromStarter(fighter), name: "Sellsword" };
+    const renamed = { ...classFromStarter(warrior), name: "Sellsword" };
 
     const library = withStarterClasses({
       ...emptyLibrary(),
@@ -101,7 +101,7 @@ describe("withStarterClasses", () => {
 
   it("given a designed class with no skills, when the starter classes are added, then its skills are left alone", () => {
     const designed = {
-      ...classFromStarter(fighter),
+      ...classFromStarter(warrior),
       id: "sellsword",
       skills: [],
     };
@@ -132,20 +132,20 @@ describe("withStarterClasses", () => {
 });
 
 describe("basic gear", () => {
-  it("given the fighter, when its basic weapon is made, then it is the fighter's own weapon adding to attack", () => {
-    const sword = basicWeapon(classFromStarter(fighter))!;
+  it("given the warrior, when its basic weapon is made, then it is the warrior's own weapon adding to attack", () => {
+    const sword = basicWeapon(classFromStarter(warrior))!;
 
     expect(sword).toMatchObject({
-      id: starterWeaponId("fighter"),
-      name: `Fighter's ${fighter.weapon.name}`,
+      id: starterWeaponId("warrior"),
+      name: `Warrior's ${warrior.weapon.name}`,
       slot: "weapon",
       bonuses: [{ stat: "attack", op: "add" }],
     });
     expect(sword.weapon).toMatchObject({
-      kind: fighter.weapon.kind,
-      columns: fighter.weapon.columns,
-      depth: fighter.weapon.depth,
-      damageType: fighter.weapon.damageType,
+      kind: warrior.weapon.kind,
+      columns: warrior.weapon.columns,
+      depth: warrior.weapon.depth,
+      damageType: warrior.weapon.damageType,
     });
   });
 
@@ -170,13 +170,13 @@ describe("starterKit", () => {
   const type = (id: string) =>
     library.archetypes.find((a) => a.id === starterClassId(id))!;
 
-  it("given a bare fighter, when it gets its starter kit, then it wears its own weapon and mail", () => {
-    const bare = blankCharacter("a", type("fighter"));
+  it("given a bare warrior, when it gets its starter kit, then it wears its own weapon and mail", () => {
+    const bare = blankCharacter("a", type("warrior"));
 
     const kitted = starterKit(library, bare);
 
     expect(kitted.gear).toEqual({
-      weapon: starterWeaponId("fighter"),
+      weapon: starterWeaponId("warrior"),
       body: "armour-travellers-mail",
     });
   });
@@ -189,9 +189,9 @@ describe("starterKit", () => {
     expect(kitted.gear.body).toBe("armour-travellers-robe");
   });
 
-  it("given a fighter already wearing armour, when it gets its starter kit, then the armour is kept", () => {
+  it("given a warrior already wearing armour, when it gets its starter kit, then the armour is kept", () => {
     const worn = {
-      ...blankCharacter("a", type("fighter")),
+      ...blankCharacter("a", type("warrior")),
       gear: { body: "x" },
     };
 
@@ -200,17 +200,17 @@ describe("starterKit", () => {
     expect(kitted.gear.body).toBe("x");
   });
 
-  it("given a library with no gear, when a fighter gets its starter kit, then it wears nothing", () => {
+  it("given a library with no gear, when a warrior gets its starter kit, then it wears nothing", () => {
     const bare = { ...library, gear: [] };
 
-    const kitted = starterKit(bare, blankCharacter("b", type("fighter")));
+    const kitted = starterKit(bare, blankCharacter("b", type("warrior")));
 
     expect(kitted.gear).toEqual({});
   });
 
   it("given a designed class, when one of its characters gets a starter kit, then it gets armour only", () => {
     const starter = designedLibrary();
-    const sage = starter.archetypes.find((a) => a.id === "type-scholar")!;
+    const sage = starter.archetypes.find((a) => a.id === "type-lorekeeper")!;
 
     const kitted = starterKit(starter, blankCharacter("c", sage));
 
@@ -242,7 +242,7 @@ describe("starter heroes", () => {
     const edited = {
       ...library,
       characters: library.characters.map((c) =>
-        c.id === starterHeroId("fighter") ? { ...c, gear: {} } : c,
+        c.id === starterHeroId("warrior") ? { ...c, gear: {} } : c,
       ),
     };
 
@@ -322,14 +322,14 @@ describe("armour classes", () => {
       );
 
   it.each([
-    ["plate", ["paladin", "warrior", "frostguard", "fighter"]],
+    ["plate", ["paladin", "guard", "frostguard", "warrior"]],
     ["plate", ["eldritch-knight"]],
     ["mail", ["lancer", "spearman", "phalanx", "dragoon"]],
     ["leather", ["archer", "rogue", "healer", "warlock", "geomancer"]],
     ["leather", ["berserker", "monk", "assassin", "ranger", "spellblade"]],
     ["leather", ["druid", "thief", "scout", "duelist", "hunter"]],
-    ["leather", ["squire"]],
-    ["cloth", ["mage", "chronomancer", "sage", "cleric", "apprentice"]],
+    ["leather", ["fighter"]],
+    ["cloth", ["mage", "chronomancer", "sage", "cleric", "scholar"]],
     ["cloth", ["elementalist", "necromancer", "stormcaller", "enchanter"]],
     ["cloth", ["summoner"]],
   ] as const)(

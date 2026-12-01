@@ -1,7 +1,7 @@
 import { MELEE_WEAPONS, type Archetype, type Skill } from "@jforge/rules/core";
 import { sword } from "./starter";
 
-// The Eldritch Knight, a tier-2 class from the Fighter and the Mage:
+// The Eldritch Knight, a tier-2 class from the Warrior and the Mage:
 // a front-line swordsman who turns his own HP into shadow power. Blood
 // Pact spends HP, Shadow Edge wins it back, Umbral Sweep finishes a crowd.
 
@@ -67,7 +67,7 @@ export const bloodPact: Skill = {
 export const ELDRITCH_KNIGHT_SKILLS = [shadowEdge, umbralSweep, bloodPact];
 
 /**
- * The Eldritch Knight: near the Fighter in attack and HP, with some magic
+ * The Eldritch Knight: near the Warrior in attack and HP, with some magic
  * and MP, but little spirit, so spells hurt him; shadow hurts him less.
  */
 export function eldritchKnight(): Archetype {
@@ -95,6 +95,6 @@ export function eldritchKnight(): Archetype {
     traits: [],
     resistances: { shadow: 0.5 },
     preferredRow: 0,
-    comesFrom: ["class-fighter", "class-mage"],
+    comesFrom: ["class-warrior", "class-mage"],
   };
 }

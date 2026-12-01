@@ -2,7 +2,7 @@ import type { Archetype, Skill } from "@jforge/rules/core";
 import { fists } from "./starter";
 import { marker } from "./statuses";
 
-// The Monk, a tier-2 class from the Warrior and the Duelist: an
+// The Monk, a tier-2 class from the Guard and the Duelist: an
 // unarmed fighter of punches and kicks, all skills, so silence never stops
 // it. Hundred Fists rains blows on one foe, Koppo Strike breaks through
 // defence, Flying Kick leaps to another column and kicks its target back,
@@ -127,6 +127,6 @@ export function monk(): Archetype {
     skills: MONK_SKILLS.map((s) => s.id),
     traits: [],
     preferredRow: 0,
-    comesFrom: ["class-warrior", "class-duelist"],
+    comesFrom: ["class-guard", "class-duelist"],
   };
 }

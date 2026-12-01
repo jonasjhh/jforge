@@ -13,7 +13,7 @@ const state: BattleState = createBattle(
   {
     placements: [
       place(content.mage, "player", 0),
-      place(content.fighter, "player", 1),
+      place(content.warrior, "player", 1),
       place(def("Wolf"), "enemy", 0),
       place(content.boulder, "enemy", 1),
     ],
@@ -21,7 +21,7 @@ const state: BattleState = createBattle(
   1,
 );
 const MAGE = "player-0-0";
-const FIGHTER = "player-1-0";
+const WARRIOR = "player-1-0";
 const WOLF = "enemy-0-0";
 const ROCK = "enemy-1-0";
 const cell = { side: "enemy" as const, col: 0, row: 0 };
@@ -118,12 +118,12 @@ describe("describeEvent", () => {
     [
       "a weapon skill",
       skill({
-        unitId: FIGHTER,
+        unitId: WARRIOR,
         skillId: "cleave",
         skillName: "Cleave",
         targetId: WOLF,
       }),
-      "Fighter uses Cleave on Wolf",
+      "Warrior uses Cleave on Wolf",
     ],
     [
       "a delayed skill landing",
@@ -302,26 +302,26 @@ describe("describeEvent", () => {
     ],
     ["a knockout", { type: "knockedOut", unitId: WOLF }, "Wolf is knocked out"],
     ["the battle won", { type: "battleOver", winner: "player" }, "Victory!"],
-    // Guarding, rescuing and MP
+    // Covering, rescuing and MP
     [
-      "a guard",
-      { type: "guarded", unitId: MAGE, byId: FIGHTER },
-      "Fighter takes the blow for Mage",
+      "a cover",
+      { type: "covered", unitId: MAGE, byId: WARRIOR },
+      "Warrior takes the blow for Mage",
     ],
     [
       "a shared blow",
-      { type: "shared", unitId: MAGE, byId: FIGHTER },
-      "Fighter shares the blow on Mage",
+      { type: "shared", unitId: MAGE, byId: WARRIOR },
+      "Warrior shares the blow on Mage",
     ],
     [
       "a block",
-      { type: "blocked", unitId: FIGHTER },
-      "Fighter blocks the blow",
+      { type: "blocked", unitId: WARRIOR },
+      "Warrior blocks the blow",
     ],
     [
       "a foe on the spears",
-      { type: "speared", unitId: WOLF, byId: FIGHTER },
-      "Wolf is caught by Fighter's spears",
+      { type: "speared", unitId: WOLF, byId: WARRIOR },
+      "Wolf is caught by Warrior's spears",
     ],
     [
       "a blink",
@@ -336,13 +336,13 @@ describe("describeEvent", () => {
     ],
     [
       "a form taken",
-      { type: "shifted", unitId: FIGHTER, form: "Bear Form", hp: 10 },
-      "Fighter takes Bear Form",
+      { type: "shifted", unitId: WARRIOR, form: "Bear Form", hp: 10 },
+      "Warrior takes Bear Form",
     ],
     [
       "a form left",
-      { type: "shiftedBack", unitId: FIGHTER, form: "Bear Form", hp: 10 },
-      "Fighter leaves Bear Form",
+      { type: "shiftedBack", unitId: WARRIOR, form: "Bear Form", hp: 10 },
+      "Warrior leaves Bear Form",
     ],
     [
       "a tick of untyped damage",
@@ -351,8 +351,8 @@ describe("describeEvent", () => {
     ],
     [
       "a rescue",
-      { type: "rescued", unitId: MAGE, byId: FIGHTER },
-      "Fighter pulls Mage back",
+      { type: "rescued", unitId: MAGE, byId: WARRIOR },
+      "Warrior pulls Mage back",
     ],
     [
       "MP restored",

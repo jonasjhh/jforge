@@ -17,7 +17,7 @@ import {
 // The twelve starter classes (starter/) and their summons in the
 // catalogue, so every one of them can be geared and used by the games like
 // any other class, each class with a hero of it in basic gear. Four of
-// them (Fighter, Archer, Mage, Healer) are also tier 1 of the class
+// them (Warrior, Archer, Mage, Healer) are also tier 1 of the class
 // graph, coming from its base classes (designs.ts).
 
 export const starterClassId = (id: string) => `class-${id}`;
@@ -37,7 +37,7 @@ export const STARTER_HEROES: Record<string, string> = {
   chronomancer: "Orrin",
   paladin: "Hale",
   geomancer: "Wren",
-  fighter: "Cade",
+  warrior: "Cade",
   warlock: "Sable",
   mage: "Lucan",
   phalanx: "Aldric",
@@ -49,10 +49,10 @@ export const STARTER_HEROES: Record<string, string> = {
  * class graph, by class id.
  */
 export const CLASS_HEROES: Record<string, string> = {
-  "class-squire": "Gareth",
+  "class-fighter": "Gareth",
   "class-scout": "Linnet",
-  "class-apprentice": "Pip",
-  "class-warrior": "Ulric",
+  "class-scholar": "Pip",
+  "class-guard": "Ulric",
   "class-spearman": "Corwin",
   "class-duelist": "Valen",
   "class-eldritch-knight": "Thorne",
@@ -71,16 +71,16 @@ export const CLASS_HEROES: Record<string, string> = {
 };
 
 /**
- * What each starter class can use. Fighters take the big blades and axes,
+ * What each starter class can use. Warriors take the big blades and axes,
  * lancers spears and halberds, the phalanx a spear and a shield, the
  * paladin a sword or mace and a shield, archers and rogues bows and
- * daggers. Each names its heaviest armour class: plate for the fighter
+ * daggers. Each names its heaviest armour class: plate for the warrior
  * and paladin, mail for the lancer and phalanx, leather for archers, rogues
  * and some casters, cloth for the rest. Each class's own weapon is among
  * its categories.
  */
 export const STARTER_PROFICIENCIES: Record<string, GearCategory[]> = {
-  fighter: ["greatsword", "greataxe", "maul", "sword", "axe", "plate"],
+  warrior: ["greatsword", "greataxe", "maul", "sword", "axe", "plate"],
   lancer: ["spear", "halberd", "sword", "mail"],
   paladin: ["sword", "mace", "shield", "plate"],
   archer: ["bow", "crossbow", "dagger", "leather"],
@@ -123,11 +123,11 @@ const DAGGER = "weapon-travellers-dagger";
 
 /** Each class's kit, by class id. */
 const CLASS_KITS: Record<string, ClassKit> = {
-  "class-squire": { weapon: "sword", offHand: BUCKLER },
+  "class-fighter": { weapon: "sword", offHand: BUCKLER },
   "class-scout": { weapon: "dagger" },
-  "class-apprentice": { weapon: "staff" },
-  "class-warrior": { weapon: "sword", offHand: BUCKLER },
-  "class-fighter": { weapon: "greatsword" },
+  "class-scholar": { weapon: "staff" },
+  "class-guard": { weapon: "sword", offHand: BUCKLER },
+  "class-warrior": { weapon: "greatsword" },
   "class-spearman": { weapon: "spear" },
   "class-thief": { weapon: "dagger", offHand: DAGGER },
   "class-duelist": { weapon: "sword" },
@@ -237,17 +237,17 @@ export const BASIC_ARMOUR: Gear[] = [
 
 /**
  * The classes each starter class comes from in the class graph
- * (docs/progression.md, section 6): the Fighter, Archer, Mage and Healer
+ * (docs/progression.md, section 6): the Warrior, Archer, Mage and Healer
  * are in its tier 1, the rest in its tier 2.
  */
 const STARTER_COMES_FROM: Record<string, string[]> = {
-  fighter: ["class-squire"],
+  warrior: ["class-fighter"],
   archer: ["class-scout"],
-  mage: ["class-apprentice"],
-  healer: ["class-apprentice"],
+  mage: ["class-scholar"],
+  healer: ["class-scholar"],
   lancer: ["class-spearman"],
   phalanx: ["class-spearman"],
-  paladin: ["class-warrior", "class-healer"],
+  paladin: ["class-guard", "class-healer"],
   rogue: ["class-duelist"],
   sage: ["class-enchanter"],
   chronomancer: ["class-mage", "class-enchanter"],

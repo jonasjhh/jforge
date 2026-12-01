@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
-import { cleave, fighter } from "../content";
+import { cleave, warrior } from "../content";
 import { skillVictims } from "@jforge/battle/engine/skillAim.ts";
 import type {
   BattleEvent,
@@ -12,9 +12,9 @@ import { def, place } from "./helpers";
 
 type Damage = Extract<BattleEvent, { type: "damage" }>;
 
-/** The Fighter (column 2, front row) is waiting for a command. */
-function fighterTurn(enemies: Placement[], seed = 1): BattleState {
-  const fast = { ...fighter, stats: { ...fighter.stats, speed: 50 } };
+/** The Warrior (column 2, front row) is waiting for a command. */
+function warriorTurn(enemies: Placement[], seed = 1): BattleState {
+  const fast = { ...warrior, stats: { ...warrior.stats, speed: 50 } };
   return advance(
     createBattle({ placements: [place(fast, "player", 2), ...enemies] }, seed),
   ).state;
@@ -29,8 +29,8 @@ const damage = (events: BattleEvent[]) =>
   events.filter((e): e is Damage => e.type === "damage");
 
 describe("Cleave", () => {
-  it("given enemies beside, behind and two columns off, when the fighter cleaves, then only those the sword reaches are hit and the MP is spent", () => {
-    const state = fighterTurn([
+  it("given enemies beside, behind and two columns off, when the warrior cleaves, then only those the sword reaches are hit and the MP is spent", () => {
+    const state = warriorTurn([
       foe(1, 0),
       foe(2, 0),
       foe(3, 0),
@@ -45,7 +45,7 @@ describe("Cleave", () => {
         .map((e) => e.unitId)
         .sort(),
     ).toEqual(["enemy-1-0", "enemy-2-0", "enemy-3-0"]);
-    expect(after.units[0]!.mp).toBe(fighter.stats.maxMp - cleave.mpCost);
+    expect(after.units[0]!.mp).toBe(warrior.stats.maxMp - cleave.mpCost);
   });
 
   it.each([
@@ -54,7 +54,7 @@ describe("Cleave", () => {
   ])(
     "given two enemies in reach, when the cleave is aimed at %i,%i, then both are hit",
     (col, row) => {
-      const state = fighterTurn([foe(1, 0), foe(3, 0)]);
+      const state = warriorTurn([foe(1, 0), foe(3, 0)]);
 
       const victims = skillVictims(
         state,
@@ -71,13 +71,13 @@ describe("Cleave", () => {
   );
 
   it("given one enemy, when it is cleft, then it takes more than half, but less than, a normal attack", () => {
-    const attack = act(fighterTurn([foe(2, 0)]), {
+    const attack = act(warriorTurn([foe(2, 0)]), {
       type: "attack",
       targetId: "enemy-2-0",
     });
     const full = damage(attack.events)[0]!.amount;
 
-    const cleft = cast(fighterTurn([foe(2, 0)]), at(2, 0));
+    const cleft = cast(warriorTurn([foe(2, 0)]), at(2, 0));
 
     const swing = damage(cleft.events)[0]!.amount;
     expect(swing).toBeLessThan(full);
@@ -85,15 +85,15 @@ describe("Cleave", () => {
   });
 
   it("given an enemy covered by another, when the cleave is aimed at it, then it is out of reach", () => {
-    const state = fighterTurn([foe(2, 0), foe(2, 1)]);
+    const state = warriorTurn([foe(2, 0), foe(2, 1)]);
 
     const aim = () => cast(state, at(2, 1));
 
     expect(aim).toThrow(/out of reach/);
   });
 
-  it("given a sword, when the fighter cleaves, then the strike is slash damage", () => {
-    const state = fighterTurn([foe(2, 0)]);
+  it("given a sword, when the warrior cleaves, then the strike is slash damage", () => {
+    const state = warriorTurn([foe(2, 0)]);
 
     const { events } = cast(state, at(2, 0));
 

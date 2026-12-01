@@ -5,11 +5,11 @@ import { createBattle, type BattleSetup } from "@jforge/battle";
 import { content } from "../../../shared";
 import { useBattle } from "@jforge/battle/screen/useBattle.ts";
 
-// A fighter against a slime: the fighter waits for commands, the slime
+// A warrior against a slime: the warrior waits for commands, the slime
 // acts on its own.
 const setup: BattleSetup = {
   placements: [
-    { def: content.fighter, side: "player", position: { col: 2, row: 0 } },
+    { def: content.warrior, side: "player", position: { col: 2, row: 0 } },
     { def: content.slime, side: "enemy", position: { col: 2, row: 0 } },
   ],
 };
@@ -27,7 +27,7 @@ const play = (ms: number) =>
     vi.advanceTimersByTime(ms);
   });
 
-/** Plays until the fighter waits for a command. */
+/** Plays until the warrior waits for a command. */
 function untilAsked(result: { current: ReturnType<typeof useBattle> }) {
   for (let i = 0; i < 200; i++) {
     if (result.current.state.phase.kind !== "running") return;
@@ -35,7 +35,7 @@ function untilAsked(result: { current: ReturnType<typeof useBattle> }) {
   }
 }
 
-/** Plays until the fighter is asked, then has it defend. */
+/** Plays until the warrior is asked, then has it defend. */
 function defended(result: { current: ReturnType<typeof useBattle> }) {
   untilAsked(result);
   act(() => result.current.command({ type: "defend" }));

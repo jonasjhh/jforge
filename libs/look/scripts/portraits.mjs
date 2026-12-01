@@ -11,7 +11,7 @@ const set = JSON.parse(
 
 /** Unit def id → [icon name, author]. The set does not record authors. */
 const PORTRAITS = {
-  fighter: ["broadsword", "Lorc"],
+  warrior: ["broadsword", "Lorc"],
   archer: ["bow-arrow", "Delapouite"],
   mage: ["pointy-hat", "Lorc"],
   healer: ["healing", "Delapouite"],
@@ -33,10 +33,10 @@ const PORTRAITS = {
   cultist: ["cultist", "Lorc"],
   boulder: ["stone-block", "Lorc"],
   falcon: ["falcon-moon", "Lorc"],
-  squire: ["checked-shield", "Lorc"],
+  fighter: ["checked-shield", "Lorc"],
   scout: ["spyglass", "Lorc"],
-  apprentice: ["scroll-unfurled", "Lorc"],
-  warrior: ["crossed-swords", "Lorc"],
+  scholar: ["scroll-unfurled", "Lorc"],
+  guard: ["crossed-swords", "Lorc"],
   spearman: ["thrown-spear", "Lorc"],
   thief: ["domino-mask", "Lorc"],
   duelist: ["fencer", "Delapouite"],

@@ -1,4 +1,4 @@
-import { archer, fighter, healer, mage, slime, wolf } from "../content";
+import { archer, warrior, healer, mage, slime, wolf } from "../content";
 import type {
   BattleSetup,
   CombatantDef,
@@ -11,7 +11,7 @@ import type {
 /** A fixed battle of real content: four party types against a small pack. */
 export const sampleBattle: BattleSetup = {
   placements: [
-    { def: fighter, side: "player", position: { col: 1, row: 0 } },
+    { def: warrior, side: "player", position: { col: 1, row: 0 } },
     { def: archer, side: "player", position: { col: 3, row: 1 } },
     { def: mage, side: "player", position: { col: 1, row: 2 } },
     { def: healer, side: "player", position: { col: 3, row: 2 } },

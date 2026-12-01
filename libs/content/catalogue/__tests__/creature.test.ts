@@ -3,7 +3,7 @@ import { creatureOf, isCreature } from "@jforge/rules/core";
 import { catalogue } from "..";
 import * as content from "../starter";
 
-const { boulder, fighter, imp, playerTypes } = content;
+const { boulder, warrior, imp, playerTypes } = content;
 
 describe("isCreature", () => {
   it("given the starter classes and creatures, when they are checked, then each is a creature", () => {
@@ -15,31 +15,31 @@ describe("isCreature", () => {
   });
 
   it.each([
-    ["not an object", "fighter"],
-    ["no name", { ...fighter, name: undefined }],
-    ["no stats", { ...fighter, stats: undefined }],
+    ["not an object", "warrior"],
+    ["no name", { ...warrior, name: undefined }],
+    ["no stats", { ...warrior, stats: undefined }],
     [
       "a missing stat",
-      { ...fighter, stats: { ...fighter.stats, speed: undefined } },
+      { ...warrior, stats: { ...warrior.stats, speed: undefined } },
     ],
     [
       "a stat that is not a number",
-      { ...fighter, stats: { ...fighter.stats, attack: "9" } },
+      { ...warrior, stats: { ...warrior.stats, attack: "9" } },
     ],
-    ["no HP", { ...fighter, stats: { ...fighter.stats, maxHp: 0 } }],
-    ["no weapon", { ...fighter, weapon: undefined }],
+    ["no HP", { ...warrior, stats: { ...warrior.stats, maxHp: 0 } }],
+    ["no weapon", { ...warrior, weapon: undefined }],
     [
       "an unknown damage type",
-      { ...fighter, weapon: { ...fighter.weapon, damageType: "love" } },
+      { ...warrior, weapon: { ...warrior.weapon, damageType: "love" } },
     ],
     [
       "a bad reach",
-      { ...fighter, weapon: { ...fighter.weapon, columns: "all" } },
+      { ...warrior, weapon: { ...warrior.weapon, columns: "all" } },
     ],
-    ["skills that are not a list", { ...fighter, skills: "cleave" }],
+    ["skills that are not a list", { ...warrior, skills: "cleave" }],
     [
       "a skill with no effect",
-      { ...fighter, skills: [{ id: "x", name: "X" }] },
+      { ...warrior, skills: [{ id: "x", name: "X" }] },
     ],
   ])(
     "given a value with %s, when it is checked, then it is rejected",

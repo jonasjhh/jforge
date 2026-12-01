@@ -43,7 +43,7 @@ const row = ([
  * decides how often a unit acts, so it barely moves.
  */
 export const STAT_GROWTH: Record<string, Stats> = {
-  [starterClassId(c.fighter.id)]: row([9.6, 1.12, 2, 0.32, 1.2, 0.64, 0.2]),
+  [starterClassId(c.warrior.id)]: row([9.6, 1.12, 2, 0.32, 1.2, 0.64, 0.2]),
   [starterClassId(c.lancer.id)]: row([8.4, 1.28, 1.6, 0.32, 1.12, 0.64, 0.22]),
   [starterClassId(c.archer.id)]: row([7.2, 1.6, 1.44, 0.48, 0.8, 0.8, 0.24]),
   [starterClassId(c.mage.id)]: row([5.6, 4.8, 0.48, 1.92, 0.48, 1.44, 0.18]),
@@ -74,10 +74,10 @@ export const STAT_GROWTH: Record<string, Stats> = {
   "class-monk": row([8.4, 1.6, 1.6, 0.48, 1.04, 1.04, 0.3]),
   "class-elementalist": row([6.08, 4.4, 0.48, 1.68, 0.56, 1.36, 0.2]),
   "class-dragoon": row([8.8, 2.4, 1.76, 0.32, 1.12, 0.72, 0.28]),
-  "class-squire": row([9.6, 0.8, 1.76, 0.32, 1.44, 0.64, 0.2]),
+  "class-fighter": row([9.6, 0.8, 1.76, 0.32, 1.44, 0.64, 0.2]),
   "class-scout": row([6.4, 1.6, 1.52, 0.32, 0.72, 0.72, 0.3]),
-  "class-apprentice": row([6, 4.4, 0.56, 1.6, 0.56, 1.52, 0.2]),
-  "class-warrior": row([10.4, 1.12, 1.28, 0.32, 1.92, 0.96, 0.16]),
+  "class-scholar": row([6, 4.4, 0.56, 1.6, 0.56, 1.52, 0.2]),
+  "class-guard": row([10.4, 1.12, 1.28, 0.32, 1.92, 0.96, 0.16]),
   "class-spearman": row([8.4, 1.28, 1.6, 0.32, 1.12, 0.64, 0.22]),
   "class-duelist": row([7.2, 1.28, 1.68, 0.32, 0.88, 0.64, 0.32]),
   "summon-falcon": row([1.44, 0, 1.76, 0, 0.24, 0.24, 0.36]),
@@ -195,7 +195,7 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   stoneSkin: {},
   petrify: {},
   "shield-wall": {},
-  guard: {},
+  cover: {},
   "shield-bash": {},
   "set-spears": {},
   "push-of-pike": {},

@@ -191,7 +191,7 @@ unit is ready, a modifier expires) instead of ticking frame by frame.
   5 turns at today's speeds, a caster's after its spell lands. Expiring
   modifiers, Quicken, half turns and knockouts can change it.
 - Above the commands, a caption keeps the **latest action and its result**
-  ("Wolf attacks Fighter — 12", "Geomancer casts Meteor at Slime A — 3 hit,
+  ("Wolf attacks Warrior — 12", "Geomancer casts Meteor at Slime A — 3 hit,
   Slime A KO") until the next action, so enemy turns aren't missed.
 - The player can **pause** (header button, or P / Space; tap the overlay or
   Escape to resume). Leaving the app pauses too, so the battle doesn't carry
@@ -408,19 +408,19 @@ strike's `weaken` is the dealt factor it applies, and its `finishBelow`
 the finisher threshold. So char can make a lesser Blessing or a deeper
 Expose without new code.
 
-- **Provoke** (Warrior; the Fighter's until the Warrior came): a
-  **taunt** status on the Warrior itself (150 game time, 5 MP). While it
+- **Provoke** (Guard; the Warrior's until the Guard came): a
+  **taunt** status on the Guard itself (150 game time, 5 MP). While it
   lasts, an enemy that singles out a target (a weapon attack, or a skill
   with a `single` area aimed at an enemy) must pick a taunting unit among
   those it could pick: for attacks and strikes, those in reach; for other
   skills, every exposed enemy (every visible one with `ignoreCover`). An
-  enemy that can't reach the Warrior is free; area skills are free;
+  enemy that can't reach the Guard is free; area skills are free;
   stealth wins over taunt (a hidden taunter binds no one). The AI casts
-  it only with allies to cover, and less the more the Warrior is hurt.
-- **Iron Stance** (Warrior): its own defence x2 for 150 game time, 4 MP:
-  the Squire's Brace made stronger. With Provoke it soaks the weapon hits
+  it only with allies to cover, and less the more the Guard is hurt.
+- **Iron Stance** (Guard): its own defence x2 for 150 game time, 4 MP:
+  the Fighter's Brace made stronger. With Provoke it soaks the weapon hits
   it draws; it stacks with Shield Wall.
-- **Second Wind** (Warrior): heals the Warrior by a quarter of its max
+- **Second Wind** (Guard): heals the Guard by a quarter of its max
   HP, 6 MP. A heal `of` max HP, so it doesn't depend on poor magic; the
   AI casts it only when hurt.
 - **Thrust** (Spearman): a strike x1.4 that loses nothing from the middle
@@ -447,7 +447,7 @@ Expose without new code.
   The split is of the hit as the ally's defence leaves it. It ends when
   the Spearman is knocked out (`closeRanks.ts`). The AI casts it only
   with an ally next to it, more the frailer that ally is, as it does
-  Guard.
+  Cover.
 - **Rally** (Spearman): the banner raised, on the `near` area, 5 MP.
   Each ally there gets 20% of a full gauge at once (`hasten` on a status
   effect; not one casting or already ready, and not the Spearman, whose
@@ -484,24 +484,24 @@ Expose without new code.
   fangs, slam, talons, an obstacle's none) can't be knocked away: the
   blow lands but leaves nothing. The AI values a disarm at
   SUPPORT_VALUE, nothing on a natural weapon or one already away.
-- **Cleave** (Fighter): a slash strike at x0.7 on **every enemy the
+- **Cleave** (Warrior): a slash strike at x0.7 on **every enemy the
   sword can reach** (the `reach` area: whatever the weapon could attack
   right now, so covered units are safe and the aimed cell only picks the
   swing), 5 MP. Reusable for any weapon: a spear's reach is deeper, a
   bow's covers every column.
-- **Mighty Swing** (Fighter): the Squire's Power Strike grown slow and
+- **Mighty Swing** (Warrior): the Fighter's Power Strike grown slow and
   huge: a wind-up (`castTime` 40), then a sword strike at x2.2, 6 MP.
-- **Execute** (Fighter, its fifth skill): aimed only at a foe below 20%
+- **Execute** (Warrior, its fifth skill): aimed only at a foe below 20%
   of its max HP (`execute: 0.2` on a strike, see execute.ts), never at a
   boss (`boss` on a unit: jrpg's boss battles set it on their enemies) or
   at one turned to stone, 6 MP. It deals all the HP the foe has left,
   past shields and Mana Shield, so it always kills, except that a
   lifeline (Last Rites) still holds it at 1 HP and immunity to the
   sword's type stops it. The AI values it as a sure knock-out.
-- **War Cry** (Fighter): a `self` skill with the row area: the Fighter and
+- **War Cry** (Warrior): a `self` skill with the row area: the Warrior and
   every ally in its row get attack x1.3 for 150 game time, 5 MP. Weapon
   hits and strikes only; spells use magic.
-- **Rend** (Fighter): a sword strike at x0.8 that leaves
+- **Rend** (Warrior): a sword strike at x0.8 that leaves
   a target it doesn't knock out **bleeding**: slash damage over time,
   0.15 x attack every 30 game time, 5 ticks (`leaves: "bleed"` on a strike, the
   "Bleeding" status in bleed.ts), 5 MP. Each time the bleeding unit
@@ -517,16 +517,16 @@ Expose without new code.
   ally in its row get defence x1.5 for 150 game time, 4 MP. It hardens
   the front line against weapons; spells go through spirit and are not
   affected.
-- **Guard** (Phalanx): a **guard** status on an ally **next to** the
+- **Cover** (Phalanx): a **cover** status on an ally **next to** the
   Phalanx (one cell across or along; `adjacent` on the skill), 150 game
   time, 4 MP. While it lasts and the Phalanx stands, an enemy's
   single-target hit on that ally (a weapon attack, or a strike or damage
   spell with the `single` area) lands on the Phalanx instead, against the
   Phalanx's own defence, row and resistances, and the log says so. Area
-  skills, statuses and debuffs still reach the ally. The guard holds for
+  skills, statuses and debuffs still reach the ally. The cover holds for
   its time even if the two move apart. The AI casts it the more the ally
   is frailer than the Phalanx (HP and defence), and less the more the
-  Phalanx is hurt; an AI attacker scores a guarded target as the Phalanx.
+  Phalanx is hurt; an AI attacker scores a covered target as the Phalanx.
 - **Shield Bash** (Phalanx): a pike strike at x0.8 that pushes the enemy
   one row back (5 MP); blocked, it crashes for x1.5 impact instead (the
   same rule as other pushes).
@@ -981,7 +981,7 @@ Still open:
   distinct class archetypes.** Reached with the Geomancer (10 classes):
   new skills for existing classes may now be proposed.
 - **At least five unique skills per class.** Every player class gets at
-  least five skills that no other class has, mixing roles (a Fighter
+  least five skills that no other class has, mixing roles (a Warrior
   deals damage and tanks). They are added one skill at a time, each
   reviewed first.
 - **Saved data.** For now, every save may be invalidated: a run in
@@ -1002,13 +1002,13 @@ skill may break one for a reason worth stating.
   of its class's max MP, so it can be cast at least four times a battle
   (the same line threat counts a skill in full at, `FULL_CASTS`).
   Skills that don't follow it yet, to revisit one at a time: Provoke and
-  Iron Stance (Warrior), War Cry (Fighter),
+  Iron Stance (Guard), War Cry (Warrior),
   Vanish (Rogue), Aegis and Last Rites (Paladin). Each is revisited in
   its own way; there is no general "second effect" to bolt on.
 
 ### Class roster plan (12 archetypes)
 
-Existing (12): **Fighter** (melee, front; the front line's attacker, attack 25, defence 15, 14 MP: Cleave hits all in reach, Rend leaves a bleed that worsens as its target acts, War Cry raises its row's attack, Mighty Swing winds up a x2.2 blow, Execute finishes a foe below 20% HP; holding the line is the Warrior's), **Archer** (ranged, starts late; Aimed Shot takes aim, ignores cover, not from the front row; Volley rains on a 3x3; Pinning Shot slows its target; Quick Shot costs half a turn; Fire Arrow burns), **Mage**
+Existing (12): **Warrior** (melee, front; the front line's attacker, attack 25, defence 15, 14 MP: Cleave hits all in reach, Rend leaves a bleed that worsens as its target acts, War Cry raises its row's attack, Mighty Swing winds up a x2.2 blow, Execute finishes a foe below 20% HP; holding the line is the Guard's), **Archer** (ranged, starts late; Aimed Shot takes aim, ignores cover, not from the front row; Volley rains on a 3x3; Pinning Shot slows its target; Quick Shot costs half a turn; Fire Arrow burns), **Mage**
 (a plain arcane damage dealer; Arcane Blast ramps up cast after cast, Arcane Explosion hits a plus, Mana Shield pays for blows in MP, Evocation and Mana Tap refill it), **Healer** (support), **Lancer** (spear: reaches behind the
 front unit; Skewer hits a line of two, Hook pulls an enemy forward, Armour Pierce halves defence, Staggering Thrust delays a turn, Weakening Strike makes its target deal less, Charge runs it back into the front row with a strike), **Chronomancer** (time control:
 Haste, Slow, and Quicken to give an ally its turn now; Time Bomb explodes on an enemy and its neighbours, Rewind gives an ally back the HP it lost since its last turn), **Warlock** (spends its own HP:
@@ -1026,7 +1026,7 @@ freezes a foe, Meteor crushes a zone after a delay),
 with a pike over a shield (Strong); Shield Wall hardens its whole row,
 Set Spears thrusts back at whoever hits its row in melee, Push of Pike
 drives the enemy front row back, Shield Bash knocks an enemy a row back,
-Guard takes the hits meant for an ally next to it),
+Cover takes the hits meant for an ally next to it),
 **Sage** (knowledge and counter-magic, with a
 tome of arcane words; Expose makes an enemy take more of everything, Silence stops its spells and breaks its spell casts, Mana Burn burns its MP, Rebuke hits harder the empowered, Arcane Wave splits x2 across a row).
 
@@ -1114,7 +1114,7 @@ such as char showing them.
 
 **Class graph** (`libs/rules/core/classGraph.ts`): classes can be linked into a
 graph of related classes, where a base class leads to specialisations
-(a Fighter to a Paladin or a Battle Mage, a Mage to a Battle Mage or an
+(a Warrior to a Paladin or a Battle Mage, a Mage to a Battle Mage or an
 Archmage). A class lists the classes it **comes from** (`comesFrom`);
 any one of them is enough to reach it, and a class with none is a
 **base class**. The links carry no levels, costs or conditions, so the
@@ -1126,27 +1126,27 @@ link to itself or to no class) and the content's tests require it empty
 in every view. Enemy types take no part. A game's view (`select`) keeps
 only the links between the classes it uses (jrpg's and autob's keep the Chronomancer's and Warlock's from the Mage and the Paladin's from the Healer, which both games ignore).
 The catalogue has the
-graph's **base classes**, one per main stat line: **Squire** (strength:
+graph's **base classes**, one per main stat line: **Fighter** (strength:
 attack, defence and HP, front row, swords, axes, maces, shields and
 leather), **Scout** (agility: speed and attack, middle row,
-daggers, swords, bows and leather) and **Apprentice** (magic:
+daggers, swords, bows and leather) and **Scholar** (magic:
 magic, spirit and MP, back row, staves, wands, foci and cloth; it is to fork into offensive and defensive
-magic). Their stats are close to the starter Fighter, Rogue, and Mage and
+magic). Their stats are close to the starter Warrior, Rogue, and Mage and
 Healer. Each has two plain skills (`bases.ts`), weaker than what
 tier 1 does with the same idea, both learned at level 1 in jrpg:
-the Squire **Power Strike** (4 MP, a strike x1.4) and **Brace** (3 MP,
+the Fighter **Power Strike** (4 MP, a strike x1.4) and **Brace** (3 MP,
 on itself: defence x1.5 for 150 game time); the Scout **Throwing
 Knife** (3 MP, a thrown strike x0.8) and **Focus** (4 MP, on itself:
-attack x1.3 for 150); the Apprentice **Magic Missile** (4 MP, arcane
+attack x1.3 for 150); the Scholar **Magic Missile** (4 MP, arcane
 magic x0.9 on one exposed foe) and **Mend** (6 MP, heals one ally x1.2
 magic, where Heal is x1.6). Each base leads to **tier 1** of broad roles, linked in
-the catalogue: Squire to **Warrior** (tank), **Fighter**
+the catalogue: Fighter to **Guard** (tank), **Warrior**
 (two-handed fighter) and **Spearman**; Scout to **Archer** and
-**Duelist** (agile front-line fighter); Apprentice to **Mage** (offensive magic), **Healer**, **Enchanter**
+**Duelist** (agile front-line fighter); Scholar to **Mage** (offensive magic), **Healer**, **Enchanter**
 (buffs, debuffs and control) and **Summoner**. Tier 1 names stay
 generic; specialised names (Guardian, Lancer, Beastmaster, Cleric) are
 for **tier 2**, designed one class at a time. The first is the
-**Eldritch Knight** (from Fighter and Mage; `eldritchKnight.ts`): a
+**Eldritch Knight** (from Warrior and Mage; `eldritchKnight.ts`): a
 front-line swordsman of shadow magic, 115 HP, attack 20, magic 14,
 shadow resistance x0.5, with **Shadow Edge** (6 MP, a shadow strike
 x1.2 that drains 30%), **Umbral Sweep** (10 MP, a shadow wave x0.4, half
@@ -1172,7 +1172,7 @@ Skeleton: 60 HP, attack 14, defence 12, speed 8, sword, to hold the
 front), **Wither** (6 MP, shadow damage over time on one foe past cover:
 0.3 x magic every 50 game time, 5 ticks) and **Soul Harvest** (8 MP,
 shadow magic x0.6 on a plus that drains 25%). The fifth is the
-**Druid** (from Healer and Warrior; `druid.ts`): a middle-row keeper of
+**Druid** (from Healer and Guard; `druid.ts`): a middle-row keeper of
 one ally at a time, 100 HP, 34 MP, attack 10, magic 15, poison
 resistance x0.5, with four skills, all single-target: **Rejuvenation**
 (7 MP, heals 0.3 x magic every 50 game time, 8 ticks), **Thorns** (7 MP,
@@ -1194,8 +1194,8 @@ game time), **Atonement** (7 MP, holy x1.0 on one foe that drains
 100%), **Prayer** (10 MP, heals x1.0 on a square of nine cells, foes in
 it too), **Grace** (6 MP, heals one ally x1.2), **Rebirth** (16 MP,
 revives at 2 x magic) and **Torment** (6 MP, shadow damage over time on
-one foe past cover: 0.35 x magic every 50 game time, 6 ticks). The eighth is the **Berserker** (from Warrior and
-Fighter; `berserker.ts`): a front-line swordsman in leather, 125 HP, 30 MP, attack 24,
+one foe past cover: 0.35 x magic every 50 game time, 6 ticks). The eighth is the **Berserker** (from Guard and
+Warrior; `berserker.ts`): a front-line swordsman in leather, 125 HP, 30 MP, attack 24,
 defence 12, speed 11, with a two-handed Greatsword (slash), up to leather, and four skills:
 **Whirlwind** (6 MP, a strike x0.7 on the whole enemy front row),
 **Sunder** (5 MP, a strike x1.0 that **sunders** a survivor: `leaves:
@@ -1218,7 +1218,7 @@ x0.6, one with each hand: `hits: 2`). A status's `maxHpShare` adds that
 share of its target's max HP to each tick; the AI and the damage
 preview count it, Dual Strike's every hit and Bleed Out's burst; the
 power estimate counts the hits but not the share of max HP, which
-depends on the target. The tenth is the **Frostguard** (from Warrior
+depends on the target. The tenth is the **Frostguard** (from Guard
 and Mage; `frostguard.ts`): a front-row phalanx of ice, 135 HP, 30 MP,
 attack 15, magic 12, defence 22, speed 8, with a Frost Blade (cold) and
 three skills: **Freezing Strike** (5 MP, a skill: a strike x1.0 that
@@ -1227,7 +1227,7 @@ Frost Lance's), **Frost Armour** (8 MP, a spell, on itself for 300 game
 time: a shield of 2.5 x magic, defence x1.3, chills melee attackers,
 shatters with its shield) and **Frost Nova** (8 MP, a spell: cold x0.7
 on the whole enemy front row). The eleventh is the **Monk** (from
-Warrior and Duelist; `monk.ts`): an unarmed front-row fighter, 105 HP,
+Guard and Duelist; `monk.ts`): an unarmed front-row fighter, 105 HP,
 20 MP, attack 13, defence 13, speed 15, with Fists (blunt) in both
 hands (`Archetype.offHand`, and Dual Wield): each fist hits with attack
 plus half of speed (`Weapon.speedShare`), the first at a one-hander's
@@ -1256,21 +1256,21 @@ a burn and the gain against the Dragoon's own MP bar), **Dragon
 Breath** (7 MP, fire x1.1 on the target and the unit behind it) and its
 signature, **Dragon Roar** (7 MP, on the whole enemy front row: Cowed,
 deals x0.8 for 300 game time, and staggers 15%: `stagger` on a status
-effect). Tier 1's Fighter, Archer, Mage and Healer are
+effect). Tier 1's Warrior, Archer, Mage and Healer are
 the starter classes of those names, with their skills (below). The
-**Warrior** (from the Squire; `warrior.ts`) is the front line's wall,
+**Guard** (from the Fighter; `guard.ts`) is the front line's wall,
 130 HP, 14 MP, attack 16, defence 24, speed 8, with a sword, swords,
 axes, maces, shields and up to plate, and five skills: **Iron Stance**, **Provoke**
-and **Second Wind** (the Fighter's until now, below), **Heavy Blow** (5
-MP, a strike x1.5: the Squire's Power Strike made stronger) and **Shield
-Slam** (5 MP, a strike x1.0 that counts the Warrior's defence instead of
+and **Second Wind** (the Warrior's until now, below), **Heavy Blow** (5
+MP, a strike x1.5: the Fighter's Power Strike made stronger) and **Shield
+Slam** (5 MP, a strike x1.0 that counts the Guard's defence instead of
 its attack, `byDefence`, and knocks 1% of a full gauge off the target
 per point of defence, up to half, `staggerPerDefence: 0.01` and
 `DEFENCE_STAGGER_MAX`; Iron Stance makes it hit and stagger harder).
-The **Spearman** (from the Squire; `spearman.ts`) is the foot soldier
+The **Spearman** (from the Fighter; `spearman.ts`) is the foot soldier
 with a spear and the company's banner, 105 HP, 16 MP, attack 20, defence
 14, speed 11, with spears, halberds and up to mail. Its skills are
-stronger than the Squire's and lesser than those of the classes that
+stronger than the Fighter's and lesser than those of the classes that
 come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
 **Piercing Thrust** (above). The **Duelist** (from the Scout;
 `duelist.ts`) is the fencer of the front row, 90 HP, 16 MP, attack 21,
@@ -1282,13 +1282,13 @@ Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
 92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are in tier 2, with
 their starter stats and skills until each gets its own pass: the
-**Lancer** and the **Phalanx** from the Spearman, the **Paladin** from the Warrior and the Healer, the
+**Lancer** and the **Phalanx** from the Spearman, the **Paladin** from the Guard and the Healer, the
 **Rogue** from the Duelist, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Mage. The three bases, the Warrior, the Spearman, the Duelist and the thirteen designed
+the Mage. The three bases, the Guard, the Spearman, the Duelist and the thirteen designed
 tier-2 classes are in jrpg, each with a hero (`CLASS_HEROES` in
-`classes.ts`, `hero-squire`, ...: Gareth, Linnet and Pip; Ulric, Corwin and Valen; Thorne, Selka, Rook, Morwen,
+`classes.ts`, `hero-fighter`, ...: Gareth, Linnet and Pip; Ulric, Corwin and Valen; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 
@@ -1305,8 +1305,8 @@ the graph.
 **Stand-ins for a source's skills** (a design rule, not checked): a
 character that takes a link starts fresh with the new class's skills, so
 a class that can be reached should have skills that stand in, roughly,
-for its source's key ones (a Paladin a guard and a strike like a
-Fighter's).
+for its source's key ones (a Paladin a cover and a strike like a
+Warrior's).
 
 **Gear restrictions** (`canUse`, `canWear` in `libs/rules/core/gear.ts`): a type
 can list the categories it is **proficient** with. Its characters can use
@@ -1314,15 +1314,15 @@ gear of those categories and gear with no category; a type without a list
 uses anything. Armour comes in four **armour classes**, from lightest to
 heaviest cloth, leather, mail and plate (`ARMOUR_CLASSES`). A type names
 its heaviest, which covers the lighter ones too, so a Rogue (leather)
-wears leather or cloth and a Warrior (plate) wears anything. Each class's
+wears leather or cloth and a Guard (plate) wears anything. Each class's
 armour:
 
-| Wears up to | Classes                                                                                                                                |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Plate       | Paladin, Warrior, Frostguard, Fighter, Eldritch Knight                                                                                 |
-| Mail        | Lancer, Spearman, Phalanx, Dragoon                                                                                                     |
-| Leather     | Archer, Rogue, Healer, Warlock, Geomancer, Berserker, Monk, Assassin, Ranger, Spellblade, Druid, Squire, Thief, Scout, Duelist, Hunter |
-| Cloth       | Mage, Chronomancer, Sage, Cleric, Apprentice, Elementalist, Necromancer, Stormcaller, Enchanter, Summoner                              |
+| Wears up to | Classes                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Plate       | Paladin, Guard, Frostguard, Warrior, Eldritch Knight                                                                                    |
+| Mail        | Lancer, Spearman, Phalanx, Dragoon                                                                                                      |
+| Leather     | Archer, Rogue, Healer, Warlock, Geomancer, Berserker, Monk, Assassin, Ranger, Spellblade, Druid, Fighter, Thief, Scout, Duelist, Hunter |
+| Cloth       | Mage, Chronomancer, Sage, Cleric, Scholar, Elementalist, Necromancer, Stormcaller, Enchanter, Summoner                                  |
 
 Each armour class has its own character: plate gives the most defence
 and its body piece slows (x0.9), mail less of both (x0.95), leather some
@@ -1395,7 +1395,7 @@ classes, enemy types, summons and gear. Skills keep their starter ids for now, b
 **The starter classes** (`libs/content/catalogue/classes.ts`): the twelve
 starter classes (`starter/`, a file per class with its skills and
 summons, and `weapons.ts`) are classes
-of the catalogue (`class-fighter`, ...), so each can be geared and used
+of the catalogue (`class-warrior`, ...), so each can be geared and used
 by jrpg and autob. Melee has no classes of its own: it instantiates
 these as test units for the battle engine
 (`modules/melee/shared/content.ts`), and tunes its Slime, Wolf and Viper
@@ -1406,7 +1406,7 @@ category:
 
 | Class                    | Weapons and off hand                   | Armour up to | Passive    |
 | ------------------------ | -------------------------------------- | ------------ | ---------- |
-| Fighter                  | greatsword, greataxe, maul, sword, axe | plate        |            |
+| Warrior                  | greatsword, greataxe, maul, sword, axe | plate        |            |
 | Lancer                   | spear, halberd, sword                  | mail         |            |
 | Paladin                  | sword, mace, shield                    | plate        |            |
 | Archer                   | bow, crossbow, dagger                  | leather      |            |
@@ -1418,9 +1418,9 @@ category:
 | Phalanx                  | any melee weapon, shield               | mail         | Strong     |
 
 **Heroes and basic gear**: with the classes come a named hero of each
-(`hero-fighter`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
+(`hero-warrior`, ...: Brann, Isolde, Vex, Tamsin, Orrin, Hale, Wren,
 Cade, Sable, Lucan, Aldric, Mira) and basic gear: each class's own weapon as a piece
-(`weapon-fighter`, "Fighter's Greatsword", +3 to the class's best of
+(`weapon-warrior`, "Warrior's Greatsword", +3 to the class's best of
 attack, magic and spirit, of the category its kit names in `CLASS_KITS`),
 three off-hand pieces (Traveller's Buckler, a shield blocking 43%;
 Traveller's Focus, +2 magic; Traveller's Dagger, +1 attack) and an
@@ -1598,7 +1598,7 @@ HP, attack and magic by 1 / 1.8 / 3.24; **units grow stronger only by
 their stars** (or a class's or skill's own mechanic), never by the
 round. Each character has a **price tier** 1–3, set by hand per class
 (`AUTOB_TIERS` in `@jforge/content/autob`) from how well the class does
-in 3v3 duels: the strongest (Fighter, Lancer, Rogue, Paladin) cost 3,
+in 3v3 duels: the strongest (Warrior, Lancer, Rogue, Paladin) cost 3,
 the middle (Archer, Phalanx, Geomancer, Healer) 2 and the weakest (Sage,
 Warlock, Chronomancer, Mage) 1, so a weak class is a cheap pick rather
 than a bad one. Every shop class must be in the table (a test checks);
@@ -1694,7 +1694,7 @@ unit acts in order:
   Geomancer's boulder) and Shatter. Any other effect makes a skill one
   autob doesn't cast.
 - **One skill per class** (`AUTOB_SKILLS` in `@jforge/content/autob`), so
-  a unit reads at a glance: Fighter Cleave, Lancer Skewer, Archer Volley,
+  a unit reads at a glance: Warrior Cleave, Lancer Skewer, Archer Volley,
   Mage Arcane Explosion, Healer Heal, Chronomancer Haste, Warlock Drain, Rogue
   Coup de Grâce, Paladin Aegis, Phalanx Shield Wall, Sage Arcane Wave.
   The **Geomancer** alone has two, a combo: **Raise Boulder** puts a

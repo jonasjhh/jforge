@@ -8,7 +8,7 @@ const type = (id: string, comesFrom?: string[]): Archetype => ({
   id,
   name: id,
   kind: "class",
-  portrait: "fighter",
+  portrait: "warrior",
   baseStats: {
     maxHp: 1,
     maxMp: 0,

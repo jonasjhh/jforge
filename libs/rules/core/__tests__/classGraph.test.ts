@@ -17,7 +17,7 @@ const type = (
   ...(comesFrom ? { comesFrom } : {}),
 });
 
-/** Fighter and Mage at the base; Battle Mage from either; Spellblade after it. */
+/** Warrior and Mage at the base; Battle Mage from either; Spellblade after it. */
 const graph = (): Library => ({
   ...emptyLibrary(),
   archetypes: [

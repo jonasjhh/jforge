@@ -265,7 +265,7 @@ function applySkill(
   const victims = skillVictims(state, unit, skill, cell);
   const guardian = victims[0];
   if (aimedAt && skill.area === "single" && guardian && guardian !== aimedAt) {
-    events.push({ type: "guarded", unitId: aimedAt.id, byId: guardian.id });
+    events.push({ type: "covered", unitId: aimedAt.id, byId: guardian.id });
   }
   for (const target of victims) {
     const effect = skill.effect;

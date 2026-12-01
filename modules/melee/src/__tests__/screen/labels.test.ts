@@ -115,11 +115,11 @@ describe("rowHint", () => {
     [1, ", middle row: ×0.75 damage"],
     [2, ", back row: ×0.5 damage"],
   ])(
-    "given a fighter in row %i, when the row hint is read, then it gives its damage",
+    "given a warrior in row %i, when the row hint is read, then it gives its damage",
     (row, hint) => {
-      const fighter = at(content.fighter, row);
+      const warrior = at(content.warrior, row);
 
-      const result = rowHint(fighter);
+      const result = rowHint(warrior);
 
       expect(result).toBe(hint);
     },
@@ -226,7 +226,7 @@ describe("aimHint", () => {
 describe("victimSummary", () => {
   const foe = at(content.slime, 0);
   const enemy = { ...foe, side: "enemy" as const };
-  const ally = { ...at(content.fighter, 0), name: "Ada" };
+  const ally = { ...at(content.warrior, 0), name: "Ada" };
   const ally2 = { ...ally, name: "Bo" };
 
   it.each<[string, Unit[], string, string[]]>([

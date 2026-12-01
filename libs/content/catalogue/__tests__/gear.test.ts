@@ -167,10 +167,10 @@ describe("gear restrictions", () => {
   };
 
   it.each([
-    ["a squire", "a sword", 0, "weapon-sword", true],
-    ["a squire", "a bow", 0, "weapon-bow", false],
-    ["a scholar", "mail", 1, "armour-mail", false],
-    ["a scholar", "a ring", 1, "accessory-ring", true],
+    ["a sentry", "a sword", 0, "weapon-sword", true],
+    ["a sentry", "a bow", 0, "weapon-bow", false],
+    ["a lorekeeper", "mail", 1, "armour-mail", false],
+    ["a lorekeeper", "a ring", 1, "accessory-ring", true],
   ] as const)(
     "given %s and %s, when it is checked whether it can be worn, then the class's categories decide",
     (_, __, who, id, allowed) => {
@@ -191,7 +191,7 @@ describe("gear restrictions", () => {
   });
 
   it("given a class with no proficiency list, when it checks a bow, then it can use it", () => {
-    const phalanx = library.archetypes.find((a) => a.id === "type-squire")!;
+    const phalanx = library.archetypes.find((a) => a.id === "type-sentry")!;
     const open = { ...phalanx };
     delete open.proficiencies;
 
@@ -213,7 +213,7 @@ describe("gear restrictions", () => {
     "given a class that wears up to %s, when %s armour is checked, then it is usable: %s",
     (has, category, allowed) => {
       const type = {
-        ...library.archetypes.find((a) => a.id === "type-squire")!,
+        ...library.archetypes.find((a) => a.id === "type-sentry")!,
         proficiencies: [has],
       };
       const armour: Gear = {
@@ -236,7 +236,7 @@ describe("gear restrictions", () => {
     expect(usable).toBe(true);
   });
 
-  it("given a squire who equips a bow, when worn gear is listed, then the bow stays in the slot but isn't counted", () => {
+  it("given a sentry who equips a bow, when worn gear is listed, then the bow stays in the slot but isn't counted", () => {
     const archer = equip(aldric!, gear("weapon-bow"));
 
     const worn = equippedGear(library, archer);
