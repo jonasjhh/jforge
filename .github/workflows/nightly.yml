@@ -2,10 +2,8 @@ name: Nightly quality
 
 on:
   schedule:
-    # 15:43 UTC each afternoon. GitHub has been starting scheduled runs
-    # eight to ten hours late, and a full run takes about four hours, so
-    # this has the report ready by the next morning.
-    - cron: "43 15 * * *"
+    # Every night at 02:00 UTC.
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       full:
