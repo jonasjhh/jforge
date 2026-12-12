@@ -19,18 +19,27 @@ import {
  * - straight: track from one side to the opposite one.
  * - curve: track between two sides at a right angle.
  * - junction: a stem that splits into the track straight on and a branch
- *   curving off to `branch`; its switch picks one for a train from the stem.
+ *   curving off to `branch`.
+ * - wye: a stem that splits into two branches, curving off to either side.
+ * - threeway: a stem that splits three ways: straight on, and curving off
+ *   to either side.
  * - crossing: two straight tracks across each other, nothing to switch.
+ * - slip: a crossing whose tracks can also turn into each other: set to
+ *   cross, its two straights are open; set to turn, a curve between the
+ *   `turn` sides and one between the two sides opposite them.
  * - station: two tiles in a row (east of `at` along "EW", south along
  *   "NS"). From each end a Y splits into a through track and a platform
- *   track on the `platform` side, which join again at the other end; each
- *   Y's switch picks the track for a train coming in at its end.
+ *   track on the `platform` side, which join again at the other end. Its
+ *   switch sets both Ys at once, through or onto the platform.
  */
 export type Piece =
   | { kind: "straight"; at: Cell; ends: [Side, Side] }
   | { kind: "curve"; at: Cell; ends: [Side, Side] }
   | { kind: "junction"; at: Cell; stem: Side; branch: Side }
+  | { kind: "wye"; at: Cell; stem: Side }
+  | { kind: "threeway"; at: Cell; stem: Side }
   | { kind: "crossing"; at: Cell }
+  | { kind: "slip"; at: Cell; turn: [Side, Side] }
   | {
       kind: "station";
       at: Cell;
@@ -55,14 +64,17 @@ export interface Route {
   platform?: string;
 }
 
-/** Where a train coming in at `port` has a choice of `routes`. */
+/**
+ * A piece's points: each setting opens some of its routes and closes the
+ * rest. A train comes in on the open route at its port; driving onto a
+ * closed route, from either end, derails it.
+ */
 export interface Switch {
+  /** The tile of its piece, "col,row". */
   id: string;
-  port: Port;
-  routes: number[];
-  /** Where the switch is drawn and tapped, and how far it reaches. */
-  at: Point;
-  radius: number;
+  piece: number;
+  /** The routes each setting opens, the first setting first. */
+  settings: number[][];
 }
 
 export interface Network {
@@ -145,48 +157,79 @@ function stationWays(piece: Extract<Piece, { kind: "station" }>): Way[] {
   ];
 }
 
+/** The two sides at right angles to `side`, clockwise first. */
+const SIDEWAYS: Record<Side, [Side, Side]> = {
+  N: ["E", "W"],
+  E: ["S", "N"],
+  S: ["W", "E"],
+  W: ["N", "S"],
+};
+
+/** Track across `cell` from `a` to `b`: straight if opposite, else curved. */
+function line(cell: Cell, a: Side, b: Side): Way {
+  return {
+    ends: [
+      { cell, side: a },
+      { cell, side: b },
+    ],
+    points: OPPOSITE[a] === b ? straight(cell, a, b) : curve(cell, a, b),
+  };
+}
+
 function waysOf(piece: Piece): Way[] {
-  const port = (side: Side): Port => ({ cell: piece.at, side });
   switch (piece.kind) {
     case "straight":
-    case "curve": {
-      const [a, b] = piece.ends;
-      const points =
-        piece.kind === "straight"
-          ? straight(piece.at, a, b)
-          : curve(piece.at, a, b);
-      return [{ ends: [port(a), port(b)], points }];
-    }
-    case "junction": {
-      const ahead = OPPOSITE[piece.stem];
+    case "curve":
+      return [line(piece.at, ...piece.ends)];
+    case "junction":
       return [
-        {
-          ends: [port(piece.stem), port(ahead)],
-          points: straight(piece.at, piece.stem, ahead),
-        },
-        {
-          ends: [port(piece.stem), port(piece.branch)],
-          points: curve(piece.at, piece.stem, piece.branch),
-        },
+        line(piece.at, piece.stem, OPPOSITE[piece.stem]),
+        line(piece.at, piece.stem, piece.branch),
       ];
-    }
+    case "wye":
+      return SIDEWAYS[piece.stem].map((side) =>
+        line(piece.at, piece.stem, side),
+      );
+    case "threeway":
+      return [
+        line(piece.at, piece.stem, OPPOSITE[piece.stem]),
+        ...SIDEWAYS[piece.stem].map((side) => line(piece.at, piece.stem, side)),
+      ];
     case "crossing":
+      return [line(piece.at, "N", "S"), line(piece.at, "W", "E")];
+    case "slip": {
+      const [a, b] = piece.turn;
       return [
-        { ends: [port("N"), port("S")], points: straight(piece.at, "N", "S") },
-        { ends: [port("W"), port("E")], points: straight(piece.at, "W", "E") },
+        line(piece.at, "N", "S"),
+        line(piece.at, "W", "E"),
+        line(piece.at, a, b),
+        line(piece.at, OPPOSITE[a], OPPOSITE[b]),
       ];
+    }
     case "station":
       return stationWays(piece);
   }
 }
 
-function switchAt(port: Port, piece: Piece): Pick<Switch, "at" | "radius"> {
-  if (piece.kind !== "station") return { at: centre(port.cell), radius: 0.5 };
-  // A station's switch sits on its Y, at the end the port is on.
-  return {
-    at: lerp(sidePoint(port.cell, port.side), centre(port.cell), 0.6),
-    radius: 0.3,
-  };
+/** Which of a piece's routes (by their place in its ways) each setting opens. */
+function settingsOf(piece: Piece): number[][] {
+  switch (piece.kind) {
+    case "straight":
+    case "curve":
+    case "crossing":
+      return [];
+    case "junction":
+    case "wye":
+    case "station":
+      return [[0], [1]];
+    case "threeway":
+      return [[0], [1], [2]];
+    case "slip":
+      return [
+        [0, 1],
+        [2, 3],
+      ];
+  }
 }
 
 /** Lays a level's pieces; throws when two pieces share a tile. */
@@ -204,35 +247,27 @@ export function buildNetwork(
     }
   }
   const routes: Route[] = [];
-  const byPort = new Map<string, number[]>();
+  const switches: Switch[] = [];
   pieces.forEach((piece, index) => {
+    const first = routes.length;
     for (const way of waysOf(piece)) {
-      const route: Route = {
+      routes.push({
         id: routes.length,
         piece: index,
         ends: way.ends,
         path: pathOf(way.points),
         ...(way.platform ? { platform: way.platform } : {}),
-      };
-      routes.push(route);
-      for (const end of way.ends) {
-        const key = portKey(end);
-        byPort.set(key, [...(byPort.get(key) ?? []), route.id]);
-      }
+      });
+    }
+    const settings = settingsOf(piece);
+    if (settings.length > 0) {
+      switches.push({
+        id: `${piece.at.col},${piece.at.row}`,
+        piece: index,
+        settings: settings.map((open) => open.map((i) => first + i)),
+      });
     }
   });
-  const switches: Switch[] = [];
-  for (const [id, ids] of byPort) {
-    if (ids.length < 2) continue;
-    const route = routes[ids[0]];
-    const port = route.ends.find((e) => portKey(e) === id)!;
-    switches.push({
-      id,
-      port,
-      routes: ids,
-      ...switchAt(port, pieces[route.piece]),
-    });
-  }
   return { cols, rows, pieces, routes, switches };
 }
 
@@ -251,8 +286,7 @@ export function across(network: Network, port: Port): Port | undefined {
   return routesAt(network, next).length > 0 ? next : undefined;
 }
 
-/** The switch for trains coming in at `port`, if they have a choice. */
-export function switchFor(network: Network, port: Port): Switch | undefined {
-  const key = portKey(port);
-  return network.switches.find((s) => s.id === key);
+/** The switch on a piece, if it has points. */
+export function switchOn(network: Network, piece: number): Switch | undefined {
+  return network.switches.find((s) => s.piece === piece);
 }

@@ -2,11 +2,11 @@ import {
   allCars,
   cellsOf,
   isLocked,
-  pointAt,
+  OPPOSITE,
   sidePoint,
+  tileName,
   type Car,
   type Game,
-  type Path,
   type Piece,
   type Point,
   type Side,
@@ -28,16 +28,6 @@ const SIDE_NAMES: Record<Side, string> = {
 
 const line = (points: Point[]) =>
   points.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(" ");
-
-/** The first `length` of a path, from its start or from its end. */
-function stretch(path: Path, fromStart: boolean, length: number): Point[] {
-  const points: Point[] = [];
-  for (let i = 0; i <= 6; i++) {
-    const d = (length * i) / 6;
-    points.push(pointAt(path, fromStart ? d : path.length - d));
-  }
-  return points;
-}
 
 /** Trees and houses on the tiles with no track, the same every time. */
 function scenery(game: Game) {
@@ -128,17 +118,24 @@ function StationPlatform({
   );
 }
 
+/** What a switch is set to, in words: its place, then where it sends trains. */
 function switchLabel(game: Game, sw: Switch, setting: number): string {
-  const route = game.network.routes[sw.routes[setting]];
-  const piece = game.network.pieces[route.piece];
+  const piece = game.network.pieces[sw.piece];
+  const [route] = sw.settings[setting].map((id) => game.network.routes[id]);
   if (piece.kind === "station") {
     const station = game.level.stations.find((s) => s.id === piece.station)!;
     const choice = route.platform ? "into the platform" : "through";
-    return `Station ${station.name}, ${SIDE_NAMES[sw.port.side]} switch: ${choice}`;
+    return `Station ${station.name}: ${choice}`;
   }
-  const far = route.ends.find((e) => e.side !== sw.port.side)!.side;
-  const choice = setting === 0 ? "straight on" : `turning ${SIDE_NAMES[far]}`;
-  return `Switch at column ${sw.port.cell.col + 1}, row ${sw.port.cell.row + 1}: ${choice}`;
+  const where = `Switch at ${tileName(sw.id)}`;
+  if (piece.kind === "slip") {
+    return `${where}: ${setting === 0 ? "crossing" : "turning"}`;
+  }
+  const stem = (piece as { stem: Side }).stem;
+  const far = route.ends.find((e) => e.side !== stem)!.side;
+  const choice =
+    far === OPPOSITE[stem] ? "straight on" : `turning ${SIDE_NAMES[far]}`;
+  return `${where}: ${choice}`;
 }
 
 function SwitchControl({
@@ -151,24 +148,30 @@ function SwitchControl({
   onFlip: (id: string) => void;
 }) {
   const setting = game.switches[sw.id];
-  const route = game.network.routes[sw.routes[setting]];
-  const fromStart =
-    route.ends[0].side === sw.port.side &&
-    route.ends[0].cell.col === sw.port.cell.col &&
-    route.ends[0].cell.row === sw.port.cell.row;
+  const open = sw.settings[setting].map((id) => game.network.routes[id]);
+  const cells = cellsOf(game.network.pieces[sw.piece]);
+  const left = Math.min(...cells.map((c) => c.col));
+  const top = Math.min(...cells.map((c) => c.row));
+  const width = Math.max(...cells.map((c) => c.col)) + 1 - left;
+  const height = Math.max(...cells.map((c) => c.row)) + 1 - top;
   const locked = isLocked(game, sw);
   const over = game.status === "won" || game.status === "lost";
   return (
     <g className={`switch${locked ? " locked" : ""}`}>
-      <polyline
-        className="switch-set"
-        points={line(stretch(route.path, fromStart, 0.45))}
-      />
-      <circle
+      {open.map((route) => (
+        <polyline
+          key={route.id}
+          className="switch-set"
+          points={line(route.path.points)}
+        />
+      ))}
+      <rect
         className="switch-hit"
-        cx={sw.at.x}
-        cy={sw.at.y}
-        r={sw.radius}
+        x={left + 0.06}
+        y={top + 0.06}
+        width={width - 0.12}
+        height={height - 0.12}
+        rx={0.15}
         role="button"
         tabIndex={over ? -1 : 0}
         aria-label={switchLabel(game, sw, setting)}
@@ -227,6 +230,7 @@ export function Board({ game, onFlip }: BoardProps) {
     <svg
       className="board"
       viewBox={`0 0 ${network.cols} ${network.rows}`}
+      preserveAspectRatio="xMidYMid meet"
       role="group"
       aria-label="Railway"
     >
@@ -283,7 +287,7 @@ export function Board({ game, onFlip }: BoardProps) {
           className="explosion"
           role="img"
           aria-label="Crash"
-          transform={`translate(${game.crash.x} ${game.crash.y})`}
+          transform={`translate(${game.crash.at.x} ${game.crash.at.y})`}
         >
           <circle className="blast outer" r={0.45} />
           <circle className="blast middle" r={0.3} />

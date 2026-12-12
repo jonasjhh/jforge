@@ -30,6 +30,23 @@ function run(seconds: number) {
   }
 }
 
+/**
+ * Plays level 1 to its last switch: down the middle at the start, round
+ * train 2 at 3 s, back on east at 4 s, and A to through at 18 s, once
+ * train 2 is in and train 1 must pass it to reach B.
+ */
+function solveLevel1() {
+  fireEvent.click(button("1. Two stations"));
+  fireEvent.click(button(/^Switch at column 6, row 2/));
+  fireEvent.click(button("Start"));
+  run(3);
+  fireEvent.click(button(/^Switch at column 6, row 6/));
+  run(1);
+  fireEvent.click(button(/^Switch at column 6, row 2/));
+  run(14);
+  fireEvent.click(button(/^Station A/));
+}
+
 describe("locomotion App", () => {
   it("given the start screen, when a level is played, then its board and Start show", () => {
     render(<App />);
@@ -61,6 +78,9 @@ describe("locomotion App", () => {
 
     expect(screen.getByRole("img", { name: "Crash" })).toBeTruthy();
     expect(screen.getByRole("dialog", { name: "Crash" })).toBeTruthy();
+    expect(
+      screen.getByText(/^Trains 1 and 2 ran into each other\./),
+    ).toBeTruthy();
   });
 
   it("given a crash, when Retry is pressed, then the level is ready again", () => {
@@ -77,14 +97,9 @@ describe("locomotion App", () => {
 
   it("given level 1 solved by its switches, when the trains run, then both come in and the level is cleared", () => {
     render(<App />);
-    fireEvent.click(button("1. Two stations"));
-    fireEvent.click(button(/^Switch at column 8, row 4/));
-    fireEvent.click(button(/^Station A, west switch/));
-    fireEvent.click(button("Start"));
-    run(3);
-    fireEvent.click(button(/^Station B, east switch/));
+    solveLevel1();
 
-    run(20);
+    run(25);
 
     expect(screen.getByRole("dialog", { name: "Level cleared" })).toBeTruthy();
     expect(screen.getByText("2 of 2 trains in")).toBeTruthy();
@@ -93,13 +108,8 @@ describe("locomotion App", () => {
 
   it("given a cleared level, when Levels is pressed in the result, then the start screen shows", () => {
     render(<App />);
-    fireEvent.click(button("1. Two stations"));
-    fireEvent.click(button(/^Switch at column 8, row 4/));
-    fireEvent.click(button(/^Station A, west switch/));
-    fireEvent.click(button("Start"));
-    run(3);
-    fireEvent.click(button(/^Station B, east switch/));
-    run(20);
+    solveLevel1();
+    run(25);
 
     fireEvent.click(button("Levels"));
 

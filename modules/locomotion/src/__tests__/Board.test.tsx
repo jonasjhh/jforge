@@ -26,14 +26,33 @@ describe("locomotion Board", () => {
     expect(
       button(/^Switch at column 6, row 2/).getAttribute("aria-label"),
     ).toBe("Switch at column 6, row 2: straight on");
-    expect(button(/^Station A, west switch/).getAttribute("aria-label")).toBe(
-      "Station A, west switch: through",
+    expect(button(/^Station A/).getAttribute("aria-label")).toBe(
+      "Station A: into the platform",
     );
   });
 
+  it.each([
+    ["10,1", 0, "Switch at column 11, row 2: turning west"],
+    ["10,1", 1, "Switch at column 11, row 2: turning east"],
+    ["10,4", 0, "Switch at column 11, row 5: straight on"],
+    ["10,4", 2, "Switch at column 11, row 5: turning north"],
+    ["7,4", 0, "Switch at column 8, row 5: crossing"],
+    ["7,4", 1, "Switch at column 8, row 5: turning"],
+  ])(
+    "given level 2's switch %s set to %i, when the board shows, then it says %s",
+    (id, setting, label) => {
+      const game = newGame(LEVELS[1], "normal");
+      const set = { ...game, switches: { ...game.switches, [id]: setting } };
+
+      show(set);
+
+      expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    },
+  );
+
   it("given a junction thrown, when the board shows, then its switch says which way it turns", () => {
     const game = newGame(level, "normal");
-    const thrown = { ...game, switches: { ...game.switches, "5,1,W": 1 } };
+    const thrown = { ...game, switches: { ...game.switches, "5,1": 1 } };
 
     show(thrown);
 
@@ -42,14 +61,14 @@ describe("locomotion Board", () => {
     ).toBe("Switch at column 6, row 2: turning south");
   });
 
-  it("given a station switch thrown, when the board shows, then it says the train goes into the platform", () => {
+  it("given a station switch thrown, when the board shows, then it says trains go through", () => {
     const game = newGame(level, "normal");
-    const thrown = { ...game, switches: { ...game.switches, "2,1,W": 1 } };
+    const thrown = { ...game, switches: { ...game.switches, "2,1": 0 } };
 
     show(thrown);
 
-    expect(button(/^Station A, west switch/).getAttribute("aria-label")).toBe(
-      "Station A, west switch: into the platform",
+    expect(button(/^Station A/).getAttribute("aria-label")).toBe(
+      "Station A: through",
     );
   });
 
@@ -58,7 +77,7 @@ describe("locomotion Board", () => {
 
     fireEvent.click(button(/^Switch at column 6, row 2/));
 
-    expect(onFlip).toHaveBeenCalledWith("5,1,W");
+    expect(onFlip).toHaveBeenCalledWith("5,1");
   });
 
   it("given a switch, when Enter or Space is pressed on it, then it is flipped", () => {
@@ -72,14 +91,12 @@ describe("locomotion Board", () => {
     expect(onFlip).toHaveBeenCalledTimes(2);
   });
 
-  it("given a train on a switch's points, when the board shows, then that switch is disabled", () => {
+  it("given a train on a station, when the board shows, then its switch is disabled and a free one is not", () => {
     show(newGame(level, "normal"));
 
+    expect(button(/^Station A/).getAttribute("aria-disabled")).toBe("true");
     expect(
-      button(/^Station A, east switch/).getAttribute("aria-disabled"),
-    ).toBe("true");
-    expect(
-      button(/^Station A, west switch/).getAttribute("aria-disabled"),
+      button(/^Switch at column 6, row 2/).getAttribute("aria-disabled"),
     ).toBe("false");
   });
 
@@ -87,7 +104,10 @@ describe("locomotion Board", () => {
     const lost: Game = {
       ...start(newGame(level, "normal")),
       status: "lost",
-      crash: { x: 7.5, y: 3 },
+      crash: {
+        at: { x: 7.5, y: 3 },
+        cause: { kind: "collision", trains: ["1", "2"] },
+      },
     };
 
     show(lost);

@@ -14,15 +14,25 @@ track, or nothing (scenery). The pieces (`network.ts`):
 - **Straight**: across the tile, side to side.
 - **Curve**: between two sides that meet at a corner.
 - **Junction**: a straight from the `stem` side to the opposite side, and
-  a curve from the `stem` to the `branch` side. A train coming in at the
-  stem takes the way the switch is set to; a train coming in at either
-  other side joins the stem, whatever the setting.
-- **Crossing**: two straights that cross without meeting.
-- **Station**: two tiles in a row (`along` "EW" or "NS"). Each end has a
-  Y with a switch: one way is the **through** track, the other the
-  **platform** track on the `platform` side; the two join again at the
-  other end, so a station has one way in and out at each end and four
-  tracks inside it. A switch decides only for trains coming in at its end.
+  a curve from the `stem` to the `branch` side. Its switch is set
+  straight on or to the branch.
+- **Wye**: two curves from the `stem` side, one to each side at right
+  angles to it. Its switch is set to one or the other.
+- **Three-way switch**: from the `stem` side, a straight on and a curve to
+  each side at right angles. Its switch has three settings: straight on,
+  then each turn.
+- **Crossing**: two straights that cross without meeting. No switch.
+- **Slip crossing**: a crossing that can also turn. Its `turn` names two
+  sides at a corner; set to **turning**, a curve joins those two and
+  another the two sides opposite them, and set to **crossing**, it is a
+  plain crossing.
+- **Station**: two tiles in a row (`along` "EW" or "NS"), with a
+  **through** track and a **platform** track on the `platform` side,
+  which split in a Y at each end. One switch sets both Ys at once:
+  through, or into the platform.
+
+Every piece has at most one switch, which opens some of its tracks and
+closes the others; pieces with no switch have every track open.
 
 Track joins where two tiles' sides meet. Every route of a level must lead
 on to another (`levels.test.ts`): the network is closed, with loops, so
@@ -30,8 +40,8 @@ every train can reach every tile, turn round and reach every station.
 
 ## Trains
 
-- A train is a locomotive and `cars` cars behind it (0 to start with; a
-  tile holds three, so the longest train is a locomotive and five cars).
+- A train is a locomotive and `cars` cars behind it (a tile holds three,
+  so the longest train is a locomotive and five cars).
   Its colour is its target station's colour.
 - Every train starts waiting on a platform of its `from` station, facing
   the end it `leaves` by, and is bound for its `target` station.
@@ -42,12 +52,16 @@ every train can reach every tile, turn round and reach every station.
 
 ## Switches
 
-- A switch is wherever a train coming in has a choice: the stem of a
-  junction and each end of a station. Tapping it (or Enter or Space on it)
-  throws it to its next way; the way it is set to is lit up.
-- A switch is **locked** while any car stands on its points (on one of its
-  ways, within 0.75 tiles of where they split), and cannot be thrown. A
-  train starting near its station's exit locks that end's switch.
+- Tapping a switch's tile (or Enter or Space on it) throws it to its next
+  setting; the tracks it opens are lit up. A switch counts from whichever
+  side a train comes: a train must find an open track where it comes in,
+  so a junction set to its branch also closes the straight to a train
+  coming back along it (see crashes below).
+- A switch is **locked** while any car stands anywhere on its piece, and
+  cannot be thrown.
+- At the start every switch is at its first setting (straight on, the
+  first turn, crossing, or through), except a station a train starts at,
+  which is set into the platform for it to leave by.
 - Nothing can be thrown once the level is won or lost.
 
 ## Arriving and crashing
@@ -57,12 +71,25 @@ every train can reach every tile, turn round and reach every station.
 - A train led onto **another station's platform** crashes there: the
   platform is a stop, not a way through. Sent along the through track, a
   train passes any station.
+- A train crashes when it comes into a piece where its switch leaves no
+  open track from that side: a switch set the other way.
 - A train crashes when it runs off its track (a dead end or the edge of
   the map), and two trains crash when cars of each come within 0.3 tiles
   of each other.
-- A crash ends the level as lost, after a small explosion; every train
-  arrived wins it. Either way the player can retry or go back to the
-  levels.
+- A crash ends the level as lost, after a small explosion, and says in a
+  sentence what went wrong (`crashMessage`): which train drove into which
+  switch set the other way, pulled in at the wrong platform, ran off the
+  track, or ran into which other train. Every train arrived wins it.
+  Either way the player can retry or go back to the levels.
+
+## The screen
+
+The play screen fills the window: a thin bar (the level, the trains in,
+Start, and Full screen where the browser has it) over the board, which
+shows the whole map scaled to fit, whatever the screen. A small map is
+drawn large and a big one small, with no scrolling or zoom. Full screen
+hides the browser's bars and turns the screen to landscape where the
+browser lets it. How to play is told on the start screen.
 
 ## Difficulty
 
@@ -74,6 +101,13 @@ stations, the number of trains at once, and the trains' length.
 1. **Two stations** (9 × 7): stations A and B, train 1 from A to B and
    train 2 from B to A, both leaving east. A loop round the edge, a
    cross through the middle and four junctions give more than one way to
-   lead them home; left alone, they meet head on.
+   lead them home; left alone, they meet head on. Trains of a locomotive
+   alone.
+2. **Five stations** (16 × 10): stations A to E, five trains of a
+   locomotive and two cars, all waiting at the start (A to D, B to C,
+   C to E, D to B, E to A). A loop round the edge with A and B on top, C
+   and D below and E on the west side, a track across the middle and
+   three down it, joined by junctions, a wye, a crossing, a slip crossing
+   and a three-way switch.
 
 There is no saved data yet.

@@ -4,11 +4,13 @@ import {
   STOP_SECONDS,
   allCars,
   carsOf,
+  crashMessage,
   flip,
   isLocked,
   newGame,
   start,
   step,
+  type Crash,
   type Game,
   type Speed,
 } from "../game";
@@ -49,6 +51,20 @@ const line = (trains: TrainSpec[] = [train()]): Level => ({
     station("B", 3),
   ],
   trains,
+});
+
+/** A on a line into a junction set straight on, then B: a fork to the south. */
+const fork = (): Level => ({
+  ...line(),
+  id: "fork",
+  cols: 6,
+  rows: 2,
+  pieces: [
+    station("A", 0),
+    { kind: "straight", at: { col: 2, row: 0 }, ends: ["W", "E"] },
+    { kind: "junction", at: { col: 3, row: 0 }, stem: "E", branch: "S" },
+    station("B", 4),
+  ],
 });
 
 /** Plays `seconds` in small steps, throwing switches at their times. */
@@ -93,12 +109,12 @@ describe("a new game", () => {
     expect(Math.abs(car.heading)).toBeCloseTo(180, -1);
   });
 
-  it("given a level, when a game starts, then every switch is set to its first route", () => {
+  it("given a level, when a game starts, then a station a train starts at is set to its platform and every other switch to its first setting", () => {
     const game = newGame(line(), "normal");
 
-    const settings = Object.values(game.switches);
+    const settings = game.switches;
 
-    expect(settings).toEqual([0, 0, 0, 0]);
+    expect(settings).toEqual({ "0,0": 1, "3,0": 0 });
   });
 
   it("given a train from a station that isn't there, when a game starts, then it is refused", () => {
@@ -128,7 +144,7 @@ describe("a new game", () => {
 
 describe("driving", () => {
   it("given a train switched onto its target's platform, when it gets there, then it stops for a moment, then leaves the map and the level is won", () => {
-    const game = flip(newGame(line(), "normal"), "3,0,W");
+    const game = flip(newGame(line(), "normal"), "3,0");
 
     const stopping = play(game, 5);
     const after = step(stopping, STOP_SECONDS);
@@ -141,7 +157,7 @@ describe("driving", () => {
 
   it("given a stopping train, when less than its stop has passed, then it is still waiting", () => {
     const stopping = playUntil(
-      flip(newGame(line(), "normal"), "3,0,W"),
+      flip(newGame(line(), "normal"), "3,0"),
       (g) => g.trains[0].state === "stopping",
     );
 
@@ -159,20 +175,25 @@ describe("driving", () => {
     const after = play(game, 10);
 
     expect(after.status).toBe("lost");
-    expect(after.crash).toEqual({ x: 5, y: 0.5 });
+    expect(after.crash).toEqual({
+      at: { x: 5, y: 0.5 },
+      cause: { kind: "end", train: "1" },
+    });
   });
 
   it("given a train switched onto a platform that isn't its target's, when it gets to the stop, then it crashes", () => {
-    const game = flip(
-      newGame(line([train({ target: "A" })]), "normal"),
-      "3,0,W",
-    );
+    const game = flip(newGame(line([train({ target: "A" })]), "normal"), "3,0");
 
     const after = play(game, 10);
 
     expect(after.status).toBe("lost");
-    expect(after.crash?.x).toBeCloseTo(4.6, 1);
-    expect(after.crash?.y).toBeCloseTo(0.3, 1);
+    expect(after.crash?.at.x).toBeCloseTo(4.6, 1);
+    expect(after.crash?.at.y).toBeCloseTo(0.3, 1);
+    expect(after.crash?.cause).toEqual({
+      kind: "platform",
+      train: "1",
+      station: "B",
+    });
   });
 
   it("given two trains heading at each other, when they meet, then they crash between them", () => {
@@ -184,7 +205,31 @@ describe("driving", () => {
     const after = play(newGame(level, "normal"), 10);
 
     expect(after.status).toBe("lost");
-    expect(after.crash?.x).toBeCloseTo(2.5, 0);
+    expect(after.crash?.at.x).toBeCloseTo(2.5, 0);
+    expect(after.crash?.cause).toEqual({
+      kind: "collision",
+      trains: ["1", "2"],
+    });
+  });
+
+  it("given a junction set to its branch, when a train comes in on its straight track from the far end, then it crashes at the switch", () => {
+    const game = flip(newGame(fork(), "normal"), "3,0");
+
+    const after = play(game, 10);
+
+    expect(after.status).toBe("lost");
+    expect(after.crash).toEqual({
+      at: { x: 3, y: 0.5 },
+      cause: { kind: "switch", train: "1", switch: "3,0" },
+    });
+  });
+
+  it("given a junction set straight on, when a train comes in from the far end, then it drives on through", () => {
+    const game = flip(newGame(fork(), "normal"), "4,0");
+
+    const after = play(game, 10);
+
+    expect(after.status).toBe("won");
   });
 
   it.each([
@@ -194,7 +239,7 @@ describe("driving", () => {
   ] as const)(
     "given the %s speed, when a train drives to its stop, then it gets there within %d seconds",
     (speed, seconds) => {
-      const game = flip(newGame(line(), speed as Speed), "3,0,W");
+      const game = flip(newGame(line(), speed as Speed), "3,0");
 
       const after = play(game, seconds);
 
@@ -203,7 +248,7 @@ describe("driving", () => {
   );
 
   it("given the slow speed, when as long passes as a fast train needs, then the slow train is not there yet", () => {
-    const game = flip(newGame(line(), "slow"), "3,0,W");
+    const game = flip(newGame(line(), "slow"), "3,0");
 
     const after = play(game, 3.5);
 
@@ -249,7 +294,7 @@ describe("cars", () => {
   });
 
   it("given an arrived train, when every car is asked for, then it has none on the map", () => {
-    const won = step(play(flip(newGame(line(), "normal"), "3,0,W"), 5), 1);
+    const won = step(play(flip(newGame(line(), "normal"), "3,0"), 5), 1);
 
     const cars = allCars(won);
 
@@ -261,37 +306,37 @@ describe("switches", () => {
   it("given a free switch, when it is thrown, then it moves to its next route, and back", () => {
     const game = newGame(line(), "normal");
 
-    const once = flip(game, "3,0,W");
-    const twice = flip(once, "3,0,W");
+    const once = flip(game, "3,0");
+    const twice = flip(once, "3,0");
 
-    expect(once.switches["3,0,W"]).toBe(1);
-    expect(twice.switches["3,0,W"]).toBe(0);
+    expect(once.switches["3,0"]).toBe(1);
+    expect(twice.switches["3,0"]).toBe(0);
   });
 
-  it("given a train on a switch's points, when the switch is thrown, then it doesn't move", () => {
+  it("given a train on a station, when its switch is thrown, then it doesn't move", () => {
     const game = newGame(line(), "normal");
-    const sw = game.network.switches.find((s) => s.id === "1,0,E")!;
+    const sw = game.network.switches.find((s) => s.id === "0,0")!;
 
-    const after = flip(game, "1,0,E");
+    const after = flip(game, "0,0");
 
     expect(isLocked(game, sw)).toBe(true);
     expect(after).toBe(game);
   });
 
-  it("given a train at the far end of a station, when the near switch is thrown, then it moves", () => {
-    const game = newGame(line(), "normal");
-    const sw = game.network.switches.find((s) => s.id === "0,0,W")!;
+  it("given a train that has left a station, when the station's switch is thrown, then it moves", () => {
+    const game = play(newGame(line(), "normal"), 3);
+    const sw = game.network.switches.find((s) => s.id === "0,0")!;
 
-    const after = flip(game, "0,0,W");
+    const after = flip(game, "0,0");
 
     expect(isLocked(game, sw)).toBe(false);
-    expect(after.switches["0,0,W"]).toBe(1);
+    expect(after.switches["0,0"]).toBe(0);
   });
 
   it("given an unknown switch, when it is thrown, then nothing changes", () => {
     const game = newGame(line(), "normal");
 
-    const after = flip(game, "9,9,N");
+    const after = flip(game, "9,9");
 
     expect(after).toBe(game);
   });
@@ -299,9 +344,54 @@ describe("switches", () => {
   it("given a lost game, when a switch is thrown, then nothing changes", () => {
     const lost = play(newGame(line(), "normal"), 10);
 
-    const after = flip(lost, "3,0,W");
+    const after = flip(lost, "3,0");
 
     expect(after).toBe(lost);
+  });
+});
+
+describe("crash messages", () => {
+  const game = newGame(line(), "normal");
+
+  it.each([
+    [
+      { kind: "switch", train: "1", switch: "3,0" },
+      "Train 1 drove into station B, which was set the other way. Set a switch for the track a train comes in on before it gets there.",
+    ],
+    [
+      { kind: "platform", train: "1", station: "A" },
+      "Train 1 pulled in at station A's platform, but it is bound for B. Set a station to through for trains bound elsewhere.",
+    ],
+    [{ kind: "end", train: "1" }, "Train 1 ran off the end of the track."],
+    [
+      { kind: "collision", trains: ["1", "2"] },
+      "Trains 1 and 2 ran into each other. Send them different ways, or one after the other.",
+    ],
+  ] as const)(
+    "given a crash of kind %o, when it is put in words, then it says what went wrong",
+    (cause, words) => {
+      const crash = { at: { x: 0, y: 0 }, cause } as Crash;
+
+      const message = crashMessage(game, crash);
+
+      expect(message).toBe(words);
+    },
+  );
+});
+
+describe("a crash at a junction", () => {
+  it("given a junction set the other way, when the crash is put in words, then it names the junction's tile", () => {
+    const game = newGame(fork(), "normal");
+    const crash: Crash = {
+      at: { x: 3, y: 0.5 },
+      cause: { kind: "switch", train: "1", switch: "3,0" },
+    };
+
+    const message = crashMessage(game, crash);
+
+    expect(message).toMatch(
+      /^Train 1 drove into the switch at column 4, row 1,/,
+    );
   });
 });
 
@@ -314,28 +404,9 @@ describe("level 1", () => {
     const after = play(game, 30);
 
     expect(after.status).toBe("lost");
-    expect(after.crash).toEqual({ x: 7.5, y: 3 });
-  });
-
-  it.each(["slow", "normal", "fast"] as const)(
-    "given level 1 at %s speed, when train 2 is sent across the middle and both are switched onto their platforms, then both get home",
-    (speed) => {
-      const game = flip(flip(newGame(level, speed), "7,3,S"), "2,1,W");
-
-      const after = play(game, 60, [[3, "4,5,E"]]);
-
-      expect(after.status).toBe("won");
-    },
-  );
-
-  it("given level 1, when train 1 is sent down the middle and A's east switch is thrown back once train 2 is home, then both get home", () => {
-    const game = flip(flip(newGame(level, "normal"), "5,1,W"), "3,5,W");
-
-    const after = play(game, 60, [
-      [4, "3,1,E"],
-      [18, "3,1,E"],
-    ]);
-
-    expect(after.status).toBe("won");
+    expect(after.crash).toEqual({
+      at: { x: 7.5, y: 3 },
+      cause: { kind: "collision", trains: ["1", "2"] },
+    });
   });
 });

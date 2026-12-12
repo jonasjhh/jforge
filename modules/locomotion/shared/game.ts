@@ -1,20 +1,13 @@
 // A level being played: trains driving over the network, the switches'
 // settings, and whether every train got home or something crashed.
-import {
-  distance,
-  headingAt,
-  lerp,
-  pointAt,
-  sidePoint,
-  type Point,
-} from "./geometry";
+import { distance, headingAt, lerp, pointAt, type Point } from "./geometry";
 import type { Level } from "./level";
 import {
   across,
   buildNetwork,
   portKey,
   routesAt,
-  switchFor,
+  switchOn,
   type Network,
   type Port,
   type Route,
@@ -75,6 +68,21 @@ export interface Car {
   heading: number;
 }
 
+/** What went wrong, for the message the player sees. */
+export type Cause =
+  /** It drove onto a switch's route that was set the other way. */
+  | { kind: "switch"; train: string; switch: string }
+  /** It pulled in at a platform of a station it wasn't bound for. */
+  | { kind: "platform"; train: string; station: string }
+  /** It ran out of track. */
+  | { kind: "end"; train: string }
+  | { kind: "collision"; trains: [string, string] };
+
+export interface Crash {
+  at: Point;
+  cause: Cause;
+}
+
 export interface Game {
   level: Level;
   network: Network;
@@ -83,8 +91,8 @@ export interface Game {
   switches: Record<string, number>;
   trains: Train[];
   status: "ready" | "running" | "won" | "lost";
-  /** Where the crash happened, once lost. */
-  crash: Point | null;
+  /** Where and why it crashed, once lost. */
+  crash: Crash | null;
 }
 
 const exitOf = (route: Route, leg: Leg): Port =>
@@ -116,7 +124,15 @@ export function newGame(level: Level, speed: Speed): Game {
       waiting: 0,
     };
   });
-  const switches = Object.fromEntries(network.switches.map((s) => [s.id, 0]));
+  // A station a train starts at is set to its platform, for it to leave by.
+  const starts = new Set(level.trains.map((t) => t.from));
+  const switches = Object.fromEntries(
+    network.switches.map((s) => {
+      const piece = network.pieces[s.piece];
+      const platform = piece.kind === "station" && starts.has(piece.station);
+      return [s.id, platform ? 1 : 0];
+    }),
+  );
   return {
     level,
     network,
@@ -165,15 +181,13 @@ export function allCars(game: Game): Car[] {
     .flatMap((t) => carsOf(game.network, t));
 }
 
-/** The route a train coming in at `port` takes, as the switches stand. */
-function routeFrom(game: Game, port: Port): Route {
-  const options = routesAt(game.network, port);
-  const sw = switchFor(game.network, port);
-  if (!sw) return options[0];
-  return game.network.routes[sw.routes[game.switches[sw.id]]];
+/** Whether the switches let trains onto `route`. */
+export function isOpen(game: Game, route: Route): boolean {
+  const sw = switchOn(game.network, route.piece);
+  return !sw || sw.settings[game.switches[sw.id]].includes(route.id);
 }
 
-type Moved = { train: Train } | { crash: Point };
+type Moved = { train: Train } | { crash: Crash };
 
 /** Drives one train on by `by` tiles. */
 function drive(game: Game, start: Train, by: number): Moved {
@@ -184,7 +198,12 @@ function drive(game: Game, start: Train, by: number): Moved {
       const stop = stopAt(route);
       if (train.distance >= stop) {
         if (route.platform !== train.target) {
-          return { crash: pointOf(route, train.leg, stop) };
+          const cause: Cause = {
+            kind: "platform",
+            train: train.id,
+            station: route.platform,
+          };
+          return { crash: { at: pointOf(route, train.leg, stop), cause } };
         }
         return {
           train: {
@@ -198,9 +217,17 @@ function drive(game: Game, start: Train, by: number): Moved {
     }
     if (train.distance < route.path.length) return { train };
     const exit = exitOf(route, train.leg);
+    const at = pointOf(route, train.leg, route.path.length);
     const next = across(game.network, exit);
-    if (!next) return { crash: pointOf(route, train.leg, route.path.length) };
-    const nextRoute = routeFrom(game, next);
+    if (!next)
+      return { crash: { at, cause: { kind: "end", train: train.id } } };
+    const options = routesAt(game.network, next);
+    const nextRoute = options.find((o) => isOpen(game, o));
+    if (!nextRoute) {
+      const sw = switchOn(game.network, options[0].piece)!;
+      const cause: Cause = { kind: "switch", train: train.id, switch: sw.id };
+      return { crash: { at, cause } };
+    }
     train = {
       ...train,
       distance: train.distance - route.path.length,
@@ -219,7 +246,7 @@ function pointOf(route: Route, leg: Leg, d: number): Point {
 }
 
 /** The first two cars of different trains that touch, if any. */
-function collision(game: Game): Point | null {
+function collision(game: Game): Crash | null {
   const cars = allCars(game);
   for (let i = 0; i < cars.length; i++) {
     for (let j = i + 1; j < cars.length; j++) {
@@ -227,7 +254,10 @@ function collision(game: Game): Point | null {
       const b = cars[j];
       if (a.train === b.train) continue;
       if (distance(a.point, b.point) < CRASH_DISTANCE) {
-        return lerp(a.point, b.point, 0.5);
+        return {
+          at: lerp(a.point, b.point, 0.5),
+          cause: { kind: "collision", trains: [a.train, b.train] },
+        };
       }
     }
   }
@@ -266,26 +296,50 @@ export function step(game: Game, seconds: number): Game {
   return next;
 }
 
-/** How near its port a car on a switch's route locks the switch. */
-const LOCK_REACH = 0.75;
-
-/**
- * Whether a car stands on the switch's points (one of its routes, near
- * the port where they split), which locks it.
- */
+/** Whether a car stands on any of the switch's routes, which locks it. */
 export function isLocked(game: Game, sw: Switch): boolean {
-  const points = sidePoint(sw.port.cell, sw.port.side);
   return allCars(game).some(
-    (car) =>
-      sw.routes.includes(car.route) && distance(car.point, points) < LOCK_REACH,
+    (car) => game.network.routes[car.route].piece === sw.piece,
   );
 }
 
-/** Throws the switch to its next route, unless it is locked or play is over. */
+/** Throws the switch to its next setting, unless it is locked or play is over. */
 export function flip(game: Game, id: string): Game {
   if (game.status === "won" || game.status === "lost") return game;
   const sw = game.network.switches.find((s) => s.id === id);
   if (!sw || isLocked(game, sw)) return game;
-  const setting = (game.switches[id] + 1) % sw.routes.length;
+  const setting = (game.switches[id] + 1) % sw.settings.length;
   return { ...game, switches: { ...game.switches, [id]: setting } };
+}
+
+/** The tile of a switch as the player counts it, from 1. */
+export function tileName(id: string): string {
+  const [col, row] = id.split(",").map(Number);
+  return `column ${col + 1}, row ${row + 1}`;
+}
+
+/** What went wrong, in a sentence for the player. */
+export function crashMessage(game: Game, crash: Crash): string {
+  const name = (station: string) =>
+    game.level.stations.find((s) => s.id === station)?.name ?? station;
+  const target = (train: string) =>
+    name(game.trains.find((t) => t.id === train)!.target);
+  const { cause } = crash;
+  switch (cause.kind) {
+    case "switch": {
+      const sw = game.network.switches.find((s) => s.id === cause.switch)!;
+      const piece = game.network.pieces[sw.piece];
+      const place =
+        piece.kind === "station"
+          ? `station ${name(piece.station)}`
+          : `the switch at ${tileName(cause.switch)}`;
+      return `Train ${cause.train} drove into ${place}, which was set the other way. Set a switch for the track a train comes in on before it gets there.`;
+    }
+    case "platform":
+      return `Train ${cause.train} pulled in at station ${name(cause.station)}'s platform, but it is bound for ${target(cause.train)}. Set a station to through for trains bound elsewhere.`;
+    case "end":
+      return `Train ${cause.train} ran off the end of the track.`;
+    case "collision":
+      return `Trains ${cause.trains[0]} and ${cause.trains[1]} ran into each other. Send them different ways, or one after the other.`;
+  }
 }

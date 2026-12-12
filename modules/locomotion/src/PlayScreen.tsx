@@ -1,5 +1,6 @@
-import type { Level, Speed } from "../shared";
+import { crashMessage, type Level, type Speed } from "../shared";
 import { Board } from "./Board";
+import { useFullscreen } from "./useFullscreen";
 import { useGame } from "./useGame";
 
 interface PlayScreenProps {
@@ -8,13 +9,15 @@ interface PlayScreenProps {
   onLevels: () => void;
 }
 
+/** The board, as large as the screen lets it, under a thin bar. */
 export function PlayScreen({ level, speed, onLevels }: PlayScreenProps) {
   const { game, start, flip, retry } = useGame(level, speed);
+  const fullscreen = useFullscreen();
   const over = game.status === "won" || game.status === "lost";
   const arrived = game.trains.filter((t) => t.state === "arrived").length;
 
   return (
-    <main className="page play">
+    <main className="play">
       <header className="play-head">
         <button type="button" className="secondary" onClick={onLevels}>
           ← Levels
@@ -23,6 +26,20 @@ export function PlayScreen({ level, speed, onLevels }: PlayScreenProps) {
         <p className="muted small" aria-live="polite">
           {arrived} of {game.trains.length} trains in
         </p>
+        {game.status === "ready" && (
+          <button type="button" className="primary" onClick={start}>
+            Start
+          </button>
+        )}
+        {fullscreen.can && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={fullscreen.toggle}
+          >
+            {fullscreen.on ? "Exit full screen" : "Full screen"}
+          </button>
+        )}
       </header>
 
       <div className="board-wrap">
@@ -34,6 +51,7 @@ export function PlayScreen({ level, speed, onLevels }: PlayScreenProps) {
             aria-label={game.status === "won" ? "Level cleared" : "Crash"}
           >
             <h2>{game.status === "won" ? "All trains in!" : "Crash!"}</h2>
+            {game.crash && <p>{crashMessage(game, game.crash)}</p>}
             <div className="button-row">
               <button type="button" className="secondary" onClick={onLevels}>
                 Levels
@@ -45,19 +63,6 @@ export function PlayScreen({ level, speed, onLevels }: PlayScreenProps) {
           </div>
         )}
       </div>
-
-      {game.status === "ready" && (
-        <div className="button-row">
-          <button type="button" className="primary" onClick={start}>
-            Start
-          </button>
-        </div>
-      )}
-      <p className="muted small">
-        Tap a switch to throw it. Each train wears the colour of the station it
-        is bound for: lead it onto that station's platform, and past the others.
-        A switch with a train on its points cannot be thrown.
-      </p>
     </main>
   );
 }

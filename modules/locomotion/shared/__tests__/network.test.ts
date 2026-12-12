@@ -5,7 +5,7 @@ import {
   cellsOf,
   portKey,
   routesAt,
-  switchFor,
+  switchOn,
   type Piece,
 } from "../network";
 
@@ -87,15 +87,61 @@ describe("buildNetwork", () => {
     expect(network.switches).toEqual([]);
   });
 
-  it("given a junction, when the network is laid, then its stem has a switch set first to straight on, then to the branch", () => {
+  it("given a junction, when the network is laid, then it has one switch set first to straight on, then to the branch", () => {
     const network = buildNetwork(4, 4, [junction]);
 
     const [sw] = network.switches;
 
-    expect(sw).toMatchObject({ id: "1,1,W", at: { x: 1.5, y: 1.5 } });
-    expect(sw.routes.map((id) => ends(network, id))).toEqual([
-      ["1,1,W", "1,1,E"],
-      ["1,1,W", "1,1,S"],
+    expect(sw).toMatchObject({ id: "1,1", piece: 0 });
+    expect(sw.settings.map((s) => s.map((id) => ends(network, id)))).toEqual([
+      [["1,1,W", "1,1,E"]],
+      [["1,1,W", "1,1,S"]],
+    ]);
+  });
+
+  it("given a wye, when the network is laid, then its stem turns either way with one switch", () => {
+    const network = buildNetwork(4, 4, [
+      { kind: "wye", at: { col: 1, row: 1 }, stem: "S" },
+    ]);
+
+    const [sw] = network.switches;
+
+    expect(sw.settings.map((s) => s.map((id) => ends(network, id)))).toEqual([
+      [["1,1,S", "1,1,W"]],
+      [["1,1,S", "1,1,E"]],
+    ]);
+  });
+
+  it("given a three-way switch, when the network is laid, then its stem goes straight on, then either way", () => {
+    const network = buildNetwork(4, 4, [
+      { kind: "threeway", at: { col: 1, row: 1 }, stem: "E" },
+    ]);
+
+    const [sw] = network.switches;
+
+    expect(sw.settings.map((s) => s.map((id) => ends(network, id)))).toEqual([
+      [["1,1,E", "1,1,W"]],
+      [["1,1,E", "1,1,S"]],
+      [["1,1,E", "1,1,N"]],
+    ]);
+  });
+
+  it("given a slip, when the network is laid, then one switch sets it to cross straight or to turn both ways", () => {
+    const network = buildNetwork(4, 4, [
+      { kind: "slip", at: { col: 1, row: 1 }, turn: ["W", "N"] },
+    ]);
+
+    const [sw] = network.switches;
+
+    expect(sw.settings.map((s) => s.map((id) => ends(network, id)))).toEqual([
+      [
+        ["1,1,N", "1,1,S"],
+        ["1,1,W", "1,1,E"],
+      ],
+      [
+        ["1,1,W", "1,1,N"],
+        ["1,1,E", "1,1,S"],
+      ],
     ]);
   });
 
@@ -114,20 +160,15 @@ describe("buildNetwork", () => {
   });
 
   it.each(["EW", "NS"] as const)(
-    "given a station along %s, when the network is laid, then it is a through track and a platform with a switch at each end",
+    "given a station along %s, when the network is laid, then it is a through track and a platform with one switch for both ends",
     (along) => {
       const network = buildNetwork(4, 4, [station(along)]);
 
       const switches = network.switches.map((s) => s.id);
 
       expect(network.routes.map((r) => r.platform)).toEqual([undefined, "A"]);
-      expect(switches).toEqual(
-        along === "EW" ? ["1,1,W", "2,1,E"] : ["1,1,N", "1,2,S"],
-      );
-      expect(network.switches.map((s) => s.routes)).toEqual([
-        [0, 1],
-        [0, 1],
-      ]);
+      expect(switches).toEqual(["1,1"]);
+      expect(network.switches.map((s) => s.settings)).toEqual([[[0], [1]]]);
     },
   );
 
@@ -139,17 +180,6 @@ describe("buildNetwork", () => {
     expect(platform.points[13].y).toBeCloseTo(1.3);
     expect(through.points[13].y).toBeCloseTo(1.7);
     expect(platform.length).toBeGreaterThan(2);
-  });
-
-  it("given a station, when the network is laid, then its switches sit on the Ys at its ends", () => {
-    const network = buildNetwork(4, 4, [station("EW")]);
-
-    const spots = network.switches.map((s) => [s.at, s.radius]);
-
-    expect(spots).toEqual([
-      [{ x: 1.3, y: 1.5 }, 0.3],
-      [{ x: 2.7, y: 1.5 }, 0.3],
-    ]);
   });
 });
 
@@ -182,10 +212,10 @@ describe("finding the way", () => {
     expect(next).toEqual({ cell: { col: 1, row: 0 }, side: "W" });
   });
 
-  it("given a junction's stem and its branch, when their switch is asked for, then only the stem has one", () => {
-    const stem = switchFor(network, { cell: { col: 1, row: 1 }, side: "W" });
-    const branch = switchFor(network, { cell: { col: 1, row: 1 }, side: "S" });
+  it("given a straight and a junction, when their switches are asked for, then only the junction has one", () => {
+    const straight = switchOn(network, 0);
+    const fork = switchOn(network, 1);
 
-    expect([stem?.id, branch]).toEqual(["1,1,W", undefined]);
+    expect([straight, fork?.id]).toEqual([undefined, "1,1"]);
   });
 });
