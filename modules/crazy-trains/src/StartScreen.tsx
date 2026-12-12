@@ -5,6 +5,8 @@ interface StartScreenProps {
   levels: readonly Level[];
   speed: Speed;
   onSpeed: (speed: Speed) => void;
+  sound: boolean;
+  onSound: (on: boolean) => void;
   onPlay: (level: Level) => void;
 }
 
@@ -18,6 +20,8 @@ export function StartScreen({
   levels,
   speed,
   onSpeed,
+  sound,
+  onSound,
   onPlay,
 }: StartScreenProps) {
   return (
@@ -52,6 +56,24 @@ export function StartScreen({
               onClick={() => onSpeed(s)}
             >
               {LABELS[s]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Sound</h2>
+        <div className="segmented" role="radiogroup" aria-label="Sound">
+          {[true, false].map((on) => (
+            <button
+              key={String(on)}
+              type="button"
+              role="radio"
+              aria-checked={on === sound}
+              className={on === sound ? "selected" : ""}
+              onClick={() => onSound(on)}
+            >
+              {on ? "On" : "Off"}
             </button>
           ))}
         </div>

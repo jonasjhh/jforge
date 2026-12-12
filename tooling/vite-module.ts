@@ -67,7 +67,9 @@ export function moduleViteConfig(meta: ModuleMeta) {
           ],
         },
         workbox: {
-          globPatterns: ["**/*.{js,css,html,svg,png,ico,webmanifest,woff2}"],
+          globPatterns: [
+            "**/*.{js,css,html,svg,png,ico,webmanifest,woff2,mp3}",
+          ],
           // The API and WebSocket upgrades must always reach the Worker.
           navigateFallbackDenylist: [/^\/api\//],
         },

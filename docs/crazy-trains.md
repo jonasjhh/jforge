@@ -101,6 +101,12 @@ which a page can't hide. Installed on its own, the game opens full
 screen with no Full screen button, and turns with the phone (`display`
 "fullscreen", `orientation` "any" in `meta.ts`).
 
+When the game opens, a conductor calls "All aboard!" once. Opened from
+jforge, the tap that opened it lets the browser play it at once;
+otherwise it plays on the first tap or key. A Sound switch on the start
+screen turns it off, and the game remembers the choice. The clip is
+cached with the rest of the game, so it plays offline too.
+
 ## Difficulty
 
 Each of these can be raised as levels go on: the speed, the number of

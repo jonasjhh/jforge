@@ -10,6 +10,13 @@ import {
 import { App } from "../App";
 
 beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal(
+    "Audio",
+    vi.fn(function Audio() {
+      return { play: () => Promise.resolve(), pause: () => {} };
+    }),
+  );
   vi.useFakeTimers({
     toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
   });
@@ -17,6 +24,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -55,6 +63,17 @@ describe("crazy-trains App", () => {
 
     expect(screen.getByRole("group", { name: "Railway" })).toBeTruthy();
     expect(button("Start")).toBeTruthy();
+  });
+
+  it("given sound on, when it is turned off, then Off is chosen and remembered", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
+
+    expect(
+      screen.getByRole("radio", { name: "Off" }).getAttribute("aria-checked"),
+    ).toBe("true");
+    expect(localStorage.getItem("crazy-trains:sound")).toBe("off");
   });
 
   it("given Fast chosen and a level played, when the player goes back, then Fast is still chosen", () => {
