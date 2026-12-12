@@ -70,6 +70,56 @@ describe("useFullscreen", () => {
     expect(exit).toHaveBeenCalled();
   });
 
+  it("given the play screen opening, when the hook runs, then the screen may turn either way", () => {
+    const lock = vi.fn(() => Promise.resolve());
+    stub(screen, "orientation", { lock });
+
+    renderHook(() => useFullscreen());
+
+    expect(lock).toHaveBeenCalledWith("any");
+  });
+
+  it("given full screen in landscape, when the page leaves full screen, then the screen may turn either way again", () => {
+    const lock = vi.fn(() => Promise.resolve());
+    stub(screen, "orientation", { lock });
+    renderHook(() => useFullscreen());
+    stub(document, "fullscreenElement", null);
+    lock.mockClear();
+
+    act(() => {
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+
+    expect(lock).toHaveBeenCalledWith("any");
+  });
+
+  it("given the play screen open, when it closes, then the screen is given back to the app", () => {
+    const unlock = vi.fn();
+    stub(screen, "orientation", {
+      lock: vi.fn(() => Promise.resolve()),
+      unlock,
+    });
+    const { unmount } = renderHook(() => useFullscreen());
+
+    unmount();
+
+    expect(unlock).toHaveBeenCalled();
+  });
+
+  it("given a browser that throws on unlock, when the play screen closes, then nothing breaks", () => {
+    stub(screen, "orientation", {
+      lock: vi.fn(() => Promise.reject(new Error("no"))),
+      unlock: () => {
+        throw new Error("no");
+      },
+    });
+    const { unmount } = renderHook(() => useFullscreen());
+
+    const close = () => unmount();
+
+    expect(close).not.toThrow();
+  });
+
   it("given a browser that refuses fullscreen, when it is toggled, then play goes on", async () => {
     stub(document, "fullscreenElement", null);
     stub(

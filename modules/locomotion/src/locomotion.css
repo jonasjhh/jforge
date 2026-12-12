@@ -1,52 +1,21 @@
 /* Locomotion's board: grass, track, stations, switches and trains. */
 
-/* The play screen fills the window: a thin bar, then the board as large as
-   the rest lets it be, the whole map scaled to fit, on any screen. */
+/* The play screen fills the window with the board, the whole map scaled
+   to fit, on any screen; a few small buttons float over its corners. */
 .play {
   position: fixed;
   inset: 0;
   display: flex;
-  flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
   box-sizing: border-box;
 }
 
-.play-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.5rem;
-}
-
-.play-head h1 {
-  margin: 0;
-  flex: 1 1 6rem;
-  min-width: 0;
-  font-size: 1.1rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.play-head p {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.play-head button {
-  flex: none;
-  width: auto;
-  padding: 0.35rem 0.7rem;
-  white-space: nowrap;
-}
-
 .board-wrap {
-  position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
-  padding: 0 0.5rem 0.5rem;
+  padding: 0.25rem;
 }
 
 .board {
@@ -55,6 +24,58 @@
   height: 100%;
   touch-action: manipulation;
   user-select: none;
+}
+
+.hud {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  width: auto;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(16, 19, 26, 0.75);
+  color: var(--text);
+  font: inherit;
+  line-height: 1;
+}
+
+button.hud {
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.hud-back {
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  left: calc(env(safe-area-inset-left) + 0.5rem);
+}
+
+.hud-full {
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+}
+
+.hud-count {
+  bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+  left: calc(env(safe-area-inset-left) + 0.5rem);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+button.hud-start {
+  bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+  padding: 0 1.25rem;
+  border: none;
+  background: var(--action);
+  color: var(--on-action);
+  font-family: var(--font-display);
+  font-weight: 700;
 }
 
 .board .grass {
@@ -199,6 +220,7 @@
 /* Shown over the board once the level is over; a crash waits for its blast. */
 .result {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: flex;
   flex-direction: column;

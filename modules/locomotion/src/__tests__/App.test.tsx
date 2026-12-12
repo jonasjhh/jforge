@@ -62,7 +62,7 @@ describe("locomotion App", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Fast" }));
     fireEvent.click(button("1. Two stations"));
 
-    fireEvent.click(button("← Levels"));
+    fireEvent.click(button("Back to levels"));
 
     expect(
       screen.getByRole("radio", { name: "Fast" }).getAttribute("aria-checked"),

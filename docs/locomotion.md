@@ -84,16 +84,22 @@ every train can reach every tile, turn round and reach every station.
 
 ## The screen
 
-The play screen fills the window: a thin bar (the level, the trains in,
-Start, and Full screen where the browser has it) over the board, which
-shows the whole map scaled to fit, whatever the screen. A small map is
-drawn large and a big one small, with no scrolling or zoom. Full screen
-hides the browser's bars and turns the screen to landscape where the
-browser lets it; the browser then shows its own note on how to leave
-full screen, which a page can't hide. Installed on the home screen, the
-game opens full screen by itself, with no Full screen button, and turns
-with the phone (`display` "fullscreen", `orientation` "any" in
-`meta.ts`). How to play is told on the start screen.
+The play screen fills the window with the board, which shows the whole
+map scaled to fit, whatever the screen: a small map is drawn large and a
+big one small, with no scrolling or zoom. A few small buttons float over
+its corners: back to the levels (top left), Full screen where the
+browser has it (top right), the trains in (bottom left) and Start
+(bottom right). The level's name and how to play are on the start
+screen.
+
+While the play screen is open it asks the phone to let it turn either
+way, even inside the jforge app, which is otherwise portrait only, and
+gives the screen back when it closes. Full screen hides the browser's
+bars and turns to landscape; leaving it lets the screen turn either way
+again. The browser then shows its own note on how to leave full screen,
+which a page can't hide. Installed on its own, the game opens full
+screen with no Full screen button, and turns with the phone (`display`
+"fullscreen", `orientation` "any" in `meta.ts`).
 
 ## Difficulty
 
