@@ -24,8 +24,8 @@ relative paths into another package.
 
 The shared content (classes, enemies, skills, gear) is written in
 `libs/content`, never in an app: char is a read-only codex of it.
-locomotion is a game of its own and uses none of it: its levels stay in
-its module (`modules/locomotion/shared/levels.ts`), never mixed with the
+Crazy trains is a game of its own and uses none of it: its levels stay in
+its module (`modules/crazy-trains/shared/levels.ts`), never mixed with the
 shared content or other modules.
 
 A new class comes with, in the same change: its own icon
@@ -78,7 +78,7 @@ commit once agreed. Never break a rule silently.
 ## Workflow
 
 The rules are this file, `docs/design.md`, `docs/progression.md` and
-`docs/locomotion.md`.
+`docs/crazy-trains.md`.
 
 Before changing anything, for each change:
 

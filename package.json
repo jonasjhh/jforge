@@ -13,7 +13,7 @@
     "dev:jrpg": "pnpm --filter @jforge/jrpg dev",
     "dev:char": "pnpm --filter @jforge/char dev",
     "dev:autob": "pnpm --filter @jforge/autob dev",
-    "dev:locomotion": "pnpm --filter @jforge/locomotion dev",
+    "dev:crazy-trains": "pnpm --filter @jforge/crazy-trains dev",
     "build": "tsc -b && node tooling/clean-dist.mjs && pnpm -r --workspace-concurrency=1 build",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -32,7 +32,7 @@
     "@jforge/autob": "workspace:*",
     "@jforge/char": "workspace:*",
     "@jforge/jrpg": "workspace:*",
-    "@jforge/locomotion": "workspace:*",
+    "@jforge/crazy-trains": "workspace:*",
     "@jforge/melee": "workspace:*",
     "hono": "^4.13.23"
   },

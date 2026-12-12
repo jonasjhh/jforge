@@ -191,12 +191,12 @@ importers:
       '@jforge/char':
         specifier: workspace:*
         version: link:modules/char
+      '@jforge/crazy-trains':
+        specifier: workspace:*
+        version: link:modules/crazy-trains
       '@jforge/jrpg':
         specifier: workspace:*
         version: link:modules/jrpg
-      '@jforge/locomotion':
-        specifier: workspace:*
-        version: link:modules/locomotion
       '@jforge/melee':
         specifier: workspace:*
         version: link:modules/melee
@@ -361,6 +361,21 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
 
+  modules/crazy-trains:
+    dependencies:
+      '@jforge/look':
+        specifier: workspace:*
+        version: link:../../libs/look
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+
   modules/jrpg:
     dependencies:
       '@jforge/battle':
@@ -375,21 +390,6 @@ importers:
       '@jforge/rules':
         specifier: workspace:*
         version: link:../../libs/rules
-      hono:
-        specifier: ^4.13.23
-        version: 4.13.23
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.3.1
-        version: 19.3.1(react@19.3.1)
-
-  modules/locomotion:
-    dependencies:
-      '@jforge/look':
-        specifier: workspace:*
-        version: link:../../libs/look
       hono:
         specifier: ^4.13.23
         version: 4.13.23

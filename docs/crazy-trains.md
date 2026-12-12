@@ -1,10 +1,10 @@
-# Locomotion: rules
+# Crazy trains: rules
 
-Locomotion is a game of trains on a map of square tiles. The trains drive
+Crazy trains is a game of trains on a map of square tiles. The trains drive
 on their own; the player throws the switches that send them one way or
 the other, to lead every train to its station without a crash. It is a
 game of its own: it uses none of jforge's content and imports only
-`@jforge/look`. Its levels are code in `modules/locomotion/shared/levels.ts`.
+`@jforge/look`. Its levels are code in `modules/crazy-trains/shared/levels.ts`.
 
 ## The map
 

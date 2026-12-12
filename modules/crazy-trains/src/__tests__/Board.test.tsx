@@ -14,7 +14,7 @@ function show(game: Game) {
   return onFlip;
 }
 
-describe("locomotion Board", () => {
+describe("crazy-trains Board", () => {
   it("given a new game, when the board shows, then every switch is a button that says how it is set", () => {
     const game = newGame(level, "normal");
 

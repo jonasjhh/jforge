@@ -47,7 +47,7 @@ function solveLevel1() {
   fireEvent.click(button(/^Station A/));
 }
 
-describe("locomotion App", () => {
+describe("crazy-trains App", () => {
   it("given the start screen, when a level is played, then its board and Start show", () => {
     render(<App />);
 

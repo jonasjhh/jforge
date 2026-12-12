@@ -1,4 +1,4 @@
-// Locomotion's levels. They are this game's own content and stay here:
+// Crazy trains' levels. They are this game's own content and stay here:
 // they share nothing with the other games' content in libs/content.
 import type { Cell, Side } from "./geometry";
 import type { Level } from "./level";

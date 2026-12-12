@@ -1,8 +1,8 @@
 import type { ModuleMeta } from "../../tooling/module-meta.ts";
 
 export const meta: ModuleMeta = {
-  name: "locomotion",
-  title: "Locomotion",
+  name: "crazy-trains",
+  title: "Crazy trains",
   description:
     "Flip the switches and lead every train to its station without a crash.",
   themeColor: "#16261c",

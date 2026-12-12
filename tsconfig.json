@@ -13,6 +13,6 @@
     { "path": "./modules/jrpg" },
     { "path": "./modules/char" },
     { "path": "./modules/autob" },
-    { "path": "./modules/locomotion" }
+    { "path": "./modules/crazy-trains" }
   ]
 }
