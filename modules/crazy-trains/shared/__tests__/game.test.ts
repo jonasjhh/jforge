@@ -53,7 +53,7 @@ const line = (trains: TrainSpec[] = [train()]): Level => ({
   trains,
 });
 
-/** A on a line into a junction set straight on, then B: a fork to the south. */
+/** A on a line into a junction, then B: a fork to the south. */
 const fork = (): Level => ({
   ...line(),
   id: "fork",
@@ -109,12 +109,12 @@ describe("a new game", () => {
     expect(Math.abs(car.heading)).toBeCloseTo(180, -1);
   });
 
-  it("given a level, when a game starts, then a station a train starts at is set to its platform and every other switch to its first setting", () => {
-    const game = newGame(line(), "normal");
+  it("given a level, when a game starts, then every switch is at its first setting and stations have none", () => {
+    const game = newGame(fork(), "normal");
 
     const settings = game.switches;
 
-    expect(settings).toEqual({ "0,0": 1, "3,0": 0 });
+    expect(settings).toEqual({ "3,0": 0 });
   });
 
   it("given a train from a station that isn't there, when a game starts, then it is refused", () => {
@@ -143,8 +143,8 @@ describe("a new game", () => {
 });
 
 describe("driving", () => {
-  it("given a train switched onto its target's platform, when it gets there, then it stops for a moment, then leaves the map and the level is won", () => {
-    const game = flip(newGame(line(), "normal"), "3,0");
+  it("given a train bound for a station, when it gets there, then it pulls in at the platform, stops for a moment, then leaves the map and the level is won", () => {
+    const game = newGame(line(), "normal");
 
     const stopping = play(game, 5);
     const after = step(stopping, STOP_SECONDS);
@@ -157,7 +157,7 @@ describe("driving", () => {
 
   it("given a stopping train, when less than its stop has passed, then it is still waiting", () => {
     const stopping = playUntil(
-      flip(newGame(line(), "normal"), "3,0"),
+      newGame(line(), "normal"),
       (g) => g.trains[0].state === "stopping",
     );
 
@@ -169,8 +169,8 @@ describe("driving", () => {
     });
   });
 
-  it("given a train switched through its target, when it runs off the end of the track, then it crashes there", () => {
-    const game = newGame(line(), "normal");
+  it("given a train bound for a station behind it, when it runs off the end of the track, then it crashes there", () => {
+    const game = newGame(line([train({ target: "A" })]), "normal");
 
     const after = play(game, 10);
 
@@ -181,19 +181,18 @@ describe("driving", () => {
     });
   });
 
-  it("given a train switched onto a platform that isn't its target's, when it gets to the stop, then it crashes", () => {
-    const game = flip(newGame(line([train({ target: "A" })]), "normal"), "3,0");
+  it("given a train bound elsewhere, when it reaches a station, then it takes the through track and passes", () => {
+    const game = newGame(line([train({ target: "A" })]), "normal");
+    const onB = (g: Game) =>
+      g.network.pieces[g.network.routes[g.trains[0].leg.route].piece].kind ===
+        "station" && g.trains[0].leg.route !== game.trains[0].leg.route;
 
-    const after = play(game, 10);
+    const passing = playUntil(game, onB);
 
-    expect(after.status).toBe("lost");
-    expect(after.crash?.at.x).toBeCloseTo(4.6, 1);
-    expect(after.crash?.at.y).toBeCloseTo(0.3, 1);
-    expect(after.crash?.cause).toEqual({
-      kind: "platform",
-      train: "1",
-      station: "B",
-    });
+    expect(passing.network.routes[passing.trains[0].leg.route].platform).toBe(
+      undefined,
+    );
+    expect(passing.trains[0].stops).toBe(false);
   });
 
   it("given two trains heading at each other, when they meet, then they crash between them", () => {
@@ -225,7 +224,7 @@ describe("driving", () => {
   });
 
   it("given a junction set straight on, when a train comes in from the far end, then it drives on through", () => {
-    const game = flip(newGame(fork(), "normal"), "4,0");
+    const game = newGame(fork(), "normal");
 
     const after = play(game, 10);
 
@@ -239,7 +238,7 @@ describe("driving", () => {
   ] as const)(
     "given the %s speed, when a train drives to its stop, then it gets there within %d seconds",
     (speed, seconds) => {
-      const game = flip(newGame(line(), speed as Speed), "3,0");
+      const game = newGame(line(), speed as Speed);
 
       const after = play(game, seconds);
 
@@ -248,7 +247,7 @@ describe("driving", () => {
   );
 
   it("given the slow speed, when as long passes as a fast train needs, then the slow train is not there yet", () => {
-    const game = flip(newGame(line(), "slow"), "3,0");
+    const game = newGame(line(), "slow");
 
     const after = play(game, 3.5);
 
@@ -256,7 +255,7 @@ describe("driving", () => {
   });
 
   it("given a lost game, when time passes, then nothing moves", () => {
-    const lost = play(newGame(line(), "normal"), 10);
+    const lost = play(newGame(line([train({ target: "A" })]), "normal"), 10);
 
     const later = step(lost, 1);
 
@@ -294,7 +293,7 @@ describe("cars", () => {
   });
 
   it("given an arrived train, when every car is asked for, then it has none on the map", () => {
-    const won = step(play(flip(newGame(line(), "normal"), "3,0"), 5), 1);
+    const won = step(play(newGame(line(), "normal"), 5), 1);
 
     const cars = allCars(won);
 
@@ -304,7 +303,7 @@ describe("cars", () => {
 
 describe("switches", () => {
   it("given a free switch, when it is thrown, then it moves to its next route, and back", () => {
-    const game = newGame(line(), "normal");
+    const game = newGame(fork(), "normal");
 
     const once = flip(game, "3,0");
     const twice = flip(once, "3,0");
@@ -313,28 +312,33 @@ describe("switches", () => {
     expect(twice.switches["3,0"]).toBe(0);
   });
 
-  it("given a train on a station, when its switch is thrown, then it doesn't move", () => {
-    const game = newGame(line(), "normal");
-    const sw = game.network.switches.find((s) => s.id === "0,0")!;
+  it("given a train on a switch, when it is thrown, then it doesn't move", () => {
+    const sw = (g: Game) => g.network.switches.find((s) => s.id === "3,0")!;
+    const game = playUntil(newGame(fork(), "normal"), (g) =>
+      isLocked(g, sw(g)),
+    );
 
-    const after = flip(game, "0,0");
+    const after = flip(game, "3,0");
 
-    expect(isLocked(game, sw)).toBe(true);
+    expect(isLocked(game, sw(game))).toBe(true);
     expect(after).toBe(game);
   });
 
-  it("given a train that has left a station, when the station's switch is thrown, then it moves", () => {
-    const game = play(newGame(line(), "normal"), 3);
-    const sw = game.network.switches.find((s) => s.id === "0,0")!;
+  it("given a train that has left a switch, when the switch is thrown, then it moves", () => {
+    const game = playUntil(
+      newGame(fork(), "normal"),
+      (g) => g.trains[0].state === "stopping",
+    );
+    const sw = game.network.switches.find((s) => s.id === "3,0")!;
 
-    const after = flip(game, "0,0");
+    const after = flip(game, "3,0");
 
     expect(isLocked(game, sw)).toBe(false);
-    expect(after.switches["0,0"]).toBe(0);
+    expect(after.switches["3,0"]).toBe(1);
   });
 
   it("given an unknown switch, when it is thrown, then nothing changes", () => {
-    const game = newGame(line(), "normal");
+    const game = newGame(fork(), "normal");
 
     const after = flip(game, "9,9");
 
@@ -342,7 +346,7 @@ describe("switches", () => {
   });
 
   it("given a lost game, when a switch is thrown, then nothing changes", () => {
-    const lost = play(newGame(line(), "normal"), 10);
+    const lost = play(flip(newGame(fork(), "normal"), "3,0"), 10);
 
     const after = flip(lost, "3,0");
 
@@ -351,16 +355,10 @@ describe("switches", () => {
 });
 
 describe("crash messages", () => {
-  const game = newGame(line(), "normal");
-
   it.each([
     [
       { kind: "switch", train: "1", switch: "3,0" },
-      "Train 1 drove into station B, which was set the other way. Set a switch for the track a train comes in on before it gets there.",
-    ],
-    [
-      { kind: "platform", train: "1", station: "A" },
-      "Train 1 pulled in at station A's platform, but it is bound for B. Set a station to through for trains bound elsewhere.",
+      "Train 1 drove into the switch at column 4, row 1, which was set the other way. Set a switch for the track a train comes in on before it gets there.",
     ],
     [{ kind: "end", train: "1" }, "Train 1 ran off the end of the track."],
     [
@@ -372,27 +370,11 @@ describe("crash messages", () => {
     (cause, words) => {
       const crash = { at: { x: 0, y: 0 }, cause } as Crash;
 
-      const message = crashMessage(game, crash);
+      const message = crashMessage(crash);
 
       expect(message).toBe(words);
     },
   );
-});
-
-describe("a crash at a junction", () => {
-  it("given a junction set the other way, when the crash is put in words, then it names the junction's tile", () => {
-    const game = newGame(fork(), "normal");
-    const crash: Crash = {
-      at: { x: 3, y: 0.5 },
-      cause: { kind: "switch", train: "1", switch: "3,0" },
-    };
-
-    const message = crashMessage(game, crash);
-
-    expect(message).toMatch(
-      /^Train 1 drove into the switch at column 4, row 1,/,
-    );
-  });
 });
 
 describe("level 1", () => {

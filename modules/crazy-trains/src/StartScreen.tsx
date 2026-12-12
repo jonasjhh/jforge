@@ -36,10 +36,10 @@ export function StartScreen({
         <h2>How to play</h2>
         <p className="muted small">
           Tap a switch to throw it. Each train wears the colour of the station
-          it is bound for: lead it onto that station's platform, and through the
-          others. Set each switch before a train gets there, from whichever side
-          it comes: a train that meets one set the other way crashes. A switch
-          with a train on it can't be thrown.
+          it is bound for: lead it there, and it pulls in at the platform on its
+          own, passing every other station. Set each switch before a train gets
+          there, from whichever side it comes: a train that meets one set the
+          other way crashes. A switch with a train on it can't be thrown.
         </p>
       </section>
 

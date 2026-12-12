@@ -40,8 +40,7 @@ function run(seconds: number) {
 
 /**
  * Plays level 1 to its last switch: down the middle at the start, round
- * train 2 at 3 s, back on east at 4 s, and A to through at 18 s, once
- * train 2 is in and train 1 must pass it to reach B.
+ * train 2 at 3 s and back on east at 4 s; the stations do the rest.
  */
 function solveLevel1() {
   fireEvent.click(button("1. Two stations"));
@@ -51,8 +50,6 @@ function solveLevel1() {
   fireEvent.click(button(/^Switch at column 6, row 6/));
   run(1);
   fireEvent.click(button(/^Switch at column 6, row 2/));
-  run(14);
-  fireEvent.click(button(/^Station A/));
 }
 
 describe("crazy-trains App", () => {
@@ -118,7 +115,7 @@ describe("crazy-trains App", () => {
     render(<App />);
     solveLevel1();
 
-    run(25);
+    run(35);
 
     expect(screen.getByRole("dialog", { name: "Level cleared" })).toBeTruthy();
     expect(screen.getByText("2 of 2 trains in")).toBeTruthy();
@@ -128,7 +125,7 @@ describe("crazy-trains App", () => {
   it("given a cleared level, when Levels is pressed in the result, then the start screen shows", () => {
     render(<App />);
     solveLevel1();
-    run(25);
+    run(35);
 
     fireEvent.click(button("Levels"));
 

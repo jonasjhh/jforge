@@ -28,11 +28,13 @@ track, or nothing (scenery). The pieces (`network.ts`):
   plain crossing.
 - **Station**: two tiles in a row (`along` "EW" or "NS"), with a
   **through** track and a **platform** track on the `platform` side,
-  which split in a Y at each end. One switch sets both Ys at once:
-  through, or into the platform.
+  which split in a Y at each end. It has no switch: a train bound for
+  the station takes the platform, and every other train the through
+  track.
 
-Every piece has at most one switch, which opens some of its tracks and
-closes the others; pieces with no switch have every track open.
+Every piece but a station has at most one switch, which opens some of
+its tracks and closes the others; pieces with no switch have every track
+open.
 
 Track joins where two tiles' sides meet. Every route of a level must lead
 on to another (`levels.test.ts`): the network is closed, with loops, so
@@ -60,17 +62,14 @@ every train can reach every tile, turn round and reach every station.
 - A switch is **locked** while any car stands anywhere on its piece, and
   cannot be thrown.
 - At the start every switch is at its first setting (straight on, the
-  first turn, crossing, or through), except a station a train starts at,
-  which is set into the platform for it to leave by.
+  first turn, or crossing).
 - Nothing can be thrown once the level is won or lost.
 
 ## Arriving and crashing
 
-- A train led onto its **target's platform** stops short of its far end,
-  waits a second (`STOP_SECONDS`) and leaves the map.
-- A train led onto **another station's platform** crashes there: the
-  platform is a stop, not a way through. Sent along the through track, a
-  train passes any station.
+- A train led to its **target** pulls in at the platform on its own,
+  stops short of its far end, waits a second (`STOP_SECONDS`) and leaves
+  the map. At every other station it passes on the through track.
 - A train crashes when it comes into a piece where its switch leaves no
   open track from that side: a switch set the other way.
 - A train crashes when it runs off its track (a dead end or the edge of
@@ -78,8 +77,7 @@ every train can reach every tile, turn round and reach every station.
   of each other.
 - A crash ends the level as lost, after a small explosion, and says in a
   sentence what went wrong (`crashMessage`): which train drove into which
-  switch set the other way, pulled in at the wrong platform, ran off the
-  track, or ran into which other train. Every train arrived wins it.
+  switch set the other way, ran off the track, or ran into which other train. Every train arrived wins it.
   Either way the player can retry or go back to the levels.
 
 ## The screen

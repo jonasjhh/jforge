@@ -160,15 +160,14 @@ describe("buildNetwork", () => {
   });
 
   it.each(["EW", "NS"] as const)(
-    "given a station along %s, when the network is laid, then it is a through track and a platform with one switch for both ends",
+    "given a station along %s, when the network is laid, then it is a through track and a platform, with no switch",
     (along) => {
       const network = buildNetwork(4, 4, [station(along)]);
 
-      const switches = network.switches.map((s) => s.id);
+      const platforms = network.routes.map((r) => r.platform);
 
-      expect(network.routes.map((r) => r.platform)).toEqual([undefined, "A"]);
-      expect(switches).toEqual(["1,1"]);
-      expect(network.switches.map((s) => s.settings)).toEqual([[[0], [1]]]);
+      expect(platforms).toEqual([undefined, "A"]);
+      expect(network.switches).toEqual([]);
     },
   );
 

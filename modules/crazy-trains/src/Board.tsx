@@ -122,11 +122,6 @@ function StationPlatform({
 function switchLabel(game: Game, sw: Switch, setting: number): string {
   const piece = game.network.pieces[sw.piece];
   const [route] = sw.settings[setting].map((id) => game.network.routes[id]);
-  if (piece.kind === "station") {
-    const station = game.level.stations.find((s) => s.id === piece.station)!;
-    const choice = route.platform ? "into the platform" : "through";
-    return `Station ${station.name}: ${choice}`;
-  }
   const where = `Switch at ${tileName(sw.id)}`;
   if (piece.kind === "slip") {
     return `${where}: ${setting === 0 ? "crossing" : "turning"}`;

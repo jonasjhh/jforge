@@ -58,7 +58,7 @@ export function PlayScreen({ level, speed, onLevels }: PlayScreenProps) {
           aria-label={game.status === "won" ? "Level cleared" : "Crash"}
         >
           <h2>{game.status === "won" ? "All trains in!" : "Crash!"}</h2>
-          {game.crash && <p>{crashMessage(game, game.crash)}</p>}
+          {game.crash && <p>{crashMessage(game.crash)}</p>}
           <div className="button-row">
             <button type="button" className="secondary" onClick={onLevels}>
               Levels

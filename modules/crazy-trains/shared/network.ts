@@ -29,8 +29,9 @@ import {
  *   `turn` sides and one between the two sides opposite them.
  * - station: two tiles in a row (east of `at` along "EW", south along
  *   "NS"). From each end a Y splits into a through track and a platform
- *   track on the `platform` side, which join again at the other end. Its
- *   switch sets both Ys at once, through or onto the platform.
+ *   track on the `platform` side, which join again at the other end. It
+ *   has no switch: a train bound for the station takes the platform, and
+ *   every other train the through track.
  */
 export type Piece =
   | { kind: "straight"; at: Cell; ends: [Side, Side] }
@@ -217,10 +218,10 @@ function settingsOf(piece: Piece): number[][] {
     case "straight":
     case "curve":
     case "crossing":
+    case "station":
       return [];
     case "junction":
     case "wye":
-    case "station":
       return [[0], [1]];
     case "threeway":
       return [[0], [1], [2]];

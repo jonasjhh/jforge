@@ -51,7 +51,7 @@ export interface Train {
   distance: number;
   /** The routes it drove before this one, oldest first. */
   trail: Leg[];
-  /** Whether it came onto its platform route, so must stop on it. */
+  /** Whether it came onto its target's platform, so must stop on it. */
   stops: boolean;
   state: "running" | "stopping" | "arrived";
   /** Seconds left of its stop at its platform. */
@@ -72,8 +72,6 @@ export interface Car {
 export type Cause =
   /** It drove onto a switch's route that was set the other way. */
   | { kind: "switch"; train: string; switch: string }
-  /** It pulled in at a platform of a station it wasn't bound for. */
-  | { kind: "platform"; train: string; station: string }
   /** It ran out of track. */
   | { kind: "end"; train: string }
   | { kind: "collision"; trains: [string, string] };
@@ -124,15 +122,7 @@ export function newGame(level: Level, speed: Speed): Game {
       waiting: 0,
     };
   });
-  // A station a train starts at is set to its platform, for it to leave by.
-  const starts = new Set(level.trains.map((t) => t.from));
-  const switches = Object.fromEntries(
-    network.switches.map((s) => {
-      const piece = network.pieces[s.piece];
-      const platform = piece.kind === "station" && starts.has(piece.station);
-      return [s.id, platform ? 1 : 0];
-    }),
-  );
+  const switches = Object.fromEntries(network.switches.map((s) => [s.id, 0]));
   return {
     level,
     network,
@@ -194,17 +184,9 @@ function drive(game: Game, start: Train, by: number): Moved {
   let train = { ...start, distance: start.distance + by };
   for (;;) {
     const route = game.network.routes[train.leg.route];
-    if (train.stops && route.platform) {
+    if (train.stops) {
       const stop = stopAt(route);
       if (train.distance >= stop) {
-        if (route.platform !== train.target) {
-          const cause: Cause = {
-            kind: "platform",
-            train: train.id,
-            station: route.platform,
-          };
-          return { crash: { at: pointOf(route, train.leg, stop), cause } };
-        }
         return {
           train: {
             ...train,
@@ -222,7 +204,11 @@ function drive(game: Game, start: Train, by: number): Moved {
     if (!next)
       return { crash: { at, cause: { kind: "end", train: train.id } } };
     const options = routesAt(game.network, next);
-    const nextRoute = options.find((o) => isOpen(game, o));
+    const open = options.filter((o) => isOpen(game, o));
+    // At a station both tracks are open: its own platform, else through.
+    const nextRoute =
+      open.find((o) => o.platform === train.target) ??
+      open.find((o) => o.platform === undefined);
     if (!nextRoute) {
       const sw = switchOn(game.network, options[0].piece)!;
       const cause: Cause = { kind: "switch", train: train.id, switch: sw.id };
@@ -236,7 +222,7 @@ function drive(game: Game, start: Train, by: number): Moved {
         route: nextRoute.id,
         forward: portKey(nextRoute.ends[0]) === portKey(next),
       },
-      stops: nextRoute.platform !== undefined,
+      stops: nextRoute.platform === train.target,
     };
   }
 }
@@ -319,24 +305,10 @@ export function tileName(id: string): string {
 }
 
 /** What went wrong, in a sentence for the player. */
-export function crashMessage(game: Game, crash: Crash): string {
-  const name = (station: string) =>
-    game.level.stations.find((s) => s.id === station)?.name ?? station;
-  const target = (train: string) =>
-    name(game.trains.find((t) => t.id === train)!.target);
-  const { cause } = crash;
+export function crashMessage({ cause }: Crash): string {
   switch (cause.kind) {
-    case "switch": {
-      const sw = game.network.switches.find((s) => s.id === cause.switch)!;
-      const piece = game.network.pieces[sw.piece];
-      const place =
-        piece.kind === "station"
-          ? `station ${name(piece.station)}`
-          : `the switch at ${tileName(cause.switch)}`;
-      return `Train ${cause.train} drove into ${place}, which was set the other way. Set a switch for the track a train comes in on before it gets there.`;
-    }
-    case "platform":
-      return `Train ${cause.train} pulled in at station ${name(cause.station)}'s platform, but it is bound for ${target(cause.train)}. Set a station to through for trains bound elsewhere.`;
+    case "switch":
+      return `Train ${cause.train} drove into the switch at ${tileName(cause.switch)}, which was set the other way. Set a switch for the track a train comes in on before it gets there.`;
     case "end":
       return `Train ${cause.train} ran off the end of the track.`;
     case "collision":

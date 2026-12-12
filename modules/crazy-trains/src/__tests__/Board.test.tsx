@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { LEVELS, newGame, start, step, type Game } from "../../shared";
+import {
+  LEVELS,
+  isLocked,
+  newGame,
+  start,
+  step,
+  type Game,
+} from "../../shared";
 import { Board } from "../Board";
 
 afterEach(cleanup);
@@ -26,9 +33,7 @@ describe("crazy-trains Board", () => {
     expect(
       button(/^Switch at column 6, row 2/).getAttribute("aria-label"),
     ).toBe("Switch at column 6, row 2: straight on");
-    expect(button(/^Station A/).getAttribute("aria-label")).toBe(
-      "Station A: into the platform",
-    );
+    expect(screen.queryByRole("button", { name: /^Station/ })).toBeNull();
   });
 
   it.each([
@@ -61,17 +66,6 @@ describe("crazy-trains Board", () => {
     ).toBe("Switch at column 6, row 2: turning south");
   });
 
-  it("given a station switch thrown, when the board shows, then it says trains go through", () => {
-    const game = newGame(level, "normal");
-    const thrown = { ...game, switches: { ...game.switches, "2,1": 0 } };
-
-    show(thrown);
-
-    expect(button(/^Station A/).getAttribute("aria-label")).toBe(
-      "Station A: through",
-    );
-  });
-
   it("given a switch, when it is clicked, then it is flipped", () => {
     const onFlip = show(newGame(level, "normal"));
 
@@ -91,12 +85,18 @@ describe("crazy-trains Board", () => {
     expect(onFlip).toHaveBeenCalledTimes(2);
   });
 
-  it("given a train on a station, when the board shows, then its switch is disabled and a free one is not", () => {
-    show(newGame(level, "normal"));
+  it("given a train on a switch, when the board shows, then that switch is disabled and a free one is not", () => {
+    let game = start(newGame(level, "normal"));
+    const sw = game.network.switches.find((s) => s.id === "5,1")!;
+    while (!isLocked(game, sw)) game = step(game, 0.05);
 
-    expect(button(/^Station A/).getAttribute("aria-disabled")).toBe("true");
+    show(game);
+
     expect(
       button(/^Switch at column 6, row 2/).getAttribute("aria-disabled"),
+    ).toBe("true");
+    expect(
+      button(/^Switch at column 6, row 6/).getAttribute("aria-disabled"),
     ).toBe("false");
   });
 
