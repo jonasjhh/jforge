@@ -41,8 +41,8 @@ export function moduleViteConfig(meta: ModuleMeta) {
           description: meta.description,
           start_url: base,
           scope: base,
-          display: "standalone",
-          orientation: "portrait",
+          display: meta.display ?? "standalone",
+          orientation: meta.orientation ?? "portrait",
           theme_color: meta.themeColor,
           background_color: meta.themeColor,
           icons: [

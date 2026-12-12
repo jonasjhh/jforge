@@ -29,6 +29,17 @@ describe("useFullscreen", () => {
     expect(result.current.on).toBe(false);
   });
 
+  it("given the installed app, which opens full screen, when the hook runs, then it offers no full screen", () => {
+    stub(document, "fullscreenEnabled", true);
+    vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+    } as MediaQueryList);
+
+    const { result } = renderHook(() => useFullscreen());
+
+    expect(result.current.can).toBe(false);
+  });
+
   it("given a browser with fullscreen, when it is toggled, then the page goes full screen and turns to landscape", async () => {
     stub(document, "fullscreenEnabled", true);
     const request = vi.fn(() => Promise.resolve());

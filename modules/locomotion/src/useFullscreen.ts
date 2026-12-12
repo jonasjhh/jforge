@@ -5,7 +5,8 @@ type Lockable = { lock?: (orientation: string) => Promise<void> };
 
 /**
  * Fullscreen for the whole page, turned to landscape where the browser
- * lets it. `can` is false where the browser has no fullscreen at all.
+ * lets it. `can` is false where the browser has no fullscreen at all, and
+ * in the installed app, which opens full screen already.
  */
 export function useFullscreen() {
   const [on, setOn] = useState(() => document.fullscreenElement != null);
@@ -29,5 +30,10 @@ export function useFullscreen() {
     }
   }, []);
 
-  return { can: document.fullscreenEnabled === true, on, toggle };
+  const installed = window.matchMedia?.("(display-mode: fullscreen)").matches;
+  return {
+    can: document.fullscreenEnabled === true && !installed,
+    on,
+    toggle,
+  };
 }

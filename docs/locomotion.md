@@ -89,7 +89,11 @@ Start, and Full screen where the browser has it) over the board, which
 shows the whole map scaled to fit, whatever the screen. A small map is
 drawn large and a big one small, with no scrolling or zoom. Full screen
 hides the browser's bars and turns the screen to landscape where the
-browser lets it. How to play is told on the start screen.
+browser lets it; the browser then shows its own note on how to leave
+full screen, which a page can't hide. Installed on the home screen, the
+game opens full screen by itself, with no Full screen button, and turns
+with the phone (`display` "fullscreen", `orientation` "any" in
+`meta.ts`). How to play is told on the start screen.
 
 ## Difficulty
 

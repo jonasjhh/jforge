@@ -35,7 +35,9 @@ And four libraries, which are packages but no apps:
 landing/              landing page at /, the installable "jforge" app;
                       lists every modules/*/meta.ts
 modules/<name>/
-  meta.ts             name, title, description, theme colour, dev port
+  meta.ts             name, title, description, theme colour, dev port,
+                      and how the installed app opens (display,
+                      orientation: standalone and portrait unless set)
   index.html, src/    the module's React app (its own PWA, scoped to /<name>/)
   shared/             rules and types used by the app, the API and other modules
   worker/             the module's Hono API, mounted at /api/<name>

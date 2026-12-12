@@ -10,4 +10,9 @@ export interface ModuleMeta {
   themeColor: string;
   /** Port of this module's Vite dev server. Unique per module. */
   devPort: number;
+  /** How the installed app opens: "standalone" (the default) keeps the
+   * phone's status bar, "fullscreen" hides it. */
+  display?: "standalone" | "fullscreen";
+  /** Which way the installed app may turn: "portrait" (the default) or "any". */
+  orientation?: "portrait" | "any";
 }
