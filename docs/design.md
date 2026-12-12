@@ -21,18 +21,20 @@ char     <- rules, content, look
 melee    <- battle, content, rules, look
 jrpg     <- battle, content, rules, look
 autob    <- content, rules, look
+locomotion <- look
 ```
 
-| Package   | Role                                                                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `battle`  | A library: the battle engine (units on the grid, targeting and threat) and its screen. Runs any fight it is given.                              |
-| `melee`   | The arena: tries the battle engine on its own test units.                                                                                       |
-| `rules`   | A library: the design format (stats, damage types, traits, statuses, skills, creatures), what content is and the logic on it.                   |
-| `look`    | A library: portraits, colours, the font and base styles, the same in every game.                                                                |
-| `content` | A library: the content as code. `catalogue/` holds all of it; `jrpg/` and `autob/` say what each game uses.                                     |
-| `char`    | The codex: shows all content, or one game's, read-only. Saves only which tab and game were open.                                                |
-| `jrpg`    | The game: runs through levels of encounters. Uses battle for fights and its content for the party, enemies and gear.                            |
-| `autob`   | An autobattler: shop, bench and a hex board. Makes characters of its content's classes for its shop and the house's teams, with its own engine. |
+| Package      | Role                                                                                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `battle`     | A library: the battle engine (units on the grid, targeting and threat) and its screen. Runs any fight it is given.                                   |
+| `melee`      | The arena: tries the battle engine on its own test units.                                                                                            |
+| `rules`      | A library: the design format (stats, damage types, traits, statuses, skills, creatures), what content is and the logic on it.                        |
+| `look`       | A library: portraits, colours, the font and base styles, the same in every game.                                                                     |
+| `content`    | A library: the content as code. `catalogue/` holds all of it; `jrpg/` and `autob/` say what each game uses.                                          |
+| `char`       | The codex: shows all content, or one game's, read-only. Saves only which tab and game were open.                                                     |
+| `jrpg`       | The game: runs through levels of encounters. Uses battle for fights and its content for the party, enemies and gear.                                 |
+| `autob`      | An autobattler: shop, bench and a hex board. Makes characters of its content's classes for its shop and the house's teams, with its own engine.      |
+| `locomotion` | A train game of its own, with none of the content: throw switches to lead trains to their stations. Its rules are in [locomotion.md](locomotion.md). |
 
 **rules imports nothing of jforge's.** It owns the design format, and
 compiles content into creatures. **battle depends only on rules and

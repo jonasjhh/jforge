@@ -12,12 +12,13 @@ credentials, deploys and secrets are set up once, not per module.
 
 ## Modules
 
-| Module  | Path      | Depends on                           | What it is                                  |
-| ------- | --------- | ------------------------------------ | ------------------------------------------- |
-| `melee` | `/melee/` | `battle`, `content`, `rules`, `look` | The arena: tries the battle on test units   |
-| `jrpg`  | `/jrpg/`  | `battle`, `rules`, `content`, `look` | Runs through levels of encounters           |
-| `char`  | `/char/`  | `rules`, `content`, `look`           | Codex: all content, read-only, and per game |
-| `autob` | `/autob/` | `rules`, `content`, `look`           | Autobattler: shop, bench, hex board         |
+| Module       | Path           | Depends on                           | What it is                                  |
+| ------------ | -------------- | ------------------------------------ | ------------------------------------------- |
+| `melee`      | `/melee/`      | `battle`, `content`, `rules`, `look` | The arena: tries the battle on test units   |
+| `jrpg`       | `/jrpg/`       | `battle`, `rules`, `content`, `look` | Runs through levels of encounters           |
+| `char`       | `/char/`       | `rules`, `content`, `look`           | Codex: all content, read-only, and per game |
+| `autob`      | `/autob/`      | `rules`, `content`, `look`           | Autobattler: shop, bench, hex board         |
+| `locomotion` | `/locomotion/` | `look`                               | Trains: throw the switches, lead them home  |
 
 And four libraries, which are packages but no apps:
 
@@ -101,6 +102,10 @@ the `exports` field of its `package.json`. The concerns are kept apart:
   (`@jforge/battle/engine/*`), to try the engine on melee's test units.
 - **melee is the arena**: it runs the battle on its test units, compiled
   from the catalogue and tuned (`modules/melee/shared/content.ts`).
+- **locomotion is a game of its own**: no classes, skills or battles, so
+  it imports only `look`, and its levels stay in its module
+  (`modules/locomotion/shared/levels.ts`), apart from the catalogue. Its
+  rules are in [`docs/locomotion.md`](docs/locomotion.md).
 
 ESLint enforces these imports (`no-restricted-imports` in
 `eslint.config.js`).
@@ -125,6 +130,7 @@ pnpm dev:melee        # http://localhost:5181/melee/
 pnpm dev:jrpg         # http://localhost:5182/jrpg/
 pnpm dev:char         # http://localhost:5183/char/
 pnpm dev:autob        # http://localhost:5184/autob/
+pnpm dev:locomotion   # http://localhost:5185/locomotion/
 pnpm dev:landing      # http://localhost:5180/
 ```
 

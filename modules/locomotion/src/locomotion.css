@@ -1,0 +1,221 @@
+/* Locomotion's board: grass, track, stations, switches and trains. */
+
+.play-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.play-head h1 {
+  margin: 0;
+  flex: 1;
+  font-size: 1.4rem;
+}
+
+.board-wrap {
+  position: relative;
+  margin: 0.75rem 0;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.board .grass {
+  fill: #1c3324;
+}
+
+.board .tree {
+  fill: #2c5a3a;
+  stroke: #234a2f;
+  stroke-width: 0.03;
+}
+
+.board .house {
+  fill: #6e5a4a;
+  stroke: #4c3d31;
+  stroke-width: 0.03;
+}
+
+.board polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.board .ballast {
+  stroke: #4b4a45;
+  stroke-width: 0.3;
+}
+
+.board .sleepers {
+  stroke: #6b5440;
+  stroke-width: 0.24;
+  stroke-dasharray: 0.04 0.08;
+  stroke-linecap: butt;
+}
+
+/* Two rails: a wide grey stroke with a narrower stroke of ballast inside. */
+.board .rails {
+  stroke: #b9bcc4;
+  stroke-width: 0.17;
+}
+
+.board .rail-gap {
+  stroke: #4b4a45;
+  stroke-width: 0.12;
+}
+
+.board .station-name,
+.board .train-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.board .station-name {
+  font-size: 0.2px;
+  fill: var(--on-action);
+}
+
+.board .train-name {
+  font-size: 0.13px;
+  fill: #10131a;
+}
+
+/* The route a switch is set to, lit up near its points. */
+.board .switch-set {
+  stroke: var(--turn);
+  stroke-width: 0.07;
+  opacity: 0.9;
+}
+
+.board .switch-hit {
+  fill: rgba(255, 255, 255, 0);
+  stroke: rgba(255, 209, 102, 0.35);
+  stroke-width: 0.03;
+  stroke-dasharray: 0.06 0.06;
+  cursor: pointer;
+}
+
+.board .switch-hit:hover,
+.board .switch-hit:focus-visible {
+  fill: rgba(255, 209, 102, 0.12);
+  outline: none;
+}
+
+.board .switch.locked .switch-set {
+  stroke: var(--text-faint);
+}
+
+.board .switch.locked .switch-hit {
+  cursor: not-allowed;
+  stroke: rgba(255, 255, 255, 0.15);
+}
+
+.board .loco rect:first-child,
+.board .car rect {
+  stroke: #10131a;
+  stroke-width: 0.02;
+}
+
+.board .cab {
+  fill: rgba(16, 19, 26, 0.55);
+}
+
+.board .blast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blast 0.8s ease-out both;
+}
+
+.board .blast.outer {
+  fill: #e5484d;
+}
+
+.board .blast.middle {
+  fill: #ff9f3d;
+  animation-delay: 0.08s;
+}
+
+.board .blast.inner {
+  fill: #ffd166;
+  animation-delay: 0.16s;
+}
+
+@keyframes blast {
+  0% {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.2);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+}
+
+/* Shown over the board once the level is over; a crash waits for its blast. */
+.result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  background: rgba(10, 10, 16, 0.6);
+  animation: appear 0.3s ease-out both;
+}
+
+.result.lost {
+  animation-delay: 0.9s;
+}
+
+.result h2 {
+  margin: 0;
+}
+
+.result.won h2 {
+  color: var(--good);
+}
+
+.result.lost h2 {
+  color: var(--danger-soft);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.levels {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.levels li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}

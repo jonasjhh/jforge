@@ -12,6 +12,7 @@
     { "path": "./modules/melee" },
     { "path": "./modules/jrpg" },
     { "path": "./modules/char" },
-    { "path": "./modules/autob" }
+    { "path": "./modules/autob" },
+    { "path": "./modules/locomotion" }
   ]
 }

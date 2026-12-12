@@ -8,7 +8,10 @@ import eslintConfigPrettier from "eslint-config-prettier";
 const pkgs = (...names) =>
   names.flatMap((n) => [`@jforge/${n}`, `@jforge/${n}/*`]);
 const ban = (names, message) => ({ group: pkgs(...names), message });
-const NO_APP = ban(["char", "jrpg", "autob"], "a library imports no app.");
+const NO_APP = ban(
+  ["char", "jrpg", "autob", "locomotion"],
+  "a library imports no app.",
+);
 const NO_CHAR = ban(
   ["char"],
   "char is a read-only codex: read @jforge/content instead.",
@@ -22,7 +25,8 @@ const NO_DEEP_BATTLE = {
  * rules is logic and the design format, and imports nothing of jforge's;
  * look is the same for every game and imports nothing either; battle
  * imports only rules and look, each game bringing its own units; content
- * is data for the games; autob shares nothing of melee or battle; no
+ * is data for the games; autob shares nothing of melee or battle;
+ * locomotion is a game of its own and imports only look; no
  * package imports char; and only melee's tests reach into battle's files.
  */
 function boundaries() {
@@ -36,7 +40,16 @@ function boundaries() {
       ["libs/rules/**/*.{ts,tsx}"],
       [
         ban(
-          ["content", "melee", "battle", "look", "char", "jrpg", "autob"],
+          [
+            "content",
+            "melee",
+            "battle",
+            "look",
+            "char",
+            "jrpg",
+            "autob",
+            "locomotion",
+          ],
           "rules imports nothing of jforge's: build fixtures in the test.",
         ),
       ],
@@ -49,7 +62,7 @@ function boundaries() {
       ["libs/battle/**/*.{ts,tsx}"],
       [
         ban(
-          ["content", "melee", "char", "jrpg", "autob"],
+          ["content", "melee", "char", "jrpg", "autob", "locomotion"],
           "battle imports only rules and look: each game brings its own units.",
         ),
       ],
@@ -66,14 +79,17 @@ function boundaries() {
     ),
     block(
       ["modules/melee/**/__tests__/**/*.{ts,tsx}"],
-      [NO_CHAR, ban(["jrpg", "autob"], "melee imports no other game.")],
+      [
+        NO_CHAR,
+        ban(["jrpg", "autob", "locomotion"], "melee imports no other game."),
+      ],
     ),
     block(
       ["modules/melee/**/*.{ts,tsx}"],
       [
         NO_CHAR,
         NO_DEEP_BATTLE,
-        ban(["jrpg", "autob"], "melee imports no other game."),
+        ban(["jrpg", "autob", "locomotion"], "melee imports no other game."),
       ],
       ["modules/melee/**/__tests__/**"],
     ),
@@ -83,7 +99,7 @@ function boundaries() {
         NO_CHAR,
         NO_DEEP_BATTLE,
         ban(
-          ["melee", "autob"],
+          ["melee", "autob", "locomotion"],
           "jrpg imports no other game: it fields its own units.",
         ),
       ],
@@ -93,8 +109,17 @@ function boundaries() {
       [
         NO_CHAR,
         ban(
-          ["melee", "battle", "jrpg"],
+          ["melee", "battle", "jrpg", "locomotion"],
           "autob has its own fight: it imports nothing of melee, battle or jrpg.",
+        ),
+      ],
+    ),
+    block(
+      ["modules/locomotion/**/*.{ts,tsx}"],
+      [
+        ban(
+          ["rules", "content", "battle", "melee", "char", "jrpg", "autob"],
+          "locomotion is a game of its own: it imports only look.",
         ),
       ],
     ),
@@ -102,7 +127,7 @@ function boundaries() {
       ["modules/char/**/*.{ts,tsx}"],
       [
         NO_DEEP_BATTLE,
-        ban(["jrpg", "autob"], "char reads content, not games."),
+        ban(["jrpg", "autob", "locomotion"], "char reads content, not games."),
       ],
     ),
   ];
