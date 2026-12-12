@@ -380,14 +380,14 @@ describe("crash messages", () => {
 describe("level 1", () => {
   const [level] = LEVELS;
 
-  it("given level 1 with its switches as they start, when it is played, then the trains meet head on, on the east side", () => {
+  it("given level 1 with its switches as they start, when it is played, then the trains run into each other on the west side", () => {
     const game = newGame(level, "normal");
 
     const after = play(game, 30);
 
     expect(after.status).toBe("lost");
     expect(after.crash).toEqual({
-      at: { x: 7.5, y: 3 },
+      at: { x: 1.5, y: 4 },
       cause: { kind: "collision", trains: ["1", "2"] },
     });
   });

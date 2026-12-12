@@ -39,17 +39,17 @@ function run(seconds: number) {
 }
 
 /**
- * Plays level 1 to its last switch: down the middle at the start, round
- * train 2 at 3 s and back on east at 4 s; the stations do the rest.
+ * Plays level 1 to its last switch: three switches set before the start,
+ * and the one at the top turned south at 6 s; the stations do the rest.
  */
 function solveLevel1() {
   fireEvent.click(button("1. Two stations"));
-  fireEvent.click(button(/^Switch at column 6, row 2/));
+  fireEvent.click(button(/^Switch at column 2, row 4/));
+  fireEvent.click(button(/^Switch at column 8, row 4/));
+  fireEvent.click(button(/^Switch at column 3, row 6/));
   fireEvent.click(button("Start"));
-  run(3);
-  fireEvent.click(button(/^Switch at column 6, row 6/));
-  run(1);
-  fireEvent.click(button(/^Switch at column 6, row 2/));
+  run(6);
+  fireEvent.click(button(/^Switch at column 3, row 2/));
 }
 
 describe("crazy-trains App", () => {

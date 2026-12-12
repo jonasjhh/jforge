@@ -8,12 +8,28 @@ import {
   start,
   step,
   type Game,
+  type Level,
 } from "../../shared";
 import { Board } from "../Board";
 
 afterEach(cleanup);
 
 const level = LEVELS[0];
+
+/** The switches no level uses yet: a wye, a three-way and a slip. */
+const pieces: Level = {
+  id: "pieces",
+  name: "Pieces",
+  cols: 16,
+  rows: 10,
+  stations: [],
+  pieces: [
+    { kind: "wye", at: { col: 10, row: 1 }, stem: "S" },
+    { kind: "threeway", at: { col: 10, row: 4 }, stem: "E" },
+    { kind: "slip", at: { col: 7, row: 4 }, turn: ["W", "N"] },
+  ],
+  trains: [],
+};
 
 function show(game: Game) {
   const onFlip = vi.fn<(id: string) => void>();
@@ -31,8 +47,8 @@ describe("crazy-trains Board", () => {
       game.network.switches.length,
     );
     expect(
-      button(/^Switch at column 6, row 2/).getAttribute("aria-label"),
-    ).toBe("Switch at column 6, row 2: straight on");
+      button(/^Switch at column 3, row 2/).getAttribute("aria-label"),
+    ).toBe("Switch at column 3, row 2: straight on");
     expect(screen.queryByRole("button", { name: /^Station/ })).toBeNull();
   });
 
@@ -44,9 +60,9 @@ describe("crazy-trains Board", () => {
     ["7,4", 0, "Switch at column 8, row 5: crossing"],
     ["7,4", 1, "Switch at column 8, row 5: turning"],
   ])(
-    "given level 2's switch %s set to %i, when the board shows, then it says %s",
+    "given a wye, three-way or slip switch %s set to %i, when the board shows, then it says %s",
     (id, setting, label) => {
-      const game = newGame(LEVELS[1], "normal");
+      const game = newGame(pieces, "normal");
       const set = { ...game, switches: { ...game.switches, [id]: setting } };
 
       show(set);
@@ -57,26 +73,26 @@ describe("crazy-trains Board", () => {
 
   it("given a junction thrown, when the board shows, then its switch says which way it turns", () => {
     const game = newGame(level, "normal");
-    const thrown = { ...game, switches: { ...game.switches, "5,1": 1 } };
+    const thrown = { ...game, switches: { ...game.switches, "2,1": 1 } };
 
     show(thrown);
 
     expect(
-      button(/^Switch at column 6, row 2/).getAttribute("aria-label"),
-    ).toBe("Switch at column 6, row 2: turning south");
+      button(/^Switch at column 3, row 2/).getAttribute("aria-label"),
+    ).toBe("Switch at column 3, row 2: turning south");
   });
 
   it("given a switch, when it is clicked, then it is flipped", () => {
     const onFlip = show(newGame(level, "normal"));
 
-    fireEvent.click(button(/^Switch at column 6, row 2/));
+    fireEvent.click(button(/^Switch at column 3, row 2/));
 
-    expect(onFlip).toHaveBeenCalledWith("5,1");
+    expect(onFlip).toHaveBeenCalledWith("2,1");
   });
 
   it("given a switch, when Enter or Space is pressed on it, then it is flipped", () => {
     const onFlip = show(newGame(level, "normal"));
-    const sw = button(/^Switch at column 6, row 2/);
+    const sw = button(/^Switch at column 3, row 2/);
 
     fireEvent.keyDown(sw, { key: "Enter" });
     fireEvent.keyDown(sw, { key: " " });
@@ -87,16 +103,16 @@ describe("crazy-trains Board", () => {
 
   it("given a train on a switch, when the board shows, then that switch is disabled and a free one is not", () => {
     let game = start(newGame(level, "normal"));
-    const sw = game.network.switches.find((s) => s.id === "5,1")!;
+    const sw = game.network.switches.find((s) => s.id === "2,1")!;
     while (!isLocked(game, sw)) game = step(game, 0.05);
 
     show(game);
 
     expect(
-      button(/^Switch at column 6, row 2/).getAttribute("aria-disabled"),
+      button(/^Switch at column 3, row 2/).getAttribute("aria-disabled"),
     ).toBe("true");
     expect(
-      button(/^Switch at column 6, row 6/).getAttribute("aria-disabled"),
+      button(/^Switch at column 3, row 6/).getAttribute("aria-disabled"),
     ).toBe("false");
   });
 
@@ -105,7 +121,7 @@ describe("crazy-trains Board", () => {
       ...start(newGame(level, "normal")),
       status: "lost",
       crash: {
-        at: { x: 7.5, y: 3 },
+        at: { x: 1.5, y: 4 },
         cause: { kind: "collision", trains: ["1", "2"] },
       },
     };

@@ -110,18 +110,60 @@ cached with the rest of the game, so it plays offline too.
 Each of these can be raised as levels go on: the speed, the number of
 stations, the number of trains at once, and the trains' length.
 
+## Level design
+
+What makes a level good to play. The rules marked **(test)** hold for
+every level in `levels.test.ts` (measured by `__tests__/survey.ts`); the
+rest are guidelines.
+
+Lengths are counted in tiles (a curve counts as one), and a train's
+length is its locomotive and cars, three to a tile.
+
+- **Turning round (test).** Every track, driven either way, reaches
+  every station: every train can turn round and reach every station.
+- **No long way round (test).** Each train's shortest way home is at
+  most 60% of the level's track.
+- **Room (test).** At least 16 train lengths of track per train, so the
+  board does not feel cramped, and at most 20 tiles of track per train,
+  so it does not feel empty.
+- **Staggered starts (test).** Each train's distance to the first
+  switch it meets differs from every other train's by at least a tile,
+  so the first choices come one after the other, not all at once.
+- **Prime stretches (test).** Each stretch of plain track between
+  neighbouring switches and stations is 0, 1 or a prime number of tiles
+  (2, 3, 5, 7, 11, 13 or 17), and no length takes more than a third of
+  the stretches. Different lengths make trains reach the same switch at
+  different times; prime lengths keep their meetings from repeating in
+  step.
+- **Choices (test).** Each train has at least three ways home no longer
+  than twice its shortest, and its three shortest differ by at least
+  half a tile, so a choice of way is also a choice of timing.
+- **A puzzle (test).** Left alone, the level is lost; and it has a plan
+  (`PLANS`) that wins at every speed.
+- Loops whose lengths share no factor keep trains going round them from
+  meeting at the same place each time.
+- Stations sit off the way trains go when left alone, or trains meet
+  head on, so the player must steer.
+- The first switch of an early level leaves at least a second to throw
+  it.
+
 ## Levels
 
 1. **Two stations** (9 × 7): stations A and B, train 1 from A to B and
-   train 2 from B to A, both leaving east. A loop round the edge, a
-   cross through the middle and four junctions give more than one way to
-   lead them home; left alone, they meet head on. Trains of a locomotive
-   alone.
-2. **Five stations** (16 × 10): stations A to E, five trains of a
-   locomotive and two cars, all waiting at the start (A to D, B to C,
-   C to E, D to B, E to A). A loop round the edge with A and B on top, C
-   and D below and E on the west side, a track across the middle and
-   three down it, joined by junctions, a wye, a crossing, a slip crossing
-   and a three-way switch.
+   train 2 from B to A, locomotives alone, both leaving west. A loop
+   round the edge, two tracks across the middle and one down the west
+   side, crossing them; each track across turns a train round. Left
+   alone, they run into each other on the west side.
+2. **Three stations** (13 × 10): stations A, B and C, three trains of a
+   locomotive and two cars (A to B, B to C, C to A). A loop with A on
+   top and B on the east side, a track down the middle, a track across
+   the east half, and a track inside the west from the bottom up past C
+   and across to the middle, joined to the west side; C is off the loop.
+3. **Five stations** (18 × 11): stations A to E, five trains of a
+   locomotive and two cars (A to E, B to C, C to D, D to B, E to A). An
+   outer loop with A on top, B on the east side, D below and E on the
+   west side; and an inner loop with C on its west side, joined to the
+   outer twice on top, twice below, once on the west and once on the
+   east.
 
 There is no saved data yet.

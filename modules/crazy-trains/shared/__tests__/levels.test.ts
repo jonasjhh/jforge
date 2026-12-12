@@ -3,6 +3,16 @@ import { newGame } from "../game";
 import { LEVELS } from "../levels";
 import { across, buildNetwork } from "../network";
 import { autoplay, waysHome, type Way } from "./autopilot";
+import {
+  room,
+  startDistances,
+  stretches,
+  trackTiles,
+  wayLengths,
+} from "./survey";
+
+/** Stretch lengths a level may use: none, one tile, or a prime. */
+const STRETCHES = [0, 1, 2, 3, 5, 7, 11, 13, 17];
 
 /**
  * For each level, which of its trains' shortest ways home (by rank) the
@@ -10,7 +20,8 @@ import { autoplay, waysHome, type Way } from "./autopilot";
  */
 const PLANS: Record<string, number[]> = {
   "1": [1, 0],
-  "2": [2, 0, 0, 0, 0],
+  "2": [0, 0, 0],
+  "3": [2, 0, 2, 0, 0],
 };
 
 describe.each(LEVELS.map((level) => [level.name, level] as const))(
@@ -77,6 +88,50 @@ describe.each(LEVELS.map((level) => [level.name, level] as const))(
       );
 
       expect(platforms.sort()).toEqual(level.stations.map((s) => s.id).sort());
+    });
+
+    it("given its track and trains, when the room per train is measured, then it is at least 16 train lengths and at most 20 tiles", () => {
+      const tilesPerTrain = trackTiles(level) / level.trains.length;
+
+      const lengths = room(level);
+
+      expect(lengths).toBeGreaterThanOrEqual(16);
+      expect(tilesPerTrain).toBeLessThanOrEqual(20);
+    });
+
+    it("given its trains waiting, when each one's way to its first switch is measured, then no two are within a tile of each other", () => {
+      const game = newGame(level, "normal");
+
+      const starts = startDistances(game).sort((a, b) => a - b);
+
+      const gaps = starts.slice(1).map((d, i) => d - starts[i]);
+      expect(gaps.every((gap) => gap > 0.99)).toBe(true);
+    });
+
+    it("given its stretches of plain track between switches and stations, when they are counted in tiles, then each is none, one or a prime and no length takes more than a third of them", () => {
+      const lengths = stretches(network);
+
+      const counts = lengths.map((n) => lengths.filter((m) => m === n).length);
+      expect(lengths.filter((n) => !STRETCHES.includes(n))).toEqual([]);
+      expect(Math.max(...counts)).toBeLessThanOrEqual(
+        Math.ceil(lengths.length / 3),
+      );
+    });
+
+    it("given each train, when its ways home are measured, then the shortest is at most 60% of the track and three ways of different lengths are within twice it", () => {
+      const game = newGame(level, "normal");
+      const limit = trackTiles(level) * 0.6;
+
+      const ways = game.trains.map((t) => wayLengths(game, t, 8));
+
+      for (const lengths of ways) {
+        const [shortest] = lengths;
+        const good = lengths.filter((l) => l <= 2 * shortest);
+        expect(shortest).toBeLessThanOrEqual(limit);
+        expect(good.length).toBeGreaterThanOrEqual(3);
+        expect(good[1] - good[0]).toBeGreaterThanOrEqual(0.5);
+        expect(good[2] - good[1]).toBeGreaterThanOrEqual(0.5);
+      }
     });
 
     it("given its switches left as they start, when it is played, then it is lost", () => {
