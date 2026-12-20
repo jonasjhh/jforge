@@ -283,4 +283,134 @@ const LEVEL_3: Level = {
   ],
 };
 
-export const LEVELS: readonly Level[] = [LEVEL_1, LEVEL_2, LEVEL_3];
+/**
+ * Level 4: five trains of three on more than two rings. A loop round
+ * the edge with A on top, B on the east side, E below; C and D inside.
+ * A turning loop beside A and another east of D, a loop round the
+ * south-west corner, two tracks across the top half joined by a track
+ * between them, and a passing loop above the top and below the bottom.
+ * The trains start from 0.45 to 5.23 tiles from their first switch.
+ *
+ *     . . . . . . . . . . . . . . . . . . . .
+ *     . . . . . . . . ┌ ─ ─ ─ ┐ . . . . . . .
+ *     . ┌ ─ A A ─ ─ ┬ ┴ ─ ─ ─ ┴ ┬ ─ ─ ─ ─ ┐ .
+ *     . │ . ┌ ─ ┐ . │ . . . . . │ . . . . B .
+ *     . │ . │ . │ . ├ ─ ─ ─ ─ ─ ┤ . . . . B .
+ *     . │ . └ ─ ┤ . │ . . . . . │ . . . . │ .
+ *     . ├ ─ ─ ─ ┴ ─ ┴ C C ─ ┬ ─ ┴ ┬ ─ ─ ─ ┤ .
+ *     . │ . . . . . . . . . │ . . ├ ─ ┐ . │ .
+ *     . │ . . . . . . . . . D . . │ . │ . │ .
+ *     . ├ ─ ─ ─ ┐ . . . . . D . . └ ─ ┘ . │ .
+ *     . │ . . . │ . . . . . │ . . . . . . │ .
+ *     . └ ─ ─ ─ ┴ E E ─ ─ ─ ┴ ─ ┬ ─ ─ ─ ┬ ┘ .
+ *     . . . . . . . . . . . . . └ ─ ─ ─ ┘ . .
+ *     . . . . . . . . . . . . . . . . . . . .
+ */
+const LEVEL_4: Level = {
+  id: "4",
+  name: "Rush hour",
+  cols: 20,
+  rows: 14,
+  stations: [
+    { id: "A", name: "A", colour: "#4f8cff" },
+    { id: "B", name: "B", colour: "#ff9f3d" },
+    { id: "C", name: "C", colour: "#5fd38d" },
+    { id: "D", name: "D", colour: "#e05ad0" },
+    { id: "E", name: "E", colour: "#f2e14e" },
+  ],
+  pieces: [
+    curve(8, 1, "E", "S"),
+    ...run(9, 1, "EW", 3),
+    curve(12, 1, "S", "W"),
+    curve(1, 2, "E", "S"),
+    straight(2, 2, "EW"),
+    station(3, 2, "A", "EW", "N"),
+    straight(5, 2, "EW"),
+    straight(6, 2, "EW"),
+    junction(7, 2, "W", "S"),
+    junction(8, 2, "W", "N"),
+    ...run(9, 2, "EW", 3),
+    junction(12, 2, "E", "N"),
+    junction(13, 2, "E", "S"),
+    ...run(14, 2, "EW", 4),
+    curve(18, 2, "S", "W"),
+    straight(1, 3, "NS"),
+    curve(3, 3, "E", "S"),
+    straight(4, 3, "EW"),
+    curve(5, 3, "S", "W"),
+    straight(7, 3, "NS"),
+    straight(13, 3, "NS"),
+    station(18, 3, "B", "NS", "E"),
+    straight(1, 4, "NS"),
+    straight(3, 4, "NS"),
+    straight(5, 4, "NS"),
+    junction(7, 4, "N", "E"),
+    ...run(8, 4, "EW", 5),
+    junction(13, 4, "N", "W"),
+    straight(1, 5, "NS"),
+    curve(3, 5, "N", "E"),
+    straight(4, 5, "EW"),
+    junction(5, 5, "S", "W"),
+    straight(7, 5, "NS"),
+    straight(13, 5, "NS"),
+    straight(18, 5, "NS"),
+    junction(1, 6, "N", "E"),
+    ...run(2, 6, "EW", 3),
+    junction(5, 6, "W", "N"),
+    straight(6, 6, "EW"),
+    junction(7, 6, "E", "N"),
+    station(8, 6, "C", "EW", "N"),
+    straight(10, 6, "EW"),
+    junction(11, 6, "E", "S"),
+    straight(12, 6, "EW"),
+    junction(13, 6, "W", "N"),
+    junction(14, 6, "E", "S"),
+    ...run(15, 6, "EW", 3),
+    junction(18, 6, "N", "W"),
+    straight(1, 7, "NS"),
+    straight(11, 7, "NS"),
+    junction(14, 7, "N", "E"),
+    straight(15, 7, "EW"),
+    curve(16, 7, "S", "W"),
+    straight(18, 7, "NS"),
+    straight(1, 8, "NS"),
+    station(11, 8, "D", "NS", "E"),
+    straight(14, 8, "NS"),
+    straight(16, 8, "NS"),
+    straight(18, 8, "NS"),
+    junction(1, 9, "N", "E"),
+    ...run(2, 9, "EW", 3),
+    curve(5, 9, "S", "W"),
+    curve(14, 9, "N", "E"),
+    straight(15, 9, "EW"),
+    curve(16, 9, "N", "W"),
+    straight(18, 9, "NS"),
+    straight(1, 10, "NS"),
+    straight(5, 10, "NS"),
+    straight(11, 10, "NS"),
+    straight(18, 10, "NS"),
+    curve(1, 11, "N", "E"),
+    ...run(2, 11, "EW", 3),
+    junction(5, 11, "W", "N"),
+    station(6, 11, "E", "EW", "S"),
+    ...run(8, 11, "EW", 3),
+    junction(11, 11, "E", "N"),
+    straight(12, 11, "EW"),
+    junction(13, 11, "E", "S"),
+    ...run(14, 11, "EW", 3),
+    junction(17, 11, "E", "S"),
+    curve(18, 11, "N", "W"),
+    curve(13, 12, "N", "E"),
+    ...run(14, 12, "EW", 3),
+    curve(17, 12, "N", "W"),
+  ],
+  trains: [
+    { id: "1", from: "A", target: "B", leaves: "E", cars: 2 },
+    { id: "2", from: "B", target: "A", leaves: "N", cars: 2 },
+    { id: "3", from: "C", target: "D", leaves: "W", cars: 2 },
+    { id: "4", from: "D", target: "E", leaves: "S", cars: 2 },
+    { id: "5", from: "E", target: "C", leaves: "E", cars: 2 },
+  ],
+};
+
+export const LEVELS: readonly Level[] = [LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4];

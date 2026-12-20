@@ -144,6 +144,8 @@ length is its locomotive and cars, three to a tile.
   half a tile, so a choice of way is also a choice of timing.
 - **A puzzle (test).** Left alone, the level is lost; and it has a plan
   (`PLANS`) that wins at every speed.
+- Local loops give a train somewhere to turn round or to wait while
+  another goes by, so not every train must share the same lanes.
 - Loops whose lengths share no factor keep trains going round them from
   meeting at the same place each time.
 - Stations sit off the way trains go when left alone, or trains meet
@@ -169,5 +171,13 @@ length is its locomotive and cars, three to a tile.
    west side; and an inner loop with C on its west side, joined to the
    outer twice on top, twice below, once on the west and once on the
    east.
+4. **Rush hour** (20 × 14): stations A to E, five trains of a
+   locomotive and two cars (A to B, B to A, C to D, D to E, E to C),
+   on 114 tiles of track. A loop round the edge with A on top, B on the
+   east side and E below; C and D inside. More than two rings: a
+   turning loop beside A and another east of D, a loop round the
+   south-west corner, two tracks across the top half joined by a track
+   between them, and a passing loop above the top and below the bottom.
+   Harder than level 3: A and B swap ends along the top.
 
 There is no saved data yet.
