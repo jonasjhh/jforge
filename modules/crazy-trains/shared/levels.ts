@@ -284,26 +284,26 @@ const LEVEL_3: Level = {
 };
 
 /**
- * Level 4: five trains of three on more than two rings. A loop round
- * the edge with A on top, B on the east side, E below; C and D inside.
- * A turning loop beside A and another east of D, a loop round the
- * south-west corner, two tracks across the top half joined by a track
- * between them, and a passing loop above the top and below the bottom.
- * The trains start from 0.45 to 5.23 tiles from their first switch.
+ * Level 4: five trains of three on a lopsided board. A loop round the
+ * edge, cut away in the south-west, with A on top, B on the east side
+ * and E below. A track steps down from the top to a track across the
+ * middle; C is on a loop hanging off its west end, D on a track from the
+ * east side to the bottom, and a short link joins D's track to E's.
+ * The trains start from 0.45 to 12.80 tiles from their first switch.
  *
  *     . . . . . . . . . . . . . . . . . . . .
- *     . . . . . . . . ┌ ─ ─ ─ ┐ . . . . . . .
- *     . ┌ ─ A A ─ ─ ┬ ┴ ─ ─ ─ ┴ ┬ ─ ─ ─ ─ ┐ .
- *     . │ . ┌ ─ ┐ . │ . . . . . │ . . . . B .
- *     . │ . │ . │ . ├ ─ ─ ─ ─ ─ ┤ . . . . B .
- *     . │ . └ ─ ┤ . │ . . . . . │ . . . . │ .
- *     . ├ ─ ─ ─ ┴ ─ ┴ C C ─ ┬ ─ ┴ ┬ ─ ─ ─ ┤ .
- *     . │ . . . . . . . . . │ . . ├ ─ ┐ . │ .
- *     . │ . . . . . . . . . D . . │ . │ . │ .
- *     . ├ ─ ─ ─ ┐ . . . . . D . . └ ─ ┘ . │ .
- *     . │ . . . │ . . . . . │ . . . . . . │ .
- *     . └ ─ ─ ─ ┴ E E ─ ─ ─ ┴ ─ ┬ ─ ─ ─ ┬ ┘ .
- *     . . . . . . . . . . . . . └ ─ ─ ─ ┘ . .
+ *     . ┌ ─ ─ ─ A A ─ ─ ─ ─ ─ ┬ ─ ─ ─ ─ ┐ . .
+ *     . │ . . . . . . . . . . │ . . . . │ . .
+ *     . │ . . . . . . . . . . └ ┐ . . . │ . .
+ *     . │ . . ┌ ─ ─ ┐ . . . . . └ ┐ . . B . .
+ *     . ├ ─ ─ ┤ . . │ . . . . . . └ ┐ . B . .
+ *     . │ . . │ . . └ ─ ┬ ─ ─ ─ ─ ─ ┴ ─ ┤ . .
+ *     . │ . . │ . . . . │ . . . . . . . │ . .
+ *     . │ . . └ ─ ─ C C ┤ . . . ┌ ─ ─ ─ ┘ . .
+ *     . │ . . . . . . . │ . . . │ . . . . . .
+ *     . └ ─ ─ ─ ┐ . . . └ ─ ┬ ─ ┴ D D ─ ─ ┐ .
+ *     . . . . . │ . . . . . │ . . . . . . │ .
+ *     . . . . . └ ─ ─ E E ─ ┴ ─ ─ ─ ─ ─ ─ ┘ .
  *     . . . . . . . . . . . . . . . . . . . .
  */
 const LEVEL_4: Level = {
@@ -319,97 +319,90 @@ const LEVEL_4: Level = {
     { id: "E", name: "E", colour: "#f2e14e" },
   ],
   pieces: [
-    curve(8, 1, "E", "S"),
-    ...run(9, 1, "EW", 3),
-    curve(12, 1, "S", "W"),
-    curve(1, 2, "E", "S"),
-    straight(2, 2, "EW"),
-    station(3, 2, "A", "EW", "N"),
-    straight(5, 2, "EW"),
-    straight(6, 2, "EW"),
-    junction(7, 2, "W", "S"),
-    junction(8, 2, "W", "N"),
-    ...run(9, 2, "EW", 3),
-    junction(12, 2, "E", "N"),
-    junction(13, 2, "E", "S"),
-    ...run(14, 2, "EW", 4),
-    curve(18, 2, "S", "W"),
+    curve(1, 1, "E", "S"),
+    ...run(2, 1, "EW", 3),
+    station(5, 1, "A", "EW", "N"),
+    ...run(7, 1, "EW", 5),
+    junction(12, 1, "E", "S"),
+    ...run(13, 1, "EW", 4),
+    curve(17, 1, "S", "W"),
+    straight(1, 2, "NS"),
+    straight(12, 2, "NS"),
+    straight(17, 2, "NS"),
     straight(1, 3, "NS"),
-    curve(3, 3, "E", "S"),
-    straight(4, 3, "EW"),
-    curve(5, 3, "S", "W"),
-    straight(7, 3, "NS"),
-    straight(13, 3, "NS"),
-    station(18, 3, "B", "NS", "E"),
+    curve(12, 3, "N", "E"),
+    curve(13, 3, "S", "W"),
+    straight(17, 3, "NS"),
     straight(1, 4, "NS"),
-    straight(3, 4, "NS"),
-    straight(5, 4, "NS"),
-    junction(7, 4, "N", "E"),
-    ...run(8, 4, "EW", 5),
-    junction(13, 4, "N", "W"),
-    straight(1, 5, "NS"),
-    curve(3, 5, "N", "E"),
-    straight(4, 5, "EW"),
-    junction(5, 5, "S", "W"),
+    curve(4, 4, "E", "S"),
+    straight(5, 4, "EW"),
+    straight(6, 4, "EW"),
+    curve(7, 4, "S", "W"),
+    curve(13, 4, "N", "E"),
+    curve(14, 4, "S", "W"),
+    station(17, 4, "B", "NS", "E"),
+    junction(1, 5, "N", "E"),
+    straight(2, 5, "EW"),
+    straight(3, 5, "EW"),
+    junction(4, 5, "S", "W"),
     straight(7, 5, "NS"),
-    straight(13, 5, "NS"),
-    straight(18, 5, "NS"),
-    junction(1, 6, "N", "E"),
-    ...run(2, 6, "EW", 3),
-    junction(5, 6, "W", "N"),
-    straight(6, 6, "EW"),
-    junction(7, 6, "E", "N"),
-    station(8, 6, "C", "EW", "N"),
-    straight(10, 6, "EW"),
-    junction(11, 6, "E", "S"),
-    straight(12, 6, "EW"),
-    junction(13, 6, "W", "N"),
-    junction(14, 6, "E", "S"),
-    ...run(15, 6, "EW", 3),
-    junction(18, 6, "N", "W"),
+    curve(14, 5, "N", "E"),
+    curve(15, 5, "S", "W"),
+    straight(1, 6, "NS"),
+    straight(4, 6, "NS"),
+    curve(7, 6, "N", "E"),
+    straight(8, 6, "EW"),
+    junction(9, 6, "E", "S"),
+    ...run(10, 6, "EW", 5),
+    junction(15, 6, "W", "N"),
+    straight(16, 6, "EW"),
+    junction(17, 6, "N", "W"),
     straight(1, 7, "NS"),
-    straight(11, 7, "NS"),
-    junction(14, 7, "N", "E"),
-    straight(15, 7, "EW"),
-    curve(16, 7, "S", "W"),
-    straight(18, 7, "NS"),
+    straight(4, 7, "NS"),
+    straight(9, 7, "NS"),
+    straight(17, 7, "NS"),
     straight(1, 8, "NS"),
-    station(11, 8, "D", "NS", "E"),
-    straight(14, 8, "NS"),
-    straight(16, 8, "NS"),
-    straight(18, 8, "NS"),
-    junction(1, 9, "N", "E"),
-    ...run(2, 9, "EW", 3),
-    curve(5, 9, "S", "W"),
-    curve(14, 9, "N", "E"),
-    straight(15, 9, "EW"),
-    curve(16, 9, "N", "W"),
-    straight(18, 9, "NS"),
-    straight(1, 10, "NS"),
-    straight(5, 10, "NS"),
-    straight(11, 10, "NS"),
-    straight(18, 10, "NS"),
-    curve(1, 11, "N", "E"),
-    ...run(2, 11, "EW", 3),
-    junction(5, 11, "W", "N"),
-    station(6, 11, "E", "EW", "S"),
-    ...run(8, 11, "EW", 3),
-    junction(11, 11, "E", "N"),
-    straight(12, 11, "EW"),
-    junction(13, 11, "E", "S"),
-    ...run(14, 11, "EW", 3),
-    junction(17, 11, "E", "S"),
-    curve(18, 11, "N", "W"),
-    curve(13, 12, "N", "E"),
-    ...run(14, 12, "EW", 3),
-    curve(17, 12, "N", "W"),
+    curve(4, 8, "N", "E"),
+    straight(5, 8, "EW"),
+    straight(6, 8, "EW"),
+    station(7, 8, "C", "EW", "S"),
+    junction(9, 8, "S", "W"),
+    curve(13, 8, "E", "S"),
+    ...run(14, 8, "EW", 3),
+    curve(17, 8, "N", "W"),
+    straight(1, 9, "NS"),
+    straight(9, 9, "NS"),
+    straight(13, 9, "NS"),
+    curve(1, 10, "N", "E"),
+    ...run(2, 10, "EW", 3),
+    curve(5, 10, "S", "W"),
+    curve(9, 10, "N", "E"),
+    straight(10, 10, "EW"),
+    junction(11, 10, "W", "S"),
+    straight(12, 10, "EW"),
+    junction(13, 10, "E", "N"),
+    station(14, 10, "D", "EW", "N"),
+    straight(16, 10, "EW"),
+    straight(17, 10, "EW"),
+    curve(18, 10, "S", "W"),
+    straight(5, 11, "NS"),
+    straight(11, 11, "NS"),
+    straight(18, 11, "NS"),
+    curve(5, 12, "N", "E"),
+    straight(6, 12, "EW"),
+    straight(7, 12, "EW"),
+    station(8, 12, "E", "EW", "S"),
+    straight(10, 12, "EW"),
+    junction(11, 12, "E", "N"),
+    ...run(12, 12, "EW", 6),
+    curve(18, 12, "N", "W"),
   ],
   trains: [
-    { id: "1", from: "A", target: "B", leaves: "E", cars: 2 },
-    { id: "2", from: "B", target: "A", leaves: "N", cars: 2 },
-    { id: "3", from: "C", target: "D", leaves: "W", cars: 2 },
-    { id: "4", from: "D", target: "E", leaves: "S", cars: 2 },
-    { id: "5", from: "E", target: "C", leaves: "E", cars: 2 },
+    { id: "1", from: "A", target: "D", leaves: "W", cars: 2 },
+    { id: "2", from: "B", target: "A", leaves: "S", cars: 2 },
+    { id: "3", from: "C", target: "E", leaves: "W", cars: 2 },
+    { id: "4", from: "D", target: "B", leaves: "E", cars: 2 },
+    { id: "5", from: "E", target: "C", leaves: "W", cars: 2 },
   ],
 };
 

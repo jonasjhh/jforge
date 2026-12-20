@@ -172,12 +172,13 @@ length is its locomotive and cars, three to a tile.
    outer twice on top, twice below, once on the west and once on the
    east.
 4. **Rush hour** (20 × 14): stations A to E, five trains of a
-   locomotive and two cars (A to B, B to A, C to D, D to E, E to C),
-   on 114 tiles of track. A loop round the edge with A on top, B on the
-   east side and E below; C and D inside. More than two rings: a
-   turning loop beside A and another east of D, a loop round the
-   south-west corner, two tracks across the top half joined by a track
-   between them, and a passing loop above the top and below the bottom.
-   Harder than level 3: A and B swap ends along the top.
+   locomotive and two cars (A to D, B to A, C to E, D to B, E to C),
+   on 104 tiles of track, drawn lopsided on purpose. A loop round the
+   edge, cut away in the south-west, with A on top, B on the east side
+   and E below. A track steps down from the top to a track across the
+   middle; C is on a loop hanging off its west end, D on a track from
+   the east side to the bottom, and a short link joins D's track to
+   E's. Harder than level 3: only about one plan in a hundred gets
+   every train home.
 
 There is no saved data yet.
