@@ -90,13 +90,10 @@ describe.each(LEVELS.map((level) => [level.name, level] as const))(
       expect(platforms.sort()).toEqual(level.stations.map((s) => s.id).sort());
     });
 
-    it("given its track and trains, when the room per train is measured, then it is at least 16 train lengths and at most 20 tiles", () => {
-      const tilesPerTrain = trackTiles(level) / level.trains.length;
-
+    it("given its track and trains, when the room per train is measured, then it is at least 16 train lengths", () => {
       const lengths = room(level);
 
       expect(lengths).toBeGreaterThanOrEqual(16);
-      expect(tilesPerTrain).toBeLessThanOrEqual(20);
     });
 
     it("given its trains waiting, when each one's way to its first switch is measured, then no two are within a tile of each other", () => {

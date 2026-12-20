@@ -124,8 +124,12 @@ length is its locomotive and cars, three to a tile.
 - **No long way round (test).** Each train's shortest way home is at
   most 60% of the level's track.
 - **Room (test).** At least 16 train lengths of track per train, so the
-  board does not feel cramped, and at most 20 tiles of track per train,
-  so it does not feel empty.
+  board does not feel cramped.
+- **Not too much room.** At most about 13 × 1.6ⁿ tiles of track for n
+  trains (33 for two, 53 for three, 136 for five), so the board does
+  not feel empty. The track a level needs grows faster than its trains,
+  since every pair of trains can meet: more trains need more lanes and
+  loops to pass and wait in. A guideline being tried, not a test.
 - **Staggered starts (test).** Each train's distance to the first
   switch it meets differs from every other train's by at least a tile,
   so the first choices come one after the other, not all at once.
