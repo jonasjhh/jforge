@@ -14,8 +14,10 @@ import { starterKit } from "@jforge/content/catalogue";
 import { MAX_PARTY_SIZE } from "@jforge/battle";
 import type { Member, Run } from "./run";
 import { formationOf } from "./formation";
-import { xpToNext } from "./progression";
-import { buyGear, inTown, levelWaiting } from "./town";
+import { levelWaiting, xpToNext } from "./progression";
+import { mapTier } from "./scaling";
+import { plainId, tierId } from "./world";
+import { buyGear, inTown } from "./town";
 import { currentEncounter, moveOn } from "./level";
 import { gearOf } from "./battles";
 
@@ -26,12 +28,19 @@ export function canRecruit(run: Run): boolean {
   return run.party.length < MAX_PARTY_SIZE;
 }
 
-/** The traveller met here as they would join: in their starting kit. */
+/**
+ * The traveller met here as they would join: in their starting kit, at the
+ * tier of the map.
+ */
 export function recruitOf(run: Run): Character | null {
   const encounter = currentEncounter(run);
-  return encounter?.kind === "ally"
-    ? starterKit(run.library, encounter.character)
-    : null;
+  if (encounter?.kind !== "ally") return null;
+  const recruit = starterKit(run.library, encounter.character);
+  const gear = Object.entries(recruit.gear).map(([slot, id]) => {
+    const better = tierId(plainId(id), mapTier(run.depth));
+    return [slot, gearOf(run, better)?.id ?? id];
+  });
+  return { ...recruit, gear: Object.fromEntries(gear) };
 }
 
 /**

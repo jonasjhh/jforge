@@ -12,7 +12,7 @@ import {
 } from "../level";
 import { isClass } from "../party";
 import { startRun, type Encounter, type Run, type Stop } from "../run";
-import { GEAR_TIERS } from "../world";
+import { withGearTiers } from "../world";
 
 const library = jrpgLibrary();
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -20,7 +20,8 @@ const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 /** The level a new run with `seed` would get at `depth`. */
 const level = (seed: number, depth = 1, change?: (l: Library) => Library) => {
   const run = startRun(library, seed);
-  const world = change ? change(run.library) : run.library;
+  const stocked = withGearTiers(run.library, depth);
+  const world = change ? change(stocked) : stocked;
   return generateLevel(world, run.party, seed, depth);
 };
 const levels = (depth = 1, change?: (l: Library) => Library) =>
@@ -32,7 +33,7 @@ const isFindRow = (row: Stop[]) =>
 /** Every piece of gear a level offers: in gear finds. */
 const gearOf = (map: Stop[][]): string[] =>
   everything(map).flatMap((e) => (e.kind === "gear" ? e.gearIds : []));
-const tierOf = (id: string) => Number(/\+(\d)$/.exec(id)?.[1] ?? 0);
+const tierOf = (id: string) => Number(/\+(\d+)$/.exec(id)?.[1] ?? 0);
 const share = (part: number, whole: number) => part / whole;
 const basicIds = new Set(basicGear().map((g) => g.id));
 /** The library with only the basic gear, at every tier. */
@@ -310,12 +311,12 @@ describe("generateLevel's gear", () => {
     expect(of(2)).toBeLessThan(0.1);
   });
 
-  it("given a level deeper than the tiers go, when it is made, then all its gear is at the top tier", () => {
-    const tiers = levels(GEAR_TIERS.length + 2)
-      .flatMap(gearOf)
-      .map(tierOf);
+  it("given maps ever deeper, when their gear is looked at, then its lowest tier keeps rising", () => {
+    const lowest = [1, 4, 9, 50, 99].map((depth) =>
+      Math.min(...levels(depth).flatMap(gearOf).map(tierOf)),
+    );
 
-    expect(new Set(tiers)).toEqual(new Set([GEAR_TIERS.length - 1]));
+    expect(lowest).toEqual([0, 3, 4, 12, 22]);
   });
 
   it("given a library with only basic gear, when levels are made, then they have no gear finds", () => {

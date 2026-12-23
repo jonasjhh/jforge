@@ -23,7 +23,15 @@ export function VictoryScreen({
     <Screen title="Victory">
       <section className="panel reward" aria-label="Rewards">
         <ul>
-          <li>Everyone gains {reward.xp} XP</li>
+          {new Set(reward.xp).size === 1 ? (
+            <li>Everyone gains {reward.xp[0]} XP</li>
+          ) : (
+            run.party.map((m, i) => (
+              <li key={m.id}>
+                {m.name} gains {reward.xp[i]} XP
+              </li>
+            ))
+          )}
           <li>
             The party loots {reward.gold} gold and now has {run.gold}
           </li>

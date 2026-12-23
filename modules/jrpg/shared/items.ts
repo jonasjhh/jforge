@@ -5,6 +5,7 @@ import type { Run } from "./run";
 import { DEFAULT_GROWTH } from "./growth";
 import { levelCleared } from "./level";
 import { averageLevel } from "./party";
+import { priceLevel } from "./scaling";
 
 // Consumables: bought in town, shared by the party and used up in battle.
 
@@ -18,8 +19,9 @@ export const MAX_ITEMS = 3;
 
 export const itemCount = (run: Run, id: string) => run.items[id] ?? 0;
 
-/** What an item costs in the town after this level: more every level. */
-export const itemPrice = (item: ItemDef, run: Run) => item.price * run.depth;
+/** What an item costs in the town after this map: as much more as gear. */
+export const itemPrice = (item: ItemDef, run: Run) =>
+  item.price * priceLevel(run.depth);
 
 /**
  * What an item does for a party of this level: MP and damage grow as the

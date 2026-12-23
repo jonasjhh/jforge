@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { compileRoster, isCreature, parseLibrary } from "@jforge/rules/core";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import { createBattle } from "@jforge/battle";
-import { GEAR_TIERS, atTier, withGearTiers } from "../world";
+import { atTier, gearTier, withGearTiers } from "../world";
 
 const starter = jrpgLibrary();
-const world = withGearTiers(starter);
+const world = withGearTiers(starter, 2);
 
 describe("withGearTiers", () => {
-  it("given jrpg's content at every tier, when it is saved and parsed, then it reads back unchanged", () => {
+  it("given jrpg's content with a map's tiers, when it is saved and parsed, then it reads back unchanged", () => {
     const text = JSON.stringify(world);
 
     const back = parseLibrary(text);
@@ -17,7 +17,7 @@ describe("withGearTiers", () => {
   });
 
   it.each(["skills", "gear", "archetypes", "characters"] as const)(
-    "given jrpg's content at every tier, when its %s are listed, then each id is unique",
+    "given jrpg's content with a map's tiers, when its %s are listed, then each id is unique",
     (key) => {
       const ids = world[key].map((x) => x.id);
 
@@ -25,7 +25,7 @@ describe("withGearTiers", () => {
     },
   );
 
-  it("given jrpg's content at every tier, when its roster is compiled, then every character becomes a combatant", () => {
+  it("given jrpg's content with a map's tiers, when its roster is compiled, then every character becomes a combatant", () => {
     const roster = compileRoster(world);
 
     const all = [...roster.party, ...roster.monsters];
@@ -52,7 +52,7 @@ describe("withGearTiers", () => {
     expect(start).not.toThrow();
   });
 
-  it("given jrpg's content at every tier, when each type's skills are looked up, then the library has them all", () => {
+  it("given jrpg's content with a map's tiers, when each type's skills are looked up, then the library has them all", () => {
     const skills = new Set(world.skills.map((s) => s.id));
 
     const unknown = world.archetypes.flatMap((type) =>
@@ -70,11 +70,14 @@ describe("withGearTiers", () => {
     expect(world.archetypes).toEqual(starter.archetypes);
   });
 
-  it("given jrpg's content at every tier, when its gear is counted, then each piece is there at every tier", () => {
-    const base = world.gear.length / GEAR_TIERS.length;
+  it("given a library made for one map, when it is made again for a deeper one, then it holds the plain gear, that map's tiers and the pieces kept", () => {
+    const deeper = withGearTiers(world, 50, ["weapon-sword+2"]);
 
-    expect(Number.isInteger(base)).toBe(true);
-    expect(world.gear.some((g) => g.id === "weapon-sword+3")).toBe(true);
+    const swords = deeper.gear.filter((g) => /^weapon-sword\b/.test(g.id));
+    expect(swords.map((g) => gearTier(g.id))).toEqual([0, 12, 13, 14, 2]);
+    expect(swords[4]).toEqual(
+      world.gear.find((g) => g.id === "weapon-sword+2"),
+    );
   });
 });
 
@@ -105,6 +108,16 @@ describe("atTier", () => {
     const best = atTier(mail, 3);
 
     expect(best.bonuses[0]!.value).toBe(13);
+  });
+
+  it("given chain mail, when it is taken past the last named tier, then the name counts on", () => {
+    const names = [3, 4, 12].map((tier) => atTier(mail, tier).name);
+
+    expect(names).toEqual([
+      "Masterwork Chain Mail",
+      "Masterwork +1 Chain Mail",
+      "Masterwork +9 Chain Mail",
+    ]);
   });
 
   it("given a sword, when it is taken at tier 2, then it stays a weapon under its new name", () => {

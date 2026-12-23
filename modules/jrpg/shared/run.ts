@@ -35,6 +35,7 @@ export {
   travel,
 } from "./level";
 export * from "./battles";
+export { mapLevel } from "./scaling";
 export * from "./finds";
 export * from "./items";
 export * from "./loadout";
@@ -90,7 +91,7 @@ export interface Stop {
 export interface Run {
   version: typeof SAVE_VERSION;
   seed: number;
-  /** The level the party is on, from 1. Enemies grow with it. */
+  /** The map the party is on, from 1. Everything scales with it (scaling.ts). */
   depth: number;
   /** What the run is made of, copied at the start so edits don't break it. */
   library: Library;
@@ -124,8 +125,8 @@ export interface Run {
 
 /** What a won battle paid. */
 export interface Reward {
-  /** Experience each party member gained. */
-  xp: number;
+  /** Experience gained, by each member in the party's order. */
+  xp: number[];
   gold: number;
 }
 
@@ -146,7 +147,7 @@ export function startRun(
     .slice(0, START_PARTY_SIZE);
   const drawn = picked.length > 0 ? picked : drawParty(source, seed);
   const party = drawn.map((c) => ({ ...c, level: START_LEVEL, xp: 0 }));
-  const library = withGearTiers(runLibrary(source));
+  const library = withGearTiers(runLibrary(source), 1);
   return {
     version: SAVE_VERSION,
     seed,
@@ -167,13 +168,16 @@ export function startRun(
 export function nextLevel(run: Run): Run {
   if (!levelCleared(run)) return run;
   const depth = run.depth + 1;
+  const worn = run.party.flatMap((c) => Object.values(c.gear));
+  const library = withGearTiers(run.library, depth, [...run.bag, ...worn]);
   return {
     ...run,
     depth,
+    library,
     stock: [],
     position: 0,
     path: [0],
-    map: generateLevel(run.library, run.party, run.seed, depth),
+    map: generateLevel(library, run.party, run.seed, depth),
   };
 }
 

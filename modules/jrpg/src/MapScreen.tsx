@@ -1,6 +1,7 @@
 import {
   choices,
   currentEncounter,
+  mapLevel,
   travel,
   type Encounter,
   type Run,
@@ -39,6 +40,7 @@ export function MapScreen({ run, onEnter, onAbandon }: MapScreenProps) {
       title={`Level ${run.depth}`}
       header={<RunHeader defeated={run.defeated} onAbandon={onAbandon} />}
     >
+      <p className="muted">Enemies here are level {mapLevel(run.depth)}.</p>
       <LevelMap
         run={run}
         onTravel={(index) => onEnter(travel(run, index))}

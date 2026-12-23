@@ -1389,7 +1389,7 @@ still compiles. Melee's Imp and boulder are summons (`summon-imp`,
 
 **Ids say what a thing is**: enemy types start with `enemy-`, summons
 with `summon-`, gear with its kind: `weapon-`, `offhand-`, `armour-` for
-armour and `accessory-` for jewellery; tiers add `+1` to `+3`. Classes are
+armour and `accessory-` for jewellery; tiers add `+1`, `+2` and so on. Classes are
 `class-…` and heroes `hero-…`. A catalogue test checks the prefixes of
 classes, enemy types, summons and gear. Skills keep their starter ids for now, but Summon Imp is
 `skill-summon-imp`, apart from the summon it puts in.
@@ -1471,15 +1471,14 @@ can be planned.
 
 - **Battle**: the battle screen (`@jforge/battle/screen`). The first
   third of the rows are Easy, the rest Normal. Past the middle some battle
-  rows have an **elite** on one lane (Hard, enemies 2 levels up; at least
+  rows have an **elite** on one lane (Hard, enemies 2 levels above the map's; at least
   one row does), and the last stop is the **final battle** (Hard, 3 levels
   up). Each battle fields a **pack** of 1 to 3 kinds of enemy drawn from
   the pool by its seed; the first is a front-liner when the pool has one,
   so the back-liner share (see Random encounters) leaves room for more
-  than one. Winning gives every member `40 x enemy threat /
-party size` experience, and the party loots 2.4 gold per enemy threat
-  (`GOLD_PER_THREAT`), double from elites and the final battle
-  (`RANK_GOLD`). Gold is all that battles drop for now: no gear and no
+  than one. Winning gives every member experience and the party gold, by the map and
+  the battle's difficulty (see Scaling), elites and the final battle paying
+  double gold. Gold is all that battles drop for now: no gear and no
   consumables. Losing or drawing **ends the
   run**. The party can **retreat** to the preparation (to change formation, say) until
   it gives its first command; from then on the fight is won or the run is
@@ -1523,7 +1522,7 @@ gear only gather, and levels, gear and skills are locked.
   (`SELL_SHARE`). A piece can be put on as it is bought (`buyAndWear`):
   the player picks who wears it, and what they take off goes in the bag.
 - **Apothecary**, consumables (`@jforge/content/jrpg/items.ts`,
-  `shared/items.ts`): it always has all five, for their price times the depth. The
+  `shared/items.ts`): it always has all five, for their price times the map's price level. The
   party shares them, sets out with two Healing Potions (`START_ITEMS`) and
   carries at most three of each (`MAX_ITEMS`). They
   are used in battle (see below); a battle started over gives back what
@@ -1561,10 +1560,13 @@ Tower Shields, and two foci, Seer's Orb and Black Tome, so every class
 has finds; a piece of each armour class for every armour kind, and
 three more body pieces; three amulets, four rings and five trinkets); the catalogue provides the heroes and their
 basic gear, which finds and shops leave out. The names of travellers
-(`TRAVELLER_NAMES`) are in `@jforge/content/jrpg`. All gear exists at four **tiers**
+(`TRAVELLER_NAMES`) are in `@jforge/content/jrpg`. Gear comes in **tiers** without end
 (`shared/world.ts`: plain,
 Fine, Superior, Masterwork: each adds half again to what the piece adds);
-finds are a tier better per depth, with some luck.
+finds are of the map's tier (see Scaling), with some luck one or two
+better. Past Masterwork the names count on: Masterwork +1, +2... A run's
+library holds only the tiers its map can offer and those of the gear the
+party has (`withGearTiers`).
 
 | Enemy          | Row    | Traits         | Skills                       |
 | -------------- | ------ | -------------- | ---------------------------- |
@@ -1595,7 +1597,7 @@ Whoever doesn't set out can be met as an ally.
 **Levels and growth** (`shared/progression.ts`, `growth.ts`,
 `learning.ts`): jrpg owns them; the content is level 1.
 
-- **Party levels**: a run keeps each member's level (1 to 50) and
+- **Party levels**: a run keeps each member's level (1 to 100) and
   experience. A level costs `100 x level` and is gained in town, where
   `gainXp` levels up as often as the experience pays for.
 - **Stat growth** (`STAT_GROWTH`): one table, a row per class and enemy
@@ -1616,14 +1618,30 @@ Whoever doesn't set out can be met as an ally.
   the same change. A class with no order, and every enemy, knows all its
   skills.
 
-Enemies start at level 1 and gain the party's average levels gained plus
-one per depth. The **threat budget** of a battle is a share of the
-party's own estimated threat (Easy 0.52, Normal 0.86, Hard 0.98), so
-encounters keep pace with levels, gear and party size, and the share
-grows 2% per depth, so deeper levels are harder. Auto-played parties win
-about 98% / 86% / 70% of the first level's battles (every battle counted,
-not only those of parties that got that far); a test keeps the first
-level in its bands. The run is saved in the browser after every
+**Scaling** (`shared/scaling.ts`): a run has no last map, and every number
+that grows goes by the map, never by the party: enemies don't answer a
+party's levels, training or gear, so being ahead of the map pays.
+
+- **Map level** (`mapLevel`): 1, 3, 5, 7, 9, then one more a map, so 100
+  at map 96. Enemies have it, elites 2 and the final battle 3 more, and
+  go on past 100, where the party stops.
+- **Experience** (`battleXp`): a map's battles pay the levels up to the
+  next map's. A member past the next map's level gains 10% less per level,
+  nothing from ten on; one behind the map 10% more, at most double
+  (`xpShare`). Training is always a full level.
+- **Numbers** (`threatBudget`): the enemies' threat is a share (Easy 0.52,
+  Normal 0.86, Hard 0.98) of that of the same party in basic gear at the
+  map's level, times the map's `toughness`, which keeps rising. At most ten
+  enemies stand in a battle (`MAX_ENEMIES`); if the budget pays for more,
+  they are of a higher level instead.
+- **Gear tier** (`mapTier`): one better a map up to Masterwork on map 4,
+  then one every five maps. Prices and gold rise with it alike
+  (`priceLevel`), so a battle's gold always buys as much.
+
+Auto-played parties win about 81% of the first map's Normal battles, 76%
+on map 20, 67% on map 50 and 47% on map 100 (every battle counted, not only
+those of parties that got that far); a test keeps the first map in its
+bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.
 
 Still to come: IndexedDB or cloud saves.

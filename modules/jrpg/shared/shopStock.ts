@@ -3,6 +3,7 @@ import { createRandom } from "@jforge/battle";
 import type { Run } from "./run";
 import { gearOf } from "./battles";
 import { drawGear, plainGear } from "./gearDraw";
+import { plainId } from "./world";
 
 // The town's gear shops: the blacksmith has what is held, the outfitter
 // what is worn.
@@ -40,7 +41,7 @@ export function shopStock(run: Run): string[] {
       const id = drawGear(run.library, left, run.depth, random);
       stock.push(id);
       left.splice(
-        left.findIndex((g) => id.replace(/\+\d$/, "") === g.id),
+        left.findIndex((g) => plainId(id) === g.id),
         1,
       );
     }

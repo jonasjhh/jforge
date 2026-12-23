@@ -14,7 +14,6 @@ import {
   inTown,
   knownSkills,
   levelUp,
-  levelWaiting,
   roadOf,
   sellGear,
   sellPrice,
@@ -26,7 +25,8 @@ import {
   type Encounter,
   type Run,
 } from "../run";
-import { gearTier } from "../world";
+import { levelWaiting } from "../progression";
+import { gearTier, withGearTiers } from "../world";
 import { ALDRIC, MIRA, pair } from "./pair";
 
 const library = jrpgLibrary();
@@ -100,7 +100,11 @@ describe("arriving in town", () => {
 
   it("given towns after levels 1 and 3, when their shops are stocked, then the later one has better gear", () => {
     const tiers = [1, 3].map((depth) =>
-      Math.min(...winBattle(at({ depth }, [battle]))!.run.stock.map(gearTier)),
+      Math.min(
+        ...winBattle(
+          at({ depth, library: withGearTiers(library, depth) }, [battle]),
+        )!.run.stock.map(gearTier),
+      ),
     );
 
     expect(tiers).toEqual([0, 2]);

@@ -8,9 +8,8 @@ In short: stats decide battles; levels (jrpg's) raise stats and unlock
 skills; gear adds on top. Char designs everything at level 1 and knows no
 levels; it can link classes into a graph, which jrpg2 is to walk. In jrpg,
 levels, gear and skills change only in the town after each level of the
-run, and enemies keep pace with whatever the party
-gains, so progression changes how the party fights more than how easily
-it wins.
+run, and enemies keep pace with the map, not the party, so being ahead of the
+map makes battles easier.
 
 ## 1. Stats in battle (`modules/melee/shared`)
 
@@ -75,7 +74,7 @@ Levels belong to jrpg: a run keeps each member's level and experience.
 Char's classes and enemy types have their level-1 stats.
 
 - **Stats at a level:** base + growth × (level − 1), rounded, before
-  gear. Levels run from 1 to 50 (`MAX_LEVEL`).
+  gear. Levels run from 1 to 100 (`MAX_LEVEL`).
 - **Stat growth** (`STAT_GROWTH`): one table with a row per class and
   enemy type. The classes and their creatures grow 8% of their level-1
   stats per level, speed 2%; the world's enemies have their own rows. A
@@ -134,82 +133,78 @@ experience they pay.
 ### What the party gains
 
 - **Start:** the two chosen heroes set out at level 1 (`START_LEVEL`).
-- **Experience per battle:** each member gains `40 × total enemy threat ÷
-party size` (`XP_PER_THREAT`, `xpFor`).
-  - The first battle on Normal pays a party of two about 150 each.
-  - The whole first level is fought at level 1; its experience takes the
-    party to about level 5 in the first town, 9 in the second and 12 in
-    the third.
-  - A bigger party splits the experience: four members level about half
-    as fast per battle as two.
+- **Experience per battle** (`battleXp`, `scaling.ts`): a typical road's
+  battles together pay the levels from this map's to the next one's: two a
+  map up to map 5, then one. Easy battles weigh 0.6, Normal 1, Hard 1.5.
+  - It isn't split: party size doesn't matter.
+  - Members ahead of the next map gain 10% less per level, those behind
+    this one 10% more (`xpShare`, between nothing and double).
 - **Recruits** join at the level of the weakest member, with that
-  member's gathered experience.
-- **Training** gives one member the experience of one level.
-- **Gold**: looted from every won battle, 2.4 per point of enemy threat
-  (`GOLD_PER_THREAT`) and double from elites and the final battle
-  (`RANK_GOLD`): about 260 on the first level of the run, 690 on the
-  second and 1,030 on the third. It buys gear in town (plain pieces 25
-  to 60, as much again per tier), and spare gear sells for half. Consumables compete for the same gold: 15 to
-  60 each, times the depth, at most three of each.
-- **Gear** comes from finds and the shop, not from battles; both are a tier
-  better per depth, with some luck.
+  member's gathered experience, in basic gear of the map's tier.
+- **Training** gives one member the experience of one level, however far
+  ahead they are.
+- **Gold** (`battleGold`): 30 for a Normal battle, 18 for an Easy and 60
+  for a Hard one, times the map's price level (`priceLevel`: its gear tier
+  plus one). A map pays about 300 times that.
+- **Prices** rise by the same price level: plain gear costs 25 to 60, as
+  much again per tier, and sells for half; consumables cost 15 to 60, at
+  most three of each. Carrying three of all five costs 495 times the price
+  level, more than a map pays, so gold keeps its use.
+- **Gear** comes from finds and the shop, not from battles. Its tier is the
+  map's (`mapTier`): one better a map up to map 4, then every five maps,
+  with luck one or two better. Tier 12 is found on map 50, 22 on map 100.
 - **HP and MP** are full at the start of every battle. Nothing carries
   over, so there is no reward for dragging a fight out to heal.
 
 ### How enemies keep pace
 
-- **Enemy level** (`enemyLevelBonus`): enemies start at level 1
-  (`START_LEVEL`) and go up by the party's average levels gained since
-  the start, plus 1 per depth
-  (`ENEMY_LEVELS_PER_DEPTH`). Elite battles add 2 more and the final
-  battle of a level adds 3 (`RANK_LEVELS`).
+- **Enemy level** (`mapLevel`): 1, 3, 5, 7, 9, then one more a map,
+  without end. Elite battles add 2 and the final battle 3 (`RANK_LEVELS`).
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
-  enemies is the party's own total threat × a share (`BUDGET_SHARE`: Easy
-  0.52, Normal 0.86, Hard 0.98) × 1.02 per depth (`DEPTH_GROWTH`).
+  enemies is that of the same party in basic gear at the map's level × a
+  share (`BUDGET_SHARE`: Easy 0.52, Normal 0.86, Hard 0.98) × the map's
+  `toughness`.
+- **Toughness**: 1.5% more a map, plus up to 60% over the first maps for
+  the gear a party has by then; the second map is eased.
+- **At most ten enemies** (`MAX_ENEMIES`): a bigger budget goes into their
+  level.
 
 ### What follows from this
 
-- **Levels, gear and recruits don't make battles easier on their own.**
-  - Each average level the party gains raises enemy levels by one.
-  - The party's threat sets the budget, so better gear and more members
-    bring more or stronger enemies.
-  - Battles get somewhat harder with depth on purpose: +1 enemy level and
-    +2% budget per level of the run.
-- **Real advantages come from what the threat estimate misses:**
-  - skills learned by level, especially those threat barely counts,
-    such as Provoke pulling attacks off frail allies;
-  - speed, which counts for more than its threat;
-  - a party that works together: healing, buffs, area attacks on clumped
-    enemies;
-  - picking the four skills that fit the party;
-  - consumables, which threat leaves out;
-  - formation and rows;
-  - choosing a route: around elites, through training and finds.
-- **Training is the clearest gain.** Enemy levels follow the average, so
-  one member's level in a party of two moves enemies about half a level
-  (rounded). Like all levels, it counts from the next town on.
+- **Levels and gear make battles easier**, as enemies answer neither.
+  Only a bigger party meets more enemies.
+- **Training is a lead on the map.** Spread over the party it keeps
+  everyone about a level ahead. All of it on one member puts them about 5
+  levels ahead by map 10, 10 by map 20 and 20 by map 50.
+- **Going on gets harder in the end:** each map adds toughness, and past
+  map 96 enemies outgrow the party's highest level, while gear goes on.
+- **What the estimate misses** helps too: speed, a party that works
+  together, the four skills that fit it, consumables, formation, and a
+  route around elites and through finds.
 - **Measured win rates** for auto-played parties, counting every battle
-  (a test keeps level 1 in these bands):
+  (a test keeps map 1 in its bands):
 
-  | Depth | Easy | Normal | Elite | Final |
-  | ----- | ---- | ------ | ----- | ----- |
-  | 1     | 98%  | 86%    | 70%   | 70%   |
-  | 2     | 98%  | 71%    | 53%   | 48%   |
-  | 3     | 98%  | 64%    | 45%   | 53%   |
+  | Map | Easy | Normal | Elite | Final |
+  | --- | ---- | ------ | ----- | ----- |
+  | 1   | 98%  | 81%    | 73%   | 69%   |
+  | 2   | 100% | 81%    | 73%   | 62%   |
+  | 5   | 98%  | 78%    | 70%   | 50%   |
+  | 10  | 100% | 79%    | 43%   | 50%   |
+  | 20  | 100% | 76%    | 73%   | 62%   |
+  | 50  | 93%  | 67%    | 38%   | 44%   |
+  | 75  | 89%  | 59%    | 50%   | 44%   |
+  | 100 | 79%  | 47%    | 40%   | 38%   |
 
-  Measured over 60 runs with the budget shares above, the party levelling
-  and buying what it can use in each town, with the first four skills
-  each member learned and no consumables (the AI uses none).
+  Measured over 16 runs (so elite and final rates are rough), the party
+  levelling and buying gear in each town, with the first four skills each
+  member learned and no consumables (the AI uses none).
 
 ### Where to change the feel
 
-- **To make levels feel more rewarding:** let enemies follow only part of
-  the party's level gains (`enemyLevelBonus`), or leave the party's levels
-  out of the budget (`threatBudget`).
-- **To make depth harder or easier:** change `ENEMY_LEVELS_PER_DEPTH` and
-  `DEPTH_GROWTH`.
-- **To speed up or slow down levelling:** change `XP_PER_THREAT` or
-  `xpToNext`.
+- **To make depth harder or easier:** change `toughness`.
+- **To speed up or slow down levelling:** change `mapLevel`, which enemies
+  and experience both follow.
+- **To let a party get further ahead:** change `xpShare`.
 - **To make a class or skill scale differently:** change its row in
   `STAT_GROWTH` or `SKILL_GROWTH`.
 

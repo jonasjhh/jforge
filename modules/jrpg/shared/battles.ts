@@ -1,4 +1,5 @@
 import type { Gear } from "@jforge/rules/core";
+import { starterKit } from "@jforge/content/catalogue";
 import {
   createRandom,
   estimateThreat,
@@ -10,71 +11,38 @@ import {
   type Item,
   type Placement,
 } from "@jforge/battle";
-import type { BattleRank, Reward, Run } from "./run";
+import type { Encounter, Reward, Run } from "./run";
 import { levelledDef } from "./growth";
 import { battleItems, withItemsLeft } from "./items";
 import { memberDef } from "./loadout";
 import { formationOf } from "./formation";
-import { START_LEVEL, averageLevel, isClass } from "./party";
+import { isClass } from "./party";
 import { currentEncounter, moveOn } from "./level";
+import { levelWaiting } from "./progression";
+import {
+  BUDGET_SHARE,
+  MAX_ENEMIES,
+  RANK_LEVELS,
+  battleGold,
+  battleXp,
+  mapLevel,
+  toughness,
+  xpShare,
+} from "./scaling";
 
 // The battles of a run: who the party meets, how strong, and what
 // winning or losing does.
 
+type Battle = Extract<Encounter, { kind: "battle" }>;
+
 /** Kinds of enemy in one battle, at most. */
 export const MAX_PACK_KINDS = 3;
-/** Levels the enemies of a tougher battle have on ordinary ones. */
-const RANK_LEVELS: Record<BattleRank, number> = {
-  normal: 0,
-  elite: 2,
-  boss: 3,
-};
-/** Experience per point of enemy threat, shared out over the party. */
-const XP_PER_THREAT = 40;
-/** Gold per point of enemy threat, for the whole party. */
-export const GOLD_PER_THREAT = 2.4;
-/** What a battle's gold is worth by rank: the hard ones pay double. */
-export const RANK_GOLD: Record<BattleRank, number> = {
-  normal: 1,
-  elite: 2,
-  boss: 2,
-};
-/** Levels every enemy gains per level of the run after the first. */
-const ENEMY_LEVELS_PER_DEPTH = 1;
-/**
- * The enemies' total threat as a share of the party's own estimated
- * threat, so encounters keep pace with levels, gear and party size.
- */
-export const BUDGET_SHARE: Record<Difficulty, number> = {
-  easy: 0.52,
-  normal: 0.86,
-  hard: 0.98,
-};
-
-/** Every level deeper, the enemies' share grows by this much of itself. */
-export const DEPTH_GROWTH = 0.02;
-
 export function gearOf(run: Run, id: string | undefined): Gear | undefined {
   return run.library.gear.find((g) => g.id === id);
 }
 
-/** The party as melee fights with it. */
-function partyDefs(run: Run): CombatantDef[] {
-  return run.party.flatMap((c) => memberDef(run.library, c) ?? []);
-}
-
-/** Levels the enemies have gained: the party's own, plus the depth's. */
-export function enemyLevelBonus(run: Run): number {
-  const gained = Math.max(0, averageLevel(run.party) - START_LEVEL);
-  return gained + ENEMY_LEVELS_PER_DEPTH * (run.depth - 1);
-}
-
-/**
- * Who the party can meet: the library's enemies, from START_LEVEL up as
- * the party and the run's depth grow.
- */
-export function monsterPool(run: Run, tougher = 0): CombatantDef[] {
-  const level = START_LEVEL + enemyLevelBonus(run) + tougher;
+/** Who the party can meet: the library's enemies, at `level`. */
+export function monsterPool(run: Run, level: number): CombatantDef[] {
   return run.library.characters
     .filter((c) => !isClass(run.library, c))
     .flatMap((c) => levelledDef(run.library, c, level) ?? []);
@@ -82,12 +50,18 @@ export function monsterPool(run: Run, tougher = 0): CombatantDef[] {
 
 /**
  * The enemies' threat budget for a battle of this difficulty: a share of
- * the party's threat that grows with the run's depth.
+ * what the party would be in basic gear at the map's level. Only who is in
+ * the party counts, not how far their levels and gear are ahead.
  */
 export function threatBudget(run: Run, difficulty: Difficulty): number {
-  const party = partyDefs(run).reduce((sum, d) => sum + estimateThreat(d), 0);
-  const deeper = 1 + DEPTH_GROWTH * (run.depth - 1);
-  return party * BUDGET_SHARE[difficulty] * deeper;
+  const level = mapLevel(run.depth);
+  const expected = run.party.reduce((sum, { id, name, archetypeId }) => {
+    const bare = { id, name, archetypeId, gear: {}, level, xp: 0 };
+    const kitted = { ...bare, ...starterKit(run.library, bare) };
+    const def = memberDef(run.library, kitted);
+    return sum + (def ? estimateThreat(def) : 0);
+  }, 0);
+  return expected * BUDGET_SHARE[difficulty] * toughness(run.depth);
 }
 
 /**
@@ -112,17 +86,27 @@ export function packFor(pool: CombatantDef[], seed: number): CombatantDef[] {
   return pack;
 }
 
+/**
+ * The enemies of a battle: as many as its budget pays for at the map's
+ * level. If those are more than MAX_ENEMIES, fewer at a higher level.
+ */
+function enemiesFor(run: Run, encounter: Battle): Placement[] {
+  const { seed, difficulty, rank } = encounter;
+  const budget = threatBudget(run, difficulty);
+  const lowest = mapLevel(run.depth) + RANK_LEVELS[rank];
+  for (let level = lowest; ; level += Math.ceil(level / 20)) {
+    const monsters = packFor(monsterPool(run, level), seed);
+    const pools = { party: [], monsters };
+    const { placements } = randomEncounter(seed, difficulty, pools, budget);
+    if (placements.length <= MAX_ENEMIES) return placements;
+  }
+}
+
 /** The battle at the party's position; null when it isn't one. */
 export function battleFor(run: Run): BattleSetup | null {
   const encounter = currentEncounter(run);
   if (run.defeated || encounter?.kind !== "battle") return null;
-  const pool = monsterPool(run, RANK_LEVELS[encounter.rank]);
-  const drawn = randomEncounter(
-    encounter.seed,
-    encounter.difficulty,
-    { party: [], monsters: packFor(pool, encounter.seed) },
-    threatBudget(run, encounter.difficulty),
-  );
+  const drawn = enemiesFor(run, encounter);
   // The enemies stand where the seed puts them, the party in formation.
   const cells = formationOf(run);
   const party = run.party.flatMap((member): Placement[] => {
@@ -132,8 +116,8 @@ export function battleFor(run: Run): BattleSetup | null {
   // A boss battle's enemies are bosses: Execute can't finish them.
   const enemies =
     encounter.rank === "boss"
-      ? drawn.placements.map((p) => ({ ...p, def: { ...p.def, boss: true } }))
-      : drawn.placements;
+      ? drawn.map((p) => ({ ...p, def: { ...p.def, boss: true } }))
+      : drawn;
   return { placements: [...party, ...enemies], items: battleItems(run) };
 }
 
@@ -159,24 +143,6 @@ export function leaveBattle(run: Run): Run {
   return run.committed ? loseBattle(run) : run;
 }
 
-function enemyThreat(setup: BattleSetup): number {
-  return setup.placements
-    .filter((p) => p.side === "enemy")
-    .reduce((sum, p) => sum + (p.def.threat ?? 1), 0);
-}
-
-/** Experience each member gets for beating the enemies of `setup`. */
-export function xpFor(setup: BattleSetup, partySize: number): number {
-  return Math.round(
-    (XP_PER_THREAT * enemyThreat(setup)) / Math.max(1, partySize),
-  );
-}
-
-/** Gold the party loots from the beaten enemies of `setup`. */
-export function goldFor(setup: BattleSetup, rank: BattleRank): number {
-  return Math.round(GOLD_PER_THREAT * RANK_GOLD[rank] * enemyThreat(setup));
-}
-
 /**
  * The battle is won: everyone gains experience (levels wait for town), the
  * party loots the gold (no gear or items). `left` is what remains of the
@@ -187,14 +153,16 @@ export function winBattle(
   left: Item[] = [],
 ): { run: Run; reward: Reward } | null {
   const encounter = currentEncounter(run);
-  const setup = battleFor(run);
-  if (encounter?.kind !== "battle" || !setup) return null;
-  const xp = xpFor(setup, run.party.length);
-  const gold = goldFor(setup, encounter.rank);
+  if (run.defeated || encounter?.kind !== "battle") return null;
+  const full = battleXp(run.depth, encounter.difficulty);
+  const xp = run.party.map((c) =>
+    Math.round(full * xpShare(levelWaiting(c), run.depth)),
+  );
+  const gold = battleGold(run.depth, encounter.difficulty);
   return {
     run: moveOn({
       ...withItemsLeft(run, left),
-      party: run.party.map((c) => ({ ...c, xp: c.xp + xp })),
+      party: run.party.map((c, i) => ({ ...c, xp: c.xp + xp[i]! })),
       gold: run.gold + gold,
       committed: false,
     }),

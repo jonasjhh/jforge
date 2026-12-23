@@ -4,7 +4,7 @@ import type { Member, Run } from "./run";
 import { gearOf } from "./battles";
 import { levelCleared } from "./level";
 import { MAX_SKILLS, equippedSkills, knownSkills } from "./loadout";
-import { gainXp } from "./progression";
+import { gainXp, levelWaiting } from "./progression";
 import { gearTier } from "./world";
 
 // The town after every level: the only place where the party levels up,
@@ -67,11 +67,6 @@ export function sellGear(run: Run, gearId: string): Run {
     gold: run.gold + sellPrice(gear),
     bag: run.bag.filter((_, i) => i !== at),
   };
-}
-
-/** The level a member's experience pays for, once in town. */
-export function levelWaiting(member: Member): number {
-  return gainXp(member, 0).level;
 }
 
 /**

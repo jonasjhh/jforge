@@ -2,7 +2,6 @@ import type { Character, Library } from "@jforge/rules/core";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import { createRandom } from "@jforge/battle";
 import type { Member } from "./run";
-import { withGearTiers } from "./world";
 
 // Who a run can set out with.
 
@@ -28,7 +27,7 @@ export function runLibrary(library: Library | null): Library {
 
 /** Everyone who could set out: every class character of the run's world. */
 export function heroes(source: Library | null): Character[] {
-  const world = withGearTiers(runLibrary(source));
+  const world = runLibrary(source);
   return world.characters.filter((c) => isClass(world, c));
 }
 

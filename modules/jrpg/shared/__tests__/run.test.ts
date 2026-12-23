@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { BUDGET_SHARE, MAX_ENEMIES } from "../scaling";
+import { gearTier, withGearTiers } from "../world";
 import { ALDRIC, MIRA, pair } from "./pair";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import { MAX_PARTY_SIZE, createBattle, isBackLiner } from "@jforge/battle";
 import * as content from "@jforge/content/starter";
 import { starterClassId } from "@jforge/content/catalogue";
 import {
-  BUDGET_SHARE,
-  DEPTH_GROWTH,
   GEAR_CHOICES,
   LANES,
   LEVEL_LENGTH_SPREAD,
@@ -23,14 +23,13 @@ import {
   currentEncounter,
   currentStop,
   drawParty,
-  enemyLevelBonus,
   generateLevel,
-  goldFor,
   heroes,
   leaveBattle,
   levelCleared,
   loseBattle,
   monsterPool,
+  gearOf,
   nextLevel,
   packFor,
   parseRun,
@@ -44,13 +43,11 @@ import {
   threatBudget,
   travel,
   winBattle,
-  xpFor,
   type Encounter,
   type Run,
   type Stop,
 } from "../run";
 import { formationOf } from "../formation";
-import { GEAR_TIERS } from "../world";
 
 const library = jrpgLibrary();
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -217,10 +214,10 @@ describe("startRun and the world", () => {
     expect(classes).toBeGreaterThan(5);
   });
 
-  it("given a new run, when its gear is counted, then each piece is there at every tier", () => {
+  it("given a new run, when its gear is counted, then each piece is there plain and at the two tiers luck can find", () => {
     const gear = run.library.gear.length;
 
-    expect(gear).toBe(library.gear.length * GEAR_TIERS.length);
+    expect(gear).toBe(library.gear.length * 3);
   });
 
   it("given a new run, when it is saved and parsed, then it reads back unchanged", () => {
@@ -250,7 +247,8 @@ describe("generateLevel", () => {
    */
   const level = (seed: number, depth = 1) => {
     const run = startRun(library, seed);
-    return generateLevel(run.library, run.party, seed, depth);
+    const world = withGearTiers(run.library, depth);
+    return generateLevel(world, run.party, seed, depth);
   };
   const levels = () => SEEDS.map((seed) => level(seed));
   const isFind = (stop: Stop) => stop.encounter.kind !== "battle";
@@ -585,7 +583,7 @@ describe("travelling the map", () => {
 describe("packFor", () => {
   // Built in each test, not here, so mutation testing sees every test
   // run packFor itself.
-  const poolOf = () => monsterPool(startRun(library, 1));
+  const poolOf = () => monsterPool(startRun(library, 1), 1);
   const packsOf = (pool = poolOf()) => SEEDS.map((seed) => packFor(pool, seed));
 
   it("given one seed, when the pack is picked twice, then both are the same", () => {
@@ -720,14 +718,19 @@ describe("battleFor", () => {
     expect(threatBudget(haunted, "easy")).toBe(threatBudget(run, "easy"));
   });
 
-  it("given a run, when the enemies of a higher rank are pooled, then they are stronger", () => {
+  it("given a run, when its battle is an elite or a final one, then the enemies are stronger", () => {
     const run = at([battle]);
 
-    const elite = monsterPool(run, 3);
-
-    expect(elite[0]!.stats.maxHp).toBeGreaterThan(
-      monsterPool(run)[0]!.stats.maxHp,
+    const [normal, elite, boss] = (["normal", "elite", "boss"] as const).map(
+      (rank) => battleFor({ ...run, map: roadOf([{ ...battle, rank }]) })!,
     );
+
+    const hp = [normal!, elite!, boss!].map(
+      (setup) =>
+        setup.placements.find((p) => p.side === "enemy")!.def.stats.maxHp,
+    );
+    expect(hp[1]).toBeGreaterThan(hp[0]!);
+    expect(hp[2]).toBeGreaterThan(hp[1]!);
   });
 
   it("given a run, when the threat of a hard and an easy battle is weighed, then they keep their shares", () => {
@@ -738,32 +741,50 @@ describe("battleFor", () => {
     expect(ratio).toBeCloseTo(BUDGET_SHARE.hard / BUDGET_SHARE.easy);
   });
 
-  it("given a stronger party, when the threat of a battle is weighed, then it is bigger", () => {
+  it("given a party ahead of its map in levels and gear, when a battle is set up, then the enemies are the same", () => {
     const run = at([battle]);
     const veterans = {
       ...run,
-      party: run.party.map((c) => ({ ...c, level: 10 })),
+      party: run.party.map((c) => ({
+        ...c,
+        level: 10,
+        gear: { ...c.gear, ring1: "accessory-ring+2" },
+      })),
     };
+    const enemies = (r: Run) =>
+      battleFor(r)!.placements.filter((p) => p.side === "enemy");
 
-    const budget = threatBudget(veterans, "easy");
+    const met = enemies(veterans);
+
+    expect(met).toEqual(enemies(run));
+  });
+
+  it("given a third member, when the threat of a battle is weighed, then it is bigger", () => {
+    const run = at([battle]);
+    const third = { ...run.party[0]!, id: "third" };
+
+    const budget = threatBudget(
+      { ...run, party: [...run.party, third] },
+      "easy",
+    );
 
     expect(budget).toBeGreaterThan(threatBudget(run, "easy"));
   });
-});
 
-describe("threatBudget and depth", () => {
-  const run = at([battle]);
-  const base = threatBudget(run, "normal");
+  it.each([10, 50, 100, 250])(
+    "given a full party on map %i, when its battles are set up, then none has more enemies than the most, and some have that many",
+    (depth) => {
+      const five = heroes(library)
+        .slice(0, 5)
+        .map((c) => ({ ...c, level: 1, xp: 0 }));
 
-  it.each([
-    [2, 1 + DEPTH_GROWTH],
-    [5, 1 + 4 * DEPTH_GROWTH],
-  ])(
-    "given depth %i, when the threat is weighed, then it is %d times the first level's",
-    (depth, share) => {
-      const budget = threatBudget({ ...run, depth }, "normal");
+      const counts = SEEDS.map((seed) => {
+        const hard = { ...battle, seed, difficulty: "normal" as const };
+        const setup = battleFor(at([hard], { depth, party: five }))!;
+        return setup.placements.filter((p) => p.side === "enemy").length;
+      });
 
-      expect(budget / base).toBeCloseTo(share);
+      expect(Math.max(...counts)).toBe(MAX_ENEMIES);
     },
   );
 });
@@ -772,33 +793,6 @@ describe("monsterPool", () => {
   const run = at([battle], {
     party: pair(library).map((c) => ({ ...c, level: START_LEVEL })),
   });
-  const later = {
-    ...run,
-    depth: 2,
-    party: run.party.map((c) => ({ ...c, level: c.level + 3 })),
-  };
-
-  it("given a party at the start level on the first level, when the enemy level bonus is worked out, then it is 0", () => {
-    const bonus = enemyLevelBonus(run);
-
-    expect(bonus).toBe(0);
-  });
-
-  it("given a party three levels up, one level deeper, when the enemy level bonus is worked out, then it is 4", () => {
-    const bonus = enemyLevelBonus(later);
-
-    expect(bonus).toBe(4);
-  });
-
-  it("given a stronger party deeper in, when the enemies are pooled, then they have more HP and threat", () => {
-    const [first] = monsterPool(later);
-
-    expect(first!.stats.maxHp).toBeGreaterThan(
-      monsterPool(run)[0]!.stats.maxHp,
-    );
-    expect(first!.threat!).toBeGreaterThan(monsterPool(run)[0]!.threat!);
-  });
-
   it("given a library character of no known kind, when the enemies are pooled, then it is left out", () => {
     const stray = { ...run.library.characters.at(-1)!, archetypeId: "none" };
     const library = {
@@ -806,9 +800,9 @@ describe("monsterPool", () => {
       characters: [...run.library.characters, stray],
     };
 
-    const pool = monsterPool({ ...run, library });
+    const pool = monsterPool({ ...run, library }, 1);
 
-    expect(pool).toEqual(monsterPool(run));
+    expect(pool).toEqual(monsterPool(run, 1));
   });
 
   it("given a library with no enemies, when the enemies are pooled, then there are none", () => {
@@ -822,9 +816,40 @@ describe("monsterPool", () => {
       ),
     };
 
-    const pool = monsterPool({ ...run, library: noEnemies });
+    const pool = monsterPool({ ...run, library: noEnemies }, 1);
 
     expect(pool).toEqual([]);
+  });
+});
+
+describe("gear deeper down", () => {
+  it("given a traveller on map 9, when they join, then their kit is of that map's tier", () => {
+    const run = at([ally, battle], {
+      depth: 9,
+      library: withGearTiers(library, 9),
+    });
+
+    const joined = resolveAlly(run, true).party.at(-1)!;
+
+    const tiers = Object.values(joined.gear).map((id) => gearTier(id!));
+    expect(new Set(tiers)).toEqual(new Set([4]));
+  });
+
+  it("given old gear worn and in the bag, when the party goes on to a much deeper map, then both pieces are still there", () => {
+    const run = at([], {
+      depth: 30,
+      library: withGearTiers(library, 1),
+      bag: ["accessory-ring+2"],
+    });
+    const [aldric, ...rest] = run.party;
+    const worn = { ...aldric!, gear: { weapon: "weapon-sword+1" } };
+
+    const next = nextLevel({ ...run, party: [worn, ...rest] });
+
+    const kept = ["weapon-sword+1", "accessory-ring+2"].map(
+      (id) => gearOf(next, id)?.id,
+    );
+    expect(kept).toEqual(["weapon-sword+1", "accessory-ring+2"]);
   });
 });
 
@@ -834,11 +859,9 @@ describe("winBattle", () => {
 
     const { run: after, reward } = winBattle(run)!;
 
-    expect(reward.xp).toBe(xpFor(battleFor(run)!, 2));
-    expect(reward.xp).toBeGreaterThan(0);
-    expect(after.party.map((c) => c.xp)).toEqual([reward.xp, reward.xp]);
-    expect(reward.gold).toBe(goldFor(battleFor(run)!, "normal"));
-    expect(reward.gold).toBeGreaterThan(0);
+    // Level 3, as the next map is: the full 300 x 0.6 / 9.
+    expect(reward).toEqual({ xp: [20, 20], gold: 18 });
+    expect(after.party.map((c) => c.xp)).toEqual(reward.xp);
     expect(after.gold).toBe(5 + reward.gold);
     expect(after.position).toBe(1);
   });
@@ -853,47 +876,29 @@ describe("winBattle", () => {
     expect(run.party[0]!.xp).toBeGreaterThan(299);
   });
 
-  it("given an elite and a final battle, when they are won, then both pay double gold and no gear", () => {
-    const setup = battleFor(at([battle]))!;
-
-    const paid = (["normal", "elite", "boss"] as const).map((rank) =>
-      goldFor(setup, rank),
-    );
-    const { run } = winBattle(at([{ ...battle, rank: "elite" }, battle]))!;
-
-    // Each is rounded, so double may be a coin off.
-    expect(Math.abs(paid[1]! - 2 * paid[0]!)).toBeLessThanOrEqual(1);
-    expect(paid[2]).toBe(paid[1]);
-    expect(run.bag).toEqual([]);
-  });
-
-  it("given a battle, when its XP is shared over four, then each gets less than over two", () => {
-    const setup = battleFor(at([battle]))!;
-
-    const shared = xpFor(setup, 4);
-
-    expect(shared).toBeLessThan(xpFor(setup, 2));
-  });
-
-  it("given enemies of threat 2, 1.5 and unknown and a member of threat 10, when they are beaten by two, then each gets 40 XP per enemy threat, halved, and the party 2.4 gold per threat, rounded", () => {
-    const def = battleFor(at([battle]))!.placements[0]!.def;
-    const placed = (threat: number | undefined, side: "player" | "enemy") => ({
-      def: { ...def, threat },
-      side,
-      position: { row: 0, col: 0 },
-    });
-    const setup = {
-      placements: [
-        placed(10, "player"),
-        placed(2, "enemy"),
-        placed(1.5, "enemy"),
-        placed(undefined, "enemy"),
+  it("given a member far ahead of the map and one behind it, when a battle is won, then the first gains less and the second more", () => {
+    const [aldric, mira] = pair(library);
+    const run = at([battle, battle], {
+      depth: 5,
+      party: [
+        { ...aldric!, level: 15 },
+        { ...mira!, level: 5 },
       ],
-    };
+    });
 
-    const paid = [xpFor(setup, 2), xpFor(setup, 0), goldFor(setup, "normal")];
+    const [ahead, behind] = winBattle(run)!.reward.xp;
 
-    expect(paid).toEqual([(40 * 4.5) / 2, 40 * 4.5, 11]);
+    // Five levels past the next map's 10, four short of this one's 9.
+    expect(behind! / ahead!).toBeCloseTo(1.4 / 0.5, 1);
+  });
+
+  it("given an elite battle, when it is won, then it pays gold but no gear", () => {
+    const elite: Encounter = { ...battle, difficulty: "hard", rank: "elite" };
+
+    const { run, reward } = winBattle(at([elite, battle]))!;
+
+    expect(reward.gold).toBe(60);
+    expect(run.bag).toEqual([]);
   });
 
   it.each([

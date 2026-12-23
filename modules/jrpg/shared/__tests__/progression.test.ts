@@ -49,17 +49,17 @@ describe("statsAtLevel", () => {
     expect(shrinking.maxHp).toBe(1);
   });
 
-  it.each([
-    [0, 1],
-    [999, MAX_LEVEL],
-  ])(
-    "given level %i, out of range, when stats are taken at it, then they are those of level %i",
-    (level, nearest) => {
-      const stats = statsAtLevel(base, growth, level);
+  it("given level 0, out of range, when stats are taken at it, then they are those of level 1", () => {
+    const stats = statsAtLevel(base, growth, 0);
 
-      expect(stats).toEqual(statsAtLevel(base, growth, nearest));
-    },
-  );
+    expect(stats).toEqual(base);
+  });
+
+  it("given an enemy past the party's highest level, when its stats are taken, then they keep growing", () => {
+    const stats = statsAtLevel(base, growth, MAX_LEVEL + 101);
+
+    expect(stats.maxHp).toBe(100 + 8 * (MAX_LEVEL + 100));
+  });
 });
 
 describe("xpToNext", () => {

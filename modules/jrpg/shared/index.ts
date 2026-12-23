@@ -54,7 +54,7 @@ export function previewOpeningBattle(
 export { jrpgUnit } from "./units";
 export * from "./run";
 export * from "./labels";
-export { GEAR_TIERS, atTier, withGearTiers } from "./world";
+export { atTier, withGearTiers } from "./world";
 export { formationOf, moveMember } from "./formation";
 export * from "./learning";
 export * from "./growth";
