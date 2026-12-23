@@ -370,6 +370,46 @@ describe("Prolong", () => {
   });
 });
 
+describe("Enfeeble", () => {
+  it.each([
+    ["a weapon attack", undefined],
+    ["a spell", bolt],
+  ])(
+    "given a foe, when it is enfeebled, then %s of its deals x0.7",
+    (_, skill) => {
+      const foe = { attack: 100, magic: 100 };
+      const state = turn({}, def("foe", foe));
+      const dealt = (s: BattleState) =>
+        previewDamage(unit(s, "enemy-2-0"), unit(s, "player-2-0"), skill)!
+          .amount;
+
+      const { state: after } = act(state, cast("enfeeble", FOE));
+
+      expect(Math.abs(dealt(after) - 0.7 * dealt(state))).toBeLessThan(1);
+    },
+  );
+
+  it("given a foe with nothing harmful on it, when it is enfeebled, then it can be unravelled", () => {
+    const { state } = hexed(0);
+
+    const { state: after } = act(state, cast("enfeeble", FOE));
+
+    const caster = unit(after, "player-2-2");
+    expect(validateSkill(after, caster, skillOf("unravel"), FOE)).toBeNull();
+  });
+
+  it("given an enfeebled foe and a fresh one, when the AI weighs it, then only the fresh one is worth it", () => {
+    const { state, caster } = hexed(0);
+    const value = (s: BattleState) =>
+      skillValue(s, unit(s, caster.id), skillOf("enfeeble"), FOE);
+
+    const { state: after } = act(state, cast("enfeeble", FOE));
+
+    expect(value(state)).toBeGreaterThan(0);
+    expect(value(after)).toBeLessThanOrEqual(0);
+  });
+});
+
 describe("the Enchanter's words", () => {
   it.each([
     ["reinforce-armour", "worn armour's defence ×2.5 (at least +6) for 150"],

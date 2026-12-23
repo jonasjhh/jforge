@@ -5,8 +5,8 @@ import { marker } from "./statuses";
 // The Enchanter, a tier-1 class from the Scholar: it fights through what
 // it lays on others. A Magic Blade does its cutting, it strengthens the
 // armour an ally wears and sends an illusion to take a blow for one, and it
-// works on the effects already on a unit: Prolong makes them last, Unravel
-// tears them off an enemy as damage.
+// works on effects: Enfeeble lays one on an enemy, Prolong makes them last
+// and Unravel tears them off an enemy as damage.
 
 /** The Enchanter's Magic Blade: all edge, soon to strike, and a blow breaks it. */
 export const magicBlade: Creature = {
@@ -127,6 +127,30 @@ export const prolong: Skill = {
   effect: { type: "prolong", share: 0.5 },
 };
 
+/** Enchanter: an enemy's blows and spells lose their strength for a while. */
+export const enfeeble: Skill = {
+  id: "enfeeble",
+  name: "Enfeeble",
+  category: "spell",
+  description:
+    "Saps one enemy you can see, even behind cover: for a while every hit it deals, weapon or spell, is x0.7.",
+  mpCost: 5,
+  target: "enemy",
+  area: "single",
+  ignoreCover: true,
+  effect: {
+    type: "status",
+    status: marker({
+      id: "enfeebled",
+      name: "Enfeebled",
+      effect: "weaken",
+      harmful: true,
+      interval: 150,
+      dealt: 0.7,
+    }),
+  },
+};
+
 /** The Enchanter's skills. jrpg sets the order it learns them in. */
 export const ENCHANTER_SKILLS: Skill[] = [
   summonMagicBlade,
@@ -134,6 +158,7 @@ export const ENCHANTER_SKILLS: Skill[] = [
   mirrorImage,
   unravel,
   prolong,
+  enfeeble,
 ];
 
 /** The Magic Blade as a summon type, for char to show and compile. */

@@ -151,6 +151,7 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "mirror-image": {},
   unravel: {},
   prolong: {},
+  enfeeble: {},
   skewer: {},
   hook: {},
   "armour-pierce": {},
