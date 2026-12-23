@@ -8,8 +8,12 @@ export { ITEMS, type ItemDef } from "./items";
 // rebalanced for jrpg alone by replacing it here with a changed copy
 // (`{ ...it, baseStats: { ... } }`), leaving the catalogue as it is.
 
-/** The base classes of the class graph, which jrpg uses. */
-const BASE_SET: string[] = ["class-fighter", "class-scout", "class-scholar"];
+/** The base classes of the class graph: one of each sets out. */
+export const BASE_CLASSES: string[] = [
+  "class-fighter",
+  "class-scout",
+  "class-scholar",
+];
 
 /** The designed tier-1 classes of the class graph, which jrpg uses. */
 const TIER_1_SET: string[] = ["class-guard", "class-spearman", "class-duelist"];
@@ -39,7 +43,7 @@ const TIER_2_SET: string[] = [
  */
 export const JRPG_ARCHETYPES: string[] = [
   ...STARTER_SET,
-  ...BASE_SET,
+  ...BASE_CLASSES,
   ...TIER_1_SET,
   ...TIER_2_SET,
   ...WORLD_ENEMY_IDS,

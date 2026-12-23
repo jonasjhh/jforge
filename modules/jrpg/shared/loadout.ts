@@ -10,7 +10,7 @@ import { withLearnedSkills } from "./learning";
 export const MAX_SKILLS = 4;
 
 function learnedDef(library: Library, member: Member): CombatantDef | null {
-  const def = levelledDef(library, member, member.level);
+  const def = levelledDef(library, member, member.level, member.past);
   return def && withLearnedSkills(def, member.archetypeId, member.level);
 }
 

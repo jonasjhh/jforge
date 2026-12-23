@@ -15,7 +15,7 @@ import { MAX_PARTY_SIZE } from "@jforge/battle";
 import type { Member, Run } from "./run";
 import { formationOf } from "./formation";
 import { levelWaiting, xpToNext } from "./progression";
-import { mapTier } from "./scaling";
+import { mapLevel, mapTier } from "./scaling";
 import { plainId, tierId } from "./world";
 import { buyGear, inTown } from "./town";
 import { currentEncounter, moveOn } from "./level";
@@ -29,10 +29,10 @@ export function canRecruit(run: Run): boolean {
 }
 
 /**
- * The traveller met here as they would join: in their starting kit, at the
- * tier of the map.
+ * The traveller met here as they would join: at the map's level, in their
+ * starting kit at its tier.
  */
-export function recruitOf(run: Run): Character | null {
+export function recruitOf(run: Run): Member | null {
   const encounter = currentEncounter(run);
   if (encounter?.kind !== "ally") return null;
   const recruit = starterKit(run.library, encounter.character);
@@ -40,13 +40,16 @@ export function recruitOf(run: Run): Character | null {
     const better = tierId(plainId(id), mapTier(run.depth));
     return [slot, gearOf(run, better)?.id ?? id];
   });
-  return { ...recruit, gear: Object.fromEntries(gear) };
+  return {
+    ...recruit,
+    gear: Object.fromEntries(gear),
+    level: mapLevel(run.depth),
+    xp: 0,
+  };
 }
 
 /**
- * Leaves an ally encounter. A recruit joins in their starting kit, at the
- * level of the party's weakest member and with the experience that member
- * has gathered, so they level along in town. Only if the party is full, the recruit can take the place of `replaceId`: that
+ * Leaves an ally encounter; a recruit joins as recruitOf gives them. Only if the party is full, the recruit can take the place of `replaceId`: that
  * member leaves, their gear goes in the bag and the recruit stands where
  * they stood.
  */
@@ -63,21 +66,14 @@ export function resolveAlly(
   // Someone makes way only when there is no room.
   const leaving = room ? undefined : run.party.find((c) => c.id === replaceId);
   if (!room && !leaving) return next;
-  const staying = run.party.filter((c) => c !== leaving);
-  const { level, xp } = staying.reduce((least, c) =>
-    c.level < least.level || (c.level === least.level && c.xp < least.xp)
-      ? c
-      : least,
-  );
-  const joined: Member = { ...ally, level, xp };
-  if (!leaving) return { ...next, party: [...run.party, joined] };
+  if (!leaving) return { ...next, party: [...run.party, ally] };
   const cell = formationOf(run)[leaving.id];
   const formation = { ...run.formation };
   delete formation[leaving.id];
-  if (cell) formation[joined.id] = cell;
+  if (cell) formation[ally.id] = cell;
   return {
     ...next,
-    party: run.party.map((c) => (c === leaving ? joined : c)),
+    party: run.party.map((c) => (c === leaving ? ally : c)),
     bag: [
       ...next.bag,
       ...Object.values(leaving.gear).filter(

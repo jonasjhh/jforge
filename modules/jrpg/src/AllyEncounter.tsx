@@ -21,7 +21,7 @@ export function AllyEncounter({
   step: string;
   onChange: (run: Run) => void;
 }) {
-  const character = recruitOf(run) ?? offered;
+  const character = recruitOf(run) ?? { ...offered, level: 1 };
   const type = archetypeOf(run.library, character);
   const room = canRecruit(run);
   const kit = Object.values(character.gear).flatMap(
@@ -35,8 +35,10 @@ export function AllyEncounter({
       <p>
         {type?.name === character.name ? "A " : ""}
         <strong>{character.name}</strong>
-        {type && type.name !== character.name ? `, a ${type.name},` : ""} offers
-        to join you.
+        {type && type.name !== character.name
+          ? `, a level ${character.level} ${type.name},`
+          : ""}{" "}
+        offers to join you.
       </p>
       {kit.length > 0 && (
         <p className="muted small">Brings along: {kit.join(", ")}.</p>

@@ -13,7 +13,6 @@ import {
   MAX_PACK_KINDS,
   MIN_LEVEL_LENGTH,
   START_LEVEL,
-  START_PARTY_SIZE,
   battleFor,
   battleSeed,
   canRecruit,
@@ -22,7 +21,6 @@ import {
   commitBattle,
   currentEncounter,
   currentStop,
-  drawParty,
   generateLevel,
   heroes,
   leaveBattle,
@@ -91,70 +89,14 @@ const walk = (run: Run, pick: number): Run => {
 };
 
 describe("startRun", () => {
-  it("given chosen heroes with a repeat, when the run starts, then the party is those heroes once each, in order", () => {
-    const [first, , third] = heroes(library);
+  it("given any seed, when a run starts, then a hero of each base class sets out", () => {
+    const parties = SEEDS.map((seed) => startRun(library, seed).party);
 
-    const run = startRun(library, 7, [third!.id, first!.id, first!.id]);
-
-    expect(run.party.map((c) => c.id)).toEqual([third!.id, first!.id]);
-  });
-
-  it("given only unknown heroes chosen, when the run starts, then the party is drawn as if none were", () => {
-    const run = startRun(library, 7, ["nobody"]);
-
-    expect(run.party).toEqual(startRun(library, 7).party);
-  });
-
-  it("given no heroes chosen, when the run starts, then the party is the one drawn for its seed", () => {
-    const run = startRun(library, 7);
-
-    expect(run.party.map((c) => c.id)).toEqual(
-      drawParty(library, 7).map((c) => c.id),
+    const classes = parties.map((party) => party.map((c) => c.archetypeId));
+    expect(new Set(classes.map(String))).toEqual(
+      new Set(["class-fighter,class-scout,class-scholar"]),
     );
-  });
-
-  it("given one seed, when two runs start, then both draw the same party", () => {
-    const first = startRun(library, 7);
-
-    const second = startRun(library, 7);
-
-    expect(second.party).toEqual(first.party);
-  });
-
-  it("given forty seeds, when runs start, then more than ten different parties are drawn", () => {
-    const parties = new Set(
-      SEEDS.map((seed) =>
-        startRun(library, seed)
-          .party.map((c) => c.name)
-          .join("+"),
-      ),
-    );
-
-    expect(parties.size).toBeGreaterThan(10);
-  });
-
-  it("given forty seeds, when runs start, then each draws two different heroes at the start", () => {
-    const runs = SEEDS.map((seed) => startRun(library, seed));
-
-    const wrong = runs.filter(
-      (run) =>
-        run.party.length !== START_PARTY_SIZE ||
-        new Set(run.party.map((c) => c.id)).size !== START_PARTY_SIZE ||
-        run.depth !== 1 ||
-        run.position !== 0 ||
-        run.defeated,
-    );
-
-    expect(wrong).toEqual([]);
-  });
-
-  it("given forty seeds, when runs start, then the heroes drawn include designed ones and vary", () => {
-    const drawn = new Set(
-      SEEDS.flatMap((seed) => startRun(library, seed).party.map((c) => c.name)),
-    );
-
-    expect(drawn).toContain("Aldric");
-    expect(drawn.size).toBeGreaterThan(8);
+    expect(parties[0]!.map((c) => c.name)).toEqual(["Gareth", "Linnet", "Pip"]);
   });
 
   it("given forty seeds, when runs start, then every party sets out at the start level with no XP", () => {
@@ -706,7 +648,7 @@ describe("battleFor", () => {
     },
   );
 
-  it("given a member of no known class, when the battle is set up and weighed, then they are left out", () => {
+  it("given a member of no known class, when the battle is set up, then they are left out", () => {
     const run = at([battle]);
     const ghost = { ...run.party[0]!, id: "ghost", archetypeId: "class-none" };
     const haunted = { ...run, party: [...run.party, ghost] };
@@ -715,7 +657,6 @@ describe("battleFor", () => {
 
     const players = setup.placements.filter((p) => p.side === "player");
     expect(players.map((p) => p.def.name).sort()).toEqual(["Aldric", "Mira"]);
-    expect(threatBudget(haunted, "easy")).toBe(threatBudget(run, "easy"));
   });
 
   it("given a run, when its battle is an elite or a final one, then the enemies are stronger", () => {
@@ -1017,30 +958,19 @@ describe("resolveAlly", () => {
     })),
   });
 
-  it("given an ally, when they are recruited, then they join at the party's lowest level and the run moves on", () => {
-    const run = resolveAlly(at([ally]), true);
+  it.each([
+    [1, 1],
+    [6, 10],
+    [50, 54],
+  ])(
+    "given an ally on map %i, when they are recruited, then they join at the map's level %i and the run moves on",
+    (depth, level) => {
+      const run = resolveAlly(at([ally], { depth }), true);
 
-    expect(run.position).toBe(1);
-    expect(run.party.at(-1)).toMatchObject({ name: "Nell", level: 3, xp: 0 });
-  });
-
-  it("given members of one level with experience gathered, when an ally is recruited, then they join with the least of it", () => {
-    const met = at([ally]);
-    met.party = met.party.map((c, i) => ({ ...c, xp: 500 - 100 * i }));
-
-    const run = resolveAlly(met, true);
-
-    expect(run.party.at(-1)).toMatchObject({ level: 3, xp: 400 });
-  });
-
-  it("given a member of a lower level with more experience, when an ally is recruited, then they join as that member", () => {
-    const met = at([ally]);
-    met.party = met.party.map((c, i) => ({ ...c, level: 3 - i, xp: 50 * i }));
-
-    const run = resolveAlly(met, true);
-
-    expect(run.party.at(-1)).toMatchObject({ level: 2, xp: 50 });
-  });
+      expect(run.position).toBe(1);
+      expect(run.party.at(-1)).toMatchObject({ name: "Nell", level, xp: 0 });
+    },
+  );
 
   it("given an ally, when they are declined, then the party is unchanged", () => {
     const run = resolveAlly(at([ally]), false);
@@ -1094,7 +1024,7 @@ describe("resolveAlly", () => {
     expect(run.party.at(-1)!.gear).toEqual(kit);
   });
 
-  it("given a full party, when an ally takes a member's place, then they stand where the member stood, at the lowest level of those staying, and the member's gear goes in the bag", () => {
+  it("given a full party, when an ally takes a member's place, then they stand where the member stood and the member's gear goes in the bag", () => {
     const full = fullParty(at([ally]));
     const leaving = full.party[2]!;
     const cell = formationOf(full)[leaving.id];
@@ -1108,7 +1038,7 @@ describe("resolveAlly", () => {
       "m3",
       "m4",
     ]);
-    expect(after.party[2]).toMatchObject({ name: "Nell", level: 4 });
+    expect(after.party[2]).toMatchObject({ name: "Nell", level: 1 });
     expect(formationOf(after)["new"]).toEqual(cell);
     expect(after.bag).toEqual([
       ...full.bag,
@@ -1117,7 +1047,7 @@ describe("resolveAlly", () => {
     expect(after.position).toBe(1);
   });
 
-  it("given a full party, when an ally takes the lowest member's place, then they join at the lowest level of those staying, the member's cell is theirs alone and gear that no longer exists is dropped", () => {
+  it("given a full party, when an ally takes a member's place in a chosen formation, then the member's cell is theirs alone and gear that no longer exists is dropped", () => {
     const full = fullParty(at([ally]));
     full.party[0] = {
       ...full.party[0]!,
@@ -1128,7 +1058,7 @@ describe("resolveAlly", () => {
 
     const after = resolveAlly(full, true, "m0");
 
-    expect(after.party[0]).toMatchObject({ id: "new", level: 5 });
+    expect(after.party[0]).toMatchObject({ id: "new", level: 1 });
     const { m0, ...others } = before;
     expect(after.formation).toEqual({ ...others, new: m0 });
     expect(full.formation).toEqual(before);
@@ -1470,7 +1400,7 @@ describe("parseRun", () => {
 describe("a whole level", () => {
   // One test walks the level: each step depends on the one before.
   it("given a new run, when every stop is passed on the first road, recruiting and taking all, then the party grows and the next level is deeper", () => {
-    let run = startRun(library, 2);
+    let run = startRun(library, 3);
 
     while (!levelCleared(run)) {
       run = walk(run, 0);
@@ -1482,7 +1412,7 @@ describe("a whole level", () => {
       } else run = resolveGear(run, encounter.gearIds[0]!);
     }
 
-    expect(run.party.length).toBeGreaterThan(START_PARTY_SIZE);
+    expect(run.party.length).toBeGreaterThan(3);
     expect(nextLevel(run).depth).toBe(2);
   });
 });

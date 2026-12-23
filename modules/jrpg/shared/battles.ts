@@ -16,7 +16,7 @@ import { levelledDef } from "./growth";
 import { battleItems, withItemsLeft } from "./items";
 import { memberDef } from "./loadout";
 import { formationOf } from "./formation";
-import { isClass } from "./party";
+import { isClass, startingParty } from "./party";
 import { currentEncounter, moveOn } from "./level";
 import { levelWaiting } from "./progression";
 import {
@@ -50,17 +50,19 @@ export function monsterPool(run: Run, level: number): CombatantDef[] {
 
 /**
  * The enemies' threat budget for a battle of this difficulty: a share of
- * what the party would be in basic gear at the map's level. Only who is in
- * the party counts, not how far their levels and gear are ahead.
+ * what as many base-class members in basic gear at the map's level would be.
+ * Only how many are in the party counts, so classes, levels and gear gained
+ * are the party's own advantage.
  */
 export function threatBudget(run: Run, difficulty: Difficulty): number {
   const level = mapLevel(run.depth);
-  const expected = run.party.reduce((sum, { id, name, archetypeId }) => {
-    const bare = { id, name, archetypeId, gear: {}, level, xp: 0 };
-    const kitted = { ...bare, ...starterKit(run.library, bare) };
+  const threats = startingParty(run.library).map((hero) => {
+    const kitted = { ...starterKit(run.library, hero), level, xp: 0 };
     const def = memberDef(run.library, kitted);
-    return sum + (def ? estimateThreat(def) : 0);
-  }, 0);
+    return def ? estimateThreat(def) : 0;
+  });
+  const average = threats.reduce((a, b) => a + b, 0) / (threats.length || 1);
+  const expected = average * run.party.length;
   return expected * BUDGET_SHARE[difficulty] * toughness(run.depth);
 }
 

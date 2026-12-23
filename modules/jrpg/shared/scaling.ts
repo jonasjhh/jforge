@@ -96,15 +96,15 @@ export const RANK_LEVELS: Record<BattleRank, number> = {
  * at the map's level.
  */
 export const BUDGET_SHARE: Record<Difficulty, number> = {
-  easy: 0.52,
-  normal: 0.86,
+  easy: 0.6,
+  normal: 0.94,
   hard: 0.98,
 };
 
 /** What every map adds to the enemies' share, without end. */
-const HARDER_PER_MAP = 0.015;
+const HARDER_PER_MAP = 0.012;
 /** The second map is eased: recruits have joined, but gear is still scarce. */
-const SECOND_MAP = 0.88;
+const SECOND_MAP = 0.92;
 /** What the gear a party gathers over its first maps is worth, at most. */
 const GEAR_WORTH = 0.6;
 
@@ -114,7 +114,7 @@ const GEAR_WORTH = 0.6;
  */
 export function toughness(depth: number): number {
   if (depth === 2) return SECOND_MAP;
-  const geared = (GEAR_WORTH * Math.max(0, depth - 2)) / (depth + 4);
+  const geared = (GEAR_WORTH * Math.max(0, depth - 3)) / (depth + 3);
   return 1 + HARDER_PER_MAP * (depth - 1) + geared;
 }
 

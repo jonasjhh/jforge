@@ -56,7 +56,7 @@ export function App() {
     return (
       <StartScreen
         library={library}
-        onStart={(seed, chosen) => update(startRun(library, seed, chosen))}
+        onStart={(seed) => update(startRun(library, seed))}
       />
     );
   }

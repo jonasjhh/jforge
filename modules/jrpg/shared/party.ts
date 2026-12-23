@@ -1,11 +1,9 @@
 import type { Character, Library } from "@jforge/rules/core";
-import { jrpgLibrary } from "@jforge/content/jrpg";
-import { createRandom } from "@jforge/battle";
+import { BASE_CLASSES, jrpgLibrary } from "@jforge/content/jrpg";
 import type { Member } from "./run";
 
 // Who a run can set out with.
 
-export const START_PARTY_SIZE = 2;
 /** The level a party sets out at, and enemies start from. */
 export const START_LEVEL = 1;
 
@@ -25,19 +23,16 @@ export function runLibrary(library: Library | null): Library {
   return library ?? jrpgLibrary();
 }
 
-/** Everyone who could set out: every class character of the run's world. */
+/** Every class character of the run's world. */
 export function heroes(source: Library | null): Character[] {
   const world = runLibrary(source);
   return world.characters.filter((c) => isClass(world, c));
 }
 
-/** START_PARTY_SIZE heroes drawn by the seed: who sets out if nobody chooses. */
-export function drawParty(source: Library | null, seed: number): Character[] {
-  const random = createRandom(seed ^ 0x9a27);
-  const left = heroes(source);
-  const drawn: Character[] = [];
-  while (left.length > 0 && drawn.length < START_PARTY_SIZE) {
-    drawn.push(left.splice(Math.floor(random() * left.length), 1)[0]!);
-  }
-  return drawn;
+/** Who sets out: the hero of each base class. */
+export function startingParty(source: Library | null): Character[] {
+  const all = heroes(source);
+  return BASE_CLASSES.flatMap(
+    (id) => all.find((c) => c.archetypeId === id) ?? [],
+  );
 }

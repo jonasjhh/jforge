@@ -12,6 +12,7 @@ import {
 } from "../level";
 import { isClass } from "../party";
 import { startRun, type Encounter, type Run, type Stop } from "../run";
+import { classStep } from "../paths";
 import { withGearTiers } from "../world";
 
 const library = jrpgLibrary();
@@ -169,11 +170,14 @@ describe("generateLevel's finds", () => {
     const characters = run.library.characters.filter((c) =>
       isClass(run.library, c),
     );
-    const party = characters.slice(0, 1);
-    const others = new Set(characters.slice(1).map((c) => c.id));
+    const guard = characters.find((c) => c.archetypeId === "class-guard")!;
+    const party = [guard];
+    const others = new Set(
+      characters.filter((c) => c !== guard).map((c) => c.id),
+    );
 
     const offers = SEEDS.map((seed) =>
-      everything(generateLevel(run.library, party, seed, 1)).flatMap((e) =>
+      everything(generateLevel(run.library, party, seed, 3)).flatMap((e) =>
         e.kind === "ally" ? [e.character.id] : [],
       ),
     );
@@ -182,6 +186,28 @@ describe("generateLevel's finds", () => {
     expect(offers.flat().every((id) => others.has(id))).toBe(true);
     expect(offers.every((ids) => new Set(ids).size === ids.length)).toBe(true);
   });
+
+  it.each([
+    [1, 0],
+    [2, 0],
+    [3, 1],
+    [5, 1],
+    [6, 2],
+    [60, 2],
+  ])(
+    "given map %i, when its allies are looked at, then each has a class %i steps along the graph",
+    (depth, step) => {
+      const { library, party } = startRun(null, 1);
+
+      const steps = SEEDS.flatMap((seed) =>
+        everything(generateLevel(library, party, seed, depth)),
+      ).flatMap((e) =>
+        e.kind === "ally" ? [classStep(library, e.character.archetypeId)] : [],
+      );
+
+      expect(new Set(steps)).toEqual(new Set([step]));
+    },
+  );
 
   it("given a party holding every class character, when levels are made, then no two fresh allies in a level share a name", () => {
     const run = startRun(library, 1);

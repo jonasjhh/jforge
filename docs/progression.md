@@ -6,8 +6,8 @@ the code it describes; when a number there changes, change it here too.
 
 In short: stats decide battles; levels (jrpg's) raise stats and unlock
 skills; gear adds on top. Char designs everything at level 1 and knows no
-levels; it can link classes into a graph, which jrpg2 is to walk. In jrpg,
-levels, gear and skills change only in the town after each level of the
+levels; it links classes into a graph, which jrpg walks. In jrpg,
+levels, classes, gear and skills change only in the town after each level of the
 run, and enemies keep pace with the map, not the party, so being ahead of the
 map makes battles easier.
 
@@ -132,15 +132,18 @@ experience they pay.
 
 ### What the party gains
 
-- **Start:** the two chosen heroes set out at level 1 (`START_LEVEL`).
+- **Start:** a hero of each base class, the Fighter Gareth, the Scout
+  Linnet and the Scholar Pip, set out at level 1 (`START_LEVEL`).
 - **Experience per battle** (`battleXp`, `scaling.ts`): a typical road's
   battles together pay the levels from this map's to the next one's: two a
   map up to map 5, then one. Easy battles weigh 0.6, Normal 1, Hard 1.5.
   - It isn't split: party size doesn't matter.
   - Members ahead of the next map gain 10% less per level, those behind
     this one 10% more (`xpShare`, between nothing and double).
-- **Recruits** join at the level of the weakest member, with that
-  member's gathered experience, in basic gear of the map's tier.
+- **Recruits** join at the map's level, in basic gear of its tier and as
+  far along the class graph as the map expects (`mapStep`): base classes on
+  maps 1 and 2, secondary ones on 3 to 5, specialists from map 6. In a full
+  party of five one takes a member's place for good.
 - **Training** gives one member the experience of one level, however far
   ahead they are.
 - **Gold** (`battleGold`): 30 for a Normal battle, 18 for an Easy and 60
@@ -161,17 +164,18 @@ experience they pay.
 - **Enemy level** (`mapLevel`): 1, 3, 5, 7, 9, then one more a map,
   without end. Elite battles add 2 and the final battle 3 (`RANK_LEVELS`).
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
-  enemies is that of the same party in basic gear at the map's level × a
-  share (`BUDGET_SHARE`: Easy 0.52, Normal 0.86, Hard 0.98) × the map's
+  enemies is that of as many base-class members in basic gear at the
+  map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.94, Hard 0.98) × the map's
   `toughness`.
-- **Toughness**: 1.5% more a map, plus up to 60% over the first maps for
+- **Toughness**: 1.2% more a map, plus up to 60% over the first maps for
   the gear a party has by then; the second map is eased.
 - **At most ten enemies** (`MAX_ENEMIES`): a bigger budget goes into their
   level.
 
 ### What follows from this
 
-- **Levels and gear make battles easier**, as enemies answer neither.
+- **Levels, gear and new classes make battles easier**, as enemies answer
+  none of them.
   Only a bigger party meets more enemies.
 - **Training is a lead on the map.** Spread over the party it keeps
   everyone about a level ahead. All of it on one member puts them about 5
@@ -186,18 +190,20 @@ experience they pay.
 
   | Map | Easy | Normal | Elite | Final |
   | --- | ---- | ------ | ----- | ----- |
-  | 1   | 98%  | 81%    | 73%   | 69%   |
-  | 2   | 100% | 81%    | 73%   | 62%   |
-  | 5   | 98%  | 78%    | 70%   | 50%   |
-  | 10  | 100% | 79%    | 43%   | 50%   |
-  | 20  | 100% | 76%    | 73%   | 62%   |
-  | 50  | 93%  | 67%    | 38%   | 44%   |
-  | 75  | 89%  | 59%    | 50%   | 44%   |
-  | 100 | 79%  | 47%    | 40%   | 38%   |
+  | 1   | 100% | 82%    | 63%   | 52%   |
+  | 2   | 100% | 85%    | 72%   | 70%   |
+  | 3   | 100% | 73%    | 64%   | 70%   |
+  | 5   | 100% | 84%    | 90%   | 65%   |
+  | 10  | 100% | 83%    | 67%   | 82%   |
+  | 20  | 98%  | 81%    | 82%   | 69%   |
+  | 50  | 94%  | 65%    | 50%   | 62%   |
+  | 75  | 94%  | 64%    | 43%   | 38%   |
+  | 100 | 88%  | 51%    | 40%   | 50%   |
 
-  Measured over 16 runs (so elite and final rates are rough), the party
-  levelling and buying gear in each town, with the first four skills each
-  member learned and no consumables (the AI uses none).
+  Measured over 40 runs to map 10 and 16 past it (so elite and final rates
+  are rough), the party levelling, taking on new classes as soon as they
+  can (any that is open) and buying gear in each town, with the first four
+  skills each member learned and no consumables (the AI uses none).
 
 ### Where to change the feel
 
@@ -205,31 +211,38 @@ experience they pay.
 - **To speed up or slow down levelling:** change `mapLevel`, which enemies
   and experience both follow.
 - **To let a party get further ahead:** change `xpShare`.
+- **To let members advance sooner or later:** change `ADVANCE_LEVELS`;
+  the classes of recruits follow.
 - **To make a class or skill scale differently:** change its row in
   `STAT_GROWTH` or `SKILL_GROWTH`.
 
-## 6. Class paths (planned for jrpg2)
+## 6. Class paths (`modules/jrpg/shared/paths.ts`)
 
-jrpg2 is to be a separate game, built on the content and melee only,
-with progression along the class graph (see "Class graph" in
-[design.md](design.md)). The content holds the graph; these rules belong
-to jrpg2 and are decided so far as
-follows. jrpg ignores the graph.
+Members advance along the class graph (see "Class graph" in
+[design.md](design.md)), which the content holds; when and how is jrpg's.
 
 - **Start** as a base class: Fighter (strength), Scout (agility) or
-  Scholar (magic), from the catalogue. Each leads to
-  tier 1 of broad roles (Guard, Warrior, Spearman; Archer,
-  Duelist; Mage, Healer, Enchanter, Summoner);
-  specialisation starts at tier 2.
-- **Forward only:** a character takes links out of the class it holds,
-  never back.
-- **Taking two links at once** (a Warrior becoming both Paladin and
-  Berserker) makes a **multiclass** character. What a multiclass
-  character can use from its classes is not decided.
+  Scholar (magic).
+- **Two steps** (`ADVANCE_LEVELS`): to a secondary class from level 5, to a
+  specialisation from level 10. A party that keeps up gets there in the
+  towns after maps 2 and 5; training gets a member there sooner. Advancing
+  is free, done in the training hall, and can wait as long as the player
+  likes.
+- **One link at a time, forward only:** any one class it comes from is
+  enough to reach a class (a Guard can become a Paladin without having been
+  a Healer), and there is no way back. There are no multiclass characters.
 - **Skills start fresh:** after a change, the character has the new
-  class's skills only. The class design rule of stand-ins for a source's
-  key skills keeps that from feeling like a loss.
-- **Stats add up along the path:** each level's growth comes from the
-  class held at that level, so a long-time Warrior turned Mage stays
-  tougher than a Mage from the start.
-- **When a character may change class** is not decided.
+  class's skills only, as many as their level has learned. The class design
+  rule of stand-ins for a source's key skills keeps that from feeling like
+  a loss.
+- **Stats add up along the path:** they are the new class's level-1 stats
+  plus, for each level, the growth of the class held then (`Member.past`),
+  so a Guard who was a Fighter differs from one recruited as a Guard.
+- **Gear:** what the new class can't use goes in the bag. If that takes the
+  weapon, they get the class's basic one at the map's tier.
+- **Enemies don't answer it:** their numbers go by the size of the party.
+  Advancing at once wins auto-played parties about 10 points more of their
+  Normal battles on maps 4 to 8 than never advancing.
+- **Where no path leads:** the Enchanter and the Summoner have no skills
+  yet and aren't in jrpg, so the Sage and the Necromancer can't be reached,
+  nor met as recruits, until they are. The Archer leads only to the Ranger.

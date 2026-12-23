@@ -6,7 +6,7 @@ import {
 import { TRAVELLER_NAMES } from "@jforge/content/jrpg";
 import { createRandom } from "@jforge/battle";
 import type { BattleRank, Encounter, Run, Stop } from "./run";
-import { isClass } from "./party";
+import { classStep, mapStep } from "./paths";
 import { drawGear, plainGear } from "./gearDraw";
 import { shopStock } from "./shopStock";
 
@@ -53,12 +53,16 @@ export function generateLevel(
   const gearId = () => drawGear(library, plain, depth, random);
 
   const offered = new Set(party.map((c) => c.id));
-  const names = new Set(library.characters.map((c) => c.name));
-  const classes = library.archetypes.filter((a) => a.kind === "class");
+  const names = new Set([...library.characters, ...party].map((c) => c.name));
+  // Travellers are as far along the class graph as the map expects.
+  const step = mapStep(depth);
+  const classes = library.archetypes.filter(
+    (a) => a.kind === "class" && classStep(library, a.id) === step,
+  );
   let fresh = 0;
   const ally = (): Encounter => {
     const known = library.characters.filter(
-      (c) => isClass(library, c) && !offered.has(c.id),
+      (c) => classes.some((a) => a.id === c.archetypeId) && !offered.has(c.id),
     );
     let character: Character;
     if (known.length > 0) character = pick(known);

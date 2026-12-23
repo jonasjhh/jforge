@@ -3,7 +3,7 @@ import type { Archetype, Library } from "./types";
 // The class graph: which class can be reached from which. A class lists
 // the classes it comes from, and any one of them is enough. Links carry no
 // levels, costs or conditions: the content knows no progression, and a game that
-// uses the graph (jrpg2) decides when and how a link may be taken. Links go
+// uses the graph (jrpg) decides when and how a link may be taken. Links go
 // forward only, so the graph never loops; it can be any depth. Enemy types
 // take no part.
 

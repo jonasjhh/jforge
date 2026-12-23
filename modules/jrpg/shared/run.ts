@@ -1,13 +1,7 @@
 import { parseLibrary, type Character, type Library } from "@jforge/rules/core";
 import type { Difficulty, Position } from "@jforge/battle";
 import { SAVE_VERSION } from "./save";
-import {
-  START_LEVEL,
-  START_PARTY_SIZE,
-  drawParty,
-  heroes,
-  runLibrary,
-} from "./party";
+import { START_LEVEL, runLibrary, startingParty } from "./party";
 import { generateLevel, levelCleared } from "./level";
 import { START_ITEMS } from "./items";
 import { memberDef } from "./loadout";
@@ -15,11 +9,10 @@ import { withGearTiers } from "./world";
 
 export {
   START_LEVEL,
-  START_PARTY_SIZE,
   averageLevel,
-  drawParty,
   heroes,
   runLibrary,
+  startingParty,
 } from "./party";
 export {
   GEAR_CHOICES,
@@ -39,6 +32,7 @@ export { mapLevel } from "./scaling";
 export * from "./finds";
 export * from "./items";
 export * from "./loadout";
+export * from "./paths";
 export * from "./town";
 export { SHOP_GEAR, stockOf, type GearShopName } from "./shopStock";
 
@@ -64,6 +58,12 @@ export type Encounter =
   /** A place to train: one member gains a level's worth of experience. */
   | { kind: "training" };
 
+/** A class a member has been, up to `level` (paths.ts). */
+export interface PastClass {
+  classId: string;
+  level: number;
+}
+
 /**
  * A party member: a character designed in char, at a level of the run.
  * Char knows no levels; the run keeps them.
@@ -77,6 +77,8 @@ export interface Member extends Character {
    * the first they learned.
    */
   skills?: string[];
+  /** The classes they advanced from, and the level they left each at. */
+  past?: PastClass[];
 }
 
 /** A place on the level's map. */
@@ -130,23 +132,13 @@ export interface Reward {
   gold: number;
 }
 
-/**
- * A new run. The party is the heroes `chosen` by id (unknown ids and
- * repeats are skipped, at most START_PARTY_SIZE), or drawn by the seed if
- * none are, all at START_LEVEL.
- */
-export function startRun(
-  source: Library | null,
-  seed: number,
-  chosen: string[] = [],
-): Run {
-  const all = heroes(source);
-  const picked = [...new Set(chosen)]
-    .map((id) => all.find((c) => c.id === id))
-    .filter((c): c is Character => !!c)
-    .slice(0, START_PARTY_SIZE);
-  const drawn = picked.length > 0 ? picked : drawParty(source, seed);
-  const party = drawn.map((c) => ({ ...c, level: START_LEVEL, xp: 0 }));
+/** A new run: a hero of each base class sets out, at START_LEVEL. */
+export function startRun(source: Library | null, seed: number): Run {
+  const party = startingParty(source).map((c) => ({
+    ...c,
+    level: START_LEVEL,
+    xp: 0,
+  }));
   const library = withGearTiers(runLibrary(source), 1);
   return {
     version: SAVE_VERSION,
@@ -210,6 +202,7 @@ export function parseRun(text: string | null): Run | null {
         whole(c.level) &&
         whole(c.xp) &&
         (c.skills === undefined || isIds(c.skills)) &&
+        (c.past === undefined || isPast(c.past)) &&
         memberDef(library, c),
     ) ||
     !whole(run.gold) ||
@@ -230,6 +223,13 @@ export function parseRun(text: string | null): Run | null {
 
 const isIds = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((id) => typeof id === "string");
+
+const isPast = (v: unknown): boolean =>
+  Array.isArray(v) &&
+  v.every(
+    (p: Partial<PastClass> | null) =>
+      typeof p?.classId === "string" && Number.isInteger(p.level),
+  );
 
 function isStop(v: unknown): boolean {
   if (typeof v !== "object" || v === null) return false;

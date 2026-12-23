@@ -1121,12 +1121,12 @@ Archmage). A class lists the classes it **comes from** (`comesFrom`);
 any one of them is enough to reach it, and a class with none is a
 **base class**. The links carry no levels, costs or conditions, so the
 content knows no progression: a game that uses the graph decides when and
-how a character may take a link (jrpg2: see section 6 of
+how a character may take a link (jrpg: see section 6 of
 [progression.md](progression.md)). Links go forward only and can be any
 depth, but never loop; `graphProblems` lists what is wrong (a loop, a
 link to itself or to no class) and the content's tests require it empty
 in every view. Enemy types take no part. A game's view (`select`) keeps
-only the links between the classes it uses (jrpg's and autob's keep the Chronomancer's and Warlock's from the Mage and the Paladin's from the Healer, which both games ignore).
+only the links between the classes it uses (jrpg's and autob's keep the Chronomancer's and Warlock's from the Mage and the Paladin's from the Healer; jrpg's members advance along them, autob ignores them).
 The catalogue has the
 graph's **base classes**, one per main stat line: **Fighter** (strength:
 attack, defence and HP, front row, swords, axes, maces, shields and
@@ -1301,8 +1301,8 @@ row is a path from a base class to a class nothing comes from, and a
 class's cell spans every path through it. A class from two classes is on
 a row under each, noting the other ("also from ..."); a path that skips
 a tier leaves that cell empty. Classes not in the graph are listed apart. A
-game can use the classes alone, as jrpg and autob do, or the classes and
-the graph.
+game can use the classes alone, as autob does, or the classes and
+the graph, as jrpg does.
 
 **Stand-ins for a source's skills** (a design rule, not checked): a
 character that takes a link starts fresh with the new class's skills, so
@@ -1487,9 +1487,9 @@ can be planned.
   battle seed, so coming back never rerolls its luck. Starting a battle
   over is allowed (the ↺ button, once the party has acted).
 - **Ally**: a traveller who isn't in the party offers to join, at the
-  level of the party's weakest member and with the experience that member
-  has gathered (so they level along in town), with the catalogue's
-  `starterKit` in their empty slots (heroes already wear theirs).
+  map's level, with a class as far along the class graph as the map expects
+  (see section 6 of [progression.md](progression.md)) and the catalogue's
+  `starterKit` in their empty slots, at the map's tier.
   The party holds five; when it is full the recruit can take a member's
   place, standing where they stood, and the one who leaves puts their gear
   in the bag.
@@ -1508,6 +1508,9 @@ gear only gather, and levels, gear and skills are locked.
 
 - **Training hall**, levels: each member spends their experience on every level it pays
   for (`levelUp`).
+- **Training hall**, classes (`shared/paths.ts`): from levels 5 and 10 a
+  member can take on a class theirs leads to, for good; its skills replace
+  the old ones.
 - **Training hall**, skills (`shared/loadout.ts`): a member takes at most four of the
   skills they know into battle (`MAX_SKILLS`), the first four learned
   until the player chooses. A newly learned skill fills a free place.
@@ -1587,12 +1590,11 @@ The world's own skills (Regrow, Pinning Web) are in `world.ts`; the
 others are the starter skills. The world's Imp enemy is not the
 Warlock's Imp summon.
 
-**The player chooses the party**: two of the heroes (every class
-character in jrpg's content: the starter heroes and the tier-2
-classes' heroes), both at
-level 1 (`START_LEVEL`). The start screen preselects two drawn by
-the run's seed and can draw again; choosing a third lets go of the first.
-Whoever doesn't set out can be met as an ally.
+**Who sets out**: the hero of each base class (`BASE_CLASSES`), Gareth,
+Linnet and Pip, at level 1 (`START_LEVEL`). The other heroes can be met as
+allies. In town, from level 5 and again from level 10, a member can take on
+a class their own leads to (`shared/paths.ts`, section 6 of
+[progression.md](progression.md)).
 
 **Levels and growth** (`shared/progression.ts`, `growth.ts`,
 `learning.ts`): jrpg owns them; the content is level 1.
@@ -1620,7 +1622,7 @@ Whoever doesn't set out can be met as an ally.
 
 **Scaling** (`shared/scaling.ts`): a run has no last map, and every number
 that grows goes by the map, never by the party: enemies don't answer a
-party's levels, training or gear, so being ahead of the map pays.
+party's levels, classes or gear, so being ahead of the map pays.
 
 - **Map level** (`mapLevel`): 1, 3, 5, 7, 9, then one more a map, so 100
   at map 96. Enemies have it, elites 2 and the final battle 3 more, and
@@ -1629,17 +1631,17 @@ party's levels, training or gear, so being ahead of the map pays.
   next map's. A member past the next map's level gains 10% less per level,
   nothing from ten on; one behind the map 10% more, at most double
   (`xpShare`). Training is always a full level.
-- **Numbers** (`threatBudget`): the enemies' threat is a share (Easy 0.52,
-  Normal 0.86, Hard 0.98) of that of the same party in basic gear at the
-  map's level, times the map's `toughness`, which keeps rising. At most ten
+- **Numbers** (`threatBudget`): the enemies' threat is a share (Easy 0.6,
+  Normal 0.94, Hard 0.98) of that of as many base-class members in basic
+  gear at the map's level, times the map's `toughness`, which keeps rising. At most ten
   enemies stand in a battle (`MAX_ENEMIES`); if the budget pays for more,
   they are of a higher level instead.
 - **Gear tier** (`mapTier`): one better a map up to Masterwork on map 4,
   then one every five maps. Prices and gold rise with it alike
   (`priceLevel`), so a battle's gold always buys as much.
 
-Auto-played parties win about 81% of the first map's Normal battles, 76%
-on map 20, 67% on map 50 and 47% on map 100 (every battle counted, not only
+Auto-played parties win about 82% of the first map's Normal battles, 81%
+on map 20, 65% on map 50 and 51% on map 100 (every battle counted, not only
 those of parties that got that far); a test keeps the first map in its
 bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.

@@ -2,6 +2,7 @@ import {
   archetypeOf,
   STAT_NAMES,
   toCreature,
+  type Archetype,
   type Character,
   type Library,
   type Skill,
@@ -10,6 +11,7 @@ import {
 import { starterClassId, starterSummonId } from "@jforge/content/catalogue";
 import { estimateThreat, type CombatantDef } from "@jforge/battle";
 import * as c from "@jforge/content/starter";
+import type { PastClass } from "./run";
 import { clampLevel, statsAtLevel } from "./progression";
 
 // jrpg owns how everything grows with levels; char designs only level 1.
@@ -352,21 +354,46 @@ export function creatureAtLevel(
 }
 
 /**
+ * What a character of `archetype` starts growing from at `from`: its type's
+ * stats, and all that the levels in its `past` classes added.
+ */
+function grownFrom(
+  library: Library,
+  archetype: Archetype,
+  past: PastClass[],
+): { base: Stats; from: number } {
+  const base = { ...archetype.baseStats };
+  let from = 1;
+  for (const { classId, level } of past) {
+    const type = library.archetypes.find((a) => a.id === classId);
+    if (type) {
+      const growth = statGrowth(classId, type.baseStats);
+      for (const stat of STAT_NAMES)
+        base[stat] += growth[stat] * (level - from);
+    }
+    from = level;
+  }
+  return { base, from };
+}
+
+/**
  * A character as melee fights with it at `level`: its type's stats grown
- * to that level before gear, and its skills at that level. An enemy's
+ * to that level before gear (each level by the class held then, `past`), and its skills at that level. An enemy's
  * threat is estimated again from all of that. Null if its type is gone.
  */
 export function levelledDef(
   library: Library,
   character: Character,
   level: number,
+  past: PastClass[] = [],
 ): CombatantDef | null {
   const archetype = archetypeOf(library, character);
   if (!archetype) return null;
+  const start = grownFrom(library, archetype, past);
   const base = statsAtLevel(
-    archetype.baseStats,
+    start.base,
     statGrowth(archetype.id, archetype.baseStats),
-    level,
+    level - start.from + 1,
   );
   const def = toCreature(library, character, base);
   if (!def) return null;

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import { townName, xpToNext, type Run } from "../../shared";
+import { startRun, townName, xpToNext, type Run } from "../../shared";
 import { TownScreen } from "../TownScreen";
 import { renderControlled } from "./controlled";
 import { at, library } from "./runs";
@@ -226,6 +226,41 @@ describe("the inn", () => {
 });
 
 describe("the training hall", () => {
+  const gareth = { ...startRun(library, 1).party[0]!, level: 5 };
+
+  it("given a member of the level to advance, when the square shows, then the training hall says so", () => {
+    visit(at([], { party: [gareth] }));
+
+    const sign = button(/^Training hall/).textContent;
+
+    expect(sign).toContain("Can take on a new class: Gareth");
+  });
+
+  it("given a Scout at level 5, when the Archer is looked at and chosen, then all the skills to come are listed and the button reads well", () => {
+    const linnet = { ...startRun(library, 1).party[1]!, level: 5 };
+    enter("Training hall", at([], { party: [linnet] }));
+
+    fireEvent.click(button(/^Archer/));
+
+    expect(button(/^Archer/).textContent).toBe(
+      "Archer Aimed Shot, Volley, Pinning Shot, Quick Shot, Fire Arrow",
+    );
+    expect(button("Make Linnet an Archer")).toBeDefined();
+  });
+
+  it("given a Fighter at level 5, when a class is chosen and taken on, then they are of it and the choice is gone", () => {
+    const run = enter("Training hall", at([], { party: [gareth] }));
+    fireEvent.click(button(/^Guard/));
+    expect(run.current.party[0]!.archetypeId).toBe("class-fighter");
+
+    fireEvent.click(button("Make Gareth a Guard"));
+
+    expect(run.current.party[0]!.archetypeId).toBe("class-guard");
+    expect(
+      screen.queryByRole("group", { name: "Gareth: new class" }),
+    ).toBeNull();
+  });
+
   it("given experience for a level, when a member levels up, then they gain it and the button is gone", () => {
     const party = at([]).party.map((c) => ({ ...c, xp: 300 }));
     const run = enter("Training hall", at([], { party }));

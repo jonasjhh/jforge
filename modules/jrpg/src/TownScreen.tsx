@@ -1,5 +1,11 @@
 import { useState, type ComponentType } from "react";
-import { levelWaiting, nextLevel, townName, type Run } from "../shared";
+import {
+  canAdvance,
+  levelWaiting,
+  nextLevel,
+  townName,
+  type Run,
+} from "../shared";
 import { Apothecary } from "./Apothecary";
 import { Blacksmith, Outfitter } from "./GearShop";
 import { Inn } from "./Inn";
@@ -43,7 +49,7 @@ const BUILDINGS: Building[] = [
   {
     name: "Training hall",
     icon: "▲",
-    sign: "Level up and choose skills",
+    sign: "Level up, take on a new class and choose skills",
     Inside: TrainingHall,
   },
 ];
@@ -56,6 +62,7 @@ export function TownScreen({
 }: BuildingProps & { onAbandon: () => void }) {
   const [inside, setInside] = useState<Building | null>(null);
   const waiting = run.party.filter((m) => levelWaiting(m) > m.level);
+  const advancing = canAdvance(run);
   if (inside) {
     return (
       <Screen
@@ -106,6 +113,12 @@ export function TownScreen({
               {building.Inside === TrainingHall && waiting.length > 0 && (
                 <span className="good small">
                   Can level up: {waiting.map((m) => m.name).join(", ")}
+                </span>
+              )}
+              {building.Inside === TrainingHall && advancing.length > 0 && (
+                <span className="good small">
+                  Can take on a new class:{" "}
+                  {advancing.map((m) => m.name).join(", ")}
                 </span>
               )}
             </span>
