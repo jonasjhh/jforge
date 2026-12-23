@@ -163,7 +163,8 @@ export interface StatusDef {
    * rows takes a free spear hit from it (see spearWall.ts).
    * closeRanks: while the unit stands, half of each melee hit on an ally
    * next to it, after the ally's defence, lands on the unit instead (see
-   * closeRanks.ts).
+   * closeRanks.ts). soulLink: while the caster stands, it takes part of all
+   * damage on the unit instead (see soulLink.ts).
    * rally: its `healed` strength: healing it receives, times.
    * setSpears: while the unit stands, an enemy that hits a unit in its
    * row in melee, from its column or either neighbour, takes a spear
@@ -200,6 +201,7 @@ export interface StatusDef {
     | "manaShield"
     | "spearWall"
     | "closeRanks"
+    | "soulLink"
     | "rally"
     | "setSpears"
     | "parry"
@@ -709,6 +711,9 @@ export const SET_SPEARS_HIT = 0.5;
 export const PARRY_RIPOSTE = 1;
 /** Share of a melee hit on an ally next to it that Close Ranks takes. */
 export const CLOSE_RANKS_SHARE = 0.5;
+
+/** Share of the damage on a soul-linked ally its caster takes instead. */
+export const SOUL_LINK_SHARE = 0.4;
 
 /** A wave's damage on each row after its first, times the row before. */
 export const WAVE_FADE = 0.75;

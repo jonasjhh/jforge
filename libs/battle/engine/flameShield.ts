@@ -1,3 +1,4 @@
+import { passDamage, splitDamage } from "./soulLink";
 import {
   knockOutIfDown,
   reportDefences,
@@ -47,10 +48,9 @@ export function burnAttacker(
   }
   const damageType = shield.damageType ?? "fire";
   const multiplier = resistance(attacker, damageType);
-  const suffered = sufferDamage(
-    attacker,
-    Math.round(shield.amount * multiplier),
-  );
+  const amount = Math.round(shield.amount * multiplier);
+  const split = splitDamage(state, attacker, amount);
+  const suffered = sufferDamage(attacker, split.kept);
   events.push({
     type: "statusTick",
     unitId: attacker.id,
@@ -65,4 +65,5 @@ export function burnAttacker(
   });
   reportDefences(attacker, suffered, events);
   knockOutIfDown(state, attacker, events);
+  passDamage(state, attacker, split, { damageType, multiplier }, events);
 }

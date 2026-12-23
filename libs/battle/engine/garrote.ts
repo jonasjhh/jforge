@@ -1,3 +1,4 @@
+import { passDamage, splitDamage } from "./soulLink";
 import {
   knockOutIfDown,
   reportDefences,
@@ -75,7 +76,8 @@ export function bleedOut(
   if (!garrote) return;
   const amount = bleedOutAmount(unit, factor);
   unit.statuses = unit.statuses.filter((s) => s !== garrote);
-  const suffered = sufferDamage(unit, amount);
+  const split = splitDamage(state, unit, amount);
+  const suffered = sufferDamage(unit, split.kept);
   events.push({
     type: "statusTick",
     unitId: unit.id,
@@ -96,4 +98,11 @@ export function bleedOut(
   });
   reportDefences(unit, suffered, events);
   knockOutIfDown(state, unit, events);
+  passDamage(
+    state,
+    unit,
+    split,
+    { damageType: garrote.damageType ?? "slash", multiplier: 1 },
+    events,
+  );
 }

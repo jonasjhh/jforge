@@ -1,5 +1,6 @@
 import {
   CLOSE_RANKS_SHARE,
+  SOUL_LINK_SHARE,
   DEFENCE_STAGGER_MAX,
   FINISH_BELOW,
   PARRY_RIPOSTE,
@@ -152,6 +153,8 @@ function statusSummary(st: StatusDef): string {
       return `frost armour: shield of ×${st.power} ${st.stat}, defence ×${s.defence}, chills melee attackers ${lasts}`;
     case "spearWall":
       return `spear wall: the front row facing it deals ×${SPEAR_WALL_TAKEN} in melee to its row, and foes moving in take a ×${SPEAR_WALL_HIT} hit ${lasts}`;
+    case "soulLink":
+      return `links: the caster takes ${pct(SOUL_LINK_SHARE)} of its damage instead ${lasts}`;
     case "closeRanks":
       return `closes ranks: takes ${pct(CLOSE_RANKS_SHARE)} of each melee hit on allies next to it ${lasts}`;
     case "rally":

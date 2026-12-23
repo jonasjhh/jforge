@@ -112,6 +112,16 @@ export function interceptValue(guardian: Unit, ally: Unit): number {
 }
 
 /**
+ * A Soul Link on `ally` is worth how much better off the caster is, by
+ * share of HP; nothing on a summon, which may not last.
+ */
+export function soulLinkValue(caster: Unit, ally: Unit): number {
+  if (ally.summonedBy) return 0;
+  const share = (u: Unit) => u.hp / u.base.maxHp;
+  return 2 * SUPPORT_VALUE * Math.max(0, share(caster) - share(ally));
+}
+
+/**
  * Share of a ground's ticks the AI expects a foe to stand in it: some step
  * out, and the rest may move on.
  */

@@ -1,3 +1,4 @@
+import { passDamage, splitDamage } from "./soulLink";
 import {
   knockOutIfDown,
   reportDefences,
@@ -105,10 +106,17 @@ function burn(state: BattleState, ground: Ground, events: BattleEvent[]) {
       isAlive(u) && u.side === ground.side && u.position.row === ground.row,
   );
   for (const unit of standing) {
+    // A Soul Link may have felled it on another's tick.
+    if (!isAlive(unit)) continue;
     const multiplier = ground.damageType
       ? resistance(unit, ground.damageType)
       : 1;
-    const suffered = sufferDamage(unit, Math.round(ground.amount * multiplier));
+    const split = splitDamage(
+      state,
+      unit,
+      Math.round(ground.amount * multiplier),
+    );
+    const suffered = sufferDamage(unit, split.kept);
     events.push({
       type: "statusTick",
       unitId: unit.id,
@@ -123,6 +131,13 @@ function burn(state: BattleState, ground: Ground, events: BattleEvent[]) {
     });
     reportDefences(unit, suffered, events);
     knockOutIfDown(state, unit, events);
+    passDamage(
+      state,
+      unit,
+      split,
+      { damageType: ground.damageType ?? "fire", multiplier },
+      events,
+    );
   }
 }
 

@@ -62,6 +62,8 @@ function statusText(status: Status, speed: number): string {
       return "Mirror Image: the next single-target hit on it strikes an illusion.";
     case "disarm":
       return "Disarmed: fights with bare hands in its main hand.";
+    case "soulLink":
+      return "Soul Link: whoever cast it takes 40% of its damage instead.";
     case "closeRanks":
       return "Close Ranks: takes half of each melee hit on an ally next to it.";
     case "rally":

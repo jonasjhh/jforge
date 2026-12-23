@@ -536,6 +536,14 @@ Expose without new code.
   up close don't gain. Taunts and hiding still hold. The AI puts it on
   allies that fight with their weapon, more so when cover keeps enemies
   from them.
+- **Soul Link** (Enchanter): a **soulLink** status on another ally for 240
+  game time, 5 MP. While the Enchanter stands, it takes 40% of all damage
+  the ally would take (`SOUL_LINK_SHARE`): hits, spells, damage over time,
+  burning ground and bombs, but not an execution. The split is of the
+  damage as the ally's defence and resistances leave it, before either's
+  shields, and what is passed on isn't passed on again (`soulLink.ts`). It
+  can knock the Enchanter out. Attackers don't count on it. The AI casts it
+  on an ally worse off than the caster, never on a summon.
 - **Disarm** (Duelist): a strike x0.6 that knocks the target's
   main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
   (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
@@ -1344,7 +1352,7 @@ leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
 75 HP, 55 MP, magic 17, defence 8, spirit 19, speed 12, with staves,
 wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
 **Mirror Image**, **Unravel**, **Prolong**, **Enfeeble**,
-**Arcane Edge**, **Brittle Armour** and **True Flight** (above). The rest of tier 1
+**Arcane Edge**, **Brittle Armour**, **True Flight** and **Soul Link** (above). The rest of tier 1
 (the Summoner) has no skills yet and is in no game yet.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,

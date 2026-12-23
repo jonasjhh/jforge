@@ -46,6 +46,7 @@ import {
   parryValue,
   spearsValue,
   closeRanksValue,
+  soulLinkValue,
 } from "./aiStatusValues";
 import { expectedSpearing } from "./spearHit";
 import { charged } from "./charge";
@@ -212,6 +213,7 @@ const STATUS_VALUES: Partial<
   arcaneEdge: (c) => edgeValue(c.state, c.victim, c.status),
   mirrorImage: (c) => mirrorValue(c.state, c.victim),
   parry: (c) => parryValue(c.state, c.victim),
+  soulLink: (c) => soulLinkValue(c.unit, c.victim),
   closeRanks: (c) => closeRanksValue(c.state, c.victim),
   silence: (c) => silenceValue(c.state, c.victim),
   petrify: (c) =>

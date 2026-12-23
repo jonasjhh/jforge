@@ -1,5 +1,6 @@
 import { defenceFactor } from "@jforge/rules/core";
 import { strengthOn } from "./strengths";
+import { passDamage, splitDamage } from "./soulLink";
 import { bombOn, explode } from "./bomb";
 import { cellOf } from "./grid";
 import { nextRandom } from "./rng";
@@ -332,7 +333,8 @@ export function magicalHit(
 
 /**
  * Takes HP off a unit and knocks it out at 0. `pierce` goes past shields
- * and Mana Shield (Execute).
+ * and Mana Shield (Execute) and isn't shared over a Soul Link, nor is what
+ * a link has `linked` here already.
  */
 export function applyDamage(
   state: BattleState,
@@ -340,12 +342,17 @@ export function applyDamage(
   hit: Hit,
   events: BattleEvent[],
   pierce = false,
+  linked = false,
 ): Suffered {
   if (hit.blocked) {
     events.push({ type: "blocked", unitId: target.id });
     return { lost: 0, absorbed: 0, shieldBroken: false, mpSpent: 0 };
   }
-  const suffered = sufferDamage(target, hit.amount, pierce);
+  const split =
+    pierce || linked
+      ? { kept: hit.amount, passed: 0, linker: null }
+      : splitDamage(state, target, hit.amount);
+  const suffered = sufferDamage(target, split.kept, pierce);
   events.push({
     type: "damage",
     unitId: target.id,
@@ -357,6 +364,7 @@ export function applyDamage(
   });
   reportDefences(target, suffered, events);
   knockOutIfDown(state, target, events);
+  passDamage(state, target, split, hit, events);
   return suffered;
 }
 

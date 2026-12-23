@@ -1,3 +1,4 @@
+import { passDamage, splitDamage } from "./soulLink";
 import { petrify } from "./petrify";
 import { isSpell, strengthsOf } from "@jforge/rules/core";
 import { strengthOn } from "./strengths";
@@ -166,7 +167,12 @@ const TICKS: Partial<Record<StatusDef["effect"], Tick>> = {
     const multiplier = status.damageType
       ? resistance(unit, status.damageType)
       : 1;
-    const suffered = sufferDamage(unit, Math.round(status.amount * multiplier));
+    const split = splitDamage(
+      state,
+      unit,
+      Math.round(status.amount * multiplier),
+    );
+    const suffered = sufferDamage(unit, split.kept);
     events.push({
       type: "statusTick",
       unitId: unit.id,
@@ -181,6 +187,13 @@ const TICKS: Partial<Record<StatusDef["effect"], Tick>> = {
     });
     reportDefences(unit, suffered, events);
     knockOutIfDown(state, unit, events);
+    passDamage(
+      state,
+      unit,
+      split,
+      { damageType: status.damageType ?? "arcane", multiplier },
+      events,
+    );
   },
   heal: (_state, unit, status, events) => {
     const amount = restoreHp(

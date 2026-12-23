@@ -1,3 +1,4 @@
+import { passDamage, splitDamage } from "./soulLink";
 import { areaCells, unitAt } from "./grid";
 import {
   knockOutIfDown,
@@ -39,7 +40,12 @@ export function explode(
     const victim = unitAt(state, c);
     if (!victim || !isAlive(victim)) continue;
     const multiplier = resistance(victim, element);
-    const suffered = sufferDamage(victim, Math.round(bomb.amount * multiplier));
+    const split = splitDamage(
+      state,
+      victim,
+      Math.round(bomb.amount * multiplier),
+    );
+    const suffered = sufferDamage(victim, split.kept);
     events.push({
       type: "damage",
       unitId: victim.id,
@@ -51,6 +57,13 @@ export function explode(
     });
     reportDefences(victim, suffered, events);
     knockOutIfDown(state, victim, events);
+    passDamage(
+      state,
+      victim,
+      split,
+      { damageType: element, multiplier },
+      events,
+    );
   }
 }
 

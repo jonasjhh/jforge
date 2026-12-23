@@ -174,6 +174,7 @@ function applySkill(
       events.push({ type: "shattered", unitId: boulder.id, byId: unit.id });
     }
     for (const target of skillVictims(state, unit, skill, cell)) {
+      if (!isAlive(target)) continue;
       const hit = magicalHit(
         state,
         unit,
@@ -274,6 +275,8 @@ function applySkill(
     events.push({ type: "intercepted", unitId: aimedAt.id, byId: guardian.id });
   }
   for (const target of victims) {
+    // A shared blow (Soul Link, Close Ranks) may have felled it already.
+    if (!isAlive(target)) continue;
     const effect = skill.effect;
     switch (effect.type) {
       case "heal": {

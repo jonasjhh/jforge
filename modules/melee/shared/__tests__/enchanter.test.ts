@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
+import { runGroundTicks } from "@jforge/battle/engine/ground.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import { validateSkill } from "@jforge/battle/engine/skillAim.ts";
 import { reachableTargets } from "@jforge/battle/engine/reach.ts";
 import { strikeStagger } from "@jforge/battle/engine/stagger.ts";
 import { effectiveStat, hasStatus } from "@jforge/battle/engine/stats.ts";
-import { applyModifier, applyStatus } from "@jforge/battle/engine/status.ts";
+import { applyDamage } from "@jforge/battle/engine/damage.ts";
+import {
+  applyModifier,
+  applyStatus,
+  runDueTicks,
+} from "@jforge/battle/engine/status.ts";
 import { describeEvent } from "@jforge/battle/screen/describeEvent.ts";
 import { catalogue } from "@jforge/content/catalogue";
 import { creatureOf, effectSummary } from "@jforge/rules/core";
@@ -685,6 +691,155 @@ describe("True Flight", () => {
   });
 });
 
+const linkStatus = (
+  skillOf("soul-link").effect as { type: "status"; status: StatusDef }
+).status;
+const ME = "player-2-2";
+const FRIEND = "player-2-0";
+
+/** The ally linked to the Enchanter, each with 1000 HP. */
+function linked() {
+  const state = turn();
+  const [caster, ally] = [unit(state, ME), unit(state, FRIEND)];
+  for (const u of [caster, ally]) u.hp = u.base.maxHp = 1000;
+  applyStatus(state, caster, ally, linkStatus, []);
+  return { state, caster, ally };
+}
+const hit = { amount: 100, damageType: "slash", multiplier: 1 } as const;
+
+describe("Soul Link", () => {
+  it("given a linked ally, when a hit of 100 lands on them, then they take 60 and the Enchanter 40", () => {
+    const { state, caster, ally } = linked();
+    const events: BattleEvent[] = [];
+
+    applyDamage(state, ally, hit, events);
+
+    expect([ally.hp, caster.hp]).toEqual([940, 960]);
+    expect(types(events)).toEqual(["damage", "shared", "damage"]);
+  });
+
+  it("given a linked and poisoned ally, when the poison ticks, then the Enchanter takes 40% of it", () => {
+    const { state, caster, ally } = linked();
+    applyStatus(state, unit(state, "enemy-2-0"), ally, poison, []);
+    const { amount } = ally.statuses.find((s) => s.id === "poison")!;
+    state.time += poison.interval;
+
+    runDueTicks(state, []);
+
+    const passed = Math.floor(amount * 0.4);
+    expect(passed).toBeGreaterThan(0);
+    expect([ally.hp, caster.hp]).toEqual([
+      1000 - amount + passed,
+      1000 - passed,
+    ]);
+  });
+
+  it("given a linked ally on burning ground, when it burns, then the Enchanter takes 40% of it", () => {
+    const { state, caster, ally } = linked();
+    state.grounds.push({
+      id: "fire",
+      name: "Fire",
+      casterId: "enemy-2-0",
+      side: "player",
+      row: 0,
+      amount: 10,
+      interval: 50,
+      nextTickAt: state.time,
+      ticksLeft: 1,
+      damageType: "fire",
+    });
+
+    runGroundTicks(state, []);
+
+    expect([ally.hp, caster.hp]).toEqual([994, 996]);
+  });
+
+  it.each([
+    [
+      "an execution",
+      (s: BattleState, a: Unit) => applyDamage(s, a, hit, [], true),
+    ],
+    [
+      "a hit once the Enchanter has fallen",
+      (s: BattleState, a: Unit) => {
+        unit(s, ME).hp = 0;
+        applyDamage(s, a, hit, []);
+      },
+    ],
+  ])(
+    "given a linked ally, when %s lands on them, then they take it all",
+    (_, land) => {
+      const { state, ally } = linked();
+
+      land(state, ally);
+
+      expect(ally.hp).toBe(900);
+    },
+  );
+
+  it("given two linked to each other, when one is hit, then the damage is passed on once", () => {
+    const { state, caster, ally } = linked();
+    applyStatus(state, ally, caster, linkStatus, []);
+
+    applyDamage(state, ally, hit, []);
+
+    expect([ally.hp, caster.hp]).toEqual([940, 960]);
+  });
+
+  it("given an Enchanter at 10 HP, when a hit on a linked ally passes on more, then the Enchanter is knocked out", () => {
+    const { state, caster, ally } = linked();
+    caster.hp = 10;
+    const events: BattleEvent[] = [];
+
+    applyDamage(state, ally, hit, events);
+
+    expect(types(events)).toContain("knockedOut");
+    expect(caster.hp).toBe(0);
+  });
+
+  it("given an Enchanter at 10 HP beside a linked ally, when an area spell hits both and the link fells them, then they fall once", () => {
+    const foe = {
+      ...def("foe", { speed: 60, magic: 100 }, bow),
+      skills: [fan],
+    };
+    const { state } = advance(
+      createBattle(
+        {
+          placements: [
+            place(def("ally", {}, blade), "player", 1, 0),
+            place(enchanter, "player", 2, 0),
+            place(foe, "enemy", 2, 0, { control: "player" }),
+          ],
+        },
+        1,
+      ),
+    );
+    const caster = unit(state, "player-2-0");
+    applyStatus(state, caster, unit(state, "player-1-0"), linkStatus, []);
+    caster.hp = 10;
+
+    const { events } = act(state, cast("fan", ALLY));
+
+    const falls = events.filter(
+      (e) => e.type === "knockedOut" && e.unitId === caster.id,
+    );
+    expect(falls).toHaveLength(1);
+  });
+
+  it("given a hurt ally and a healthy one, when the AI weighs a link, then only the hurt one is worth it", () => {
+    const value = (hp: number) => {
+      const state = turn();
+      unit(state, FRIEND).hp = hp;
+      return skillValue(state, unit(state, ME), skillOf("soul-link"), ALLY);
+    };
+
+    const [hurt, healthy] = [value(20), value(100)];
+
+    expect(hurt).toBeGreaterThan(0);
+    expect(healthy).toBeLessThanOrEqual(0);
+  });
+});
+
 describe("the Enchanter's words", () => {
   it.each([
     ["summon-magic-blade", "summons a Magic Blade, attack = magic ×2"],
@@ -693,6 +848,7 @@ describe("the Enchanter's words", () => {
     ["unravel", "per harmful effect, up to ×2.5, ending them"],
     ["prolong", "last 50% longer"],
     ["brittle-armour", "defence ×0.5, then −10, for 150"],
+    ["soul-link", "the caster takes 40% of its damage instead for 240"],
     ["true-flight", "ranged weapon hits ignore cover and deal ×1.2 for 240"],
     ["arcane-edge", "weapon hits deal arcane damage besides, magic ×0.5"],
   ])("given %s, when it is summed up, then it says %j", (id, words) => {

@@ -224,6 +224,28 @@ export const trueFlight: Skill = {
   },
 };
 
+/** Enchanter: takes part of what an ally suffers on itself for a while. */
+export const soulLink: Skill = {
+  id: "soul-link",
+  name: "Soul Link",
+  category: "spell",
+  description:
+    "Links your soul to another ally's: for a while you take 40% of all damage they would take, from hits, spells, poison and the like.",
+  mpCost: 5,
+  target: "ally",
+  area: "single",
+  notSelf: true,
+  effect: {
+    type: "status",
+    status: marker({
+      id: "soul-link",
+      name: "Soul Link",
+      effect: "soulLink",
+      interval: 240,
+    }),
+  },
+};
+
 /** The Enchanter's skills. jrpg sets the order it learns them in. */
 export const ENCHANTER_SKILLS: Skill[] = [
   summonMagicBlade,
@@ -235,6 +257,7 @@ export const ENCHANTER_SKILLS: Skill[] = [
   arcaneEdge,
   brittleArmour,
   trueFlight,
+  soulLink,
 ];
 
 /** The Magic Blade as a summon type, for char to show and compile. */

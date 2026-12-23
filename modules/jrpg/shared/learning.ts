@@ -128,6 +128,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     "arcane-edge",
     "brittle-armour",
     "true-flight",
+    "soul-link",
   ],
   // The tier-2 classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
