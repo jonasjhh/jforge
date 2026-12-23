@@ -544,6 +544,11 @@ Expose without new code.
   shields, and what is passed on isn't passed on again (`soulLink.ts`). It
   can knock the Enchanter out. Attackers don't count on it. The AI casts it
   on an ally worse off than the caster, never on a summon.
+- **Summon Sprite** (Summoner): 5 MP, summons a **Sprite** in an empty cell
+  of its side: 12 HP, defence 2, spirit 6, speed 12, a ranged arcane hit on
+  the front-most enemy of any column, with an attack of x0.6 the magic the
+  Summoner has when casting (`attackPerMagic: 0.6`). Three at most
+  (`limit: 3`); a fourth replaces the oldest.
 - **Disarm** (Duelist): a strike x0.6 that knocks the target's
   main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
   (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
@@ -1352,8 +1357,11 @@ leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
 75 HP, 55 MP, magic 17, defence 8, spirit 19, speed 12, with staves,
 wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
 **Mirror Image**, **Unravel**, **Prolong**, **Enfeeble**,
-**Arcane Edge**, **Brittle Armour**, **True Flight** and **Soul Link** (above). The rest of tier 1
-(the Summoner) has no skills yet and is in no game yet.
+**Arcane Edge**, **Brittle Armour**, **True Flight** and **Soul Link** (above). The
+**Summoner** (from the Scholar; `summoner.ts`) is frail itself, 78 HP,
+50 MP, magic 20, defence 7, speed 10, and fights with creatures from the
+back row, with staves, wands, foci and cloth. It has its first skill,
+**Summon Sprite** (above), and is in no game until it has more.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
 92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are in tier 2, with

@@ -243,5 +243,5 @@ Members advance along the class graph (see "Class graph" in
 - **Enemies don't answer it:** their numbers go by the size of the party.
   Advancing at once wins auto-played parties about 10 points more of their
   Normal battles on maps 4 to 8 than never advancing.
-- **Where no path leads:** the Summoner has no skills yet and isn't in
+- **Where no path leads:** the Summoner has too few skills yet and isn't in
   jrpg. Every class it leads to can be reached another way. The Archer leads only to the Ranger.

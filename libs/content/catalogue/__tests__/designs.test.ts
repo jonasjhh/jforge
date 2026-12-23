@@ -85,7 +85,7 @@ describe("starterLibrary's class graph", () => {
     expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
-  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Guard, the Spearman, the Duelist and the Enchanter have skills", () => {
+  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Guard, the Spearman, the Duelist, the Enchanter and the Summoner have skills", () => {
     const library = starterLibrary();
 
     const bases = ["class-fighter", "class-scout", "class-scholar"];
@@ -102,6 +102,7 @@ describe("starterLibrary's class graph", () => {
       "Healer",
       "Mage",
       "Spearman",
+      "Summoner",
       "Warrior",
     ]);
   });

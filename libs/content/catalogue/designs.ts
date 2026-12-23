@@ -16,6 +16,7 @@ import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
 import { GUARD_SKILLS } from "./guard";
 import { SPEARMAN_SKILLS } from "./spearman";
 import { DUELIST_SKILLS } from "./duelist";
+import { SUMMONER_SKILLS, spriteSummon } from "./summoner";
 import { ENCHANTER_SKILLS, magicBladeSummon } from "./enchanter";
 import {
   LIBRARY_VERSION,
@@ -70,6 +71,7 @@ export function designs(): Library {
       ...SPEARMAN_SKILLS,
       ...DUELIST_SKILLS,
       ...ENCHANTER_SKILLS,
+      ...SUMMONER_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -153,6 +155,7 @@ export function designs(): Library {
       ...baseClasses(),
       ...secondClasses(),
       magicBladeSummon(),
+      spriteSummon(),
       ...skilllessThirdClasses(),
       eldritchKnight(),
       spellblade(),
@@ -272,8 +275,8 @@ function skillless(
  * The class graph's tier 1 (see docs/progression.md, section 6):
  * one class per broad role, each coming from its base. The Guard, the
  * Spearman, the Duelist and the Enchanter have their skills (guard.ts,
- * spearman.ts, duelist.ts, enchanter.ts); the Summoner has none yet and no
- * game uses it yet.
+ * spearman.ts, duelist.ts, enchanter.ts); the Summoner has its first (summoner.ts)
+ * and no game uses it yet.
  * The level's Warrior, Archer, Mage and Healer are the starter classes
  * (classes.ts).
  */
@@ -357,20 +360,23 @@ function secondClasses(): Archetype[] {
       }),
       skills: ENCHANTER_SKILLS.map((s) => s.id),
     },
-    scholar("class-summoner", "Summoner", "summoner", {
-      baseStats: {
-        maxHp: 78,
-        maxMp: 50,
-        attack: 6,
-        magic: 20,
-        defence: 7,
-        spirit: 16,
-        speed: 10,
-      },
-      weapon: grimoire,
-      preferredRow: 2,
-      proficiencies: ["staff", "wand", "focus", "cloth"],
-    }),
+    {
+      ...scholar("class-summoner", "Summoner", "summoner", {
+        baseStats: {
+          maxHp: 78,
+          maxMp: 50,
+          attack: 6,
+          magic: 20,
+          defence: 7,
+          spirit: 16,
+          speed: 10,
+        },
+        weapon: grimoire,
+        preferredRow: 2,
+        proficiencies: ["staff", "wand", "focus", "cloth"],
+      }),
+      skills: SUMMONER_SKILLS.map((s) => s.id),
+    },
   ];
 }
 
