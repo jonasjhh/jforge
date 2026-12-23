@@ -145,13 +145,14 @@ party size` (`XP_PER_THREAT`, `xpFor`).
 - **Recruits** join at the level of the weakest member, with that
   member's gathered experience.
 - **Training** gives one member the experience of one level.
-- **Gold**: 2 per point of enemy threat (`GOLD_PER_THREAT`), about 170 on
-  the first level of the run, 460 on the second and 710 on the third. It
-  buys gear in town (plain pieces 25 to 60, as much again per tier), and
-  spare gear sells for half. Consumables compete for the same gold: 15 to
+- **Gold**: looted from every won battle, 2.4 per point of enemy threat
+  (`GOLD_PER_THREAT`) and double from elites and the final battle
+  (`RANK_GOLD`): about 260 on the first level of the run, 690 on the
+  second and 1,030 on the third. It buys gear in town (plain pieces 25
+  to 60, as much again per tier), and spare gear sells for half. Consumables compete for the same gold: 15 to
   60 each, times the depth, at most three of each.
-- **Gear** comes from finds and drops, which are a tier better per depth,
-  with some luck.
+- **Gear** comes from finds and the shop, not from battles; both are a tier
+  better per depth, with some luck.
 - **HP and MP** are full at the start of every battle. Nothing carries
   over, so there is no reward for dragging a fight out to heal.
 

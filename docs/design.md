@@ -1463,9 +1463,10 @@ can be planned.
   the pool by its seed; the first is a front-liner when the pool has one,
   so the back-liner share (see Random encounters) leaves room for more
   than one. Winning gives every member `40 x enemy threat /
-party size` experience, the party 2 gold per enemy threat
-  (`GOLD_PER_THREAT`), and sometimes gear (40%; elites and the final
-  battle always), which goes in the bag. Losing or drawing **ends the
+party size` experience, and the party loots 2.4 gold per enemy threat
+  (`GOLD_PER_THREAT`), double from elites and the final battle
+  (`RANK_GOLD`). Gold is all that battles drop for now: no gear and no
+  consumables. Losing or drawing **ends the
   run**. The party can **retreat** to the map (to change formation, say) until
   it gives its first command; from then on the fight is won or the run is
   over: giving up loses, and a reload opens the same
@@ -1543,7 +1544,7 @@ category (one-handed and two-handed weapons of each kind, a halberd (Bardiche) a
 Tower Shields, and two foci, Seer's Orb and Black Tome, so every class
 has finds; a piece of each armour class for every armour kind, and
 three more body pieces; three amulets, four rings and five trinkets); the catalogue provides the heroes and their
-basic gear, which finds and drops leave out. The names of travellers
+basic gear, which finds and shops leave out. The names of travellers
 (`TRAVELLER_NAMES`) are in `@jforge/content/jrpg`. All gear exists at four **tiers**
 (`shared/world.ts`: plain,
 Fine, Superior, Masterwork: each adds half again to what the piece adds);

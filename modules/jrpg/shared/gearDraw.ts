@@ -2,7 +2,7 @@ import type { Gear, Library } from "@jforge/rules/core";
 import { basicGear } from "@jforge/content/catalogue";
 import { GEAR_TIERS, tierId } from "./world";
 
-// Drawing gear for finds, drops and shops.
+// Drawing gear for finds and shops.
 
 /**
  * The gear to draw from: stored at every tier, so only the plain pieces,

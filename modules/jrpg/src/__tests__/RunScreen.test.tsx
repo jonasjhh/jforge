@@ -262,7 +262,6 @@ describe("RunScreen", () => {
     const reward: Reward = {
       xp: 30,
       gold: 12,
-      loot: library.gear.find((g) => g.id === "accessory-ring"),
     };
 
     render(
@@ -277,8 +276,7 @@ describe("RunScreen", () => {
 
     const panel = screen.getByRole("region", { name: "Rewards" });
     expect(panel.textContent).toContain("Everyone gains 30 XP");
-    expect(panel.textContent).toContain("The party gains 12 gold");
-    expect(panel.textContent).toContain("Found Swift Ring");
+    expect(panel.textContent).toContain("The party loots 12 gold");
     expect(encounterPanel()).toBeTruthy();
   });
 });

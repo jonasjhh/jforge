@@ -298,15 +298,14 @@ describe("generateLevel", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("given forty seeds, when levels are made, then each ends at one boss battle that drops gear", () => {
+  it("given forty seeds, when levels are made, then each ends at one boss battle", () => {
     const lasts = levels().map((map) => map.at(-1)!);
 
     const wrong = lasts.filter(
       (row) =>
         row.length !== 1 ||
         row[0]!.encounter.kind !== "battle" ||
-        row[0]!.encounter.rank !== "boss" ||
-        !row[0]!.encounter.loot,
+        row[0]!.encounter.rank !== "boss",
     );
 
     expect(wrong).toEqual([]);
@@ -398,13 +397,13 @@ describe("generateLevel", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("given forty seeds, when levels are made, then every elite and boss battle is hard and drops gear", () => {
+  it("given forty seeds, when levels are made, then every elite and boss battle is hard", () => {
     const ranked = levels()
       .flatMap(everything)
       .filter((e) => e.kind === "battle" && e.rank !== "normal");
 
     const wrong = ranked.filter(
-      (e) => e.kind === "battle" && (e.difficulty !== "hard" || !e.loot),
+      (e) => e.kind === "battle" && e.difficulty !== "hard",
     );
 
     expect(wrong).toEqual([]);
@@ -838,7 +837,7 @@ describe("winBattle", () => {
     expect(reward.xp).toBe(xpFor(battleFor(run)!, 2));
     expect(reward.xp).toBeGreaterThan(0);
     expect(after.party.map((c) => c.xp)).toEqual([reward.xp, reward.xp]);
-    expect(reward.gold).toBe(goldFor(battleFor(run)!));
+    expect(reward.gold).toBe(goldFor(battleFor(run)!, "normal"));
     expect(reward.gold).toBeGreaterThan(0);
     expect(after.gold).toBe(5 + reward.gold);
     expect(after.position).toBe(1);
@@ -854,19 +853,18 @@ describe("winBattle", () => {
     expect(run.party[0]!.xp).toBeGreaterThan(299);
   });
 
-  it("given a battle that drops gear, when it is won, then the gear is in the bag", () => {
-    const run = at([{ ...battle, loot: "accessory-ring" }]);
+  it("given an elite and a final battle, when they are won, then both pay double gold and no gear", () => {
+    const setup = battleFor(at([battle]))!;
 
-    const { run: after, reward } = winBattle(run)!;
+    const paid = (["normal", "elite", "boss"] as const).map((rank) =>
+      goldFor(setup, rank),
+    );
+    const { run } = winBattle(at([{ ...battle, rank: "elite" }, battle]))!;
 
-    expect(reward.loot?.name).toBe("Swift Ring");
-    expect(after.bag).toEqual(["accessory-ring"]);
-  });
-
-  it("given a battle that drops nothing, when it is won, then there is no loot", () => {
-    const { reward } = winBattle(at([battle]))!;
-
-    expect(reward.loot).toBeUndefined();
+    // Each is rounded, so double may be a coin off.
+    expect(Math.abs(paid[1]! - 2 * paid[0]!)).toBeLessThanOrEqual(1);
+    expect(paid[2]).toBe(paid[1]);
+    expect(run.bag).toEqual([]);
   });
 
   it("given a battle, when its XP is shared over four, then each gets less than over two", () => {
@@ -877,7 +875,7 @@ describe("winBattle", () => {
     expect(shared).toBeLessThan(xpFor(setup, 2));
   });
 
-  it("given enemies of threat 2, 1.5 and unknown and a member of threat 10, when they are beaten by two, then each gets 40 XP per enemy threat, halved, and the party 2 gold per threat", () => {
+  it("given enemies of threat 2, 1.5 and unknown and a member of threat 10, when they are beaten by two, then each gets 40 XP per enemy threat, halved, and the party 2.4 gold per threat, rounded", () => {
     const def = battleFor(at([battle]))!.placements[0]!.def;
     const placed = (threat: number | undefined, side: "player" | "enemy") => ({
       def: { ...def, threat },
@@ -893,9 +891,9 @@ describe("winBattle", () => {
       ],
     };
 
-    const paid = [xpFor(setup, 2), xpFor(setup, 0), goldFor(setup)];
+    const paid = [xpFor(setup, 2), xpFor(setup, 0), goldFor(setup, "normal")];
 
-    expect(paid).toEqual([(40 * 4.5) / 2, 40 * 4.5, 2 * 4.5]);
+    expect(paid).toEqual([(40 * 4.5) / 2, 40 * 4.5, 11]);
   });
 
   it.each([
@@ -1467,7 +1465,7 @@ describe("parseRun", () => {
 describe("a whole level", () => {
   // One test walks the level: each step depends on the one before.
   it("given a new run, when every stop is passed on the first road, recruiting and taking all, then the party grows and the next level is deeper", () => {
-    let run = startRun(library, 4);
+    let run = startRun(library, 2);
 
     while (!levelCleared(run)) {
       run = walk(run, 0);

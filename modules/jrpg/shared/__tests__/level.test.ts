@@ -29,15 +29,9 @@ const everything = (map: Stop[][]): Encounter[] =>
   map.flat().map((stop) => stop.encounter);
 const isFindRow = (row: Stop[]) =>
   row.some((stop) => stop.encounter.kind !== "battle");
-/** Every piece of gear a level offers: in gear finds and as battle loot. */
+/** Every piece of gear a level offers: in gear finds. */
 const gearOf = (map: Stop[][]): string[] =>
-  everything(map).flatMap((e) =>
-    e.kind === "gear"
-      ? e.gearIds
-      : e.kind === "battle" && e.loot
-        ? [e.loot]
-        : [],
-  );
+  everything(map).flatMap((e) => (e.kind === "gear" ? e.gearIds : []));
 const tierOf = (id: string) => Number(/\+(\d)$/.exec(id)?.[1] ?? 0);
 const share = (part: number, whole: number) => part / whole;
 const basicIds = new Set(basicGear().map((g) => g.id));
@@ -264,17 +258,6 @@ describe("generateLevel's battles", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("given forty seeds, when levels are made, then about two in five ordinary battles drop gear", () => {
-    const normal = levels()
-      .flatMap((map) => everything(map).slice(1))
-      .filter((e) => e.kind === "battle" && e.rank === "normal");
-
-    const dropping = normal.filter((e) => e.kind === "battle" && e.loot);
-
-    expect(share(dropping.length, normal.length)).toBeGreaterThan(0.3);
-    expect(share(dropping.length, normal.length)).toBeLessThan(0.5);
-  });
-
   it("given forty seeds, when levels are made, then about half the battle rows past the middle hold one elite and some levels have several", () => {
     const maps = levels();
     const late = (map: Stop[][]) =>
@@ -305,7 +288,7 @@ describe("generateLevel's battles", () => {
 });
 
 describe("generateLevel's gear", () => {
-  it("given forty seeds, when levels are made, then no gear offered or dropped is the basic gear heroes set out in", () => {
+  it("given forty seeds, when levels are made, then no gear offered is the basic gear heroes set out in", () => {
     const offered = levels().flatMap(gearOf);
 
     const basic = offered.filter((id) => basicIds.has(id.replace(/\+\d$/, "")));
@@ -335,19 +318,18 @@ describe("generateLevel's gear", () => {
     expect(new Set(tiers)).toEqual(new Set([GEAR_TIERS.length - 1]));
   });
 
-  it("given a library with only basic gear, when levels are made, then they have no gear finds and no battle drops loot", () => {
+  it("given a library with only basic gear, when levels are made, then they have no gear finds", () => {
     const offered = levels(1, basicOnly).flatMap(gearOf);
 
     expect(offered).toEqual([]);
   });
 
-  it("given a library with only basic gear, when levels are made, then elites and bosses still come up, without loot", () => {
+  it("given a library with only basic gear, when levels are made, then elites and bosses still come up", () => {
     const ranked = levels(1, basicOnly)
       .flatMap(everything)
       .filter((e) => e.kind === "battle" && e.rank !== "normal");
 
     expect(ranked.length).toBeGreaterThan(0);
-    expect(ranked.every((e) => e.kind === "battle" && !e.loot)).toBe(true);
   });
 
   it("given a library with one plain piece and no tiers of it, when levels are made, then each gear find offers that piece alone", () => {

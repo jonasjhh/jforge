@@ -1,9 +1,4 @@
-import {
-  parseLibrary,
-  type Character,
-  type Gear,
-  type Library,
-} from "@jforge/rules/core";
+import { parseLibrary, type Character, type Library } from "@jforge/rules/core";
 import type { Difficulty, Position } from "@jforge/battle";
 import { SAVE_VERSION } from "./save";
 import {
@@ -61,8 +56,6 @@ export type Encounter =
       /** Seed of the encounter (who the enemies are and where they stand). */
       seed: number;
       rank: BattleRank;
-      /** Gear the enemies drop, if any. */
-      loot?: string;
     }
   | { kind: "ally"; character: Character }
   /** Gear lying about: take one piece of these. */
@@ -134,7 +127,6 @@ export interface Reward {
   /** Experience each party member gained. */
   xp: number;
   gold: number;
-  loot?: Gear;
 }
 
 /**

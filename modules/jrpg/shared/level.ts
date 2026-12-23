@@ -20,8 +20,6 @@ export const MIN_LEVEL_LENGTH = 12;
 export const LEVEL_LENGTH_SPREAD = 3;
 /** Pieces to choose from where gear lies about. */
 export const GEAR_CHOICES = 3;
-/** Chance that an ordinary battle drops gear; elites and the last always do. */
-const LOOT_CHANCE = 0.4;
 
 type Find = "ally" | "gear" | "training";
 const FINDS: Find[] = ["ally", "gear", "training"];
@@ -34,8 +32,8 @@ const ELITE_CHANCE = 0.35;
  * A level's map. It starts at one easy battle and ends at one hard last
  * one; in between each row has two or three stops on roads that lead to
  * the neighbouring stops of the next row. Rows are either all battles
- * (past the middle, sometimes with a tougher one that is sure to drop
- * gear) or offer finds: an ally, gear, training, each on a different road
+ * (past the middle, sometimes with a tougher one that pays double
+ * gold) or offer finds: an ally, gear, training, each on a different road
  * and sometimes beside a battle. Find rows never follow each other. The
  * same seed and depth give the same map.
  */
@@ -90,14 +88,11 @@ export function generateLevel(
   };
   const battle = (rank: BattleRank, early: boolean): Encounter => {
     const seedHere = roll(1_000_000);
-    const drops =
-      plain.length > 0 && (random() < LOOT_CHANCE || rank !== "normal");
     return {
       kind: "battle",
       difficulty: rank !== "normal" ? "hard" : early ? "easy" : "normal",
       seed: seedHere,
       rank,
-      ...(drops ? { loot: gearId() } : {}),
     };
   };
   const found = (kind: Find): Encounter => {

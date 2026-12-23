@@ -24,7 +24,7 @@ const WAY_WORDS: Record<Encounter["kind"], string> = {
 };
 const wayWords = (encounter: Encounter) =>
   encounter.kind === "battle" && encounter.rank === "elite"
-    ? "A dangerous road: a hard fight, sure to drop gear"
+    ? "A dangerous road: a hard fight for double the gold"
     : WAY_WORDS[encounter.kind];
 
 /** The encounter at hand, or the fork or the defeat. */

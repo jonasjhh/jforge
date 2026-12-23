@@ -32,7 +32,13 @@ const RANK_LEVELS: Record<BattleRank, number> = {
 /** Experience per point of enemy threat, shared out over the party. */
 const XP_PER_THREAT = 40;
 /** Gold per point of enemy threat, for the whole party. */
-export const GOLD_PER_THREAT = 2;
+export const GOLD_PER_THREAT = 2.4;
+/** What a battle's gold is worth by rank: the hard ones pay double. */
+export const RANK_GOLD: Record<BattleRank, number> = {
+  normal: 1,
+  elite: 2,
+  boss: 2,
+};
 /** Levels every enemy gains per level of the run after the first. */
 const ENEMY_LEVELS_PER_DEPTH = 1;
 /**
@@ -166,14 +172,14 @@ export function xpFor(setup: BattleSetup, partySize: number): number {
   );
 }
 
-/** Gold the party gets for beating the enemies of `setup`. */
-export function goldFor(setup: BattleSetup): number {
-  return Math.round(GOLD_PER_THREAT * enemyThreat(setup));
+/** Gold the party loots from the beaten enemies of `setup`. */
+export function goldFor(setup: BattleSetup, rank: BattleRank): number {
+  return Math.round(GOLD_PER_THREAT * RANK_GOLD[rank] * enemyThreat(setup));
 }
 
 /**
  * The battle is won: everyone gains experience (levels wait for town), the
- * party gold, and loot goes in the bag. `left` is what remains of the
+ * party loots the gold (no gear or items). `left` is what remains of the
  * items brought; without it, none were used.
  */
 export function winBattle(
@@ -184,17 +190,15 @@ export function winBattle(
   const setup = battleFor(run);
   if (encounter?.kind !== "battle" || !setup) return null;
   const xp = xpFor(setup, run.party.length);
-  const gold = goldFor(setup);
-  const loot = gearOf(run, encounter.loot);
+  const gold = goldFor(setup, encounter.rank);
   return {
     run: moveOn({
       ...withItemsLeft(run, left),
       party: run.party.map((c) => ({ ...c, xp: c.xp + xp })),
       gold: run.gold + gold,
-      bag: loot ? [...run.bag, loot.id] : run.bag,
       committed: false,
     }),
-    reward: { xp, gold, ...(loot ? { loot } : {}) },
+    reward: { xp, gold },
   };
 }
 
