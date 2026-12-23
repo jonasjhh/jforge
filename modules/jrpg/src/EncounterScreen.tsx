@@ -1,85 +1,57 @@
 import {
   battleFor,
-  choices,
   currentEncounter,
   encounterLabel,
   enemySummary,
   resolveTraining,
-  travel,
   type Encounter,
   type Run,
 } from "../shared";
 import { Formation } from "./Formation";
-import { iconOf } from "./icons";
 import { AllyEncounter } from "./AllyEncounter";
 import { GearFind } from "./GearFind";
+import { Screen } from "./Screen";
 
 const DIFFICULTY_WORDS = { easy: "Easy", normal: "Normal", hard: "Hard" };
-/** What the signpost says about each road. */
-const WAY_WORDS: Record<Encounter["kind"], string> = {
-  battle: "Tracks in the mud: a fight",
-  ally: "Smoke from a campfire: someone to meet",
-  gear: "An overgrown ruin: gear to find",
-  training: "A quiet clearing: a place to train",
+const TITLES: Record<Encounter["kind"], string> = {
+  battle: "To arms",
+  ally: "A campfire",
+  gear: "A ruin",
+  training: "A clearing",
 };
-const wayWords = (encounter: Encounter) =>
-  encounter.kind === "battle" && encounter.rank === "elite"
-    ? "A dangerous road: a hard fight for double the gold"
-    : WAY_WORDS[encounter.kind];
 
-/** The encounter at hand, or the fork or the defeat. */
-export function EncounterPanel({
-  run,
-  onChange,
-  onFight,
-  onAbandon,
-}: {
+interface EncounterScreenProps {
   run: Run;
   onChange: (run: Run) => void;
   onFight: () => void;
-  onAbandon: () => void;
-}) {
-  const encounter = currentEncounter(run);
-  if (run.defeated) {
-    return (
-      <section className="panel" aria-label="Encounter">
-        <h2>The party has fallen</h2>
-        <p className="muted">
-          The run ends on level {run.depth}, at encounter {run.position + 1}.
-        </p>
-        <button type="button" className="primary" onClick={onAbandon}>
-          New run
-        </button>
-      </section>
-    );
-  }
-  const ways = choices(run);
-  if (ways.length > 0) {
-    const row = run.map[run.position]!;
-    return (
-      <section className="panel" aria-label="Encounter">
-        <h2>
-          The road splits{" "}
-          <span className="muted small">
-            {run.position + 1} of {run.map.length}
-          </span>
-        </h2>
-        <div className="ways">
-          {ways.map((index) => (
-            <button
-              key={index}
-              type="button"
-              className="secondary"
-              onClick={() => onChange(travel(run, index))}
-            >
-              {iconOf(row[index]!.encounter)} {wayWords(row[index]!.encounter)}
-            </button>
-          ))}
-        </div>
-      </section>
-    );
-  }
+  /** Back to the map; the party still stands at this stop. */
+  onBack: () => void;
+}
+
+/** The stop the party is at: a battle to prepare for, or a find. */
+export function EncounterScreen(props: EncounterScreenProps) {
+  const encounter = currentEncounter(props.run);
   if (!encounter) return null;
+  return (
+    <Screen
+      title={TITLES[encounter.kind]}
+      header={
+        <button type="button" className="link" onClick={props.onBack}>
+          ← Map
+        </button>
+      }
+    >
+      <EncounterPanel {...props} encounter={encounter} />
+    </Screen>
+  );
+}
+
+function EncounterPanel({
+  run,
+  encounter,
+  onChange,
+  onFight,
+}: Omit<EncounterScreenProps, "onBack"> & { encounter: Encounter }) {
   const step = `${run.position + 1} of ${run.map.length}`;
 
   if (encounter.kind === "battle") {
@@ -144,7 +116,6 @@ export function EncounterPanel({
 
   return (
     <GearFind
-      key={run.position}
       run={run}
       gearIds={encounter.gearIds}
       step={step}

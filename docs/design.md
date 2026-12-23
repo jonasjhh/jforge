@@ -1444,6 +1444,20 @@ modifiers: `(stat + adds) x muls`, rounded.
 
 ## The run (`modules/jrpg`)
 
+**The screens** (`src/App.tsx`) come in turn, one thing at a time:
+
+    start -> map -> encounter -> map -> ... -> final battle
+                                                    |
+             next level's map <- departing <- town square <-> buildings
+
+- **Map**: the level's map, the ways on and, folded, the party. Picking a
+  way goes to its stop.
+- **Encounter**: a find, or the preparation for a battle: the enemies, the
+  formation and Fight. A step back shows the map again.
+- **Battle**, then **victory**: what it paid and who can level up in town.
+  A lost battle leads to the map, where the run ends, and to the start.
+- **Town**: the square, with a building for each thing to do there.
+
 Jrpg is a run through **levels**, each a **map** generated from the run's
 seed (`shared/level.ts`, pure like the engine; `run.ts` holds the run,
 `battles.ts` its fights, `finds.ts` its finds): 12 to 15 rows of stops,
@@ -1467,7 +1481,7 @@ party size` experience, and the party loots 2.4 gold per enemy threat
   (`GOLD_PER_THREAT`), double from elites and the final battle
   (`RANK_GOLD`). Gold is all that battles drop for now: no gear and no
   consumables. Losing or drawing **ends the
-  run**. The party can **retreat** to the map (to change formation, say) until
+  run**. The party can **retreat** to the preparation (to change formation, say) until
   it gives its first command; from then on the fight is won or the run is
   over: giving up loses, and a reload opens the same
   battle from its start. An encounter is always fought with the same
@@ -1490,24 +1504,25 @@ dealt so that an ally, gear and training all come up before any repeats.
 A cleared level leads to a town, and the town to the next, deeper level.
 
 **The town** (`shared/town.ts`, `src/TownScreen.tsx`) is where the party
-gets ready, and the only place it can: on the road, experience, gold and
+gets ready, going from the square into its buildings, and the only place it can: on the road, experience, gold and
 gear only gather, and levels, gear and skills are locked.
 
-- **Levels**: each member spends their experience on every level it pays
+- **Training hall**, levels: each member spends their experience on every level it pays
   for (`levelUp`).
-- **Skills** (`shared/loadout.ts`): a member takes at most four of the
+- **Training hall**, skills (`shared/loadout.ts`): a member takes at most four of the
   skills they know into battle (`MAX_SKILLS`), the first four learned
   until the player chooses. A newly learned skill fills a free place.
-- **Gear**: swapped with the bag. Each slot offers only bag gear that
+- **Inn**: gear is swapped with the bag. Each slot offers only bag gear that
   fits and the member's class can use; `changeGear` refuses the rest.
-- **Shop** (`shared/shopStock.ts`): eight different pieces of gear
-  (`SHOP_GEAR`), of the tiers found on the level just cleared, each of use
+- **Blacksmith** and **Outfitter** (`shared/shopStock.ts`): four different
+  pieces of gear each (`SHOP_GEAR`), weapons and off-hand pieces at the
+  one, armour, jewellery and trinkets at the other, of the tiers found on the level just cleared, each of use
   to someone in the party. The stock is fixed by the run's seed and depth.
   Plain gear costs 25 to 60 gold by kind (`GEAR_PRICE`) and as much again
-  per tier; the shop buys any piece in the bag for half its price
+  per tier; both shops buy any piece in the bag for half its price
   (`SELL_SHARE`).
-- **Consumables** (`@jforge/content/jrpg/items.ts`, `shared/items.ts`):
-  the shop always has all five, for their price times the depth. The
+- **Apothecary**, consumables (`@jforge/content/jrpg/items.ts`,
+  `shared/items.ts`): it always has all five, for their price times the depth. The
   party shares them, sets out with two Healing Potions (`START_ITEMS`) and
   carries at most three of each (`MAX_ITEMS`). They
   are used in battle (see below); a battle started over gives back what
@@ -1529,7 +1544,7 @@ the user's magic. Summons, enemies and members in a form use none, and
 neither does the AI. Items don't count toward threat, so enemies don't
 answer them. A battle without items (melee's) shows no Item tab.
 
-**Formation** (`shared/formation.ts`): before a battle the map shows the
+**Formation** (`shared/formation.ts`): the preparation for a battle shows the
 field: the enemies where they will stand and the party, which the player
 arranges (tap a member, then a cell; an occupied cell swaps). Unplaced
 members stand in their class's preferred row, filling from the middle.

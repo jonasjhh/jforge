@@ -18,6 +18,7 @@ import {
   sellGear,
   sellPrice,
   startRun,
+  stockOf,
   toggleSkill,
   townName,
   winBattle,
@@ -58,11 +59,19 @@ const idOf = (run: Run, name: string) =>
 const FIRST_FOUR = ["Cleave", "Mighty Swing", "Rend", "War Cry"];
 
 describe("arriving in town", () => {
-  it("given a level's last battle, when it is won, then the party is in town with a full shop", () => {
+  it("given a level's last battle, when it is won, then the party is in town with both gear shops full", () => {
     const { run } = winBattle(at({}, [battle]))!;
 
     expect(inTown(run)).toBe(true);
-    expect(new Set(run.stock).size).toBe(SHOP_GEAR);
+    const shops = (["blacksmith", "outfitter"] as const).map((shop) =>
+      stockOf(run, shop).map((g) => g.slot),
+    );
+    expect(new Set(run.stock).size).toBe(2 * SHOP_GEAR);
+    expect(shops.map((slots) => slots.length)).toEqual([SHOP_GEAR, SHOP_GEAR]);
+    expect(shops[0]!.every((s) => s === "weapon" || s === "offHand")).toBe(
+      true,
+    );
+    expect(shops[1]).not.toContain("weapon");
   });
 
   it("given a battle before the last, when it is won, then the shop is still empty", () => {

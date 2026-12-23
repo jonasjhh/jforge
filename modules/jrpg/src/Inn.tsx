@@ -8,24 +8,12 @@ import {
   type Character,
   type GearSlot,
 } from "@jforge/rules/core";
-import {
-  changeGear,
-  gearOf,
-  gearSummary,
-  levelUp,
-  levelWaiting,
-  type Run,
-} from "../shared";
+import { changeGear, gearOf, gearSummary } from "../shared";
 import { MemberName } from "./MemberName";
-import { SkillChoice } from "./SkillChoice";
+import type { BuildingProps } from "./TownScreen";
 
-interface TownPartyProps {
-  run: Run;
-  onChange: (run: Run) => void;
-}
-
-/** The party in town: levels to gain, skills to choose, gear to change. */
-export function TownParty({ run, onChange }: TownPartyProps) {
+/** Where the party swaps the gear it wears with the bag. */
+export function Inn({ run, onChange }: BuildingProps) {
   // What in the bag fits the slot and the member's class.
   const inBag = (member: Character, slot: GearSlot) =>
     [...new Set(run.bag)].flatMap((id) => {
@@ -37,25 +25,16 @@ export function TownParty({ run, onChange }: TownPartyProps) {
         ? [gear]
         : [];
     });
+  const bag = run.bag.flatMap((id) => gearOf(run, id)?.name ?? []);
   return (
     <section className="panel" aria-label="Party">
       <h2>Party</h2>
+      <p className="muted small">Bag: {bag.join(", ") || "empty"}</p>
       {run.party.map((member) => {
         const type = archetypeOf(run.library, member);
-        const next = levelWaiting(member);
         return (
           <div key={member.id} className="member">
             <MemberName run={run} member={member} />
-            {next > member.level && (
-              <button
-                type="button"
-                className="primary"
-                onClick={() => onChange(levelUp(run, member.id))}
-              >
-                Level {member.name} up to {next}
-              </button>
-            )}
-            <SkillChoice run={run} member={member} onChange={onChange} />
             <details className="member-fold">
               <summary>
                 Gear{" "}

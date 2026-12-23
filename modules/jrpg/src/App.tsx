@@ -13,7 +13,11 @@ import {
 } from "../shared";
 import { RunScreen } from "./RunScreen";
 import { StartScreen } from "./StartScreen";
+import { VictoryScreen } from "./VictoryScreen";
 import { loadRun, saveRun } from "./storage";
+
+/** The stop the party is at, told apart from every other of the run. */
+const stopKey = (run: Run) => `${run.depth}-${run.position}`;
 
 const BATTLE_LABELS = {
   exit: "← Retreat",
@@ -23,14 +27,22 @@ const BATTLE_LABELS = {
   back: null,
 };
 
+/**
+ * The game's screens, in the order a run goes through them: start, then map
+ * and encounter (a battle ends on the victory screen) in turn to the end of
+ * the level, the town, and the next level's map.
+ */
 export function App() {
   const [run, setRun] = useState<Run | null>(loadRun);
   // On the battle screen. A fight the party has acted in is never left
   // standing, so a run saved in one opens in it (from its start).
   const [fighting, setFighting] = useState(() => run?.committed === true);
+  // The stop the party went to from the map; once it is past, that is the
+  // map's again.
+  const [entered, setEntered] = useState<string | null>(null);
   // Times the battle at hand was started over; a new one remounts it.
   const [attempt, setAttempt] = useState(0);
-  // What the last battle paid, shown until the party moves on.
+  // What the last battle paid, shown until the player goes on.
   const [reward, setReward] = useState<Reward | null>(null);
 
   const update = (next: Run | null) => {
@@ -53,7 +65,7 @@ export function App() {
   if (setup) {
     return (
       <BattleScreen
-        key={`${run.depth}-${run.position}-${attempt}`}
+        key={`${stopKey(run)}-${attempt}`}
         setup={setup}
         seed={battleSeed(run)}
         labels={{
@@ -80,21 +92,29 @@ export function App() {
     );
   }
 
+  if (reward) {
+    return (
+      <VictoryScreen
+        run={run}
+        reward={reward}
+        onContinue={() => setReward(null)}
+      />
+    );
+  }
+
   return (
     <RunScreen
       run={run}
-      reward={reward}
-      onChange={(next) => {
-        setReward(null);
+      entered={entered === stopKey(run)}
+      onEnter={(next) => {
         update(next);
+        setEntered(stopKey(next));
       }}
-      onFight={() => {
-        setReward(null);
-        setFighting(true);
-      }}
+      onBack={() => setEntered(null)}
+      onChange={update}
+      onFight={() => setFighting(true)}
       onAbandon={() => {
-        setReward(null);
-        setFighting(false);
+        setEntered(null);
         update(null);
       }}
     />

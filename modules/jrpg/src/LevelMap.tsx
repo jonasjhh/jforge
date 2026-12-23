@@ -1,4 +1,4 @@
-import { LANES, choices, encounterLabel, travel, type Run } from "../shared";
+import { LANES, choices, encounterLabel, type Run } from "../shared";
 import { iconOf } from "./icons";
 
 const STEP = 30;
@@ -7,14 +7,17 @@ const RADIUS = 11;
 
 interface LevelMapProps {
   run: Run;
-  onChange: (run: Run) => void;
+  /** The party takes the road to this stop of the row it is at. */
+  onTravel: (index: number) => void;
+  /** The party goes on to the stop it already stands at. */
+  onEnter: () => void;
 }
 
 /**
  * The level's map, first row on the left: stops, the roads between them,
  * the way the party came and where it can go next (those can be tapped).
  */
-export function LevelMap({ run, onChange }: LevelMapProps) {
+export function LevelMap({ run, onTravel, onEnter }: LevelMapProps) {
   const open = choices(run);
   const x = (row: number) => STEP / 2 + row * STEP;
   const y = (lane: number) => LANE_HEIGHT / 2 + lane * LANE_HEIGHT;
@@ -60,26 +63,33 @@ export function LevelMap({ run, onChange }: LevelMapProps) {
                 : row < run.position
                   ? "missed"
                   : "ahead";
+          const go =
+            here && !run.defeated
+              ? onEnter
+              : reachable
+                ? () => onTravel(index)
+                : null;
           const label = `${encounterLabel(stop.encounter)}, stop ${row + 1}`;
           return (
             <g
               key={`${row}-${index}`}
               className={`stop stop-${state}`}
               transform={`translate(${x(row)} ${y(stop.lane)})`}
-              {...(reachable
+              {...(go
                 ? {
                     role: "button",
                     tabIndex: 0,
                     "aria-label": `Go to ${label}`,
-                    onClick: () => onChange(travel(run, index)),
+                    onClick: go,
                     onKeyDown: (e: React.KeyboardEvent) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        onChange(travel(run, index));
+                        go();
                       }
                     },
                   }
-                : { "aria-label": label, "aria-current": here || undefined })}
+                : { "aria-label": label })}
+              aria-current={here || undefined}
             >
               <circle r={RADIUS} />
               <text textAnchor="middle" dominantBaseline="central">

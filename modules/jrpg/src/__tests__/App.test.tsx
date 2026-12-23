@@ -1,9 +1,16 @@
 // @vitest-environment happy-dom
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { RUN_STORAGE_KEY, parseRun, startRun, type Run } from "../../shared";
+import {
+  RUN_STORAGE_KEY,
+  parseRun,
+  startRun,
+  townName,
+  type Run,
+} from "../../shared";
 import { App } from "../App";
-import { library } from "./runs";
+import { at, battle, library, training } from "./runs";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -26,13 +33,16 @@ describe("jrpg App", () => {
     expect(saved()?.depth).toBe(1);
   });
 
-  it("given a battle entered before acting, when the party retreats, then the level shows and the run goes on", () => {
+  it("given a battle entered before acting, when the party retreats, then the party is preparing again and the map is a step back", () => {
     save(startRun(library, 3));
     render(<App />);
+    fireEvent.click(button(/a fight$/));
     fireEvent.click(button("Fight"));
 
     fireEvent.click(button("← Retreat"));
 
+    expect(button("Fight")).toBeTruthy();
+    fireEvent.click(button("← Map"));
     expect(screen.getByRole("heading", { name: "Level 1" })).toBeTruthy();
     expect(saved()?.defeated).toBe(false);
   });
@@ -72,5 +82,66 @@ describe("jrpg App", () => {
 
     expect(button("Set out")).toBeTruthy();
     expect(localStorage.getItem(RUN_STORAGE_KEY)).toBeNull();
+  });
+
+  // One test walks the whole cycle: each screen leads to the next.
+  it("given a strong party before two fights and a clearing, when it plays to the next level, then the screens come in turn", () => {
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+    });
+    const run = at([battle, training, battle]);
+    const party = run.party.map((c) => ({ ...c, level: 40 }));
+    save({ ...run, party });
+    render(<App />);
+    const seen: string[] = [];
+    const see = () => {
+      seen.push(screen.getByRole("heading", { level: 1 }).textContent!);
+    };
+    const winFight = () => {
+      see();
+      fireEvent.click(button(/fight$/));
+      see();
+      fireEvent.click(button("Fight"));
+      for (let i = 0; i < 600; i++) {
+        const collect = screen.queryByRole("button", {
+          name: "Collect rewards",
+        });
+        if (collect) {
+          fireEvent.click(collect);
+          break;
+        }
+        const target = screen.queryAllByRole("gridcell", { name: /^Attack / });
+        if (target[0]) fireEvent.click(target[0]);
+        else {
+          const wait = screen.queryByRole("button", { name: "Defend" });
+          if (wait) fireEvent.click(wait);
+        }
+        act(() => {
+          vi.advanceTimersByTime(100);
+        });
+      }
+      see();
+    };
+
+    winFight();
+    fireEvent.click(button("Back to the map"));
+    see();
+    fireEvent.click(button(/a place to train$/));
+    see();
+    fireEvent.click(button("Train Aldric"));
+    winFight();
+    fireEvent.click(button(/^Enter /));
+    see();
+    fireEvent.click(button("Depart for level 2"));
+    see();
+    vi.useRealTimers();
+
+    expect(seen).toEqual([
+      ...["Level 1", "To arms", "Victory"],
+      ...["Level 1", "A clearing"],
+      ...["Level 1", "To arms", "Victory"],
+      townName(run),
+      "Level 2",
+    ]);
   });
 });

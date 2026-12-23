@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
-import type { Run, Stop } from "../../shared";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { travel, type Run, type Stop } from "../../shared";
 import { LevelMap } from "../LevelMap";
 import { renderControlled } from "./controlled";
 import { at, battle, training } from "./runs";
@@ -26,7 +26,11 @@ const forked = (changes: Partial<Run> = {}) =>
   });
 const show = (run: Run) =>
   renderControlled(run, (value, onChange) => (
-    <LevelMap run={value} onChange={onChange} />
+    <LevelMap
+      run={value}
+      onTravel={(index) => onChange(travel(value, index))}
+      onEnter={() => {}}
+    />
   ));
 const stateOf = (label: string) =>
   screen.getByLabelText(label).getAttribute("class");
@@ -48,9 +52,11 @@ describe("LevelMap", () => {
     );
 
     expect(run.current.path).toEqual([0, 0]);
-    expect(stateOf("Training, stop 2")).toBe("stop stop-here");
+    expect(stateOf("Go to Training, stop 2")).toBe("stop stop-here");
     expect(
-      screen.getByLabelText("Training, stop 2").getAttribute("aria-current"),
+      screen
+        .getByLabelText("Go to Training, stop 2")
+        .getAttribute("aria-current"),
     ).toBe("true");
     expect(stateOf("Battle, stop 2")).toBe("stop stop-ahead");
   });
@@ -78,6 +84,17 @@ describe("LevelMap", () => {
     expect(document.querySelectorAll("line.road.walked")).toHaveLength(1);
     expect(document.querySelectorAll("line.road")).toHaveLength(2);
     expect(stateOf("Training, stop 2")).toBe("stop stop-missed");
+  });
+
+  it("given the party at a stop, when that stop is tapped, then the party goes on to it", () => {
+    const onEnter = vi.fn();
+    render(
+      <LevelMap run={at([battle])} onTravel={() => {}} onEnter={onEnter} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Go to Battle/ }));
+
+    expect(onEnter).toHaveBeenCalledOnce();
   });
 
   it("given a party that fell at a stop, when the map shows, then that stop is marked lost", () => {

@@ -39,7 +39,7 @@ export * from "./finds";
 export * from "./items";
 export * from "./loadout";
 export * from "./town";
-export { SHOP_GEAR } from "./shopStock";
+export { SHOP_GEAR, stockOf, type GearShopName } from "./shopStock";
 
 // A run: the party travels through levels, each a map of encounters
 // generated from a seed (level.ts), with battles (battles.ts) and finds

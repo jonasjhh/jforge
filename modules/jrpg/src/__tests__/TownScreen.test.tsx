@@ -1,0 +1,231 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { townName, xpToNext, type Run } from "../../shared";
+import { TownScreen } from "../TownScreen";
+import { renderControlled } from "./controlled";
+import { at, library } from "./runs";
+
+afterEach(cleanup);
+
+const visit = (run: Run, onAbandon = () => {}) =>
+  renderControlled(run, (value, onChange) => (
+    <TownScreen run={value} onChange={onChange} onAbandon={onAbandon} />
+  ));
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+/** In town, inside a building. */
+const enter = (building: string, run: Run) => {
+  const latest = visit(run);
+  fireEvent.click(button(new RegExp(`^${building}`)));
+  return latest;
+};
+const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+const slot = (label: string) =>
+  screen.getByLabelText(label) as HTMLSelectElement;
+const options = (label: string) =>
+  Array.from(slot(label).options, (o) => o.textContent);
+
+describe("the town square", () => {
+  it("given a browser whose scrolling returns a promise, when a building is entered, then it opens at its top", () => {
+    const scrollTo = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("scrollTo", scrollTo);
+    visit(at([]));
+
+    fireEvent.click(button(/^Inn/));
+    vi.unstubAllGlobals();
+
+    expect(heading()).toBe("Inn");
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["Blacksmith", "Outfitter", "Apothecary", "Inn", "Training hall"])(
+    "given the square, when the %s is entered and left, then the party is inside and then on the square again",
+    (building) => {
+      const run = at([]);
+      visit(run);
+      expect(heading()).toBe(townName(run));
+
+      fireEvent.click(button(new RegExp(`^${building}`)));
+      const inside = heading();
+      fireEvent.click(button("← Town square"));
+
+      expect(inside).toBe(building);
+      expect(heading()).toBe(townName(run));
+    },
+  );
+
+  it("given a cleared level, when the party departs, then it is on the next level", () => {
+    const run = visit(at([]));
+
+    fireEvent.click(button("Depart for level 2"));
+
+    expect(run.current.depth).toBe(2);
+  });
+
+  it("given a member with a level waiting, when the square shows, then the training hall says so", () => {
+    const party = at([]).party.map((c, i) => ({ ...c, xp: i * 300 }));
+
+    visit(at([], { party }));
+
+    expect(button(/^Training hall/).textContent).toContain(
+      "Can level up: Mira",
+    );
+  });
+
+  it("given the square, when the run is abandoned, then it is asked to end", () => {
+    const onAbandon = vi.fn();
+    visit(at([]), onAbandon);
+
+    fireEvent.click(button("Abandon run"));
+
+    expect(onAbandon).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the gear shops", () => {
+  it("given gold for one piece, when it is bought in town, then it is in the bag and can be sold again", () => {
+    const played = enter(
+      "Blacksmith",
+      at([], { gold: 60, stock: ["weapon-spear", "weapon-axe"] }),
+    );
+
+    fireEvent.click(button(/^Buy .*Spear.* for 60 gold$/));
+    expect(played.current.bag).toEqual(["weapon-spear"]);
+    expect((button(/^Buy /) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(button(/^Sell .*Spear.* for 30 gold$/));
+
+    expect(played.current).toMatchObject({ gold: 30, bag: [] });
+  });
+
+  it("given a spear and a ring in stock, when the shops are visited, then each has its own kind of gear", () => {
+    const run = at([], { stock: ["weapon-spear", "accessory-ring"] });
+
+    const wares = ["Blacksmith", "Outfitter"].map((shop) => {
+      enter(shop, run);
+      const names = screen
+        .getAllByRole("button", { name: /^Buy / })
+        .map((b) => b.getAttribute("aria-label"));
+      cleanup();
+      return names;
+    });
+
+    expect(wares).toEqual([
+      [expect.stringContaining("Spear")],
+      [expect.stringContaining("Swift Ring")],
+    ]);
+  });
+
+  it("given an empty shop and bag, when the shop shows, then it says so", () => {
+    enter("Outfitter", at([]));
+
+    expect(screen.getByText("Sold out.")).toBeTruthy();
+    expect(screen.getByText("The bag is empty.")).toBeTruthy();
+  });
+});
+
+describe("the apothecary", () => {
+  it("given two potions and gold for one, when a third is bought, then the party carries the most it can", () => {
+    const played = enter(
+      "Apothecary",
+      at([], { gold: 25, items: { "item-healing-potion": 2 } }),
+    );
+
+    fireEvent.click(button("Buy Healing Potion for 25 gold"));
+
+    expect(played.current).toMatchObject({
+      gold: 0,
+      items: { "item-healing-potion": 3 },
+    });
+    const buy = button("Buy Healing Potion for 25 gold") as HTMLButtonElement;
+    expect(buy.disabled).toBe(true);
+    expect(buy.textContent).toBe("Full");
+  });
+});
+
+describe("the inn", () => {
+  it("given a member wearing two pieces, when the panel shows, then their gear is folded away under a count", () => {
+    enter("Inn", at([]));
+
+    const fold = screen.getAllByText(/worn$/)[0]!.closest("details")!;
+
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")!.textContent).toBe("Gear 2 / 14 worn");
+    expect(fold.contains(slot("Aldric: Weapon"))).toBe(true);
+  });
+
+  it("given a party, when the panel shows, then each member's class, level, XP and proficiencies show", () => {
+    enter("Inn", at([]));
+
+    const lines = screen.getAllByText(/ · Level /, { selector: "span" });
+    expect(lines.map((l) => l.textContent)).toEqual([
+      `Phalanx · Level 3 · 0 / ${xpToNext(3)} XP`,
+      `Sage · Level 3 · 0 / ${xpToNext(3)} XP`,
+    ]);
+    expect(screen.getAllByText(/^Uses: /).length).toBeGreaterThan(0);
+  });
+
+  it("given rings and a bow in the bag, when the panel shows, then a phalanx is offered only what they can wear", () => {
+    enter(
+      "Inn",
+      at([], { bag: ["accessory-ring", "weapon-bow", "accessory-ring"] }),
+    );
+
+    expect(options("Aldric: Ring 1")).toEqual([
+      "None",
+      expect.stringMatching(/^Swift Ring \(/),
+    ]);
+    expect(options("Aldric: Weapon")).toEqual(["None", "Iron Sword"]);
+  });
+
+  it("given a ring in the bag, when a member puts it on, then they wear it and the bag is empty", () => {
+    const run = enter("Inn", at([], { bag: ["accessory-ring"] }));
+
+    fireEvent.change(slot("Mira: Ring 1"), {
+      target: { value: "accessory-ring" },
+    });
+
+    expect(run.current.party[1]!.gear.ring1).toBe("accessory-ring");
+    expect(run.current.bag).toEqual([]);
+  });
+
+  it("given worn armour, when its slot is set to none, then the armour goes in the bag", () => {
+    const run = enter("Inn", at([]));
+
+    fireEvent.change(slot("Aldric: Body"), { target: { value: "" } });
+
+    expect(run.current.party[0]!.gear.body).toBeUndefined();
+    expect(run.current.bag).toEqual(["armour-mail"]);
+  });
+});
+
+describe("the training hall", () => {
+  it("given experience for a level, when a member levels up, then they gain it and the button is gone", () => {
+    const party = at([]).party.map((c) => ({ ...c, xp: 300 }));
+    const run = enter("Training hall", at([], { party }));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Level Aldric up to 4" }),
+    );
+
+    expect(run.current.party.map((c) => c.level)).toEqual([4, 3]);
+    expect(screen.queryByRole("button", { name: /Level Aldric/ })).toBeNull();
+  });
+
+  it("given a warrior who knows five skills, when one is left out, then the fifth can be taken instead", () => {
+    const hero = library.characters.find((c) => c.id === "hero-warrior")!;
+    const run = enter(
+      "Training hall",
+      at([], { party: [{ ...hero, level: 4, xp: 0 }] }),
+    );
+    const skill = (name: RegExp) =>
+      screen.getByRole("button", { name }) as HTMLButtonElement;
+    expect(skill(/^Execute/).disabled).toBe(true);
+
+    fireEvent.click(skill(/^Cleave/));
+    fireEvent.click(skill(/^Execute/));
+
+    expect(run.current.party[0]!.skills).toHaveLength(4);
+    expect(skill(/^Execute/).getAttribute("aria-pressed")).toBe("true");
+    expect(skill(/^Cleave/).disabled).toBe(true);
+  });
+});

@@ -49,6 +49,10 @@
   stroke-width: 2;
 }
 
+.stop-here[role="button"] {
+  cursor: pointer;
+}
+
 .stop-here text {
   fill: var(--turn);
 }
@@ -97,7 +101,7 @@
   margin: 0.4rem 0;
 }
 
-.member-fold summary {
+.panel summary {
   padding: 0.5rem 0;
   cursor: pointer;
 }
@@ -114,6 +118,46 @@
 
 .piece:disabled {
   opacity: 0.5;
+}
+
+.purse {
+  color: var(--turn);
+  font-weight: 700;
+}
+
+.town {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.building {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.building:active {
+  background: var(--raised);
+}
+
+.building-icon {
+  color: var(--turn);
+  font-size: 1.7rem;
+  text-align: center;
+}
+
+.building strong,
+.building .small {
+  display: block;
 }
 
 .gold {

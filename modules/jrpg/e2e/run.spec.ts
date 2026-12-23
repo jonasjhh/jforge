@@ -20,6 +20,7 @@ test("sets out, meets the first battle and can retreat to the map", async ({
   await expect(page.getByRole("region", { name: "Party" })).toContainText(
     "Level 1",
   );
+  await page.getByRole("button", { name: /a fight$/ }).click();
   await expect(page.getByRole("region", { name: "Encounter" })).toContainText(
     "Battle",
   );
@@ -45,6 +46,7 @@ test("can't walk away from a battle once the party has acted", async ({
 }) => {
   await page.goto("/jrpg/");
   await page.getByRole("button", { name: "Set out" }).click();
+  await page.getByRole("button", { name: /a fight$/ }).click();
   await page.getByRole("button", { name: "Fight" }).click();
   await expect(page.getByRole("group", { name: "Action" })).toBeVisible({
     timeout: 15_000,
@@ -65,7 +67,5 @@ test("can't walk away from a battle once the party has acted", async ({
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Give up" }).click();
-  await expect(page.getByRole("region", { name: "Encounter" })).toContainText(
-    "The party has fallen",
-  );
+  await expect(page.getByText("The party has fallen")).toBeVisible();
 });

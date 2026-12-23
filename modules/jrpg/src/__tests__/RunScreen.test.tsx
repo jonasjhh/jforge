@@ -1,32 +1,33 @@
 // @vitest-environment happy-dom
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { MAX_PARTY_SIZE } from "@jforge/battle";
-import {
-  heroes,
-  townName,
-  type Encounter,
-  type Reward,
-  type Run,
-} from "../../shared";
+import { heroes, type Encounter, type Run } from "../../shared";
 import { RunScreen } from "../RunScreen";
 import { renderControlled } from "./controlled";
 import { ally, at, battle, library, training } from "./runs";
 
 afterEach(cleanup);
 
-const play = (run: Run) =>
+type Props = ComponentProps<typeof RunScreen>;
+/** The run's screen, with the party gone to the stop at hand. */
+const play = (run: Run, changes: Partial<Props> = {}) =>
   renderControlled(run, (value, onChange) => (
     <RunScreen
       run={value}
-      reward={null}
+      entered
+      onEnter={onChange}
+      onBack={() => {}}
       onChange={onChange}
       onFight={() => {}}
       onAbandon={() => {}}
+      {...changes}
     />
   ));
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const encounterPanel = () => screen.getByRole("region", { name: "Encounter" });
+const onMap = { entered: false };
+const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 const find: Encounter = {
   kind: "gear",
@@ -38,8 +39,8 @@ const fullParty = () =>
     .slice(0, MAX_PARTY_SIZE)
     .map((c) => ({ ...c, level: 2, xp: 0 }));
 
-describe("RunScreen", () => {
-  it("given a road that splits, when a way is picked, then the party takes it and meets its stop", () => {
+describe("RunScreen's map", () => {
+  it("given a road that splits, when a way is picked, then the party goes to that stop", () => {
     const run = at([battle], {
       map: [
         [
@@ -49,17 +50,62 @@ describe("RunScreen", () => {
       ],
       path: [],
     });
-    const played = play(run);
+    const played = play(run, onMap);
     expect(screen.getByText(/The road splits/)).toBeTruthy();
 
     fireEvent.click(button(/A quiet clearing: a place to train/));
 
     expect(played.current.path).toEqual([1]);
-    expect(
-      screen.getByText(/one of you gains a level's worth of experience/),
-    ).toBeTruthy();
   });
 
+  it.each([
+    ["normal", "Tracks in the mud: a fight"],
+    ["elite", "A dangerous road: a hard fight for double the gold"],
+    ["boss", "The end of the road: the final battle"],
+  ] as const)(
+    "given a %s battle as the one way on, when it is picked, then the party goes to it as it stands",
+    (rank, words) => {
+      const onEnter = vi.fn();
+      const run = at([{ ...battle, rank } as Encounter]);
+      play(run, { ...onMap, onEnter });
+
+      fireEvent.click(button(new RegExp(words)));
+
+      expect(onEnter).toHaveBeenCalledWith(run);
+    },
+  );
+
+  it("given a battle at hand, when the map shows, then neither the enemies nor the formation do", () => {
+    play(at([battle]), onMap);
+
+    expect(heading()).toBe("Level 1");
+    expect(screen.queryByRole("grid")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fight" })).toBeNull();
+  });
+
+  it("given a defeated run, when the screen shows, then the party has fallen and the run can't be abandoned", () => {
+    play(at([battle], { defeated: true }));
+
+    expect(screen.getByText("The party has fallen")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Abandon run" })).toBeNull();
+  });
+
+  it.each([0, 1])(
+    "given a defeated run, when New run button %i is pressed, then the run ends",
+    (index) => {
+      const onAbandon = vi.fn();
+      play(at([battle], { defeated: true }), { onAbandon });
+
+      fireEvent.click(
+        screen.getAllByRole("button", { name: "New run" })[index]!,
+      );
+
+      expect(onAbandon).toHaveBeenCalledOnce();
+    },
+  );
+});
+
+describe("RunScreen's encounters", () => {
   it("given a battle ahead, when the screen shows, then the enemies, the formation and the difficulty show", () => {
     play(at([battle]));
 
@@ -70,15 +116,7 @@ describe("RunScreen", () => {
 
   it("given a battle ahead, when Fight is pressed, then the fight starts", () => {
     const onFight = vi.fn();
-    render(
-      <RunScreen
-        run={at([battle])}
-        reward={null}
-        onChange={() => {}}
-        onFight={onFight}
-        onAbandon={() => {}}
-      />,
-    );
+    play(at([battle]), { onFight });
 
     fireEvent.click(button("Fight"));
 
@@ -171,112 +209,13 @@ describe("RunScreen", () => {
     expect(played.current.position).toBe(1);
   });
 
-  it("given a cleared level, when the party sets out from town, then the next level shows", () => {
-    const run = at([]);
-    const played = play(run);
-    expect(screen.getByRole("heading", { name: townName(run) })).toBeTruthy();
+  it("given an encounter, when the way back is taken, then the map is asked for", () => {
+    const onBack = vi.fn();
+    play(at([battle]), { onBack });
+
+    fireEvent.click(button("← Map"));
+
+    expect(onBack).toHaveBeenCalledOnce();
     expect(screen.queryByRole("group", { name: "Map" })).toBeNull();
-
-    fireEvent.click(button("Set out for level 2"));
-
-    expect(played.current.depth).toBe(2);
-    expect(screen.getByRole("heading", { name: "Level 2" })).toBeTruthy();
-  });
-
-  it("given a member with a level waiting, when the town shows, then it says so before they set out", () => {
-    const party = at([]).party.map((c, i) => ({ ...c, xp: i * 300 }));
-
-    play(at([], { party }));
-
-    expect(screen.getByText("Can still level up: Mira.")).toBeTruthy();
-  });
-
-  it("given gold for one piece, when it is bought in town, then it is in the bag and can be sold again", () => {
-    const played = play(
-      at([], { gold: 60, stock: ["weapon-spear", "accessory-ring"] }),
-    );
-
-    fireEvent.click(button(/^Buy .*Spear.* for 60 gold$/));
-    expect(played.current.bag).toEqual(["weapon-spear"]);
-    expect((button(/^Buy Swift Ring/) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
-    fireEvent.click(button(/^Sell .*Spear.* for 30 gold$/));
-
-    expect(played.current).toMatchObject({ gold: 30, bag: [] });
-  });
-
-  it("given two potions and gold for one, when a third is bought, then the party carries the most it can", () => {
-    const played = play(
-      at([], { gold: 25, items: { "item-healing-potion": 2 } }),
-    );
-
-    fireEvent.click(button("Buy Healing Potion for 25 gold"));
-
-    expect(played.current).toMatchObject({
-      gold: 0,
-      items: { "item-healing-potion": 3 },
-    });
-    const buy = button("Buy Healing Potion for 25 gold") as HTMLButtonElement;
-    expect(buy.disabled).toBe(true);
-    expect(buy.textContent).toBe("Full");
-  });
-
-  it("given an empty shop and bag, when the town shows, then it says so", () => {
-    play(at([]));
-
-    expect(screen.getByText("Sold out.")).toBeTruthy();
-    expect(screen.getByText("The bag is empty.")).toBeTruthy();
-  });
-
-  it("given a defeated run, when the screen shows, then the party has fallen and the run can't be abandoned", () => {
-    play(at([battle], { defeated: true }));
-
-    expect(screen.getByText("The party has fallen")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Abandon run" })).toBeNull();
-  });
-
-  it.each([0, 1])(
-    "given a defeated run, when New run button %i is pressed, then the run ends",
-    (index) => {
-      const onAbandon = vi.fn();
-      render(
-        <RunScreen
-          run={at([battle], { defeated: true })}
-          reward={null}
-          onChange={() => {}}
-          onFight={() => {}}
-          onAbandon={onAbandon}
-        />,
-      );
-
-      fireEvent.click(
-        screen.getAllByRole("button", { name: "New run" })[index]!,
-      );
-
-      expect(onAbandon).toHaveBeenCalledOnce();
-    },
-  );
-
-  it("given a battle just won, when the screen shows, then what it paid shows beside the next encounter", () => {
-    const reward: Reward = {
-      xp: 30,
-      gold: 12,
-    };
-
-    render(
-      <RunScreen
-        run={at([battle, battle], { position: 1 })}
-        reward={reward}
-        onChange={() => {}}
-        onFight={() => {}}
-        onAbandon={() => {}}
-      />,
-    );
-
-    const panel = screen.getByRole("region", { name: "Rewards" });
-    expect(panel.textContent).toContain("Everyone gains 30 XP");
-    expect(panel.textContent).toContain("The party loots 12 gold");
-    expect(encounterPanel()).toBeTruthy();
   });
 });
