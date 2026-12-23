@@ -4,8 +4,10 @@ import {
   equip,
   fitsSlot,
   handsFor,
+  openSlot,
   unequip,
   type Character,
+  type Gear,
   type GearSlot,
 } from "@jforge/rules/core";
 import { starterKit } from "@jforge/content/catalogue";
@@ -13,7 +15,7 @@ import { MAX_PARTY_SIZE } from "@jforge/battle";
 import type { Member, Run } from "./run";
 import { formationOf } from "./formation";
 import { xpToNext } from "./progression";
-import { inTown, levelWaiting } from "./town";
+import { buyGear, inTown, levelWaiting } from "./town";
 import { currentEncounter, moveOn } from "./level";
 import { gearOf } from "./battles";
 
@@ -152,4 +154,36 @@ export function changeGear(
     bag,
     party: run.party.map((c) => (c.id === characterId ? changed : c)),
   };
+}
+
+/**
+ * What `character` takes off to wear `gear` from a shop, in the slot
+ * openSlot gives it; null if they can't: not their class's, or an off-hand
+ * piece beside a weapon that needs both hands.
+ */
+export function takenOffFor(
+  run: Run,
+  character: Character,
+  gear: Gear,
+): Gear[] | null {
+  const slot = openSlot(character, gear);
+  const holding = { ...run, bag: [...run.bag, gear.id] };
+  const after = changeGear(holding, character.id, slot, gear.id).party.find(
+    (c) => c.id === character.id,
+  );
+  if (!after || after === character || after.gear[slot] !== gear.id)
+    return null;
+  return Object.entries(character.gear).flatMap(([at, id]) =>
+    after.gear[at as GearSlot] === id ? [] : (gearOf(run, id) ?? []),
+  );
+}
+
+/** Buys a piece and puts it on a character; what they take off is bagged. */
+export function buyAndWear(run: Run, gearId: string, characterId: string): Run {
+  const character = run.party.find((c) => c.id === characterId);
+  const gear = gearOf(run, gearId);
+  const bought = buyGear(run, gearId);
+  if (!character || !gear || bought === run) return run;
+  if (!takenOffFor(run, character, gear)) return run;
+  return changeGear(bought, characterId, openSlot(character, gear), gearId);
 }

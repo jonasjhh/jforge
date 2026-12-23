@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
-import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import {
   RUN_STORAGE_KEY,
   parseRun,
@@ -102,24 +107,20 @@ describe("jrpg App", () => {
       fireEvent.click(button(/fight$/));
       see();
       fireEvent.click(button("Fight"));
-      for (let i = 0; i < 600; i++) {
-        const collect = screen.queryByRole("button", {
-          name: "Collect rewards",
-        });
-        if (collect) {
-          fireEvent.click(collect);
-          break;
+      // Plain selectors: looking every step up by role is slow.
+      const tap = (selector: string) => {
+        const found = document.querySelector(selector);
+        if (found) fireEvent.click(found);
+        return found !== null;
+      };
+      for (let i = 0; i < 600 && !document.querySelector(".result"); i++) {
+        if (!tap('[aria-label^="Attack "]')) {
+          act(() => {
+            vi.advanceTimersByTime(500);
+          });
         }
-        const target = screen.queryAllByRole("gridcell", { name: /^Attack / });
-        if (target[0]) fireEvent.click(target[0]);
-        else {
-          const wait = screen.queryByRole("button", { name: "Defend" });
-          if (wait) fireEvent.click(wait);
-        }
-        act(() => {
-          vi.advanceTimersByTime(100);
-        });
       }
+      fireEvent.click(button("Collect rewards"));
       see();
     };
 

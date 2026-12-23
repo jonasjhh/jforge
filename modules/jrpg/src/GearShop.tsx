@@ -1,5 +1,6 @@
 import { canWear, type Gear } from "@jforge/rules/core";
 import {
+  buyAndWear,
   buyGear,
   gearKind,
   gearOf,
@@ -8,6 +9,7 @@ import {
   sellGear,
   sellPrice,
   stockOf,
+  takenOffFor,
   type GearShopName,
 } from "../shared";
 import type { BuildingProps } from "./TownScreen";
@@ -55,6 +57,9 @@ function GearShop({
               >
                 Buy {gearPrice(gear)}
               </button>
+              {run.gold >= gearPrice(gear) && (
+                <BuyAndWear run={run} gear={gear} onChange={onChange} />
+              )}
             </li>
           ))}
         </ul>
@@ -84,5 +89,34 @@ function GearShop({
         </ul>
       </section>
     </>
+  );
+}
+
+/** Who could put `gear` on at once, each a button that buys it for them. */
+function BuyAndWear({ run, gear, onChange }: BuildingProps & { gear: Gear }) {
+  const wearers = run.party.flatMap((member) => {
+    const off = takenOffFor(run, member, gear);
+    return off ? [{ member, off }] : [];
+  });
+  if (wearers.length === 0) return null;
+  return (
+    <details className="wear">
+      <summary aria-label={`Buy and wear ${gear.name}`}>Buy and wear</summary>
+      {wearers.map(({ member, off }) => (
+        <button
+          key={member.id}
+          type="button"
+          className="piece"
+          onClick={() => onChange(buyAndWear(run, gear.id, member.id))}
+        >
+          <strong>{member.name}</strong>{" "}
+          <span className="muted small">
+            {off.length > 0
+              ? `takes off ${off.map((g) => `${g.name} (${gearSummary(g)})`).join(", ")}`
+              : "has nothing there"}
+          </span>
+        </button>
+      ))}
+    </details>
   );
 }

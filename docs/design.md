@@ -1520,7 +1520,8 @@ gear only gather, and levels, gear and skills are locked.
   to someone in the party. The stock is fixed by the run's seed and depth.
   Plain gear costs 25 to 60 gold by kind (`GEAR_PRICE`) and as much again
   per tier; both shops buy any piece in the bag for half its price
-  (`SELL_SHARE`).
+  (`SELL_SHARE`). A piece can be put on as it is bought (`buyAndWear`):
+  the player picks who wears it, and what they take off goes in the bag.
 - **Apothecary**, consumables (`@jforge/content/jrpg/items.ts`,
   `shared/items.ts`): it always has all five, for their price times the depth. The
   party shares them, sets out with two Healing Potions (`START_ITEMS`) and

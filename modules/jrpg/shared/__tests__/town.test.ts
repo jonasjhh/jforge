@@ -6,6 +6,7 @@ import {
   MAX_SKILLS,
   SHOP_GEAR,
   battleFor,
+  buyAndWear,
   buyGear,
   equippedSkills,
   gearOf,
@@ -153,6 +154,57 @@ describe("trading", () => {
       const run = at(changes);
 
       const after = buyGear(run, "weapon-spear");
+
+      expect(after).toBe(run);
+    },
+  );
+
+  it("given a two-handed weapon bought to wear, when it is put on over a sword and a shield, then both go in the bag", () => {
+    const hero = warrior(3);
+    const run = at({
+      gold: 999,
+      party: [
+        { ...hero, gear: { weapon: "weapon-sword", offHand: "offhand-kite" } },
+      ],
+      stock: ["weapon-greatsword"],
+    });
+
+    const after = buyAndWear(run, "weapon-greatsword", hero.id);
+
+    expect(after.party[0]!.gear).toEqual({ weapon: "weapon-greatsword" });
+    expect(after.bag).toEqual(["weapon-sword", "offhand-kite"]);
+    expect(after.gold).toBe(999 - GEAR_PRICE.weapon);
+  });
+
+  it("given a ring worn and the same ring bought to wear, when it is put on, then it goes on the other hand", () => {
+    const [aldric, mira] = pair(library);
+    const party = [{ ...aldric!, gear: { ring1: "accessory-ring" } }, mira!];
+    const run = at({ gold: 999, party, stock: ["accessory-ring"] });
+
+    const after = buyAndWear(run, "accessory-ring", ALDRIC);
+
+    expect(after.party[0]!.gear).toEqual({
+      ring1: "accessory-ring",
+      ring2: "accessory-ring",
+    });
+    expect(after.bag).toEqual([]);
+  });
+
+  it.each([
+    ["a shield for hands full of a halberd", "offhand-kite", ALDRIC, 999],
+    ["a bow for someone who can't use it", "weapon-bow", ALDRIC, 999],
+    ["a ring without the gold", "accessory-ring", ALDRIC, 1],
+    ["a ring for a stranger", "accessory-ring", "nobody", 999],
+  ])(
+    "given %s, when it is bought to wear, then nothing is bought",
+    (_, id, who, gold) => {
+      const party = pair(library).map((c) => ({
+        ...c,
+        gear: { weapon: "weapon-bardiche" },
+      }));
+      const run = at({ gold, party, stock: [id] });
+
+      const after = buyAndWear(run, id, who);
 
       expect(after).toBe(run);
     },

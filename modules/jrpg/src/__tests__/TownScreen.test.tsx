@@ -97,6 +97,33 @@ describe("the gear shops", () => {
     expect(played.current).toMatchObject({ gold: 30, bag: [] });
   });
 
+  it("given a spear and gold for it, when it is bought for a member to wear, then they wear it and their sword is in the bag", () => {
+    const run = at([], { gold: 60, stock: ["weapon-spear"] });
+    const played = enter("Blacksmith", run);
+    fireEvent.click(screen.getByLabelText(/^Buy and wear .*Spear/));
+
+    fireEvent.click(button(/^Aldric takes off Iron Sword/));
+
+    expect(played.current.party[0]!.gear.weapon).toBe("weapon-spear");
+    expect(played.current).toMatchObject({ gold: 0, bag: ["weapon-sword"] });
+  });
+
+  it("given a ring, when the shop shows, then wearing it is offered to those with a free finger only with the gold for it", () => {
+    const offered = [40, 39].map((gold) => {
+      enter("Outfitter", at([], { gold, stock: ["accessory-ring"] }));
+      const names = screen
+        .queryAllByText("has nothing there")
+        .map((s) => s.parentElement!.textContent);
+      cleanup();
+      return names;
+    });
+
+    expect(offered).toEqual([
+      ["Aldric has nothing there", "Mira has nothing there"],
+      [],
+    ]);
+  });
+
   it("given a spear and a ring in stock, when the shops are visited, then each has its own kind of gear", () => {
     const run = at([], { stock: ["weapon-spear", "accessory-ring"] });
 

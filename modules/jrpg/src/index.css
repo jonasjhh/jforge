@@ -187,6 +187,20 @@
   margin: 0;
 }
 
+.wear {
+  grid-column: 1 / -1;
+}
+
+.wear summary {
+  color: var(--ally);
+}
+
+.wear .piece {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.3rem;
+}
+
 .member-gear {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
