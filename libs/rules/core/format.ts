@@ -143,6 +143,7 @@ export interface StatusDef {
    * engine's status.ts); the rest just last until they end. bomb: when it ends, or the unit falls
    * first, it explodes for its amount on the unit and its neighbours on
    * its side (see bomb.ts). coat: its weapon hits poison (see coat.ts).
+   * arcaneEdge: its weapon hits deal arcane damage besides (arcaneEdge.ts).
    * smoke: enemies can't single it out, as with stealth, but it gives no
    * ambush and acting doesn't end it. flameShield: its `defence`
    * strength, and each melee attack that hits the unit burns the attacker
@@ -186,6 +187,7 @@ export interface StatusDef {
     | "weaken"
     | "bomb"
     | "coat"
+    | "arcaneEdge"
     | "smoke"
     | "bless"
     | "stoneSkin"

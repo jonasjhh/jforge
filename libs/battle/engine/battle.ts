@@ -1,3 +1,4 @@
+import { edgeOnHit } from "./arcaneEdge";
 import { poisonOnHit } from "./coat";
 import { chooseCommand } from "./ai";
 import { dropReady, findSkill, makeUnit } from "./units";
@@ -282,6 +283,7 @@ function resolveCommand(
   const turned = fooled || parried(reactions, unit, target, events);
   // The main hand, then the off hand's weapon (Dual Wield) on the same
   // target while it stands.
+  let dealt = 0;
   for (const weapon of turned
     ? []
     : unit.offHand
@@ -290,12 +292,14 @@ function resolveCommand(
     if (!isAlive(target)) break;
     const hit = weaponHit(state, unit, weapon, target, ambush);
     landHit(state, unit, target, hit, events);
+    dealt += hit.amount;
     // Venom and the like: a damaging hit on a target still standing.
     if (weapon.onHit && hit.amount > 0 && isAlive(target)) {
       applyStatus(state, unit, target, weapon.onHit, events);
     }
     poisonOnHit(state, unit, target, hit.amount, events);
   }
+  edgeOnHit(state, unit, target, dealt, events);
   answer(state, reactions, unit, events);
   finishTurn(state, unit);
   worsenOnAction(unit, events);

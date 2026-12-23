@@ -68,6 +68,8 @@ function statusText(status: Status, speed: number): string {
       return `Rallied: receives ×${status.healed ?? 1} healing.`;
     case "weaken":
       return `Weakened: deals ×${status.dealt ?? 1} damage.`;
+    case "arcaneEdge":
+      return `Arcane Edge: weapon hits deal up to ${status.amount} arcane damage besides.`;
     case "coat":
       return "Coated blade: every weapon hit poisons its target.";
     case "smoke":

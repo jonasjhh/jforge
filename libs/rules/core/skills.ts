@@ -128,6 +128,8 @@ function statusSummary(st: StatusDef): string {
       return `taunts ${lasts}`;
     case "intercept":
       return `intercepts ${lasts}`;
+    case "arcaneEdge":
+      return `weapon hits deal arcane damage besides, ${st.stat} ×${st.power}, ${lasts}`;
     case "coat":
       return `coats the blade: weapon hits poison ${lasts}`;
     case "bless":

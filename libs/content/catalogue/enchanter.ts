@@ -151,6 +151,29 @@ export const enfeeble: Skill = {
   },
 };
 
+/** Enchanter: an ally's weapon cuts with the Enchanter's magic for a while. */
+export const arcaneEdge: Skill = {
+  id: "arcane-edge",
+  name: "Arcane Edge",
+  category: "spell",
+  description:
+    "Charges an ally's weapon with your magic: for a while each of their attacks and weapon skills that lands deals arcane damage besides (x0.5 of your magic). Works on your Magic Blade.",
+  mpCost: 5,
+  target: "ally",
+  area: "single",
+  effect: {
+    type: "status",
+    status: marker({
+      id: "arcane-edge",
+      name: "Arcane Edge",
+      effect: "arcaneEdge",
+      stat: "magic",
+      power: 0.5,
+      interval: 240,
+    }),
+  },
+};
+
 /** The Enchanter's skills. jrpg sets the order it learns them in. */
 export const ENCHANTER_SKILLS: Skill[] = [
   summonMagicBlade,
@@ -159,6 +182,7 @@ export const ENCHANTER_SKILLS: Skill[] = [
   unravel,
   prolong,
   enfeeble,
+  arcaneEdge,
 ];
 
 /** The Magic Blade as a summon type, for char to show and compile. */

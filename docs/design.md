@@ -510,6 +510,15 @@ Expose without new code.
   **weaken** status of its own, "Enfeebled", so it multiplies with other
   weakenings and counts beside them for Unravel; cast again it starts
   afresh).
+- **Arcane Edge** (Enchanter): an **arcaneEdge** status on an ally or
+  itself for 240 game time, 5 MP. Each attack or strike of the bearer's
+  that lands deals arcane damage besides: x0.5 of the magic the Enchanter
+  had when casting, against the target's spirit, once per target however
+  many weapons or hits land (`arcaneEdge.ts`). Blocked, parried and
+  mirrored blows add nothing, nor do executions, ripostes, free hits and
+  the jump of a chain. Previews and the AI count it; the AI puts it on
+  allies that fight with their weapon and have someone in reach, the
+  fastest first and summons last.
 - **Disarm** (Duelist): a strike x0.6 that knocks the target's
   main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
   (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
@@ -1317,7 +1326,8 @@ leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
 `enchanter.ts`) fights through what it lays on others from the back row,
 75 HP, 55 MP, magic 17, defence 8, spirit 19, speed 12, with staves,
 wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
-**Mirror Image**, **Unravel**, **Prolong** and **Enfeeble** (above). The rest of tier 1
+**Mirror Image**, **Unravel**, **Prolong**, **Enfeeble** and
+**Arcane Edge** (above). The rest of tier 1
 (the Summoner) has no skills yet and is in no game yet.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,

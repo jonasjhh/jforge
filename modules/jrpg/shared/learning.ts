@@ -125,6 +125,7 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     "unravel",
     "prolong",
     "enfeeble",
+    "arcane-edge",
   ],
   // The tier-2 classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],

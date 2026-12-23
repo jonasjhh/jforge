@@ -410,12 +410,129 @@ describe("Enfeeble", () => {
   });
 });
 
+const edgeStatus = (
+  skillOf("arcane-edge").effect as { type: "status"; status: StatusDef }
+).status;
+
+/** An ally with `extra` to act, facing a foe, edged by an Enchanter if asked. */
+function edgedTurn(edged: boolean, extra: Partial<CombatantDef> = {}) {
+  const ally = { ...def("ally", { speed: 60, attack: 20 }, blade), ...extra };
+  const { state } = advance(
+    createBattle(
+      {
+        placements: [
+          place(ally, "player", 2, 0, { control: "player" }),
+          place(enchanter, "player", 2, 2),
+          place(def("foe", { maxHp: 500 }), "enemy", 2, 0),
+        ],
+      },
+      1,
+    ),
+  );
+  const caster = unit(state, "player-2-2");
+  if (edged) {
+    applyStatus(state, caster, unit(state, "player-2-0"), edgeStatus, []);
+  }
+  return state;
+}
+const attack = { type: "attack", targetId: "enemy-2-0" } as const;
+const arcaneHits = (events: BattleEvent[]) =>
+  events.filter((e) => e.type === "damage" && e.damageType === "arcane");
+
+describe("Arcane Edge", () => {
+  it.each([
+    ["an attack", {}, attack],
+    ["an attack with two weapons", { offHand: blade }, attack],
+    ["a strike", { skills: [thrust] }, cast("thrust", FOE)],
+    [
+      "a strike of two hits",
+      {
+        skills: [{ ...thrust, effect: { type: "strike", power: 1, hits: 2 } }],
+      },
+      cast("thrust", FOE),
+    ],
+  ] as [string, Partial<CombatantDef>, typeof attack][])(
+    "given an ally with it, when they land %s, then the target takes about half the caster's magic as arcane damage, once",
+    (_, extra, command) => {
+      const state = edgedTurn(true, extra);
+
+      const { events } = act(state, command);
+
+      const hits = arcaneHits(events);
+      expect(hits).toHaveLength(1);
+      const { amount } = hits[0] as { amount: number };
+      const half = enchanter.stats.magic / 2;
+      expect(Math.abs(amount - half)).toBeLessThanOrEqual(0.2 * half + 1);
+    },
+  );
+
+  it("given an ally with it, when they cast a spell, then it adds nothing", () => {
+    const state = edgedTurn(true, { skills: [bolt] });
+
+    const { events } = act(state, cast("bolt", FOE));
+
+    expect(arcaneHits(events)).toEqual([]);
+  });
+
+  it("given a foe behind an illusion, when an ally with it attacks, then it adds nothing", () => {
+    const state = edgedTurn(true);
+    const foe = unit(state, "enemy-2-0");
+    applyStatus(state, foe, foe, mirrorStatus, []);
+
+    const { events } = act(state, attack);
+
+    expect(arcaneHits(events)).toEqual([]);
+  });
+
+  it.each([
+    ["an attack", undefined, true],
+    ["a strike", thrust, true],
+    ["a spell", bolt, false],
+  ])(
+    "given an ally with it, when %s is previewed, then more damage is shown: %s",
+    (_, skill, more) => {
+      const amount = (edged: boolean) => {
+        const state = edgedTurn(edged, { offHand: undefined });
+        const [ally, foe] = ["player-2-0", "enemy-2-0"].map((id) =>
+          unit(state, id),
+        );
+        return previewDamage(ally!, foe!, skill)!.amount;
+      };
+
+      const added = amount(true) - amount(false);
+
+      expect(added > 0).toBe(more);
+    },
+  );
+
+  it.each([
+    ["a fighter with a foe in reach", {}, true],
+    ["a caster", { stats: { ...def("x").stats, magic: 50 } }, false],
+    [
+      "a fighter with no foe in reach",
+      { weapon: { ...blade, depth: 0 } },
+      false,
+    ],
+  ] as [string, Partial<CombatantDef>, boolean][])(
+    "given %s, when the AI weighs it for them, then it is worth something: %s",
+    (_, extra, worth) => {
+      const state = turn(extra);
+      const caster = unit(state, "player-2-2");
+
+      const value = skillValue(state, caster, skillOf("arcane-edge"), ALLY);
+
+      expect(value > 0).toBe(worth);
+    },
+  );
+});
+
 describe("the Enchanter's words", () => {
   it.each([
     ["reinforce-armour", "worn armour's defence ×2.5 (at least +6) for 150"],
     ["mirror-image", "an illusion takes the next single-target hit"],
     ["unravel", "per harmful effect, up to ×2.5, ending them"],
     ["prolong", "last 50% longer"],
+    ["arcane-edge", "weapon hits deal arcane damage besides, magic ×0.5"],
   ])("given %s, when it is summed up, then it says %j", (id, words) => {
     const summary = effectSummary(skillOf(id));
 

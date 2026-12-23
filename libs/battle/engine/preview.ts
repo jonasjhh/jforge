@@ -3,7 +3,12 @@ import { thrown } from "./thrown";
 import { blinked } from "./blink";
 import { bleedOutAmount } from "./garrote";
 import { strikePower, strikeType } from "./strikeHit";
-import { expectedDamage, resistance, wouldKnockOut } from "./damage";
+import {
+  expectedDamage,
+  expectedEdge,
+  resistance,
+  wouldKnockOut,
+} from "./damage";
 import { ambushPower } from "./stealth";
 import { spellPower } from "./status";
 import { executePreview } from "./execute";
@@ -113,7 +118,9 @@ export function previewDamage(
     (magic > 0
       ? expectedDamage(from, target, "magical", power * magic, damageType)
       : 0);
-  const amount = perHit * hits + burst;
+  const edge =
+    delivery === "physical" && perHit > 0 ? expectedEdge(attacker, target) : 0;
+  const amount = perHit * hits + burst + edge;
   return {
     amount,
     multiplier: resistance(target, damageType),

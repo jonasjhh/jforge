@@ -6,7 +6,12 @@ import { defenceFactor, isSpell, strengthsOf } from "@jforge/rules/core";
 import { pushDestination } from "./push";
 import { healAmount } from "./skills";
 import { skillCells, skillVictims } from "./skillAim";
-import { mirrorValue, prolongValue, unravelLoss } from "./aiEffectValues";
+import {
+  edgeValue,
+  mirrorValue,
+  prolongValue,
+  unravelLoss,
+} from "./aiEffectValues";
 import { effectiveStat, isAlive, hasStatus } from "./stats";
 import { GAUGE_FULL } from "./timeline";
 import { findSkill } from "./units";
@@ -201,6 +206,7 @@ const STATUS_VALUES: Partial<
   intercept: (c) => interceptValue(c.unit, c.victim),
   spearWall: (c) => spearsValue(c.state, c.victim),
   setSpears: (c) => spearsValue(c.state, c.victim),
+  arcaneEdge: (c) => edgeValue(c.state, c.victim, c.status),
   mirrorImage: (c) => mirrorValue(c.state, c.victim),
   parry: (c) => parryValue(c.state, c.victim),
   closeRanks: (c) => closeRanksValue(c.state, c.victim),

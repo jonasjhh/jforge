@@ -187,9 +187,16 @@ export function expectedDamage(
   );
 }
 
+/** What an Arcane Edge on `attacker` adds to a weapon hit on `target`. */
+export function expectedEdge(attacker: Unit, target: Unit): number {
+  const edge = statusOf(attacker, "arcaneEdge");
+  if (!edge) return 0;
+  return expectedDamage(attacker, target, "flat", edge.amount, "arcane");
+}
+
 /**
  * A weapon attack without the random spread, for the AI to plan with:
- * the main hand's hit and the off hand's after it.
+ * the main hand's hit, the off hand's after it and an Arcane Edge.
  */
 export function expectedPhysicalDamage(attacker: Unit, target: Unit): number {
   const main = expectedDamage(
@@ -199,10 +206,12 @@ export function expectedPhysicalDamage(attacker: Unit, target: Unit): number {
     1,
     attacker.weapon.damageType,
   );
+  const edge = main > 0 ? expectedEdge(attacker, target) : 0;
   const off = attacker.offHand;
-  if (!off) return main;
+  if (!off) return main + edge;
   return (
     main +
+    edge +
     expectedDamage(
       attacker,
       target,

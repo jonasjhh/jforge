@@ -1,6 +1,7 @@
 import type { StrikeMark } from "@jforge/rules/core";
 import { applyDamage } from "./damage";
 import { COLLISION_POWER, moveBy, pushBlocker, pushDestination } from "./push";
+import { edgeOnHit } from "./arcaneEdge";
 import { poisonOnHit } from "./coat";
 import { drainInto, strikeHit, strikePower, strikeType } from "./strikeHit";
 import { mendMostHurt } from "./judgment";
@@ -166,6 +167,7 @@ export function strike(
   if (effect.drain && isAlive(unit)) {
     drainInto(unit, suffered.lost, effect.drain, events);
   }
+  edgeOnHit(state, unit, target, hit.amount, events);
   poisonOnHit(state, unit, target, hit.amount, events);
   if (to && isAlive(target)) moveBy(target, to, events);
   if (effect.leaves && carries(target)) {

@@ -1,6 +1,8 @@
 import { expectedPhysicalDamage, resistance, wouldKnockOut } from "./damage";
 import { extraTicks, prolongable } from "./prolong";
-import { isAlive } from "./stats";
+import { attackTargets } from "./reach";
+import { effectiveStat, isAlive } from "./stats";
+import { GAUGE_FULL } from "./timeline";
 import {
   HEAL_WEIGHT,
   OVER_TIME,
@@ -8,10 +10,11 @@ import {
   healValue,
   hitValue,
 } from "./aiValues";
-import type { BattleState, Skill, Status, Unit } from "./types";
+import type { BattleState, Skill, Status, StatusDef, Unit } from "./types";
 
 // What meddling with the effects already on a unit is worth to the AI (the
-// Enchanter's Prolong and Unravel), and an illusion to take a blow.
+// Enchanter's Prolong and Unravel), and an illusion to take a blow
+// and an Arcane Edge.
 
 /** What `count` ticks of `status` on `bearer` are worth; half a buff if none. */
 function ticksValue(
@@ -72,4 +75,23 @@ export function mirrorValue(state: BattleState, ally: Unit): number {
   );
   const hurt = 1 - ally.hp / ally.base.maxHp;
   return HEAL_WEIGHT * Math.min(1, worst) * (1 + hurt);
+}
+
+/** What an Arcane Edge is worth to the AI for each turn its bearer gets. */
+const EDGE_TURN_VALUE = 0.4;
+
+/**
+ * An Arcane Edge is worth the turns `ally` gets while it lasts, if it
+ * fights with its weapon and has someone to hit; half on a summon, which
+ * may not last.
+ */
+export function edgeValue(
+  state: BattleState,
+  ally: Unit,
+  status: StatusDef,
+): number {
+  if (effectiveStat(ally, "magic") > effectiveStat(ally, "attack")) return 0;
+  if (attackTargets(state, ally).length === 0) return 0;
+  const turns = (status.interval * effectiveStat(ally, "speed")) / GAUGE_FULL;
+  return EDGE_TURN_VALUE * turns * (ally.summonedBy ? 0.5 : 1);
 }
