@@ -15,7 +15,9 @@ export const magicBlade: Creature = {
   stats: {
     maxHp: 14,
     maxMp: 0,
-    attack: 36,
+    // Twice the Enchanter's magic at level 1; what it has in battle goes by
+    // the summoner's magic then (attackPerMagic).
+    attack: 34,
     magic: 0,
     defence: 2,
     spirit: 2,
@@ -42,13 +44,14 @@ export const summonMagicBlade: Skill = {
   name: "Summon Magic Blade",
   category: "spell",
   description:
-    "Summons a floating sword you control into an empty cell on your side: it strikes soon and hard in melee, but breaks at a touch. Replaces your current Magic Blade.",
+    "Summons a floating sword you control into an empty cell on your side: it strikes soon and hard in melee (its attack is x2 your magic), but breaks at a touch. Replaces your current Magic Blade.",
   mpCost: 8,
   target: "any",
   area: "single",
   effect: {
     type: "summon",
     creature: magicBlade,
+    attackPerMagic: 2,
     source: { archetypeId: "summon-magic-blade" },
   },
 };

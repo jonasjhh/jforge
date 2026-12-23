@@ -83,7 +83,7 @@ export const STAT_GROWTH: Record<string, Stats> = {
   "class-spearman": row([8.4, 1.28, 1.6, 0.32, 1.12, 0.64, 0.22]),
   "class-duelist": row([7.2, 1.28, 1.68, 0.32, 0.88, 0.64, 0.32]),
   "class-enchanter": row([6, 4.4, 0.56, 1.36, 0.64, 1.52, 0.24]),
-  "summon-magic-blade": row([1.12, 0, 2.88, 0, 0.16, 0.16, 0.28]),
+  "summon-magic-blade": row([1.12, 0, 2.72, 0, 0.16, 0.16, 0.28]),
   "summon-falcon": row([1.44, 0, 1.76, 0, 0.24, 0.24, 0.36]),
   "summon-skeleton": row([4.8, 0, 1.12, 0, 0.96, 0.32, 0.16]),
   "enemy-wolf": row([5, 0, 1.6, 0, 0.5, 0.4, 0.5]),

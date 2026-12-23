@@ -484,6 +484,11 @@ export type SkillEffect =
       /** May be placed on either side (boulders), not just the caster's. */
       anySide?: boolean;
       /**
+       * Its attack is this much of the magic the caster has when it summons
+       * it, instead of the creature's own (the Magic Blade: 2).
+       */
+      attackPerMagic?: number;
+      /**
        * The enemy type char made `creature` from; char compiles it again
        * from it, melee only reads `creature`.
        */

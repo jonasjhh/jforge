@@ -143,6 +143,29 @@ describe("Summon Magic Blade", () => {
   });
 });
 
+describe("the Magic Blade's attack", () => {
+  it.each([
+    ["as they are", 1, 2],
+    ["with their magic doubled", 2, 4],
+  ])(
+    "given an Enchanter %s, when they summon it, then its attack goes by their magic then",
+    (_, factor, times) => {
+      const state = turn();
+      const caster = unit(state, "player-2-2");
+      const boost = { ...haste, stat: "magic", value: factor } as const;
+      applyModifier(state, caster, boost, []);
+
+      const { state: after } = act(
+        state,
+        cast("summon-magic-blade", { side: "player", col: 1, row: 0 }),
+      );
+
+      const sword = after.units.find((u) => u.name === "Magic Blade")!;
+      expect(sword.base.attack).toBe(enchanter.stats.magic * times);
+    },
+  );
+});
+
 describe("Reinforce Armour", () => {
   it.each([
     ["heavy", 12, 28],
@@ -528,6 +551,7 @@ describe("Arcane Edge", () => {
 
 describe("the Enchanter's words", () => {
   it.each([
+    ["summon-magic-blade", "summons a Magic Blade, attack = magic ×2"],
     ["reinforce-armour", "worn armour's defence ×2.5 (at least +6) for 150"],
     ["mirror-image", "an illusion takes the next single-target hit"],
     ["unravel", "per harmful effect, up to ×2.5, ending them"],

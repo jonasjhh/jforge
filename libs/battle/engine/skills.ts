@@ -425,7 +425,7 @@ function summon(
   cell: Cell,
   events: BattleEvent[],
 ): void {
-  const { creature } = effect;
+  const { creature, attackPerMagic } = effect;
   const limit = effect.limit ?? 1;
   const mine = () =>
     state.units.filter(
@@ -451,6 +451,10 @@ function summon(
     `summon-${state.summons}`,
   );
   unit.summonedBy = caster.id;
+  if (attackPerMagic) {
+    const magic = effectiveStat(caster, "magic");
+    unit.base.attack = Math.round(magic * attackPerMagic);
+  }
   state.units.push(unit);
   events.push({ type: "summoned", unitId: unit.id, byId: caster.id, cell });
 }

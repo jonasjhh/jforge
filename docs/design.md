@@ -476,10 +476,12 @@ Expose without new code.
 - **Puncture** (Duelist): a strike x0.9 with half the target's defence
   counted (`armourPierce: 0.5`), 4 MP.
 - **Summon Magic Blade** (Enchanter): 8 MP, summons a **Magic Blade** in
-  an empty cell of its side: 14 HP, attack 36, defence and spirit 2,
-  speed 14, a melee slash of its own column, a construct. Its gauge starts
-  at 70% (`startGauge: 700`), so it strikes soon after it appears. A new one
-  replaces the old.
+  an empty cell of its side: 14 HP, defence and spirit 2, speed 14, a
+  melee slash of its own column, a construct. Its attack is x2 the magic
+  the Enchanter has when casting (`attackPerMagic: 2`: 34 at level 1
+  without gear), so magic gear and buffs sharpen it; it still hits against
+  defence. Its gauge starts at 70% (`startGauge: 700`), so it strikes soon
+  after it appears. A new one replaces the old.
 - **Reinforce Armour** (Enchanter): only on an ally wearing armour, 6 MP.
   For 150 game time the armour gives x2.5 the defence it adds (added up
   over every piece worn; not shields, weapons or jewellery), at least 6
