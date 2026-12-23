@@ -200,6 +200,9 @@ importers:
       '@jforge/melee':
         specifier: workspace:*
         version: link:modules/melee
+      '@jforge/raci':
+        specifier: workspace:*
+        version: link:modules/raci
       hono:
         specifier: ^4.13.23
         version: 4.13.23
@@ -414,6 +417,21 @@ importers:
       '@jforge/rules':
         specifier: workspace:*
         version: link:../../libs/rules
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+
+  modules/raci:
+    dependencies:
+      '@jforge/look':
+        specifier: workspace:*
+        version: link:../../libs/look
       hono:
         specifier: ^4.13.23
         version: 4.13.23

@@ -4,10 +4,14 @@ import { charApi } from "@jforge/char/worker";
 import { jrpgApi } from "@jforge/jrpg/worker";
 import { crazyTrainsApi } from "@jforge/crazy-trains/worker";
 import { meleeApi } from "@jforge/melee/worker";
+import { raciApi, type RaciEnv } from "@jforge/raci/worker";
+
+// The runtime finds a Durable Object's class among the Worker's exports.
+export { RaciTournament } from "@jforge/raci/worker";
 
 // Bindings of the shared Worker. Module bindings (Durable Objects, secrets)
 // are added here as modules need them.
-interface Env {
+interface Env extends RaciEnv {
   /** The static assets binding; only its fetch is used. */
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
@@ -20,6 +24,7 @@ const modules = {
   char: charApi,
   autob: autobApi,
   "crazy-trains": crazyTrainsApi,
+  raci: raciApi,
 } as const;
 
 const app = new Hono<{ Bindings: Env }>();
@@ -29,7 +34,8 @@ app.get("/api/health", (c) =>
 );
 
 for (const [name, api] of Object.entries(modules)) {
-  app.route(`/api/${name}`, api);
+  // Each module's API is typed with only the bindings it needs itself.
+  app.route(`/api/${name}`, api as Hono);
 }
 
 app.notFound(async (c) => {

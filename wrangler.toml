@@ -18,9 +18,17 @@ run_worker_first = true
 not_found_handling = "none"
 
 # Durable Objects: add one [[durable_objects.bindings]] per class, prefixed
-# with the module name (e.g. name = "MELEE_ARENA", class_name =
-# "MeleeArena"), plus a [[migrations]] entry, and re-export the class from
-# worker/index.ts.
+# with the module name, plus a [[migrations]] entry, and re-export the class
+# from worker/index.ts.
+
+# raci: one object per tournament, shared by the scorekeepers' phones.
+[[durable_objects.bindings]]
+name = "RACI_TOURNAMENT"
+class_name = "RaciTournament"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RaciTournament"]
 
 # Different local ports from heatshift (8789/9230) and kinetic (8788/9229)
 # so they can all run side by side. Keep in sync with tooling/ports.ts.
