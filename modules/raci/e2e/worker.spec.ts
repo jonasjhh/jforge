@@ -1,0 +1,58 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name });
+
+test("serves the health check", async ({ request }) => {
+  const response = await request.get("/api/raci/health");
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toEqual({ module: "raci", status: "ok" });
+});
+
+test("tells when nobody has the code", async ({ page }) => {
+  await page.goto("/raci/ZZZZZ");
+  await expect(page.getByRole("alert")).toContainText("Fant ingen turnering");
+});
+
+test("keeps two scorekeepers' phones the same through a duel", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/raci/");
+  await button(page, "Ny turnering").click();
+  await expect(page).toHaveURL(/\/raci\/[A-Z0-9]{5}$/);
+  const phone = await browser.newContext();
+  const other = await phone.newPage();
+  await other.goto(page.url());
+
+  await page.getByLabel("Navn").fill("Kari");
+  await button(page, "Legg til").click();
+  await expect(other.getByRole("listitem")).toHaveText([/Kari/]);
+  await other.getByLabel("Navn").fill("Ola");
+  await button(other, "Legg til").click();
+  await expect(page.getByRole("listitem")).toHaveText([/Kari/, /Ola/]);
+
+  await button(page, "Start turneringen").click();
+  await button(other, /^Kari/).click();
+  await button(page, /^Ola/).click();
+  for (const [name, distance] of [
+    ["Kari", "6 m"],
+    ["Ola", "7 m"],
+  ]) {
+    const putt = other.getByRole("group", { name, exact: true });
+    await putt.getByRole("button", { name: distance }).click();
+    await putt.getByRole("radio", { name: "Treff" }).click();
+  }
+  await button(other, "Registrer duellen").click();
+  await expect(page.getByText("Ola vant duellen")).toBeVisible();
+  await page.getByRole("radio", { name: /^Banken/ }).click();
+  await button(page, "Registrer valget").click();
+
+  for (const each of [page, other]) {
+    await expect(each.getByText("2 av 6")).toBeVisible();
+    await expect(each.getByText("3 på Ola")).toBeVisible();
+  }
+  await other.reload();
+  await expect(other.getByText("3 på Ola")).toBeVisible();
+  await phone.close();
+});

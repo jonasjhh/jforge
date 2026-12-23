@@ -14,6 +14,7 @@
     "dev:char": "pnpm --filter @jforge/char dev",
     "dev:autob": "pnpm --filter @jforge/autob dev",
     "dev:crazy-trains": "pnpm --filter @jforge/crazy-trains dev",
+    "dev:raci": "pnpm --filter @jforge/raci dev",
     "build": "tsc -b && node tooling/clean-dist.mjs && pnpm -r --workspace-concurrency=1 build",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -34,6 +35,7 @@
     "@jforge/jrpg": "workspace:*",
     "@jforge/crazy-trains": "workspace:*",
     "@jforge/melee": "workspace:*",
+    "@jforge/raci": "workspace:*",
     "hono": "^4.13.23"
   },
   "devDependencies": {

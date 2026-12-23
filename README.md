@@ -19,6 +19,7 @@ credentials, deploys and secrets are set up once, not per module.
 | `char`         | `/char/`         | `rules`, `content`, `look`           | Codex: all content, read-only, and per game |
 | `autob`        | `/autob/`        | `rules`, `content`, `look`           | Autobattler: shop, bench, hex board         |
 | `crazy-trains` | `/crazy-trains/` | `look`                               | Trains: throw the switches, lead them home  |
+| `raci`         | `/raci/`         | `look`                               | Live scores for a putting tournament        |
 
 And four libraries, which are packages but no apps:
 
@@ -108,6 +109,9 @@ the `exports` field of its `package.json`. The concerns are kept apart:
   it imports only `look`, and its levels stay in its module
   (`modules/crazy-trains/shared/levels.ts`), apart from the catalogue. Its
   rules are in [`docs/crazy-trains.md`](docs/crazy-trains.md).
+- **RACI is no game but a scorekeeper** for a real putting tournament, so
+  it too imports only `look`. Its rules, and how the phones stay in step,
+  are in [`docs/raci.md`](docs/raci.md).
 
 ESLint enforces these imports (`no-restricted-imports` in
 `eslint.config.js`).
@@ -133,6 +137,7 @@ pnpm dev:jrpg         # http://localhost:5182/jrpg/
 pnpm dev:char         # http://localhost:5183/char/
 pnpm dev:autob        # http://localhost:5184/autob/
 pnpm dev:crazy-trains   # http://localhost:5185/crazy-trains/
+pnpm dev:raci         # http://localhost:5186/raci/
 pnpm dev:landing      # http://localhost:5180/
 ```
 
@@ -217,7 +222,7 @@ To use another module, add it to the new module's `dependencies` as
 
 jforge has its own Worker (`jforge`, on workers.dev) and shares nothing
 with heatshift, kinetic or other apps. Durable Object bindings are prefixed
-with the module name (e.g. `MELEE_ARENA`) because all modules share the one
+with the module name (e.g. `RACI_TOURNAMENT`) because all modules share the one
 Worker; see `wrangler.toml`.
 
 Pushing to `main` deploys through `.github/workflows/deploy.yml`, which

@@ -27,6 +27,8 @@ The shared content (classes, enemies, skills, gear) is written in
 Crazy trains is a game of its own and uses none of it: its levels stay in
 its module (`modules/crazy-trains/shared/levels.ts`), never mixed with the
 shared content or other modules.
+RACI (`modules/raci`) is no game: it keeps score of a real putting
+tournament and uses none of the shared content either.
 
 A new class comes with, in the same change: its own icon
 (`libs/look/scripts/portraits.mjs`, then `pnpm portraits`) and a jrpg
@@ -59,6 +61,8 @@ arrange/act/assert; see Testing in `README.md`.
 
 British English everywhere, code included: `armour`, `colour`, `defence`,
 `behaviour` (CSS properties such as `color` excepted).
+The one exception is what RACI shows on screen, which is in Norwegian
+(bokmål); its code, tests and docs are in British English like the rest.
 
 ## Saved data
 
@@ -77,8 +81,8 @@ commit once agreed. Never break a rule silently.
 
 ## Workflow
 
-The rules are this file, `docs/design.md`, `docs/progression.md` and
-`docs/crazy-trains.md`.
+The rules are this file, `docs/design.md`, `docs/progression.md`,
+`docs/crazy-trains.md` and `docs/raci.md`.
 
 Before changing anything, for each change:
 
