@@ -7,11 +7,7 @@ export function RewardPanel({ reward }: { reward: Reward }) {
       <h2>Victory</h2>
       <ul>
         <li>Everyone gains {reward.xp} XP</li>
-        {reward.levelUps.map((up) => (
-          <li key={up.name} className="good">
-            {up.name} reaches level {up.level}
-          </li>
-        ))}
+        <li>The party gains {reward.gold} gold</li>
         {reward.loot && (
           <li>
             Found <strong>{reward.loot.name}</strong> (

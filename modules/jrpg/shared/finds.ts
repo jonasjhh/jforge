@@ -4,7 +4,6 @@ import {
   equip,
   fitsSlot,
   handsFor,
-  openSlot,
   unequip,
   type Character,
   type GearSlot,
@@ -13,12 +12,13 @@ import { starterKit } from "@jforge/content/catalogue";
 import { MAX_PARTY_SIZE } from "@jforge/battle";
 import type { Member, Run } from "./run";
 import { formationOf } from "./formation";
-import { clampLevel } from "./progression";
+import { xpToNext } from "./progression";
+import { inTown, levelWaiting } from "./town";
 import { currentEncounter, moveOn } from "./level";
 import { gearOf } from "./battles";
 
-// The finds along the road (allies, gear, training) and changing gear
-// from the bag.
+// The finds along the road (allies, gear, training), and changing gear
+// from the bag in town.
 
 export function canRecruit(run: Run): boolean {
   return run.party.length < MAX_PARTY_SIZE;
@@ -34,8 +34,8 @@ export function recruitOf(run: Run): Character | null {
 
 /**
  * Leaves an ally encounter. A recruit joins in their starting kit, at the
- * level of the party's weakest member. Only
- * if the party is full, the recruit can take the place of `replaceId`: that
+ * level of the party's weakest member and with the experience that member
+ * has gathered, so they level along in town. Only if the party is full, the recruit can take the place of `replaceId`: that
  * member leaves, their gear goes in the bag and the recruit stands where
  * they stood.
  */
@@ -53,8 +53,12 @@ export function resolveAlly(
   const leaving = room ? undefined : run.party.find((c) => c.id === replaceId);
   if (!room && !leaving) return next;
   const staying = run.party.filter((c) => c !== leaving);
-  const lowest = Math.min(...staying.map((c) => c.level));
-  const joined: Member = { ...ally, level: lowest, xp: 0 };
+  const { level, xp } = staying.reduce((least, c) =>
+    c.level < least.level || (c.level === least.level && c.xp < least.xp)
+      ? c
+      : least,
+  );
+  const joined: Member = { ...ally, level, xp };
   if (!leaving) return { ...next, party: [...run.party, joined] };
   const cell = formationOf(run)[leaving.id];
   const formation = { ...run.formation };
@@ -75,44 +79,36 @@ export function resolveAlly(
 
 /**
  * Leaves a gear encounter with one of its pieces (`gearId`; null takes
- * none): on `characterId` (what they wore in that slot goes in the bag),
- * or in the bag.
+ * none) in the bag, to be put on in town.
  */
-export function resolveGear(
-  run: Run,
-  gearId: string | null,
-  characterId: string | null,
-): Run {
+export function resolveGear(run: Run, gearId: string | null): Run {
   const encounter = currentEncounter(run);
   if (run.defeated || encounter?.kind !== "gear") return run;
-  const next = moveOn(run);
   const found =
     gearId !== null && encounter.gearIds.includes(gearId)
       ? gearOf(run, gearId)
       : undefined;
-  if (!found) return next;
-  const stowed = { ...next, bag: [...next.bag, found.id] };
-  const wearer = run.party.find((c) => c.id === characterId);
-  return wearer
-    ? changeGear(stowed, wearer.id, openSlot(wearer, found), found.id)
-    : stowed;
+  return moveOn(found ? { ...run, bag: [...run.bag, found.id] } : run);
 }
 
-/** Leaves a training encounter; `characterId` (if any) gains a level. */
+/**
+ * Leaves a training encounter; `characterId` (if any) gains the experience
+ * of one more level than theirs already pays for.
+ */
 export function resolveTraining(run: Run, characterId: string | null): Run {
   const encounter = currentEncounter(run);
   if (run.defeated || encounter?.kind !== "training") return run;
   return moveOn({
     ...run,
     party: run.party.map((c) =>
-      c.id === characterId ? { ...c, level: clampLevel(c.level + 1) } : c,
+      c.id === characterId ? { ...c, xp: c.xp + xpToNext(levelWaiting(c)) } : c,
     ),
   });
 }
 
 /**
- * Puts gear from the bag in a character's slot (`gearId`) if their class
- * can use it, or empties the slot (null). Whatever was worn there goes
+ * In town: puts gear from the bag in a character's slot (`gearId`) if their
+ * class can use it, or empties the slot (null). Whatever was worn there goes
  * back in the bag.
  */
 export function changeGear(
@@ -122,8 +118,7 @@ export function changeGear(
   gearId: string | null,
 ): Run {
   const character = run.party.find((c) => c.id === characterId);
-  // No changing gear once the fight is on.
-  if (!character || run.committed) return run;
+  if (!character || !inTown(run)) return run;
   const bag = [...run.bag];
   let changed: Member;
   if (gearId !== null) {

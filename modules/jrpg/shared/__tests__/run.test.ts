@@ -25,6 +25,7 @@ import {
   drawParty,
   enemyLevelBonus,
   generateLevel,
+  goldFor,
   heroes,
   leaveBattle,
   levelCleared,
@@ -531,7 +532,7 @@ describe("travelling the map", () => {
   it("given gear whose road has one way on, when it is passed, then the party takes it", () => {
     const met = travel(roadside, 2);
 
-    const run = resolveGear(met, null, null);
+    const run = resolveGear(met, null);
 
     expect(run.path).toEqual([0, 2, 1]);
   });
@@ -566,7 +567,7 @@ describe("travelling the map", () => {
       else if (encounter?.kind === "ally") run = resolveAlly(run, false);
       else if (encounter?.kind === "training") {
         run = resolveTraining(run, null);
-      } else if (encounter?.kind === "gear") run = resolveGear(run, null, null);
+      } else if (encounter?.kind === "gear") run = resolveGear(run, null);
     }
 
     expect(levelCleared(run)).toBe(true);
@@ -829,31 +830,28 @@ describe("monsterPool", () => {
 });
 
 describe("winBattle", () => {
-  it("given a battle, when it is won, then every member gains the battle's XP and the run moves on", () => {
-    const run = at([battle, ally]);
+  it("given a battle, when it is won, then every member gains the battle's XP, the party gold, and the run moves on", () => {
+    const run = at([battle, ally], { gold: 5 });
 
     const { run: after, reward } = winBattle(run)!;
 
     expect(reward.xp).toBe(xpFor(battleFor(run)!, 2));
     expect(reward.xp).toBeGreaterThan(0);
+    expect(after.party.map((c) => c.xp)).toEqual([reward.xp, reward.xp]);
+    expect(reward.gold).toBe(goldFor(battleFor(run)!));
+    expect(reward.gold).toBeGreaterThan(0);
+    expect(after.gold).toBe(5 + reward.gold);
     expect(after.position).toBe(1);
-    const progress = (c: { level: number; xp: number }) => c.level * 1e6 + c.xp;
-    const behind = after.party.filter(
-      (member, i) => progress(member) <= progress(run.party[i]!),
-    );
-    expect(behind).toEqual([]);
   });
 
-  it("given a party a point short of a level, when the battle is won, then the reward names who levelled up", () => {
-    const nearly = at([battle]);
+  it("given a party a point short of a level, when the battle is won, then nobody levels up on the road", () => {
+    const nearly = at([battle, battle]);
     nearly.party = nearly.party.map((c) => ({ ...c, xp: 299 }));
 
-    const { reward } = winBattle(nearly)!;
+    const { run } = winBattle(nearly)!;
 
-    expect(reward.levelUps).toEqual([
-      { name: "Aldric", level: 4 },
-      { name: "Mira", level: 4 },
-    ]);
+    expect(run.party.map((c) => c.level)).toEqual([3, 3]);
+    expect(run.party[0]!.xp).toBeGreaterThan(299);
   });
 
   it("given a battle that drops gear, when it is won, then the gear is in the bag", () => {
@@ -879,7 +877,7 @@ describe("winBattle", () => {
     expect(shared).toBeLessThan(xpFor(setup, 2));
   });
 
-  it("given enemies of threat 2, 1.5 and unknown and a member of threat 10, when the XP is shared over two, then each gets 40 per enemy threat, halved", () => {
+  it("given enemies of threat 2, 1.5 and unknown and a member of threat 10, when they are beaten by two, then each gets 40 XP per enemy threat, halved, and the party 2 gold per threat", () => {
     const def = battleFor(at([battle]))!.placements[0]!.def;
     const placed = (threat: number | undefined, side: "player" | "enemy") => ({
       def: { ...def, threat },
@@ -895,17 +893,9 @@ describe("winBattle", () => {
       ],
     };
 
-    const xp = [xpFor(setup, 2), xpFor(setup, 0)];
+    const paid = [xpFor(setup, 2), xpFor(setup, 0), goldFor(setup)];
 
-    expect(xp).toEqual([(40 * 4.5) / 2, 40 * 4.5]);
-  });
-
-  it("given a party far from its next level, when the battle is won, then nobody levels up", () => {
-    const run = at([battle]);
-
-    const { reward } = winBattle(run)!;
-
-    expect(reward.levelUps).toEqual([]);
+    expect(paid).toEqual([(40 * 4.5) / 2, 40 * 4.5, 2 * 4.5]);
   });
 
   it.each([
@@ -946,14 +936,6 @@ describe("committing to a battle", () => {
       committed: false,
       position: 0,
     });
-  });
-
-  it("given a committed battle, when gear is changed, then nothing changes", () => {
-    const committed = commitBattle(at([battle], { bag: ["accessory-ring"] }));
-
-    const changed = changeGear(committed, ALDRIC, "ring1", "accessory-ring");
-
-    expect(changed).toBe(committed);
   });
 
   it("given a committed battle, when it is won, then the run is no longer committed", () => {
@@ -1037,6 +1019,24 @@ describe("resolveAlly", () => {
 
     expect(run.position).toBe(1);
     expect(run.party.at(-1)).toMatchObject({ name: "Nell", level: 3, xp: 0 });
+  });
+
+  it("given members of one level with experience gathered, when an ally is recruited, then they join with the least of it", () => {
+    const met = at([ally]);
+    met.party = met.party.map((c, i) => ({ ...c, xp: 500 - 100 * i }));
+
+    const run = resolveAlly(met, true);
+
+    expect(run.party.at(-1)).toMatchObject({ level: 3, xp: 400 });
+  });
+
+  it("given a member of a lower level with more experience, when an ally is recruited, then they join as that member", () => {
+    const met = at([ally]);
+    met.party = met.party.map((c, i) => ({ ...c, level: 3 - i, xp: 50 * i }));
+
+    const run = resolveAlly(met, true);
+
+    expect(run.party.at(-1)).toMatchObject({ level: 2, xp: 50 });
   });
 
   it("given an ally, when they are declined, then the party is unchanged", () => {
@@ -1152,26 +1152,11 @@ describe("resolveAlly", () => {
 });
 
 describe("resolveGear", () => {
-  it("given gear on offer, when a piece is taken for no one, then it goes in the bag and the run moves on", () => {
-    const run = resolveGear(at([ring]), "accessory-ring", null);
+  it("given gear on offer, when a piece is taken, then it goes in the bag and the run moves on", () => {
+    const run = resolveGear(at([ring, battle]), "accessory-ring");
 
     expect(run.bag).toEqual(["accessory-ring"]);
     expect(run.position).toBe(1);
-  });
-
-  it("given gear on offer, when a piece is taken for a member, then they wear it and their old gear goes in the bag", () => {
-    const run = resolveGear(at([ring]), "weapon-spear", ALDRIC);
-
-    expect(run.party[0]!.gear.weapon).toBe("weapon-spear");
-    expect(run.bag).toEqual(["weapon-sword"]);
-  });
-
-  it("given a phalanx, when a bow is taken for them, then it goes in the bag instead", () => {
-    // A phalanx takes blades and polearms, not bows.
-    const run = resolveGear(at([ring]), "weapon-bow", ALDRIC);
-
-    expect(run.party[0]!.gear.weapon).toBe("weapon-sword");
-    expect(run.bag).toEqual(["weapon-bow"]);
   });
 
   it.each([
@@ -1180,7 +1165,7 @@ describe("resolveGear", () => {
   ])(
     "given gear on offer, when %s is taken, then the run moves on with nothing",
     (_, id) => {
-      const run = resolveGear(at([ring]), id, ALDRIC);
+      const run = resolveGear(at([ring]), id);
 
       expect(run.bag).toEqual([]);
       expect(run.position).toBe(1);
@@ -1195,7 +1180,7 @@ describe("resolveGear", () => {
     (_, encounters) => {
       const run = at(encounters);
 
-      const after = resolveGear(run, "accessory-ring", null);
+      const after = resolveGear(run, "accessory-ring");
 
       expect(after).toBe(run);
     },
@@ -1203,17 +1188,26 @@ describe("resolveGear", () => {
 });
 
 describe("resolveTraining", () => {
-  it("given training, when a member is trained, then they gain a level and the run moves on", () => {
-    const run = resolveTraining(at([training]), MIRA);
+  it("given a member with experience for level 4 and 20 more, when they are trained, then they gain what level 5 costs and the run moves on", () => {
+    const met = at([training, battle]);
+    met.party = met.party.map((c) => ({ ...c, xp: 320 }));
 
-    expect(run.party.map((c) => c.level)).toEqual([3, 4]);
+    const run = resolveTraining(met, MIRA);
+
+    expect(run.party.map((c) => [c.level, c.xp])).toEqual([
+      [3, 320],
+      [3, 720],
+    ]);
     expect(run.position).toBe(1);
   });
 
-  it("given training, when no one is trained, then the run moves on with the levels unchanged", () => {
+  it("given training, when no one is trained, then the run moves on with the party unchanged", () => {
     const run = resolveTraining(at([training]), null);
 
-    expect(run.party.map((c) => c.level)).toEqual([3, 3]);
+    expect(run.party.map((c) => [c.level, c.xp])).toEqual([
+      [3, 0],
+      [3, 0],
+    ]);
     expect(run.position).toBe(1);
   });
 
@@ -1233,7 +1227,7 @@ describe("resolveTraining", () => {
 });
 
 describe("changeGear", () => {
-  const run = at([battle], {
+  const run = at([], {
     bag: ["accessory-ring", "weapon-spear", "weapon-bow", "armour-cuirass"],
   });
 
@@ -1279,7 +1273,7 @@ describe("changeGear", () => {
 
   it("given a Strong phalanx with a spear, when a shield goes in the off hand, then it is worn beside the spear", () => {
     const armed = changeGear(
-      at([battle], { bag: ["weapon-spear", "offhand-kite"] }),
+      at([], { bag: ["weapon-spear", "offhand-kite"] }),
       ALDRIC,
       "weapon",
       "weapon-spear",
@@ -1294,7 +1288,7 @@ describe("changeGear", () => {
   });
 
   it("given a phalanx with a spear and a shield, when the main hand is emptied, then the shield goes back in the bag too", () => {
-    const armed = at([battle], {
+    const armed = at([], {
       party: pair(library).map((m) =>
         m.id === ALDRIC
           ? { ...m, gear: { weapon: "weapon-spear", offHand: "offhand-kite" } }
@@ -1311,23 +1305,23 @@ describe("changeGear", () => {
   });
 
   it("given a spear the phalanx could wield but the bag lacks, when it is put on, then nothing changes", () => {
-    const empty = at([battle]);
+    const empty = at([]);
 
     const after = changeGear(empty, ALDRIC, "weapon", "weapon-spear");
 
     expect(after).toBe(empty);
   });
 
-  it("given a committed battle, when gear is changed, then nothing changes", () => {
-    const committed = { ...run, committed: true };
+  it("given a run on the road, when gear is changed, then nothing changes", () => {
+    const road = at([battle], { bag: ["weapon-spear"] });
 
-    const after = changeGear(committed, ALDRIC, "weapon", "weapon-spear");
+    const after = changeGear(road, ALDRIC, "weapon", "weapon-spear");
 
-    expect(after).toBe(committed);
+    expect(after).toBe(road);
   });
 
   it("given a worn ring that no longer exists, when a ring replaces it, then only the new ring leaves the bag and the old one is gone", () => {
-    const lost = at([battle], {
+    const lost = at([], {
       bag: ["accessory-ring"],
       party: pair(library).map((m) =>
         m.id === ALDRIC ? { ...m, gear: { ...m.gear, ring1: "gone" } } : m,
@@ -1353,7 +1347,7 @@ describe("changeGear", () => {
         xp: 0,
         gear: { weapon: "weapon-blade", offHand },
       };
-      const armed = at([battle], {
+      const armed = at([], {
         party: [warrior],
         bag: ["weapon-greatsword"],
       });
@@ -1377,7 +1371,7 @@ describe("changeGear", () => {
       xp: 0,
       gear: { weapon: "weapon-blade", offHand: "offhand-kite" },
     };
-    const armed = at([battle], { party: [warrior], bag: ["accessory-ring"] });
+    const armed = at([], { party: [warrior], bag: ["accessory-ring"] });
 
     const after = changeGear(armed, warrior.id, "ring1", "accessory-ring");
 
@@ -1386,7 +1380,7 @@ describe("changeGear", () => {
   });
 
   it("given a sage without Dual Wield, when a dagger goes in the off hand, then nothing changes", () => {
-    const run = at([battle], { bag: ["weapon-dagger"] });
+    const run = at([], { bag: ["weapon-dagger"] });
 
     const after = changeGear(run, MIRA, "offHand", "weapon-dagger");
 
@@ -1394,7 +1388,7 @@ describe("changeGear", () => {
   });
 
   it("given two rings in the bag, when one is worn, then the other stays", () => {
-    const two = at([battle], { bag: ["accessory-ring", "accessory-ring"] });
+    const two = at([], { bag: ["accessory-ring", "accessory-ring"] });
 
     const after = changeGear(two, ALDRIC, "ring1", "accessory-ring");
 
@@ -1404,7 +1398,11 @@ describe("changeGear", () => {
 
 describe("nextLevel", () => {
   it("given a cleared level, when the run goes on, then it starts the next level deeper with the party and bag", () => {
-    const done = at([battle], { position: 1, bag: ["accessory-ring"] });
+    const done = at([battle], {
+      position: 1,
+      bag: ["accessory-ring"],
+      stock: ["weapon-spear"],
+    });
 
     const next = nextLevel(done);
 
@@ -1413,6 +1411,7 @@ describe("nextLevel", () => {
       depth: 2,
       position: 0,
       bag: ["accessory-ring"],
+      stock: [],
     });
     expect(next.party).toBe(done.party);
     expect(next.map.length).toBeGreaterThanOrEqual(MIN_LEVEL_LENGTH);
@@ -1444,6 +1443,15 @@ describe("parseRun", () => {
     ["broken JSON", "{"],
     ["a number", "3"],
     ["an old version", JSON.stringify({ ...run, version: 1 })],
+    ["gold that isn't a whole number", JSON.stringify({ ...run, gold: "9" })],
+    ["no shop stock", JSON.stringify({ ...run, stock: undefined })],
+    [
+      "a member whose skills aren't a list",
+      JSON.stringify({
+        ...run,
+        party: run.party.map((c) => ({ ...c, skills: "cleave" })),
+      }),
+    ],
     ["a path that isn't a list", JSON.stringify({ ...run, path: "0" })],
     [
       "an unknown encounter",
@@ -1468,7 +1476,7 @@ describe("a whole level", () => {
       else if (encounter.kind === "ally") run = resolveAlly(run, true);
       else if (encounter.kind === "training") {
         run = resolveTraining(run, run.party[0]!.id);
-      } else run = resolveGear(run, encounter.gearIds[0]!, run.party[0]!.id);
+      } else run = resolveGear(run, encounter.gearIds[0]!);
     }
 
     expect(run.party.length).toBeGreaterThan(START_PARTY_SIZE);

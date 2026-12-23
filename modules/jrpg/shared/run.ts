@@ -14,7 +14,7 @@ import {
   runLibrary,
 } from "./party";
 import { generateLevel, levelCleared } from "./level";
-import { memberDef } from "./battles";
+import { memberDef } from "./loadout";
 import { withGearTiers } from "./world";
 
 export {
@@ -39,6 +39,9 @@ export {
 } from "./level";
 export * from "./battles";
 export * from "./finds";
+export * from "./loadout";
+export * from "./town";
+export { SHOP_GEAR } from "./shopStock";
 
 // A run: the party travels through levels, each a map of encounters
 // generated from a seed (level.ts), with battles (battles.ts) and finds
@@ -61,7 +64,7 @@ export type Encounter =
   | { kind: "ally"; character: Character }
   /** Gear lying about: take one piece of these. */
   | { kind: "gear"; gearIds: string[] }
-  /** A place to train: one member gains a level. */
+  /** A place to train: one member gains a level's worth of experience. */
   | { kind: "training" };
 
 /**
@@ -70,8 +73,13 @@ export type Encounter =
  */
 export interface Member extends Character {
   level: number;
-  /** Experience gathered toward the next level. */
+  /** Experience not yet spent on levels, which takes a town (town.ts). */
   xp: number;
+  /**
+   * The ids of the skills they take into battle (loadout.ts); without it,
+   * the first they learned.
+   */
+  skills?: string[];
 }
 
 /** A place on the level's map. */
@@ -93,6 +101,9 @@ export interface Run {
   party: Member[];
   /** Gear ids nobody wears. */
   bag: string[];
+  gold: number;
+  /** Gear ids in the shop of the town the party is in. */
+  stock: string[];
   /** The level's map: rows of stops, travelled first row to last. */
   map: Stop[][];
   /**
@@ -117,7 +128,7 @@ export interface Run {
 export interface Reward {
   /** Experience each party member gained. */
   xp: number;
-  levelUps: { name: string; level: number }[];
+  gold: number;
   loot?: Gear;
 }
 
@@ -146,19 +157,22 @@ export function startRun(
     library,
     party,
     bag: [],
+    gold: 0,
+    stock: [],
     map: generateLevel(library, party, seed, 1),
     position: 0,
     path: [0],
     defeated: false,
   };
 }
-/** After a cleared level: on to the next, deeper one. */
+/** Leaves the town after a cleared level for the next, deeper one. */
 export function nextLevel(run: Run): Run {
   if (!levelCleared(run)) return run;
   const depth = run.depth + 1;
   return {
     ...run,
     depth,
+    stock: [],
     position: 0,
     path: [0],
     map: generateLevel(run.library, run.party, run.seed, depth),
@@ -190,10 +204,15 @@ export function parseRun(text: string | null): Run | null {
     !Array.isArray(run.party) ||
     run.party.length === 0 ||
     !run.party.every(
-      (c) => whole(c.level) && whole(c.xp) && memberDef(library, c),
+      (c) =>
+        whole(c.level) &&
+        whole(c.xp) &&
+        (c.skills === undefined || isIds(c.skills)) &&
+        memberDef(library, c),
     ) ||
-    !Array.isArray(run.bag) ||
-    !run.bag.every((id) => typeof id === "string") ||
+    !whole(run.gold) ||
+    !isIds(run.stock) ||
+    !isIds(run.bag) ||
     !Array.isArray(run.path) ||
     !run.path.every(whole) ||
     !Array.isArray(run.map) ||
@@ -203,6 +222,9 @@ export function parseRun(text: string | null): Run | null {
   }
   return { ...(run as Run), library };
 }
+
+const isIds = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((id) => typeof id === "string");
 
 function isStop(v: unknown): boolean {
   if (typeof v !== "object" || v === null) return false;
@@ -228,10 +250,7 @@ function isEncounter(v: unknown): boolean {
     );
   }
   if (e.kind === "gear") {
-    return (
-      Array.isArray(e.gearIds) &&
-      e.gearIds.every((id) => typeof id === "string")
-    );
+    return isIds(e.gearIds);
   }
   if (e.kind === "training") return true;
   return e.kind === "ally" && typeof e.character === "object" && !!e.character;

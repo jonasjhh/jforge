@@ -8,7 +8,7 @@ import {
   type Run,
 } from "../shared";
 
-/** Gear lying about: pick one piece, then who gets it. */
+/** Gear lying about: pick one piece for the bag. */
 export function GearFind({
   run,
   gearIds,
@@ -23,7 +23,6 @@ export function GearFind({
   const pieces = gearIds.flatMap((id) => gearOf(run, id) ?? []);
   const [chosen, setChosen] = useState(pieces[0]?.id ?? null);
   const chosenPiece = pieces.find((piece) => piece.id === chosen);
-  // Only those whose class can use it are offered it.
   const users = chosenPiece
     ? run.party.filter((member) => canWear(run.library, member, chosenPiece))
     : [];
@@ -56,31 +55,20 @@ export function GearFind({
       ) : (
         <p>Nothing of use.</p>
       )}
-      {chosenPiece && users.length === 0 && (
+      {chosenPiece && (
         <p className="muted small">
-          Nobody in the party can use it; it can go in the bag.
+          {users.length > 0
+            ? `${users.map((m) => m.name).join(", ")} can use it, once you reach town.`
+            : "Nobody in the party can use it, but a shop will buy it."}
         </p>
       )}
-      <div className="choices">
-        {chosenPiece &&
-          users.map((member) => (
-            <button
-              key={member.id}
-              type="button"
-              className="secondary"
-              onClick={() => onChange(resolveGear(run, chosen, member.id))}
-            >
-              Give to {member.name}
-            </button>
-          ))}
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => onChange(resolveGear(run, chosen, null))}
-        >
-          {chosen !== null ? "Keep in the bag" : "Move on"}
-        </button>
-      </div>
+      <button
+        type="button"
+        className="primary"
+        onClick={() => onChange(resolveGear(run, chosen))}
+      >
+        {chosen !== null ? "Take it" : "Move on"}
+      </button>
     </section>
   );
 }

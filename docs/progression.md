@@ -6,7 +6,9 @@ the code it describes; when a number there changes, change it here too.
 
 In short: stats decide battles; levels (jrpg's) raise stats and unlock
 skills; gear adds on top. Char designs everything at level 1 and knows no
-levels; it can link classes into a graph, which jrpg2 is to walk. In jrpg, enemies keep pace with whatever the party
+levels; it can link classes into a graph, which jrpg2 is to walk. In jrpg,
+levels, gear and skills change only in the town after each level of the
+run, and enemies keep pace with whatever the party
 gains, so progression changes how the party fights more than how easily
 it wins.
 
@@ -102,9 +104,11 @@ Char's classes and enemy types have their level-1 stats.
   knows them all. When a class gains a skill, its order is rebalanced. A
   class with no order, and every enemy, knows all its skills. A level-up
   early on often matters more for the skill it brings than for its stats.
+- **Skills taken** (`loadout.ts`): a member takes at most four of the
+  skills they know into battle (`MAX_SKILLS`), chosen in town.
 - **Experience:** going from level L to L+1 costs 100 × L
-  (`xpToNext`). Extra experience carries over and can level up more than
-  once at a time (`gainXp`).
+  (`xpToNext`). It gathers on the road and is spent in town (`town.ts`),
+  on as many levels as it pays for (`gainXp`); the rest carries over.
 
 ## 4. Threat (`libs/battle/engine/threat.ts`)
 
@@ -125,7 +129,7 @@ constant, damage over time) as tuning.
 Threat decides how many enemies make up an encounter and how much
 experience they pay.
 
-## 5. A run (`modules/jrpg/shared/run.ts`, `battles.ts`, `finds.ts`)
+## 5. A run (`modules/jrpg/shared/run.ts`, `battles.ts`, `finds.ts`, `town.ts`)
 
 ### What the party gains
 
@@ -133,12 +137,18 @@ experience they pay.
 - **Experience per battle:** each member gains `40 × total enemy threat ÷
 party size` (`XP_PER_THREAT`, `xpFor`).
   - The first battle on Normal pays a party of two about 150 each.
-  - Level 1 to 2 costs 100 and 2 to 3 costs 200, so the first levels
-    come about one battle each, then slow down.
+  - The whole first level is fought at level 1; its experience takes the
+    party to about level 5 in the first town, 9 in the second and 12 in
+    the third.
   - A bigger party splits the experience: four members level about half
     as fast per battle as two.
-- **Recruits** join at the level of the weakest member.
-- **Training** gives one member a level.
+- **Recruits** join at the level of the weakest member, with that
+  member's gathered experience.
+- **Training** gives one member the experience of one level.
+- **Gold**: 2 per point of enemy threat (`GOLD_PER_THREAT`), about 170 on
+  the first level of the run, 460 on the second and 710 on the third. It
+  buys gear in town (plain pieces 25 to 60, as much again per tier), and
+  spare gear sells for half.
 - **Gear** comes from finds and drops, which are a tier better per depth,
   with some luck.
 - **HP and MP** are full at the start of every battle. Nothing carries
@@ -153,7 +163,7 @@ party size` (`XP_PER_THREAT`, `xpFor`).
   battle of a level adds 3 (`RANK_LEVELS`).
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
   enemies is the party's own total threat × a share (`BUDGET_SHARE`: Easy
-  0.52, Normal 0.76, Hard 0.8) × 1.06 per depth (`DEPTH_GROWTH`).
+  0.52, Normal 0.86, Hard 0.98) × 1.02 per depth (`DEPTH_GROWTH`).
 
 ### What follows from this
 
@@ -162,27 +172,31 @@ party size` (`XP_PER_THREAT`, `xpFor`).
   - The party's threat sets the budget, so better gear and more members
     bring more or stronger enemies.
   - Battles get somewhat harder with depth on purpose: +1 enemy level and
-    +6% budget per level of the run.
+    +2% budget per level of the run.
 - **Real advantages come from what the threat estimate misses:**
   - skills learned by level, especially those threat barely counts,
     such as Provoke pulling attacks off frail allies;
   - speed, which counts for more than its threat;
   - a party that works together: healing, buffs, area attacks on clumped
     enemies;
+  - picking the four skills that fit the party;
   - formation and rows;
   - choosing a route: around elites, through training and finds.
 - **Training is the clearest gain.** Enemy levels follow the average, so
   one member's level in a party of two moves enemies about half a level
-  (rounded).
+  (rounded). Like all levels, it counts from the next town on.
 - **Measured win rates** for auto-played parties, counting every battle
   (a test keeps level 1 in these bands):
 
-  | Depth | Easy | Normal | Hard |
-  | ----- | ---- | ------ | ---- |
-  | 1     | 96%  | 74%    | 60%  |
+  | Depth | Easy | Normal | Elite | Final |
+  | ----- | ---- | ------ | ----- | ----- |
+  | 1     | 98%  | 86%    | 70%   | 70%   |
+  | 2     | 98%  | 71%    | 53%   | 48%   |
+  | 3     | 98%  | 64%    | 45%   | 53%   |
 
-  Measured with the party starting at level 1 and the budget shares
-  above. Deeper levels have not been measured since.
+  Measured over 60 runs with the budget shares above, the party levelling
+  and buying what it can use in each town, with the first four skills
+  each member learned.
 
 ### Where to change the feel
 

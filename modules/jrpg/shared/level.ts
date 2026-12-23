@@ -3,12 +3,12 @@ import {
   type Character,
   type Library,
 } from "@jforge/rules/core";
-import { basicGear } from "@jforge/content/catalogue";
 import { TRAVELLER_NAMES } from "@jforge/content/jrpg";
 import { createRandom } from "@jforge/battle";
 import type { BattleRank, Encounter, Run, Stop } from "./run";
 import { isClass } from "./party";
-import { GEAR_TIERS, tierId } from "./world";
+import { drawGear, plainGear } from "./gearDraw";
+import { shopStock } from "./shopStock";
 
 // A level's map and travelling it: rows of stops on roads that split and
 // merge.
@@ -51,23 +51,8 @@ export function generateLevel(
   const take = <T>(items: T[]): T => items.splice(roll(items.length), 1)[0]!;
   const length = MIN_LEVEL_LENGTH + roll(LEVEL_LENGTH_SPREAD + 1);
 
-  // Gear is stored at every tier; the plain pieces are the ones to draw,
-  // except the basic gear heroes set out in.
-  const basic = new Set(basicGear().map((g) => g.id));
-  const plain = library.gear.filter(
-    (g) => !/\+\d$/.test(g.id) && !basic.has(g.id),
-  );
-  const has = new Set(library.gear.map((g) => g.id));
-  const gearId = (): string => {
-    const base = pick(plain).id;
-    const luck = random();
-    const tier = Math.min(
-      GEAR_TIERS.length - 1,
-      depth - 1 + (luck < 0.7 ? 0 : luck < 0.95 ? 1 : 2),
-    );
-    const id = tierId(base, tier);
-    return has.has(id) ? id : base;
-  };
+  const plain = plainGear(library);
+  const gearId = () => drawGear(library, plain, depth, random);
 
   const offered = new Set(party.map((c) => c.id));
   const names = new Set(library.characters.map((c) => c.name));
@@ -243,10 +228,12 @@ export function travel(run: Run, index: number): Run {
 
 /**
  * Past the stop the party stood at, to the roadside of the next row; with
- * only one way on, straight to that stop.
+ * only one way on, straight to that stop. Past the last stop is the town,
+ * its shop freshly stocked.
  */
 export function moveOn(run: Run): Run {
   const onward: Run = { ...run, position: run.position + 1 };
+  if (levelCleared(onward)) return { ...onward, stock: shopStock(onward) };
   const ways = choices(onward);
   return ways.length === 1 ? travel(onward, ways[0]!) : onward;
 }
@@ -255,6 +242,7 @@ export function currentEncounter(run: Run): Encounter | null {
   return currentStop(run)?.encounter ?? null;
 }
 
+/** The level is behind the party: it is in town (town.ts). */
 export function levelCleared(run: Run): boolean {
   return !run.defeated && run.position >= run.map.length;
 }

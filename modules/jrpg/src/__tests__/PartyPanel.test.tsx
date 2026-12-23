@@ -1,81 +1,45 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
-import { xpToNext, type Run } from "../../shared";
+import { cleanup, render, screen } from "@testing-library/react";
 import { PartyPanel } from "../PartyPanel";
-import { renderControlled } from "./controlled";
 import { at, battle } from "./runs";
 
 afterEach(cleanup);
 
-const show = (run: Run) =>
-  renderControlled(run, (value, onChange) => (
-    <PartyPanel run={value} onChange={onChange} />
-  ));
-const slot = (label: string) =>
-  screen.getByLabelText(label) as HTMLSelectElement;
-const options = (label: string) =>
-  Array.from(slot(label).options, (o) => o.textContent);
+const text = () => screen.getByRole("region", { name: "Party" }).textContent;
 
 describe("PartyPanel", () => {
-  it("given a party with an empty bag, when the panel shows, then each member's class, level, XP and weapons show, and the bag is empty", () => {
-    show(at([battle]));
+  it("given a party on the road, when the panel shows, then it lists levels, gear, gold and the bag, with nothing to change", () => {
+    const run = at([battle], { gold: 70, bag: ["accessory-ring"] });
 
-    const lines = screen.getAllByText(/ · Level /, { selector: "span" });
-    expect(lines.map((l) => l.textContent)).toEqual([
-      `Phalanx · Level 3 · 0 / ${xpToNext(3)} XP`,
-      `Sage · Level 3 · 0 / ${xpToNext(3)} XP`,
+    render(<PartyPanel run={run} />);
+
+    expect(text()).toContain("Phalanx · Level 3");
+    expect(text()).toContain("Gear: Iron Sword, Chain Mail");
+    expect(text()).toContain("70 gold");
+    expect(text()).toContain("Bag: Swift Ring");
+    expect(screen.queryAllByRole("combobox")).toEqual([]);
+    expect(screen.queryAllByRole("button")).toEqual([]);
+  });
+
+  it("given experience for two levels, when the panel shows, then it says what waits in town", () => {
+    const party = at([]).party.map((c, i) => ({ ...c, xp: i * 700 }));
+
+    render(<PartyPanel run={at([battle], { party })} />);
+
+    expect(screen.getAllByText(/in town$/).map((p) => p.textContent)).toEqual([
+      "Can reach level 5 in town",
     ]);
-    expect(screen.getAllByText(/^Uses: /).length).toBeGreaterThan(0);
-    expect(screen.getByText("Bag: empty")).toBeTruthy();
   });
 
-  it("given rings and a bow in the bag, when the panel shows, then the bag lists them and a phalanx is offered only what they can wear", () => {
-    show(
-      at([battle], { bag: ["accessory-ring", "weapon-bow", "accessory-ring"] }),
-    );
+  it("given a member with no gear and no skills chosen, when the panel shows, then it says none", () => {
+    const party = at([]).party.slice(0, 1);
+    party[0] = { ...party[0]!, gear: {}, skills: [] };
 
-    expect(options("Aldric: Ring 1")).toEqual([
-      "None",
-      expect.stringMatching(/^Swift Ring \(/),
-    ]);
-    expect(options("Aldric: Weapon")).toEqual(["None", "Iron Sword"]);
-    expect(
-      screen.getByText("Bag: Swift Ring, Short Bow, Swift Ring"),
-    ).toBeTruthy();
+    render(<PartyPanel run={at([battle], { party })} />);
+
+    expect(text()).toContain("Skills: none");
+    expect(text()).toContain("Gear: none");
+    expect(text()).toContain("Bag: empty");
   });
-
-  it("given a ring in the bag, when a member puts it on, then they wear it and the bag is empty", () => {
-    const run = show(at([battle], { bag: ["accessory-ring"] }));
-
-    fireEvent.change(slot("Mira: Ring 1"), {
-      target: { value: "accessory-ring" },
-    });
-
-    expect(run.current.party[1]!.gear.ring1).toBe("accessory-ring");
-    expect(run.current.bag).toEqual([]);
-  });
-
-  it("given worn armour, when its slot is set to none, then the armour goes in the bag", () => {
-    const run = show(at([battle]));
-
-    fireEvent.change(slot("Aldric: Body"), { target: { value: "" } });
-
-    expect(run.current.party[0]!.gear.body).toBeUndefined();
-    expect(run.current.bag).toEqual(["armour-mail"]);
-  });
-
-  it.each([
-    ["committed to a fight", { committed: true }],
-    ["defeated", { defeated: true }],
-  ])(
-    "given a run %s, when the panel shows, then gear can't be changed",
-    (_, changes) => {
-      show(at([battle], changes));
-
-      const weapon = slot("Aldric: Weapon");
-
-      expect(weapon.disabled).toBe(true);
-    },
-  );
 });

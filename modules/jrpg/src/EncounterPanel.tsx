@@ -4,8 +4,6 @@ import {
   currentEncounter,
   encounterLabel,
   enemySummary,
-  levelCleared,
-  nextLevel,
   resolveTraining,
   travel,
   type Encounter,
@@ -29,7 +27,7 @@ const wayWords = (encounter: Encounter) =>
     ? "A dangerous road: a hard fight, sure to drop gear"
     : WAY_WORDS[encounter.kind];
 
-/** The encounter at hand, or the fork, the cleared level or the defeat. */
+/** The encounter at hand, or the fork or the defeat. */
 export function EncounterPanel({
   run,
   onChange,
@@ -81,21 +79,7 @@ export function EncounterPanel({
       </section>
     );
   }
-  if (levelCleared(run) || !encounter) {
-    return (
-      <section className="panel" aria-label="Encounter">
-        <h2>Level {run.depth} cleared</h2>
-        <p className="muted">The next level's enemies are stronger.</p>
-        <button
-          type="button"
-          className="primary"
-          onClick={() => onChange(nextLevel(run))}
-        >
-          On to level {run.depth + 1}
-        </button>
-      </section>
-    );
-  }
+  if (!encounter) return null;
   const step = `${run.position + 1} of ${run.map.length}`;
 
   if (encounter.kind === "battle") {
@@ -138,7 +122,10 @@ export function EncounterPanel({
         <h2>
           A quiet clearing <span className="muted small">{step}</span>
         </h2>
-        <p>Time to train: one of you gains a level.</p>
+        <p>
+          Time to train: one of you gains a level's worth of experience, to
+          spend in town.
+        </p>
         <div className="choices">
           {run.party.map((member) => (
             <button

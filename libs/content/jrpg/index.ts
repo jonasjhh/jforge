@@ -63,6 +63,18 @@ export const TRAVELLER_NAMES = [
   "Quill",
 ];
 
+/** The towns between levels. */
+export const TOWN_NAMES = [
+  "Millbrook",
+  "Harrowgate",
+  "Saltmere",
+  "Thornwick",
+  "Coldharbour",
+  "Emberford",
+  "Ravensholt",
+  "Willowmere",
+];
+
 /** jrpg's content: its archetypes and their characters. */
 export function jrpgLibrary(): Library {
   return select(catalogue(), JRPG_ARCHETYPES);

@@ -1,4 +1,4 @@
-import type { Gear, Library } from "@jforge/rules/core";
+import type { Gear } from "@jforge/rules/core";
 import {
   createRandom,
   estimateThreat,
@@ -9,11 +9,10 @@ import {
   type Difficulty,
   type Placement,
 } from "@jforge/battle";
-import type { BattleRank, Member, Reward, Run } from "./run";
+import type { BattleRank, Reward, Run } from "./run";
 import { levelledDef } from "./growth";
-import { withLearnedSkills } from "./learning";
+import { memberDef } from "./loadout";
 import { formationOf } from "./formation";
-import { gainXp } from "./progression";
 import { START_LEVEL, averageLevel, isClass } from "./party";
 import { currentEncounter, moveOn } from "./level";
 
@@ -30,6 +29,8 @@ const RANK_LEVELS: Record<BattleRank, number> = {
 };
 /** Experience per point of enemy threat, shared out over the party. */
 const XP_PER_THREAT = 40;
+/** Gold per point of enemy threat, for the whole party. */
+export const GOLD_PER_THREAT = 2;
 /** Levels every enemy gains per level of the run after the first. */
 const ENEMY_LEVELS_PER_DEPTH = 1;
 /**
@@ -38,27 +39,15 @@ const ENEMY_LEVELS_PER_DEPTH = 1;
  */
 export const BUDGET_SHARE: Record<Difficulty, number> = {
   easy: 0.52,
-  normal: 0.76,
-  hard: 0.8,
+  normal: 0.86,
+  hard: 0.98,
 };
 
 /** Every level deeper, the enemies' share grows by this much of itself. */
-export const DEPTH_GROWTH = 0.06;
+export const DEPTH_GROWTH = 0.02;
 
 export function gearOf(run: Run, id: string | undefined): Gear | undefined {
   return run.library.gear.find((g) => g.id === id);
-}
-
-/**
- * A party member as melee fights with it at its level (see growth.ts),
- * knowing only the skills its class has learned by then (learning.ts).
- */
-export function memberDef(
-  library: Library,
-  member: Member,
-): CombatantDef | null {
-  const def = levelledDef(library, member, member.level);
-  return def && withLearnedSkills(def, member.archetypeId, member.level);
 }
 
 /** The party as melee fights with it. */
@@ -162,37 +151,44 @@ export function leaveBattle(run: Run): Run {
   return run.committed ? loseBattle(run) : run;
 }
 
-/** Experience each member gets for beating the enemies of `setup`. */
-export function xpFor(setup: BattleSetup, partySize: number): number {
-  const threat = setup.placements
+function enemyThreat(setup: BattleSetup): number {
+  return setup.placements
     .filter((p) => p.side === "enemy")
     .reduce((sum, p) => sum + (p.def.threat ?? 1), 0);
-  return Math.round((XP_PER_THREAT * threat) / Math.max(1, partySize));
 }
 
-/** The battle is won: everyone gains experience, loot goes in the bag. */
+/** Experience each member gets for beating the enemies of `setup`. */
+export function xpFor(setup: BattleSetup, partySize: number): number {
+  return Math.round(
+    (XP_PER_THREAT * enemyThreat(setup)) / Math.max(1, partySize),
+  );
+}
+
+/** Gold the party gets for beating the enemies of `setup`. */
+export function goldFor(setup: BattleSetup): number {
+  return Math.round(GOLD_PER_THREAT * enemyThreat(setup));
+}
+
+/**
+ * The battle is won: everyone gains experience (levels wait for town), the
+ * party gold, and loot goes in the bag.
+ */
 export function winBattle(run: Run): { run: Run; reward: Reward } | null {
   const encounter = currentEncounter(run);
   const setup = battleFor(run);
   if (encounter?.kind !== "battle" || !setup) return null;
   const xp = xpFor(setup, run.party.length);
-  const levelUps: Reward["levelUps"] = [];
-  const party = run.party.map((c) => {
-    const grown = { ...c, ...gainXp(c, xp) };
-    if (grown.level > c.level) {
-      levelUps.push({ name: c.name, level: grown.level });
-    }
-    return grown;
-  });
+  const gold = goldFor(setup);
   const loot = gearOf(run, encounter.loot);
   return {
     run: moveOn({
       ...run,
-      party,
+      party: run.party.map((c) => ({ ...c, xp: c.xp + xp })),
+      gold: run.gold + gold,
       bag: loot ? [...run.bag, loot.id] : run.bag,
       committed: false,
     }),
-    reward: { xp, levelUps, ...(loot ? { loot } : {}) },
+    reward: { xp, gold, ...(loot ? { loot } : {}) },
   };
 }
 

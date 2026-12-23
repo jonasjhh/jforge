@@ -1463,30 +1463,48 @@ can be planned.
   the pool by its seed; the first is a front-liner when the pool has one,
   so the back-liner share (see Random encounters) leaves room for more
   than one. Winning gives every member `40 x enemy threat /
-party size` experience and sometimes gear (40%; elites and the final
+party size` experience, the party 2 gold per enemy threat
+  (`GOLD_PER_THREAT`), and sometimes gear (40%; elites and the final
   battle always), which goes in the bag. Losing or drawing **ends the
-  run**. The party can **retreat** to the map (to change gear, say) until
+  run**. The party can **retreat** to the map (to change formation, say) until
   it gives its first command; from then on the fight is won or the run is
-  over: giving up loses, gear is locked, and a reload opens the same
+  over: giving up loses, and a reload opens the same
   battle from its start. An encounter is always fought with the same
   battle seed, so coming back never rerolls its luck. Starting a battle
   over is allowed (the ↺ button, once the party has acted).
 - **Ally**: a traveller who isn't in the party offers to join, at the
-  level of the party's weakest member, with the catalogue's
+  level of the party's weakest member and with the experience that member
+  has gathered (so they level along in town), with the catalogue's
   `starterKit` in their empty slots (heroes already wear theirs).
   The party holds five; when it is full the recruit can take a member's
   place, standing where they stood, and the one who leaves puts their gear
   in the bag.
-- **Gear**: three different pieces; take one, for a member whose class
-  can use it (what they wore goes in the bag) or for the bag. The party
-  panel shows what each member uses and offers only bag gear that fits;
-  `changeGear` refuses the rest.
-- **Training**: one member gains a level.
+- **Gear**: three different pieces; take one, into the bag, to put on in
+  town.
+- **Training**: one member gains the experience of one level.
 
 Up to six rows offer **finds** (never two such rows running): a different
 find on each lane, sometimes with a battle on one of them. Finds are
 dealt so that an ally, gear and training all come up before any repeats.
-A cleared level leads to the next, deeper one.
+A cleared level leads to a town, and the town to the next, deeper level.
+
+**The town** (`shared/town.ts`, `src/TownScreen.tsx`) is where the party
+gets ready, and the only place it can: on the road, experience, gold and
+gear only gather, and levels, gear and skills are locked.
+
+- **Levels**: each member spends their experience on every level it pays
+  for (`levelUp`).
+- **Skills** (`shared/loadout.ts`): a member takes at most four of the
+  skills they know into battle (`MAX_SKILLS`), the first four learned
+  until the player chooses. A newly learned skill fills a free place.
+- **Gear**: swapped with the bag. Each slot offers only bag gear that
+  fits and the member's class can use; `changeGear` refuses the rest.
+- **Shop** (`shared/shopStock.ts`): eight different pieces of gear
+  (`SHOP_GEAR`), of the tiers found on the level just cleared, each of use
+  to someone in the party. The stock is fixed by the run's seed and depth.
+  Plain gear costs 25 to 60 gold by kind (`GEAR_PRICE`) and as much again
+  per tier; the shop buys any piece in the bag for half its price
+  (`SELL_SHARE`).
 
 **Formation** (`shared/formation.ts`): before a battle the map shows the
 field: the enemies where they will stand and the party, which the player
@@ -1494,8 +1512,6 @@ arranges (tap a member, then a cell; an occupied cell swaps). Unplaced
 members stand in their class's preferred row, filling from the middle.
 The formation is kept for the rest of the run and locked once the party
 has acted in a battle.
-
-Between encounters gear can be swapped with the bag.
 
 **The world**: the run plays with jrpg's content (`@jforge/content/jrpg`),
 copied when the run starts so later changes don't break it. Besides the starter classes and heroes, jrpg picks the world's content from the
@@ -1541,8 +1557,8 @@ Whoever doesn't set out can be met as an ally.
 `learning.ts`): jrpg owns them; the content is level 1.
 
 - **Party levels**: a run keeps each member's level (1 to 50) and
-  experience. A level costs `100 x level`; `gainXp` levels up as often as
-  it pays for.
+  experience. A level costs `100 x level` and is gained in town, where
+  `gainXp` levels up as often as the experience pays for.
 - **Stat growth** (`STAT_GROWTH`): one table, a row per class and enemy
   type, of what each level above 1 adds to each stat:
   `round(base + growth x (level - 1))`, before gear. The classes and their creatures grow 8% of their level-1 stats per level (speed 2%); the
@@ -1557,21 +1573,19 @@ Whoever doesn't set out can be met as an ally.
   row.
 - **Skills learned** (`LEARNING_ORDER`): each class learns its skills in
   its own order, two at level 1 and one more every level after, until it
-  knows them all. When a class gains a skill, its order is rebalanced in
+  knows them all; four of them go into battle (see The town). When a class gains a skill, its order is rebalanced in
   the same change. A class with no order, and every enemy, knows all its
   skills.
 
 Enemies start at level 1 and gain the party's average levels gained plus
 one per depth. The **threat budget** of a battle is a share of the
-party's own estimated threat (Easy 0.52, Normal 0.76, Hard 0.8), so
+party's own estimated threat (Easy 0.52, Normal 0.86, Hard 0.98), so
 encounters keep pace with levels, gear and party size, and the share
-grows 6% per depth, so deeper levels are harder. Auto-played parties win
-about 98% / 85% / 70% of the first level's battles (every battle counted,
+grows 2% per depth, so deeper levels are harder. Auto-played parties win
+about 98% / 86% / 70% of the first level's battles (every battle counted,
 not only those of parties that got that far); a test keeps the first
 level in its bands. The run is saved in the browser after every
 encounter, with `SAVE_VERSION`; a run of another version is dropped.
-
-Not yet: shops.
 
 Still to come: IndexedDB or cloud saves.
 

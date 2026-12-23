@@ -1,8 +1,9 @@
-import type { Reward, Run } from "../shared";
+import { inTown, type Reward, type Run } from "../shared";
 import { LevelMap } from "./LevelMap";
 import { PartyPanel } from "./PartyPanel";
 import { EncounterPanel } from "./EncounterPanel";
 import { RewardPanel } from "./RewardPanel";
+import { TownScreen } from "./TownScreen";
 
 interface RunScreenProps {
   run: Run;
@@ -13,7 +14,10 @@ interface RunScreenProps {
   onAbandon: () => void;
 }
 
-/** The map: the level's encounters, the one at hand, and the party. */
+/**
+ * The map: the level's encounters, the one at hand, and the party. After
+ * the level, the town.
+ */
 export function RunScreen({
   run,
   reward,
@@ -31,18 +35,22 @@ export function RunScreen({
           {run.defeated ? "New run" : "Abandon run"}
         </button>
       </header>
-      <h1>Level {run.depth}</h1>
-
-      <LevelMap run={run} onChange={onChange} />
-
-      {reward && <RewardPanel reward={reward} />}
-      <EncounterPanel
-        run={run}
-        onChange={onChange}
-        onFight={onFight}
-        onAbandon={onAbandon}
-      />
-      <PartyPanel run={run} onChange={onChange} />
+      {inTown(run) ? (
+        <TownScreen run={run} reward={reward} onChange={onChange} />
+      ) : (
+        <>
+          <h1>Level {run.depth}</h1>
+          <LevelMap run={run} onChange={onChange} />
+          {reward && <RewardPanel reward={reward} />}
+          <EncounterPanel
+            run={run}
+            onChange={onChange}
+            onFight={onFight}
+            onAbandon={onAbandon}
+          />
+          <PartyPanel run={run} />
+        </>
+      )}
     </main>
   );
 }

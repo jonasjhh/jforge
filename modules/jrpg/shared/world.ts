@@ -9,6 +9,9 @@ export const GEAR_TIERS = ["", "Fine", "Superior", "Masterwork"] as const;
 export const tierId = (id: string, tier: number) =>
   tier > 0 ? `${id}+${tier}` : id;
 
+/** The tier in a piece's id: 0 for a plain one. */
+export const gearTier = (id: string) => Number(/\+(\d)$/.exec(id)?.[1] ?? 0);
+
 /** What each tier adds to a shield's block chance, and the most it gets. */
 const TIER_BLOCK = 0.05;
 const MAX_BLOCK = 0.75;

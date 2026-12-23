@@ -37,7 +37,7 @@ describe("first-level difficulty", () => {
         else if (encounter.kind === "training") {
           run = resolveTraining(run, who);
         } else if (encounter.kind === "gear") {
-          run = resolveGear(run, encounter.gearIds[0] ?? null, who);
+          run = resolveGear(run, encounter.gearIds[0] ?? null);
         } else {
           const result = simulate(battleFor(run)!, seed * 100 + step);
           const count = tally[encounter.difficulty];
