@@ -1,5 +1,6 @@
 import {
   canUseNow,
+  itemsFor,
   skillVictims,
   type BattleState,
   type Command,
@@ -31,11 +32,15 @@ export function TurnCommands({
   choose,
   command,
 }: TurnCommandsProps) {
+  const items = itemsFor(state, active);
   return (
     <>
       <ModeTabs
-        mode={menu.kind === "skill" ? "skills" : menu.kind}
+        mode={
+          menu.kind !== "skill" ? menu.kind : menu.item ? "items" : "skills"
+        }
         hasSkills={active.skills.length > 0}
+        itemsLeft={state.items.length > 0 ? items.length : undefined}
         onChoose={(kind) => choose({ kind })}
       />
 
@@ -104,6 +109,33 @@ export function TurnCommands({
         </>
       )}
 
+      {menu.kind === "items" && (
+        <>
+          <p>
+            <strong>{active.name}</strong> — choose an item. It takes the turn.
+          </p>
+          <div className="skill-list">
+            {items.map(({ skill, count }) => (
+              <button
+                key={skill.id}
+                type="button"
+                className="skill-option"
+                disabled={!canUseNow(active, skill)}
+                onClick={() =>
+                  choose({ kind: "skill", skill, aim: null, item: true })
+                }
+              >
+                <span className="skill-head">
+                  <span className="skill-name">{skill.name}</span>
+                  <span className="skill-cost">×{count}</span>
+                </span>
+                <span className="skill-description">{skill.description}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
       {menu.kind === "skill" && (
         <>
           <SkillPrompt
@@ -113,14 +145,15 @@ export function TurnCommands({
               menu.aim ? skillVictims(state, active, menu.skill, menu.aim) : []
             }
             casterSide={active.side}
+            item={menu.item}
           />
           <div className="command-list">
             <button
               type="button"
               className="command"
-              onClick={() => choose({ kind: "skills" })}
+              onClick={() => choose({ kind: menu.item ? "items" : "skills" })}
             >
-              ← Skills
+              {menu.item ? "← Items" : "← Skills"}
             </button>
             {menu.aim && (
               <button
@@ -128,14 +161,18 @@ export function TurnCommands({
                 className="command action"
                 onClick={() =>
                   menu.aim &&
-                  command({
-                    type: "skill",
-                    skillId: menu.skill.id,
-                    cell: menu.aim,
-                  })
+                  command(
+                    menu.item
+                      ? { type: "item", itemId: menu.skill.id, cell: menu.aim }
+                      : {
+                          type: "skill",
+                          skillId: menu.skill.id,
+                          cell: menu.aim,
+                        },
+                  )
                 }
               >
-                Cast
+                {menu.item ? "Use" : "Cast"}
               </button>
             )}
           </div>

@@ -8,7 +8,7 @@ import {
   screen,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { type BattleSetup } from "@jforge/battle";
+import type { BattleSetup, Item, Skill } from "@jforge/battle";
 import { content } from "../../../shared";
 import { def, place } from "../../../shared/__tests__/helpers";
 import { BattleScreen } from "@jforge/battle/screen/BattleScreen.tsx";
@@ -95,6 +95,22 @@ const committed = () => {
   fireEvent.click(button("Defend"));
   return props;
 };
+/** The casting battle at the mage's turn, with these items. */
+const withItems = (...items: Item[]) => {
+  show({ setup: { ...casting, items } });
+  untilAsked();
+  fireEvent.click(tab("Item"));
+};
+const usable = (changes: Partial<Skill>): Skill => ({
+  id: "salve",
+  name: "Salve",
+  description: "Soothing.",
+  mpCost: 0,
+  target: "ally",
+  area: "single",
+  effect: { type: "cleanse" },
+  ...changes,
+});
 /** The casting battle at the mage's turn, its Skill tab open. */
 const skills = () => {
   show({ setup: casting });
@@ -105,6 +121,61 @@ const skill = content.mage.skills![0]!;
 const paused = () => screen.queryByText("Paused");
 
 describe("BattleScreen", () => {
+  it("given a battle without items, when the party is asked, then there is no Item tab", () => {
+    show();
+
+    untilAsked();
+
+    expect(screen.queryByRole("button", { name: "Item" })).toBeNull();
+  });
+
+  it("given a salve, when it is used on the mage, then the caption says so and the last one is gone", () => {
+    withItems({ skill: usable({}), count: 1 });
+
+    fireEvent.click(button(/^Salve/));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^Salve / }));
+
+    expect(document.querySelector(".last-action")!.textContent).toMatch(
+      / uses Salve/,
+    );
+    untilAsked();
+    expect((tab("Item") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("given a bomb, when it is aimed and used with the button, then it goes off", () => {
+    const bomb = usable({
+      name: "Bomb",
+      target: "any",
+      area: "near",
+      effect: {
+        type: "damage",
+        kind: "magical",
+        element: "fire",
+        power: 30,
+        flat: true,
+      },
+    });
+    withItems({ skill: bomb, count: 2 });
+
+    fireEvent.click(button(/^Bomb/));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^Aim Bomb at foe/ }));
+    expect(screen.getByText("Tap again to use it.")).toBeTruthy();
+    fireEvent.click(button("Use"));
+
+    expect(document.querySelector(".last-action")!.textContent).toMatch(
+      / uses Bomb at foe/,
+    );
+  });
+
+  it("given an item chosen, when the way back is taken, then the items show again", () => {
+    withItems({ skill: usable({}), count: 3 });
+    fireEvent.click(button(/^Salve/));
+
+    fireEvent.click(button("← Items"));
+
+    expect(button(/^Salve ?×3/)).toBeTruthy();
+  });
+
   it("given a battle, when it shows, then time is moving", () => {
     const setup = duel;
 
@@ -157,7 +228,7 @@ describe("BattleScreen", () => {
 
     fireEvent.click(button("Next battle"));
 
-    expect(props.onRestart).toHaveBeenCalledWith(true);
+    expect(props.onRestart).toHaveBeenCalledWith(true, []);
   });
 
   it("given a victory, when Back is pressed, then the host is left", () => {

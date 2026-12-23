@@ -45,7 +45,7 @@ function effectText(skill: Skill): string {
   const shape = skill.area === "single" ? "" : `, ${skill.area}`;
   switch (effect.type) {
     case "damage":
-      return `${effect.element} damage ×${effect.power}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.charge ? `, charges: +${pct(effect.charge.bonus)} power and +${effect.charge.cost} MP per charge, up to ${effect.charge.max}` : ""}${effect.edge !== undefined ? `, ×${effect.edge} off the aimed cell` : ""}${shape}`;
+      return `${effect.flat ? `${effect.power} ${effect.element} damage` : `${effect.element} damage ×${effect.power}`}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.charge ? `, charges: +${pct(effect.charge.bonus)} power and +${effect.charge.cost} MP per charge, up to ${effect.charge.max}` : ""}${effect.edge !== undefined ? `, ×${effect.edge} off the aimed cell` : ""}${shape}`;
     case "strike":
       if (effect.execute) {
         return `executes a foe below ${pct(effect.execute)} HP (not a boss): all its HP, past shields${shape}`;
@@ -77,7 +77,7 @@ function effectText(skill: Skill): string {
     case "heave":
       return `heaves back ${effect.rows} row${effect.rows === 1 ? "" : "s"}${shape}`;
     case "revive":
-      return `revives with ×${effect.power} magic HP${shape}`;
+      return `revives with ×${effect.power} ${effect.of === "maxHp" ? "max HP" : "magic HP"}${shape}`;
     case "rescue":
       return "pulls an ally back, the caster takes its place";
     case "sacrifice": {

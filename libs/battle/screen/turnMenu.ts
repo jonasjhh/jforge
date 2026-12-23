@@ -24,8 +24,12 @@ export type Menu =
   | { kind: "attack" }
   | { kind: "move" }
   | { kind: "skills" }
-  /** `aim` is the previewed cell of an area skill, before it is cast. */
-  | { kind: "skill"; skill: Skill; aim: Cell | null };
+  | { kind: "items" }
+  /**
+   * `aim` is the previewed cell of an area skill, before it is cast;
+   * `item` whether the skill is an item's.
+   */
+  | { kind: "skill"; skill: Skill; aim: Cell | null; item?: boolean };
 
 /** Every turn starts here. */
 export const ATTACK: Menu = { kind: "attack" };
@@ -54,7 +58,9 @@ export function commandFor(
     return target ? { type: "attack", targetId: target.id } : null;
   }
   if (menu.kind === "skill") {
-    return { type: "skill", skillId: menu.skill.id, cell };
+    return menu.item
+      ? { type: "item", itemId: menu.skill.id, cell }
+      : { type: "skill", skillId: menu.skill.id, cell };
   }
   if (menu.kind === "move" && cell.side === active.side) {
     return { type: "move", to: { col: cell.col, row: cell.row } };

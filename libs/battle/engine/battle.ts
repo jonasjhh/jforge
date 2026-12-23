@@ -14,6 +14,7 @@ import { dropGuard, resolveDefend, resolveWait } from "./stance";
 import { breakStealth } from "./stealth";
 import { worsenOnAction } from "./bleed";
 import { landCast, castSkill } from "./skills";
+import { spendItem, validateItem } from "./items";
 import { validateSkill } from "./skillAim";
 import { applyStatus, runDueTicks } from "./status";
 import { runGroundTicks } from "./ground";
@@ -72,6 +73,7 @@ export function createBattle(setup: BattleSetup, seed: number): BattleState {
     rng: seed | 0,
     summons: 0,
     grounds: [],
+    items: structuredClone(setup.items ?? []),
   };
 }
 
@@ -181,6 +183,9 @@ export function validateCommand(
     const skill = findSkill(unit, command.skillId);
     return validateSkill(state, unit, skill, command.cell);
   }
+  if (command.type === "item") {
+    return validateItem(state, unit, command.itemId, command.cell);
+  }
   const target = state.units.find((u) => u.id === command.targetId);
   if (!target) return "Unknown target";
   if (target.side === unit.side) return "Cannot attack an ally";
@@ -251,6 +256,12 @@ function resolveCommand(
     castSkill(state, unit, skill, command.cell, events);
     finishTurn(state, unit);
     if (skill.halfTurn) unit.gauge = MOVE_GAUGE_LEFT;
+    worsenOnAction(unit, events);
+    return;
+  }
+  if (command.type === "item") {
+    spendItem(state, unit, command.itemId, command.cell, events);
+    finishTurn(state, unit);
     worsenOnAction(unit, events);
     return;
   }

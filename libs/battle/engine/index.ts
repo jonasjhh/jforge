@@ -17,6 +17,7 @@ export { effectiveStat, hasStatus, isAlive, statusOf } from "./stats";
 export { attackTargets, canReach, reachableTargets } from "./reach";
 export { canAfford, canUseNow, validateSkill } from "./skillAim";
 export { skillArea, skillCells, skillVictims } from "./skillAim";
+export { itemsFor } from "./items";
 export { MOVE_GAUGE_LEFT, validateMove } from "./move";
 export { DEFEND_FACTOR, WAIT_GAUGE_LEFT } from "./stance";
 export { ambushPower, isHidden, isStealthed } from "./stealth";

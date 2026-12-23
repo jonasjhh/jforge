@@ -2,6 +2,8 @@ import type { Library } from "@jforge/rules/core";
 import { WORLD_ENEMY_IDS, catalogue, select } from "../catalogue";
 import { STARTER_SET } from "../picks";
 
+export { ITEMS, type ItemDef } from "./items";
+
 // @jforge/content/jrpg: what jrpg uses of the catalogue. A class is
 // rebalanced for jrpg alone by replacing it here with a changed copy
 // (`{ ...it, baseStats: { ... } }`), leaving the catalogue as it is.

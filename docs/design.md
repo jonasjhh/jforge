@@ -1505,6 +1505,27 @@ gear only gather, and levels, gear and skills are locked.
   Plain gear costs 25 to 60 gold by kind (`GEAR_PRICE`) and as much again
   per tier; the shop buys any piece in the bag for half its price
   (`SELL_SHARE`).
+- **Consumables** (`@jforge/content/jrpg/items.ts`, `shared/items.ts`):
+  the shop always has all five, for their price times the depth. The
+  party shares them and carries at most three of each (`MAX_ITEMS`). They
+  are used in battle (see below); a battle started over gives back what
+  it used.
+
+  | Item            | Price | Does                                                              |
+  | --------------- | ----- | ----------------------------------------------------------------- |
+  | Healing Potion  | 25    | Heals an ally by 40% of their max HP                              |
+  | Ether           | 35    | The user regains 20 MP, +8% per party level                       |
+  | Phoenix Feather | 60    | Brings a fallen ally back with 40% of their max HP                |
+  | Fire Flask      | 30    | 26 fire damage, +8% per party level, on a cell and its neighbours |
+  | Antidote        | 15    | Rids an ally of harmful statuses and debuffs                      |
+
+**Items in battle** (`libs/battle/engine/items.ts`): a battle may be set
+up with items (`BattleSetup.items`), each a skill and a count. A member
+uses one from the Item tab for a full turn; it does what its skill does,
+for no MP, whoever uses it: its numbers are shares of max HP or flat, never
+the user's magic. Summons, enemies and members in a form use none, and
+neither does the AI. Items don't count toward threat, so enemies don't
+answer them. A battle without items (melee's) shows no Item tab.
 
 **Formation** (`shared/formation.ts`): before a battle the map shows the
 field: the enemies where they will stand and the party, which the player

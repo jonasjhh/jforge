@@ -147,7 +147,8 @@ function hitStat(attacker: Unit, weapon: Weapon, stat: StatName): number {
 
 /**
  * A hit without the random spread: weapon hits (physical, scaled by rows)
- * use attack against defence, spells (magical) magic against spirit.
+ * use attack against defence, spells (magical) magic against spirit, and
+ * a flat one (an item) its power alone against spirit.
  * `defenceShare` is how much of the defence counts (Armour Pierce: 0.5);
  * `byRow` whether melee rows scale a physical hit; `stat` what a physical
  * hit counts in place of attack (Shield Slam: defence).
@@ -155,7 +156,7 @@ function hitStat(attacker: Unit, weapon: Weapon, stat: StatName): number {
 export function expectedDamage(
   attacker: Unit,
   target: Unit,
-  delivery: "physical" | "magical",
+  delivery: "physical" | "magical" | "flat",
   power: number,
   damageType: DamageType,
   defenceShare = 1,
@@ -176,7 +177,7 @@ export function expectedDamage(
         (1 - (target.block ?? 0)) *
         (byRow ? rowFactor(attacker, target, weapon) : 1) *
         defenceFactor(effectiveStat(target, "defence") * defenceShare)
-      : effectiveStat(attacker, "magic") *
+      : (delivery === "flat" ? 1 : effectiveStat(attacker, "magic")) *
         defenceFactor(effectiveStat(target, "spirit"));
   return Math.max(
     1,
@@ -292,10 +293,12 @@ export function magicalHit(
   target: Unit,
   power: number,
   element: DamageType,
+  /** The power is the damage itself: the caster's magic doesn't count. */
+  flat = false,
 ): Hit {
   return mitigate(
     state,
-    power * effectiveStat(caster, "magic") * dealtFactor(caster),
+    power * (flat ? 1 : effectiveStat(caster, "magic")) * dealtFactor(caster),
     effectiveStat(target, "spirit"),
     target,
     element,

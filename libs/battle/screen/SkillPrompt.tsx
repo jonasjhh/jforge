@@ -7,6 +7,8 @@ interface SkillPromptProps {
   aim: Cell | null;
   victims: Unit[];
   casterSide: Side;
+  /** The skill is an item's. */
+  item?: boolean;
 }
 
 export function SkillPrompt({
@@ -14,6 +16,7 @@ export function SkillPrompt({
   aim,
   victims,
   casterSide,
+  item,
 }: SkillPromptProps) {
   if (skill.area === "single") {
     return (
@@ -43,7 +46,7 @@ export function SkillPrompt({
         <span className="warn"> and {friends.join(", ")}!</span>
       )}
       {victims.length > 0 && friends.length === 0 && "."}{" "}
-      <span className="muted">Tap again to cast.</span>
+      <span className="muted">Tap again to {item ? "use it" : "cast"}.</span>
     </p>
   );
 }

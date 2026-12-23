@@ -4,6 +4,7 @@ import {
   type BattleSetup,
   type Cell,
   type Command,
+  type Item,
   type Unit,
 } from "../engine";
 import {
@@ -37,8 +38,11 @@ import { usePauseControls } from "./usePauseControls";
 interface BattleScreenProps {
   setup: BattleSetup;
   seed: number;
-  /** After a battle: `won` starts a new encounter, otherwise a retry. */
-  onRestart: (won: boolean) => void;
+  /**
+   * After a battle: `won` starts a new encounter, otherwise a retry.
+   * `items` is what the party has left of what it brought.
+   */
+  onRestart: (won: boolean, items: Item[]) => void;
   onExit: () => void;
   /** Called once, when the player gives the battle's first command. */
   onCommit?: () => void;
@@ -199,7 +203,9 @@ export function BattleScreen({
               <button
                 type="button"
                 className="command action"
-                onClick={() => onRestart(phase.winner === "player")}
+                onClick={() =>
+                  onRestart(phase.winner === "player", state.items)
+                }
               >
                 {phase.winner === "player" ? text.won : text.lost}
               </button>

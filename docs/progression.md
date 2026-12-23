@@ -148,7 +148,8 @@ party size` (`XP_PER_THREAT`, `xpFor`).
 - **Gold**: 2 per point of enemy threat (`GOLD_PER_THREAT`), about 170 on
   the first level of the run, 460 on the second and 710 on the third. It
   buys gear in town (plain pieces 25 to 60, as much again per tier), and
-  spare gear sells for half.
+  spare gear sells for half. Consumables compete for the same gold: 15 to
+  60 each, times the depth, at most three of each.
 - **Gear** comes from finds and drops, which are a tier better per depth,
   with some luck.
 - **HP and MP** are full at the start of every battle. Nothing carries
@@ -180,6 +181,7 @@ party size` (`XP_PER_THREAT`, `xpFor`).
   - a party that works together: healing, buffs, area attacks on clumped
     enemies;
   - picking the four skills that fit the party;
+  - consumables, which threat leaves out;
   - formation and rows;
   - choosing a route: around elites, through training and finds.
 - **Training is the clearest gain.** Enemy levels follow the average, so
@@ -196,7 +198,7 @@ party size` (`XP_PER_THREAT`, `xpFor`).
 
   Measured over 60 runs with the budget shares above, the party levelling
   and buying what it can use in each town, with the first four skills
-  each member learned.
+  each member learned and no consumables (the AI uses none).
 
 ### Where to change the feel
 

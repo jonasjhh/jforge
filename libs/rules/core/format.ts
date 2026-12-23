@@ -414,6 +414,11 @@ export type SkillEffect =
       element: DamageType;
       /** Damage = power x magic x K / (K + target's spirit), +-10%. */
       power: number;
+      /**
+       * The power is the damage itself, whoever uses it: the user's magic
+       * doesn't count (an item, the Fire Flask). Not with `chain`.
+       */
+      flat?: boolean;
       /** Share of the damage dealt that heals the caster, e.g. 0.5. */
       drain?: number;
       /** MP the target loses on a hit, as much as it has (Mana Burn). */
@@ -482,10 +487,11 @@ export type SkillEffect =
   /** Moves the target `rows` back on its own side; blocked means no move. */
   | { type: "heave"; rows: number }
   /**
-   * Brings a knocked-out ally back with power x the caster's magic in HP.
+   * Brings a knocked-out ally back with power x the caster's magic in HP,
+   * or with `of: "maxHp"` power x its own max HP (Phoenix Feather).
    * Its gauge starts empty. Not for summons (they vanish) or obstacles.
    */
-  | { type: "revive"; power: number }
+  | { type: "revive"; power: number; of?: "maxHp" }
   /**
    * Pulls the aimed ally back: in its column the caster takes the middle
    * row and the ally the back row; the ally's gauge halves and the caster

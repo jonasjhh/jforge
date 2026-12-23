@@ -206,6 +206,22 @@ describe("RunScreen", () => {
     expect(played.current).toMatchObject({ gold: 30, bag: [] });
   });
 
+  it("given two potions and gold for one, when a third is bought, then the party carries the most it can", () => {
+    const played = play(
+      at([], { gold: 25, items: { "item-healing-potion": 2 } }),
+    );
+
+    fireEvent.click(button("Buy Healing Potion for 25 gold"));
+
+    expect(played.current).toMatchObject({
+      gold: 0,
+      items: { "item-healing-potion": 3 },
+    });
+    const buy = button("Buy Healing Potion for 25 gold") as HTMLButtonElement;
+    expect(buy.disabled).toBe(true);
+    expect(buy.textContent).toBe("Full");
+  });
+
   it("given an empty shop and bag, when the town shows, then it says so", () => {
     play(at([]));
 

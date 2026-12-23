@@ -9,14 +9,19 @@ afterEach(cleanup);
 const text = () => screen.getByRole("region", { name: "Party" }).textContent;
 
 describe("PartyPanel", () => {
-  it("given a party on the road, when the panel shows, then it lists levels, gear, gold and the bag, with nothing to change", () => {
-    const run = at([battle], { gold: 70, bag: ["accessory-ring"] });
+  it("given a party on the road, when the panel shows, then it lists levels, gear, gold, items and the bag, with nothing to change", () => {
+    const run = at([battle], {
+      gold: 70,
+      bag: ["accessory-ring"],
+      items: { "item-ether": 2 },
+    });
 
     render(<PartyPanel run={run} />);
 
     expect(text()).toContain("Phalanx · Level 3");
     expect(text()).toContain("Gear: Iron Sword, Chain Mail");
     expect(text()).toContain("70 gold");
+    expect(text()).toContain("Items: Ether ×2");
     expect(text()).toContain("Bag: Swift Ring");
     expect(screen.queryAllByRole("combobox")).toEqual([]);
     expect(screen.queryAllByRole("button")).toEqual([]);
@@ -40,6 +45,7 @@ describe("PartyPanel", () => {
 
     expect(text()).toContain("Skills: none");
     expect(text()).toContain("Gear: none");
+    expect(text()).toContain("Items: none");
     expect(text()).toContain("Bag: empty");
   });
 });

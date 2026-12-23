@@ -1,6 +1,8 @@
+import { ITEMS } from "@jforge/content/jrpg";
 import {
   equippedSkills,
   gearOf,
+  itemCount,
   levelWaiting,
   type Member,
   type Run,
@@ -15,6 +17,9 @@ export function PartyPanel({ run }: { run: Run }) {
     equippedSkills(run.library, member)
       .map((s) => s.name)
       .join(", ");
+  const items = ITEMS.filter((i) => itemCount(run, i.skill.id) > 0)
+    .map((i) => `${i.skill.name} ×${itemCount(run, i.skill.id)}`)
+    .join(", ");
   return (
     <section className="panel" aria-label="Party">
       <h2>
@@ -39,6 +44,7 @@ export function PartyPanel({ run }: { run: Run }) {
           </div>
         );
       })}
+      <p className="muted small">Items: {items || "none"}</p>
       <p className="muted small">Bag: {names(run.bag) || "empty"}</p>
     </section>
   );

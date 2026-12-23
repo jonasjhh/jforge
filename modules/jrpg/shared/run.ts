@@ -20,6 +20,7 @@ import { withGearTiers } from "./world";
 export {
   START_LEVEL,
   START_PARTY_SIZE,
+  averageLevel,
   drawParty,
   heroes,
   runLibrary,
@@ -39,6 +40,7 @@ export {
 } from "./level";
 export * from "./battles";
 export * from "./finds";
+export * from "./items";
 export * from "./loadout";
 export * from "./town";
 export { SHOP_GEAR } from "./shopStock";
@@ -102,6 +104,8 @@ export interface Run {
   /** Gear ids nobody wears. */
   bag: string[];
   gold: number;
+  /** Consumables the party carries: how many of each, by id (items.ts). */
+  items: Record<string, number>;
   /** Gear ids in the shop of the town the party is in. */
   stock: string[];
   /** The level's map: rows of stops, travelled first row to last. */
@@ -158,6 +162,7 @@ export function startRun(
     party,
     bag: [],
     gold: 0,
+    items: {},
     stock: [],
     map: generateLevel(library, party, seed, 1),
     position: 0,
@@ -211,6 +216,9 @@ export function parseRun(text: string | null): Run | null {
         memberDef(library, c),
     ) ||
     !whole(run.gold) ||
+    typeof run.items !== "object" ||
+    run.items === null ||
+    !Object.values(run.items).every(whole) ||
     !isIds(run.stock) ||
     !isIds(run.bag) ||
     !Array.isArray(run.path) ||

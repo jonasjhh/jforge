@@ -39,7 +39,7 @@ export function previewDamage(
   // The first damaging action out of stealth is an ambush.
   const ambush = ambushPower(attacker);
   const effect = skill?.effect;
-  let hit: ["physical" | "magical", number, DamageType];
+  let hit: ["physical" | "magical" | "flat", number, DamageType];
   if (
     (!effect || effect.type === "strike") &&
     parries(attacker, target, skill)
@@ -67,7 +67,7 @@ export function previewDamage(
     ];
   } else if (effect.type === "damage") {
     hit = [
-      "magical",
+      effect.flat ? "flat" : "magical",
       spellPower(effect, target, shared, attacker, aim) * ambush,
       effect.element,
     ];

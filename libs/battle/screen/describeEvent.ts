@@ -98,11 +98,12 @@ export function describeEvent(
       const aimed = event.targetId
         ? state.units.find((u) => u.id === event.targetId)
         : undefined;
-      // Weapon skills are "used"; spells are "cast".
+      // Weapon skills and items are "used"; spells are "cast".
       const skill = state.units
         .find((u) => u.id === event.unitId)
         ?.skills.find((s) => s.id === event.skillId);
-      const verb = skill?.effect.type === "strike" ? "uses" : "casts";
+      const item = state.items.some((i) => i.skill.id === event.skillId);
+      const verb = item || skill?.effect.type === "strike" ? "uses" : "casts";
       const caster = `${name(event.unitId)} ${verb} ${event.skillName}`;
       if (!aimed) return caster;
       return event.area.length > 1

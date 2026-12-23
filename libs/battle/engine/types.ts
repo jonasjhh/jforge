@@ -137,8 +137,19 @@ export interface Placement {
 
 export type Control = "player" | "ai";
 
+/**
+ * A consumable the party shares: it does what `skill` does, for free and at
+ * once, and there are `count` of them (see items.ts).
+ */
+export interface Item {
+  skill: Skill;
+  count: number;
+}
+
 export interface BattleSetup {
   placements: Placement[];
+  /** What the party brings along to use up. */
+  items?: Item[];
 }
 
 /** A combatant during a battle. */
@@ -223,6 +234,8 @@ export interface BattleState {
   summons: number;
   /** Lasting effects on the ground (Firewall), oldest first. */
   grounds: Ground[];
+  /** The party's items; those used up stay, with a count of 0. */
+  items: Item[];
 }
 
 /**
@@ -247,6 +260,8 @@ export interface Ground {
 export type Command =
   | { type: "attack"; targetId: string }
   | { type: "skill"; skillId: string; cell: Cell }
+  /** Use one of the party's items, for a full turn. */
+  | { type: "item"; itemId: string; cell: Cell }
   /** Step to an adjacent empty cell on the unit's own side. */
   | { type: "move"; to: Position }
   /** Brace: hits are halved until the unit's next action. A full turn. */

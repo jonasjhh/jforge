@@ -7,10 +7,12 @@ import {
   type BattleSetup,
   type CombatantDef,
   type Difficulty,
+  type Item,
   type Placement,
 } from "@jforge/battle";
 import type { BattleRank, Reward, Run } from "./run";
 import { levelledDef } from "./growth";
+import { battleItems, withItemsLeft } from "./items";
 import { memberDef } from "./loadout";
 import { formationOf } from "./formation";
 import { START_LEVEL, averageLevel, isClass } from "./party";
@@ -126,7 +128,7 @@ export function battleFor(run: Run): BattleSetup | null {
     encounter.rank === "boss"
       ? drawn.placements.map((p) => ({ ...p, def: { ...p.def, boss: true } }))
       : drawn.placements;
-  return { placements: [...party, ...enemies] };
+  return { placements: [...party, ...enemies], items: battleItems(run) };
 }
 
 /**
@@ -171,9 +173,13 @@ export function goldFor(setup: BattleSetup): number {
 
 /**
  * The battle is won: everyone gains experience (levels wait for town), the
- * party gold, and loot goes in the bag.
+ * party gold, and loot goes in the bag. `left` is what remains of the
+ * items brought; without it, none were used.
  */
-export function winBattle(run: Run): { run: Run; reward: Reward } | null {
+export function winBattle(
+  run: Run,
+  left: Item[] = [],
+): { run: Run; reward: Reward } | null {
   const encounter = currentEncounter(run);
   const setup = battleFor(run);
   if (encounter?.kind !== "battle" || !setup) return null;
@@ -182,7 +188,7 @@ export function winBattle(run: Run): { run: Run; reward: Reward } | null {
   const loot = gearOf(run, encounter.loot);
   return {
     run: moveOn({
-      ...run,
+      ...withItemsLeft(run, left),
       party: run.party.map((c) => ({ ...c, xp: c.xp + xp })),
       gold: run.gold + gold,
       bag: loot ? [...run.bag, loot.id] : run.bag,

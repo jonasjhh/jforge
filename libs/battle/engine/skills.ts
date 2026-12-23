@@ -198,7 +198,11 @@ function applySkill(
     // A delayed revive finds its ally already up (or gone): nothing happens.
     const fallen = unitAt(state, cell);
     if (fallen && !isAlive(fallen) && !fallen.vanished) {
-      revive(fallen, skill.effect.power * effectiveStat(unit, "magic"), events);
+      const scale =
+        skill.effect.of === "maxHp"
+          ? fallen.base.maxHp
+          : effectiveStat(unit, "magic");
+      revive(fallen, skill.effect.power * scale, events);
     }
     return;
   }
@@ -315,6 +319,7 @@ function applySkill(
           target,
           spellPower(effect, target, victims.length, unit, cell) * ambush,
           effect.element,
+          effect.flat,
         );
         const suffered = applyDamage(state, target, hit, events);
         if (effect.chain)

@@ -63,8 +63,8 @@ export function App() {
         }}
         onCommit={() => update(commitBattle(run))}
         onRetry={() => setAttempt(attempt + 1)}
-        onRestart={(won) => {
-          const result = won ? winBattle(run) : null;
+        onRestart={(won, items) => {
+          const result = won ? winBattle(run, items) : null;
           setReward(result?.reward ?? null);
           update(result ? result.run : loseBattle(run));
           setFighting(false);
