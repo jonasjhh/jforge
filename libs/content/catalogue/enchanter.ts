@@ -5,8 +5,8 @@ import { marker } from "./statuses";
 // The Enchanter, a tier-1 class from the Scholar: it fights through what
 // it lays on others. A Magic Blade does its cutting, it strengthens the
 // armour an ally wears and sends an illusion to take a blow for one, and it
-// works on effects: Enfeeble lays one on an enemy, Prolong makes them last
-// and Unravel tears them off an enemy as damage.
+// works on effects: Enfeeble and Brittle Armour lay them on an enemy,
+// Prolong makes them last and Unravel tears them off an enemy as damage.
 
 /** The Enchanter's Magic Blade: all edge, soon to strike, and a blow breaks it. */
 export const magicBlade: Creature = {
@@ -177,6 +177,30 @@ export const arcaneEdge: Skill = {
   },
 };
 
+/** Enchanter: Reinforce Armour's dark twin, an enemy's defence halved. */
+export const brittleArmour: Skill = {
+  id: "brittle-armour",
+  name: "Brittle Armour",
+  category: "spell",
+  description:
+    "Turns the armour or hide of one enemy you can see brittle, even behind cover: its defence x0.5 for a while. Best on the heavily armoured.",
+  mpCost: 5,
+  target: "enemy",
+  area: "single",
+  ignoreCover: true,
+  effect: {
+    type: "modify",
+    modifier: {
+      name: "Brittle Armour",
+      stat: "defence",
+      op: "mul",
+      value: 0.5,
+      duration: 150,
+      harmful: true,
+    },
+  },
+};
+
 /** The Enchanter's skills. jrpg sets the order it learns them in. */
 export const ENCHANTER_SKILLS: Skill[] = [
   summonMagicBlade,
@@ -186,6 +210,7 @@ export const ENCHANTER_SKILLS: Skill[] = [
   prolong,
   enfeeble,
   arcaneEdge,
+  brittleArmour,
 ];
 
 /** The Magic Blade as a summon type, for char to show and compile. */

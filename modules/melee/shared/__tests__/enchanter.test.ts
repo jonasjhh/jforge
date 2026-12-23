@@ -549,6 +549,48 @@ describe("Arcane Edge", () => {
   );
 });
 
+describe("Brittle Armour", () => {
+  it("given a foe behind another, when its armour is made brittle, then its defence is halved", () => {
+    const state = turn({}, def("foe", { defence: 20 }));
+    state.units.push({
+      ...structuredClone(unit(state, "enemy-2-0")),
+      id: "enemy-2-1",
+      position: { col: 2, row: 1 },
+    });
+
+    const { state: after } = act(
+      state,
+      cast("brittle-armour", { ...FOE, row: 1 }),
+    );
+
+    const defence = (id: string) => effectiveStat(unit(after, id), "defence");
+    expect([defence("enemy-2-0"), defence("enemy-2-1")]).toEqual([20, 10]);
+  });
+
+  it("given foes of no, light and heavy defence, when the AI weighs it, then heavier is worth more, and one already brittle nothing", () => {
+    const value = (defence: number, already = false) => {
+      const state = turn({}, def("foe", { defence }));
+      if (already) {
+        const brittle = { ...slow, name: "Brittle Armour" };
+        applyModifier(state, unit(state, "enemy-2-0"), brittle, []);
+      }
+      const caster = unit(state, "player-2-2");
+      return skillValue(state, caster, skillOf("brittle-armour"), FOE);
+    };
+
+    const [none, light, heavy, again] = [
+      value(0),
+      value(5),
+      value(15),
+      value(15, true),
+    ];
+
+    expect(light).toBeGreaterThan(none);
+    expect(heavy).toBeGreaterThan(light);
+    expect(again).toBe(none);
+  });
+});
+
 describe("the Enchanter's words", () => {
   it.each([
     ["summon-magic-blade", "summons a Magic Blade, attack = magic ×2"],

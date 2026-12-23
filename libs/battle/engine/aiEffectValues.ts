@@ -1,3 +1,4 @@
+import { defenceFactor } from "@jforge/rules/core";
 import { expectedPhysicalDamage, resistance, wouldKnockOut } from "./damage";
 import { extraTicks, prolongable } from "./prolong";
 import { attackTargets } from "./reach";
@@ -75,6 +76,19 @@ export function mirrorValue(state: BattleState, ally: Unit): number {
   );
   const hurt = 1 - ally.hp / ally.base.maxHp;
   return HEAL_WEIGHT * Math.min(1, worst) * (1 + hurt);
+}
+
+/** Weapon blows the AI expects its side to land on one foe for a while. */
+const BLOWS_ON_ONE = 5;
+
+/**
+ * Lowering `foe`'s defence to `factor` of it is worth what the blows to
+ * come would gain by it, a plain attack each; so most on heavy armour.
+ */
+export function brittleValue(foe: Unit, factor: number): number {
+  const now = effectiveStat(foe, "defence");
+  const gain = defenceFactor(now * factor) / defenceFactor(now) - 1;
+  return SUPPORT_VALUE * Math.min(1.5, BLOWS_ON_ONE * gain);
 }
 
 /** What an Arcane Edge is worth to the AI for each turn its bearer gets. */

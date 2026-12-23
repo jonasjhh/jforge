@@ -7,6 +7,7 @@ import { pushDestination } from "./push";
 import { healAmount } from "./skills";
 import { skillCells, skillVictims } from "./skillAim";
 import {
+  brittleValue,
   edgeValue,
   mirrorValue,
   prolongValue,
@@ -295,6 +296,13 @@ function victimValue(
     case "modify": {
       const { modifier } = effect;
       if (victim.modifiers.some((m) => m.source === modifier.name)) return 0;
+      if (
+        modifier.harmful &&
+        modifier.stat === "defence" &&
+        modifier.op === "mul"
+      ) {
+        return -sign * brittleValue(victim, modifier.value);
+      }
       return (modifier.harmful ? -sign : sign) * SUPPORT_VALUE;
     }
     case "reinforce": {
