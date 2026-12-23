@@ -142,7 +142,21 @@ function hitStat(attacker: Unit, weapon: Weapon, stat: StatName): number {
     stat === "attack" && weapon.speedShare
       ? effectiveStat(attacker, "speed") * weapon.speedShare
       : 0;
-  return effectiveStat(attacker, stat) + speed;
+  return Math.max(0, effectiveStat(attacker, stat)) + speed;
+}
+
+/**
+ * The defence a hit meets, of which `share` counts; one below 0 (Brittle
+ * Armour) counts whole, so piercing armour never helps the target.
+ */
+function defenceMet(target: Unit, share: number): number {
+  const defence = effectiveStat(target, "defence");
+  return defence > 0 ? defence * share : defence;
+}
+
+/** What True Flight adds to a hit of `weapon`, if it is a ranged one. */
+function shotFactor(attacker: Unit, weapon: Weapon): number {
+  return weapon.kind === "ranged" ? strengthOn(attacker, "shots") : 1;
 }
 
 /**
@@ -176,7 +190,8 @@ export function expectedDamage(
         (weapon.power ?? 1) *
         (1 - (target.block ?? 0)) *
         (byRow ? rowFactor(attacker, target, weapon) : 1) *
-        defenceFactor(effectiveStat(target, "defence") * defenceShare)
+        shotFactor(attacker, weapon) *
+        defenceFactor(defenceMet(target, defenceShare))
       : (delivery === "flat" ? 1 : effectiveStat(attacker, "magic")) *
         defenceFactor(effectiveStat(target, "spirit"));
   return Math.max(
@@ -288,8 +303,9 @@ export function weaponHit(
           spearWallFactor(state, attacker, target)
         : 1) *
       power *
+      shotFactor(attacker, held) *
       dealtFactor(attacker),
-    effectiveStat(target, "defence") * defenceShare,
+    defenceMet(target, defenceShare),
     target,
     type,
   );

@@ -18,7 +18,7 @@ export function strikeStagger(
   const byDefence = effect.staggerPerDefence
     ? Math.min(
         DEFENCE_STAGGER_MAX,
-        effect.staggerPerDefence * effectiveStat(unit, "defence"),
+        effect.staggerPerDefence * Math.max(0, effectiveStat(unit, "defence")),
       )
     : 0;
   return (effect.stagger ?? 0) + byDefence;

@@ -55,7 +55,7 @@ function effectText(skill: Skill): string {
       return `heals ×${effect.power} ${effect.of === "maxHp" ? "max HP" : "magic"}${shape}`;
     case "modify": {
       const m = effect.modifier;
-      return `${m.stat} ${change(m)} for ${m.duration}${shape}`;
+      return `${m.stat} ${change(m)}${m.less ? `, then −${m.less},` : ""} for ${m.duration}${shape}`;
     }
     case "status":
       return `${statusSummary(effect.status)}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.hasten ? `, hastens ${pct(effect.hasten)}` : ""}${shape}`;
@@ -128,6 +128,8 @@ function statusSummary(st: StatusDef): string {
       return `taunts ${lasts}`;
     case "intercept":
       return `intercepts ${lasts}`;
+    case "trueFlight":
+      return `ranged weapon hits ignore cover and deal ×${s.shots} ${lasts}`;
     case "arcaneEdge":
       return `weapon hits deal arcane damage besides, ${st.stat} ×${st.power}, ${lasts}`;
     case "coat":

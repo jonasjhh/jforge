@@ -18,6 +18,8 @@ export interface Strengths {
   speed?: number;
   /** Healing the unit receives, times (Rally 1.25). */
   healed?: number;
+  /** Damage its ranged weapon deals, times (True Flight 1.2). */
+  shots?: number;
 }
 
 /** The kinds of strength that matter to each status effect. */
@@ -32,6 +34,7 @@ export const STRENGTH_DEFAULTS: Partial<
   flameShield: { defence: 1.3 },
   frostArmour: { defence: 1.3 },
   stealth: { ambush: 2 },
+  trueFlight: { shots: 1.2 },
   rally: { healed: 1.25 },
 };
 

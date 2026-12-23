@@ -68,6 +68,8 @@ function statusText(status: Status, speed: number): string {
       return `Rallied: receives ×${status.healed ?? 1} healing.`;
     case "weaken":
       return `Weakened: deals ×${status.dealt ?? 1} damage.`;
+    case "trueFlight":
+      return `True Flight: its ranged weapon ignores cover and deals ×${status.shots ?? 1}.`;
     case "arcaneEdge":
       return `Arcane Edge: weapon hits deal up to ${status.amount} arcane damage besides.`;
     case "coat":
@@ -102,7 +104,8 @@ function statusEnds(status: Status): number {
 
 function modifierText(mod: Modifier): string {
   const amount = mod.op === "mul" ? `×${mod.value}` : `+${mod.value}`;
-  return `${mod.stat[0]!.toUpperCase()}${mod.stat.slice(1)} ${amount}.`;
+  const less = mod.less ? `, then −${mod.less}` : "";
+  return `${mod.stat[0]!.toUpperCase()}${mod.stat.slice(1)} ${amount}${less}.`;
 }
 
 /** "fire ×2, cold ×1.5" for the resistances matching `keep`. */

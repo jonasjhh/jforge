@@ -144,6 +144,8 @@ export interface StatusDef {
    * first, it explodes for its amount on the unit and its neighbours on
    * its side (see bomb.ts). coat: its weapon hits poison (see coat.ts).
    * arcaneEdge: its weapon hits deal arcane damage besides (arcaneEdge.ts).
+   * trueFlight: with a ranged weapon, its attacks and strikes ignore cover
+   * and hit harder (its `shots` strength). Only on a unit holding one.
    * smoke: enemies can't single it out, as with stealth, but it gives no
    * ambush and acting doesn't end it. flameShield: its `defence`
    * strength, and each melee attack that hits the unit burns the attacker
@@ -188,6 +190,7 @@ export interface StatusDef {
     | "bomb"
     | "coat"
     | "arcaneEdge"
+    | "trueFlight"
     | "smoke"
     | "bless"
     | "stoneSkin"
@@ -234,6 +237,7 @@ export interface StatusDef {
   ambush?: number;
   speed?: number;
   healed?: number;
+  shots?: number;
 }
 
 /** What a skill does to each unit it hits. More effect types arrive later. */
@@ -285,6 +289,11 @@ export type SkillEffect =
         stat: StatName;
         op: "add" | "mul";
         value: number;
+        /**
+         * Taken off the stat after everything else, which may leave it
+         * below 0 (Brittle Armour: 10 defence).
+         */
+        less?: number;
         /** Game time it lasts. */
         duration: number;
         harmful: boolean;

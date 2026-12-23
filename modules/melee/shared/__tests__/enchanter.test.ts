@@ -3,6 +3,8 @@ import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
 import { previewDamage } from "@jforge/battle/engine/preview.ts";
 import { validateSkill } from "@jforge/battle/engine/skillAim.ts";
+import { reachableTargets } from "@jforge/battle/engine/reach.ts";
+import { strikeStagger } from "@jforge/battle/engine/stagger.ts";
 import { effectiveStat, hasStatus } from "@jforge/battle/engine/stats.ts";
 import { applyModifier, applyStatus } from "@jforge/battle/engine/status.ts";
 import { describeEvent } from "@jforge/battle/screen/describeEvent.ts";
@@ -550,7 +552,7 @@ describe("Arcane Edge", () => {
 });
 
 describe("Brittle Armour", () => {
-  it("given a foe behind another, when its armour is made brittle, then its defence is halved", () => {
+  it("given a foe behind another, when its armour is made brittle, then its defence is halved and 10 less", () => {
     const state = turn({}, def("foe", { defence: 20 }));
     state.units.push({
       ...structuredClone(unit(state, "enemy-2-0")),
@@ -564,7 +566,35 @@ describe("Brittle Armour", () => {
     );
 
     const defence = (id: string) => effectiveStat(unit(after, id), "defence");
-    expect([defence("enemy-2-0"), defence("enemy-2-1")]).toEqual([20, 10]);
+    expect([defence("enemy-2-0"), defence("enemy-2-1")]).toEqual([20, 0]);
+  });
+
+  it("given an unarmoured foe, when its armour is made brittle, then its defence is below 0 and blows on it hurt a quarter more", () => {
+    const state = turn({ stats: { ...def("x").stats, attack: 100 } });
+    const dealt = (s: BattleState, skill?: Skill) =>
+      previewDamage(unit(s, "player-2-0"), unit(s, "enemy-2-0"), skill)!.amount;
+    const pierce: Skill = {
+      ...thrust,
+      effect: { type: "strike", power: 1, armourPierce: 0.5 },
+    };
+
+    const { state: after } = act(state, cast("brittle-armour", FOE));
+
+    expect(effectiveStat(unit(after, "enemy-2-0"), "defence")).toBe(-10);
+    expect(dealt(after)).toBe(1.25 * dealt(state));
+    expect(dealt(after, pierce)).toBe(dealt(after));
+  });
+
+  it("given a shield bearer made brittle below 0, when their slam's stagger is worked out, then it is 0", () => {
+    const state = turn();
+    const bearer = unit(state, "player-2-0");
+    bearer.base.defence = 0;
+    applyModifier(state, bearer, { ...slow, stat: "defence", less: 10 }, []);
+    const slam = { type: "strike", power: 1, staggerPerDefence: 0.01 } as const;
+
+    const share = strikeStagger(bearer, slam);
+
+    expect(share).toBe(0);
   });
 
   it("given foes of no, light and heavy defence, when the AI weighs it, then heavier is worth more, and one already brittle nothing", () => {
@@ -587,7 +617,71 @@ describe("Brittle Armour", () => {
 
     expect(light).toBeGreaterThan(none);
     expect(heavy).toBeGreaterThan(light);
-    expect(again).toBe(none);
+    expect(again).toBeLessThanOrEqual(0);
+  });
+});
+
+const frontBow: Weapon = { ...bow, name: "Bow" };
+
+/** A turn with an ally holding `weapon` and a second foe behind the first. */
+function covered(weapon: Weapon, stats = {}) {
+  const ally = { ...def("ally", { attack: 100, ...stats }, weapon) };
+  const state = turn(ally);
+  state.units.push({
+    ...structuredClone(unit(state, "enemy-2-0")),
+    id: "enemy-2-1",
+    position: { col: 2, row: 1 },
+  });
+  return state;
+}
+
+describe("True Flight", () => {
+  it("given an archer with a foe behind cover, when it is cast on them, then they reach it and their shots deal x1.2", () => {
+    const state = covered(frontBow);
+    const reach = (s: BattleState) =>
+      reachableTargets(s, unit(s, "player-2-0")).map((u) => u.id);
+    const shot = (s: BattleState, skill?: Skill) =>
+      previewDamage(unit(s, "player-2-0"), unit(s, "enemy-2-0"), skill)!.amount;
+
+    const { state: after } = act(state, cast("true-flight", ALLY));
+
+    expect([reach(state), reach(after)]).toEqual([
+      ["enemy-2-0"],
+      ["enemy-2-0", "enemy-2-1"],
+    ]);
+    expect(shot(after)).toBe(Math.round(1.2 * shot(state)));
+    expect(shot(after, bolt)).toBe(shot(state, bolt));
+  });
+
+  it("given an ally with a melee weapon, when it is aimed at them, then it is refused", () => {
+    const state = covered(blade);
+    const caster = unit(state, "player-2-2");
+
+    const refusal = validateSkill(state, caster, skillOf("true-flight"), ALLY);
+
+    expect(refusal).toBe("ally holds no ranged weapon");
+  });
+
+  it("given an archer with a foe behind cover, one with none and a caster, when the AI weighs it, then it is worth most, less and nothing", () => {
+    const value = (state: BattleState) =>
+      skillValue(
+        state,
+        unit(state, "player-2-2"),
+        skillOf("true-flight"),
+        ALLY,
+      );
+    const open = covered(frontBow);
+    open.units.pop();
+
+    const [hidden, clear, caster] = [
+      value(covered(frontBow)),
+      value(open),
+      value(covered(frontBow, { magic: 200 })),
+    ];
+
+    expect(hidden).toBeGreaterThan(clear);
+    expect(clear).toBeGreaterThan(caster);
+    expect(caster).toBeLessThanOrEqual(0);
   });
 });
 
@@ -598,6 +692,8 @@ describe("the Enchanter's words", () => {
     ["mirror-image", "an illusion takes the next single-target hit"],
     ["unravel", "per harmful effect, up to ×2.5, ending them"],
     ["prolong", "last 50% longer"],
+    ["brittle-armour", "defence ×0.5, then −10, for 150"],
+    ["true-flight", "ranged weapon hits ignore cover and deal ×1.2 for 240"],
     ["arcane-edge", "weapon hits deal arcane damage besides, magic ×0.5"],
   ])("given %s, when it is summed up, then it says %j", (id, words) => {
     const summary = effectSummary(skillOf(id));

@@ -177,13 +177,13 @@ export const arcaneEdge: Skill = {
   },
 };
 
-/** Enchanter: Reinforce Armour's dark twin, an enemy's defence halved. */
+/** Enchanter: Reinforce Armour's dark twin: an enemy's defence halved and more. */
 export const brittleArmour: Skill = {
   id: "brittle-armour",
   name: "Brittle Armour",
   category: "spell",
   description:
-    "Turns the armour or hide of one enemy you can see brittle, even behind cover: its defence x0.5 for a while. Best on the heavily armoured.",
+    "Turns the armour or hide of one enemy you can see brittle, even behind cover: for a while its defence is halved, then 10 less, even below 0. Best on the heavily armoured.",
   mpCost: 5,
   target: "enemy",
   area: "single",
@@ -195,9 +195,32 @@ export const brittleArmour: Skill = {
       stat: "defence",
       op: "mul",
       value: 0.5,
+      less: 10,
       duration: 150,
       harmful: true,
     },
+  },
+};
+
+/** Enchanter: an ally's shots find their way past cover for a while. */
+export const trueFlight: Skill = {
+  id: "true-flight",
+  name: "True Flight",
+  category: "spell",
+  description:
+    "Guides an ally's shots: for a while their ranged weapon's attacks and skills ignore cover and deal x1.2. Only on someone holding a ranged weapon.",
+  mpCost: 5,
+  target: "ally",
+  area: "single",
+  effect: {
+    type: "status",
+    status: marker({
+      id: "true-flight",
+      name: "True Flight",
+      effect: "trueFlight",
+      interval: 240,
+      shots: 1.2,
+    }),
   },
 };
 
@@ -211,6 +234,7 @@ export const ENCHANTER_SKILLS: Skill[] = [
   enfeeble,
   arcaneEdge,
   brittleArmour,
+  trueFlight,
 ];
 
 /** The Magic Blade as a summon type, for char to show and compile. */

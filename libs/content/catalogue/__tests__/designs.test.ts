@@ -121,7 +121,7 @@ describe("starterLibrary's class graph", () => {
     ]);
   });
 
-  it("given the starter library, when the Enchanter is read, then it comes from the Scholar with its eight skills and its Magic Blade is a summon", () => {
+  it("given the starter library, when the Enchanter is read, then it comes from the Scholar with its nine skills and its Magic Blade is a summon", () => {
     const library = starterLibrary();
 
     const enchanter = library.archetypes.find(
@@ -139,6 +139,7 @@ describe("starterLibrary's class graph", () => {
       "enfeeble",
       "arcane-edge",
       "brittle-armour",
+      "true-flight",
     ]);
     expect(blade?.kind).toBe("summon");
   });

@@ -1,11 +1,16 @@
 import type { StatName, Status, StatusDef, Unit } from "./types";
 
-/** (base + sum of adds) x product of muls, never below 0. */
+/**
+ * (base + sum of adds) x product of muls, never below 0; then what a
+ * modifier takes off last (`less`), which may go below 0.
+ */
 export function effectiveStat(unit: Unit, stat: StatName): number {
   let add = 0;
   let mul = 1;
+  let less = 0;
   for (const m of unit.modifiers) {
     if (m.stat !== stat) continue;
+    less += m.less ?? 0;
     if (m.op === "add") add += m.value;
     else mul *= m.value;
   }
@@ -16,7 +21,7 @@ export function effectiveStat(unit: Unit, stat: StatName): number {
   if (stat === "speed") {
     for (const s of unit.statuses) mul *= s.speed ?? 1;
   }
-  return Math.max(0, (unit.base[stat] + add) * mul);
+  return Math.max(0, (unit.base[stat] + add) * mul) - less;
 }
 
 export function isAlive(unit: Unit): boolean {

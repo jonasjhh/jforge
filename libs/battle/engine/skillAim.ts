@@ -150,6 +150,13 @@ export function validateSkill(
     const block = executeBlock(skill.effect.execute, target);
     if (block) return block;
   }
+  if (
+    skill.effect.type === "status" &&
+    skill.effect.status.effect === "trueFlight" &&
+    target.weapon.kind !== "ranged"
+  ) {
+    return `${target.name} holds no ranged weapon`;
+  }
   if (skill.effect.type === "reinforce" && target.armour === undefined) {
     return `${target.name} wears no armour`;
   }

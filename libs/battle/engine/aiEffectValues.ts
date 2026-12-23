@@ -1,7 +1,7 @@
 import { defenceFactor } from "@jforge/rules/core";
 import { expectedPhysicalDamage, resistance, wouldKnockOut } from "./damage";
 import { extraTicks, prolongable } from "./prolong";
-import { attackTargets } from "./reach";
+import { attackTargets, reachableTargets } from "./reach";
 import { effectiveStat, isAlive } from "./stats";
 import { GAUGE_FULL } from "./timeline";
 import {
@@ -15,7 +15,8 @@ import type { BattleState, Skill, Status, StatusDef, Unit } from "./types";
 
 // What meddling with the effects already on a unit is worth to the AI (the
 // Enchanter's Prolong and Unravel), and an illusion to take a blow
-// and an Arcane Edge.
+// an Arcane Edge and a
+// True Flight.
 
 /** What `count` ticks of `status` on `bearer` are worth; half a buff if none. */
 function ticksValue(
@@ -79,33 +80,53 @@ export function mirrorValue(state: BattleState, ally: Unit): number {
 }
 
 /** Weapon blows the AI expects its side to land on one foe for a while. */
-const BLOWS_ON_ONE = 5;
+const BLOWS_ON_ONE = 3;
 
 /**
- * Lowering `foe`'s defence to `factor` of it is worth what the blows to
- * come would gain by it, a plain attack each; so most on heavy armour.
+ * Lowering `foe`'s defence to `factor` of it, less `less`, is worth what
+ * the blows to come would gain by it, a plain attack each; so most on
+ * heavy armour.
  */
-export function brittleValue(foe: Unit, factor: number): number {
+export function brittleValue(foe: Unit, factor: number, less = 0): number {
   const now = effectiveStat(foe, "defence");
-  const gain = defenceFactor(now * factor) / defenceFactor(now) - 1;
+  const gain = defenceFactor(now * factor - less) / defenceFactor(now) - 1;
   return SUPPORT_VALUE * Math.min(1.5, BLOWS_ON_ONE * gain);
 }
 
 /** What an Arcane Edge is worth to the AI for each turn its bearer gets. */
 const EDGE_TURN_VALUE = 0.4;
+/** And a True Flight; more if it opens up foes that cover keeps out. */
+const FLIGHT_TURN_VALUE = 0.25;
+const FLIGHT_OPENS_VALUE = 0.2;
 
 /**
- * An Arcane Edge is worth the turns `ally` gets while it lasts, if it
- * fights with its weapon and has someone to hit; half on a summon, which
- * may not last.
+ * The turns `ally` gets while `status` lasts, if it fights with its weapon;
+ * half on a summon, which may not last.
  */
+function weaponTurns(ally: Unit, status: StatusDef): number {
+  if (effectiveStat(ally, "magic") > effectiveStat(ally, "attack")) return 0;
+  const turns = (status.interval * effectiveStat(ally, "speed")) / GAUGE_FULL;
+  return turns * (ally.summonedBy ? 0.5 : 1);
+}
+
+/** An Arcane Edge on `ally`, which needs someone to hit. */
 export function edgeValue(
   state: BattleState,
   ally: Unit,
   status: StatusDef,
 ): number {
-  if (effectiveStat(ally, "magic") > effectiveStat(ally, "attack")) return 0;
   if (attackTargets(state, ally).length === 0) return 0;
-  const turns = (status.interval * effectiveStat(ally, "speed")) / GAUGE_FULL;
-  return EDGE_TURN_VALUE * turns * (ally.summonedBy ? 0.5 : 1);
+  return EDGE_TURN_VALUE * weaponTurns(ally, status);
+}
+
+/** A True Flight on `ally`, better when cover keeps foes from it. */
+export function flightValue(
+  state: BattleState,
+  ally: Unit,
+  status: StatusDef,
+): number {
+  const now = reachableTargets(state, ally).length;
+  const then = reachableTargets(state, ally, { ignoreCover: true }).length;
+  const each = FLIGHT_TURN_VALUE + (then > now ? FLIGHT_OPENS_VALUE : 0);
+  return then === 0 ? 0 : each * weaponTurns(ally, status);
 }

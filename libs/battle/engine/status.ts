@@ -292,6 +292,7 @@ export function applyModifier(
     stat: def.stat,
     op: def.op,
     value: def.value,
+    ...(def.less ? { less: def.less } : {}),
     source: def.name,
     expiresAt: state.time + def.duration,
     harmful: def.harmful,

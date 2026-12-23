@@ -9,6 +9,7 @@ import { skillCells, skillVictims } from "./skillAim";
 import {
   brittleValue,
   edgeValue,
+  flightValue,
   mirrorValue,
   prolongValue,
   unravelLoss,
@@ -207,6 +208,7 @@ const STATUS_VALUES: Partial<
   intercept: (c) => interceptValue(c.unit, c.victim),
   spearWall: (c) => spearsValue(c.state, c.victim),
   setSpears: (c) => spearsValue(c.state, c.victim),
+  trueFlight: (c) => flightValue(c.state, c.victim, c.status),
   arcaneEdge: (c) => edgeValue(c.state, c.victim, c.status),
   mirrorImage: (c) => mirrorValue(c.state, c.victim),
   parry: (c) => parryValue(c.state, c.victim),
@@ -301,7 +303,7 @@ function victimValue(
         modifier.stat === "defence" &&
         modifier.op === "mul"
       ) {
-        return -sign * brittleValue(victim, modifier.value);
+        return -sign * brittleValue(victim, modifier.value, modifier.less);
       }
       return (modifier.harmful ? -sign : sign) * SUPPORT_VALUE;
     }

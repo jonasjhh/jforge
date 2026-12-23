@@ -1,6 +1,6 @@
 import { isHidden } from "./stealth";
 import { forcedTargets } from "./taunt";
-import { isAlive } from "./stats";
+import { hasStatus, isAlive } from "./stats";
 import type { BattleState, Unit } from "./types";
 
 interface ReachOptions {
@@ -17,7 +17,8 @@ interface ReachOptions {
  *   so a battle can never get stuck.
  * - Depth: within a column, living units are counted from the front. A
  *   weapon with depth 1 reaches only the front-most; the rest are covered.
- *   An empty front cell leaves the unit behind it exposed.
+ *   An empty front cell leaves the unit behind it exposed. A ranged weapon
+ *   under True Flight reaches past cover.
  */
 export function reachableTargets(
   state: BattleState,
@@ -28,7 +29,9 @@ export function reachableTargets(
     (u) => u.side !== attacker.side && isAlive(u),
   );
   const { columns } = attacker.weapon;
-  const depth = ignoreCover ? "any" : attacker.weapon.depth;
+  const flies =
+    attacker.weapon.kind === "ranged" && hasStatus(attacker, "trueFlight");
+  const depth = ignoreCover || flies ? "any" : attacker.weapon.depth;
 
   const exposed = enemies.filter((target) => {
     if (depth === "any") return true;

@@ -42,6 +42,8 @@ export interface Modifier {
   stat: StatName;
   op: "add" | "mul";
   value: number;
+  /** Taken off the stat last, even to below 0 (Brittle Armour). */
+  less?: number;
   /** What applied it, e.g. "haste". Shown in events. */
   source: string;
   /** Game time at which it ends; absent means permanent. */
@@ -82,6 +84,7 @@ export interface Status {
   ambush?: number;
   speed?: number;
   healed?: number;
+  shots?: number;
   /** Prolonged already (Prolong): it can't be again. */
   prolonged?: boolean;
 }

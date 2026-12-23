@@ -522,9 +522,20 @@ Expose without new code.
   allies that fight with their weapon and have someone in reach, the
   fastest first and summons last.
 - **Brittle Armour** (Enchanter): one enemy in sight, past cover, 5 MP:
-  its defence x0.5 for 150 game time, whether it wears armour or not. The
-  AI values it by what the blows to come would gain, so most on the
-  heavily armoured.
+  for 150 game time its defence x0.5, then 10 less (`less: 10`), whether it
+  wears armour or not. That is the one thing that takes a defence below 0,
+  where weapon hits deal more than their full damage: about 30% more
+  against the unarmoured and 40% against a golem on map 3. A defence below 0
+  counts whole against Armour Pierce and as 0 for Shield Slam. The AI
+  values it by what the blows to come would gain, so most on the heavily
+  armoured.
+- **True Flight** (Enchanter): a **trueFlight** status on an ally or
+  itself, only one holding a ranged weapon (a bow, crossbow, staff or
+  wand), 5 MP. For 240 game time its weapon's attacks and strikes reach
+  past cover and deal x1.2 (its `shots` strength); spells and a staff swung
+  up close don't gain. Taunts and hiding still hold. The AI puts it on
+  allies that fight with their weapon, more so when cover keeps enemies
+  from them.
 - **Disarm** (Duelist): a strike x0.6 that knocks the target's
   main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
   (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
@@ -1333,7 +1344,7 @@ leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
 75 HP, 55 MP, magic 17, defence 8, spirit 19, speed 12, with staves,
 wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
 **Mirror Image**, **Unravel**, **Prolong**, **Enfeeble**,
-**Arcane Edge** and **Brittle Armour** (above). The rest of tier 1
+**Arcane Edge**, **Brittle Armour** and **True Flight** (above). The rest of tier 1
 (the Summoner) has no skills yet and is in no game yet.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
