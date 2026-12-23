@@ -27,6 +27,7 @@ const battle: Encounter = {
 /** Aldric and Mira in town, or on the road to `encounters`. */
 const at = (changes: Partial<Run> = {}, encounters: Encounter[] = []): Run => ({
   ...startRun(null, 1),
+  items: {},
   party: pair(),
   map: roadOf(encounters),
   position: 0,
@@ -60,6 +61,18 @@ describe("ITEMS", () => {
     expect(numbers).toEqual([
       [26, 20],
       [47, 36],
+    ]);
+  });
+});
+
+describe("START_ITEMS", () => {
+  it("given a new run, when its first battle is set up, then two Healing Potions come along", () => {
+    const run = startRun(null, 1);
+
+    const { items } = battleFor(run)!;
+
+    expect(items!.map((i) => [i.skill.name, i.count])).toEqual([
+      ["Healing Potion", 2],
     ]);
   });
 });

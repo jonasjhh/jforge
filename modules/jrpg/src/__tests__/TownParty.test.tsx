@@ -18,6 +18,16 @@ const options = (label: string) =>
   Array.from(slot(label).options, (o) => o.textContent);
 
 describe("TownParty", () => {
+  it("given a member wearing two pieces, when the panel shows, then their gear is folded away under a count", () => {
+    show(at([]));
+
+    const fold = screen.getAllByText(/worn$/)[0]!.closest("details")!;
+
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")!.textContent).toBe("Gear 2 / 14 worn");
+    expect(fold.contains(slot("Aldric: Weapon"))).toBe(true);
+  });
+
   it("given a party, when the panel shows, then each member's class, level, XP and proficiencies show", () => {
     show(at([]));
 

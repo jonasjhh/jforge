@@ -14,6 +14,7 @@ import {
   runLibrary,
 } from "./party";
 import { generateLevel, levelCleared } from "./level";
+import { START_ITEMS } from "./items";
 import { memberDef } from "./loadout";
 import { withGearTiers } from "./world";
 
@@ -162,7 +163,7 @@ export function startRun(
     party,
     bag: [],
     gold: 0,
-    items: {},
+    items: { ...START_ITEMS },
     stock: [],
     map: generateLevel(library, party, seed, 1),
     position: 0,

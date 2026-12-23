@@ -8,6 +8,11 @@ import { averageLevel } from "./party";
 
 // Consumables: bought in town, shared by the party and used up in battle.
 
+/** What a party sets out with. */
+export const START_ITEMS: Record<string, number> = {
+  "item-healing-potion": 2,
+};
+
 /** Most of each item the party can carry. */
 export const MAX_ITEMS = 3;
 

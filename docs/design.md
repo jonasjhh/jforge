@@ -1507,7 +1507,8 @@ gear only gather, and levels, gear and skills are locked.
   (`SELL_SHARE`).
 - **Consumables** (`@jforge/content/jrpg/items.ts`, `shared/items.ts`):
   the shop always has all five, for their price times the depth. The
-  party shares them and carries at most three of each (`MAX_ITEMS`). They
+  party shares them, sets out with two Healing Potions (`START_ITEMS`) and
+  carries at most three of each (`MAX_ITEMS`). They
   are used in battle (see below); a battle started over gives back what
   it used.
 

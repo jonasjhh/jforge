@@ -97,6 +97,11 @@
   margin: 0.4rem 0;
 }
 
+.member-fold summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
 .member-line {
   margin: 0.15rem 0;
 }

@@ -37,11 +37,11 @@ describe("PartyPanel", () => {
     ]);
   });
 
-  it("given a member with no gear and no skills chosen, when the panel shows, then it says none", () => {
+  it("given a member with no gear, skills or items, when the panel shows, then it says none", () => {
     const party = at([]).party.slice(0, 1);
     party[0] = { ...party[0]!, gear: {}, skills: [] };
 
-    render(<PartyPanel run={at([battle], { party })} />);
+    render(<PartyPanel run={at([battle], { party, items: {} })} />);
 
     expect(text()).toContain("Skills: none");
     expect(text()).toContain("Gear: none");
