@@ -55,6 +55,7 @@ export const CLASS_HEROES: Record<string, string> = {
   "class-guard": "Ulric",
   "class-spearman": "Corwin",
   "class-duelist": "Valen",
+  "class-enchanter": "Linnea",
   "class-eldritch-knight": "Thorne",
   "class-spellblade": "Selka",
   "class-ranger": "Rook",

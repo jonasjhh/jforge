@@ -75,7 +75,8 @@ export function targetHint(skill: Skill): string {
   if (skill.effect.type === "summon" || skill.effect.type === "teleport") {
     return "tap a highlighted empty cell on your side";
   }
-  if (skill.effect.type === "heave") return "tap a highlighted unit";
+  if (skill.effect.type === "heave" || skill.effect.type === "prolong")
+    return "tap a highlighted unit";
   switch (skill.target) {
     case "self":
       return "tap yourself to use it";

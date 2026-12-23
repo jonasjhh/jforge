@@ -521,6 +521,38 @@ describe("skillProblems at the edges", () => {
   );
 });
 
+describe("skillProblems of effects on armour and time", () => {
+  const reinforce = {
+    type: "reinforce",
+    name: "Reinforce",
+    factor: 2,
+    least: 1,
+    duration: 100,
+  } as const;
+  const FACTOR = "Reinforcing needs a factor above 1 and a duration.";
+
+  it.each([
+    ["reinforcing", reinforce, []],
+    ["reinforcing by nothing", { ...reinforce, factor: 1 }, [FACTOR]],
+    ["reinforcing for no time", { ...reinforce, duration: 0 }, [FACTOR]],
+    ["prolonging by half", { type: "prolong", share: 0.5 }, []],
+    [
+      "prolonging by nothing",
+      { type: "prolong", share: 0 },
+      ["Prolong by more than nothing."],
+    ],
+  ] as const)(
+    "given a skill %s, when it is checked, then its problems are %j",
+    (_, effect, expected) => {
+      const skill = withEffect(effect);
+
+      const problems = skillProblems(skill);
+
+      expect(problems).toEqual(expected);
+    },
+  );
+});
+
 describe("effectSummary of a staggering status", () => {
   it("given a status that also staggers 15%, when it is summed up, then it says so", () => {
     const status = EFFECT.status as Extract<

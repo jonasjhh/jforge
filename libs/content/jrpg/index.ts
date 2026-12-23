@@ -15,8 +15,14 @@ export const BASE_CLASSES: string[] = [
   "class-scholar",
 ];
 
-/** The designed tier-1 classes of the class graph, which jrpg uses. */
-const TIER_1_SET: string[] = ["class-guard", "class-spearman", "class-duelist"];
+/** The designed tier-1 classes jrpg uses, and their summons. */
+const TIER_1_SET: string[] = [
+  "class-guard",
+  "class-spearman",
+  "class-duelist",
+  "class-enchanter",
+  "summon-magic-blade",
+];
 
 /** The tier-2 classes of the class graph jrpg uses, and their summons. */
 const TIER_2_SET: string[] = [

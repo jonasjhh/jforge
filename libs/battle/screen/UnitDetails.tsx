@@ -58,6 +58,8 @@ function statusText(status: Status, speed: number): string {
       return "Set Spears: enemies hitting its row in melee take a spear thrust back.";
     case "parry":
       return "Parrying: the next melee blow on it is parried and answered with a riposte.";
+    case "mirrorImage":
+      return "Mirror Image: the next single-target hit on it strikes an illusion.";
     case "disarm":
       return "Disarmed: fights with bare hands in its main hand.";
     case "closeRanks":

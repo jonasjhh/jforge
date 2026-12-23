@@ -1,0 +1,412 @@
+import { describe, expect, it } from "vitest";
+import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
+import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
+import { previewDamage } from "@jforge/battle/engine/preview.ts";
+import { validateSkill } from "@jforge/battle/engine/skillAim.ts";
+import { effectiveStat, hasStatus } from "@jforge/battle/engine/stats.ts";
+import { applyModifier, applyStatus } from "@jforge/battle/engine/status.ts";
+import { describeEvent } from "@jforge/battle/screen/describeEvent.ts";
+import { catalogue } from "@jforge/content/catalogue";
+import { creatureOf, effectSummary } from "@jforge/rules/core";
+import type {
+  BattleEvent,
+  BattleState,
+  Cell,
+  CombatantDef,
+  Placement,
+  Skill,
+  StatusDef,
+  Unit,
+  Weapon,
+} from "@jforge/battle/engine/types.ts";
+import { def, place } from "./helpers";
+
+/** The catalogue's Enchanter, which melee doesn't field, to try its skills. */
+const enchanter = creatureOf(catalogue(), "class-enchanter")! as CombatantDef;
+const skillOf = (id: string) => enchanter.skills!.find((s) => s.id === id)!;
+const mirrorStatus = (
+  skillOf("mirror-image").effect as { type: "status"; status: StatusDef }
+).status;
+
+const poison: StatusDef = {
+  id: "poison",
+  name: "Poison",
+  effect: "damage",
+  harmful: true,
+  stat: "attack",
+  power: 1,
+  interval: 30,
+  ticks: 5,
+  damageType: "poison",
+};
+const regrowth: StatusDef = {
+  ...poison,
+  id: "regrowth",
+  name: "Regrowth",
+  effect: "heal",
+  harmful: false,
+};
+const slow = {
+  name: "Slow",
+  stat: "speed",
+  op: "mul",
+  value: 0.7,
+  duration: 100,
+  harmful: true,
+} as const;
+const haste = { ...slow, name: "Haste", value: 1.3, harmful: false };
+
+const blade: Weapon = {
+  id: "blade",
+  name: "Blade",
+  columns: 1,
+  depth: 1,
+  damageType: "slash",
+  kind: "melee",
+};
+const bow: Weapon = { ...blade, id: "bow", columns: "any", kind: "ranged" };
+const bolt: Skill = {
+  id: "bolt",
+  name: "Bolt",
+  category: "spell",
+  description: "",
+  mpCost: 0,
+  target: "enemy",
+  area: "single",
+  effect: { type: "damage", kind: "magical", element: "fire", power: 1 },
+};
+const thrust: Skill = {
+  ...bolt,
+  id: "thrust",
+  category: "skill",
+  effect: { type: "strike", power: 1 },
+};
+const fan: Skill = { ...bolt, id: "fan", area: "row" };
+
+const ALLY: Cell = { side: "player", col: 2, row: 0 };
+const FOE: Cell = { side: "enemy", col: 2, row: 0 };
+const unit = (s: BattleState, id: string): Unit =>
+  s.units.find((u) => u.id === id)!;
+const cast = (skillId: string, cell: Cell) =>
+  ({ type: "skill", skillId, cell }) as const;
+
+/** The Enchanter at player 2,2 to act, an ally before it, a foe facing them. */
+function turn(ally: Partial<CombatantDef> = {}, foe = def("foe")) {
+  const placements: Placement[] = [
+    place(
+      { ...enchanter, stats: { ...enchanter.stats, speed: 50 } },
+      "player",
+      2,
+      2,
+    ),
+    place({ ...def("ally", { defence: 10 }, blade), ...ally }, "player", 2, 0),
+    place(foe, "enemy", 2, 0),
+  ];
+  return advance(createBattle({ placements }, 1)).state;
+}
+
+/** A fast foe with `weapon` and `skills` to act on a mirrored ally. */
+function mirroredTurn(weapon: Weapon, skills: Skill[] = []) {
+  const foe = { ...def("foe", { speed: 60, magic: 20 }, weapon), skills };
+  const { state } = advance(
+    createBattle(
+      {
+        placements: [
+          place(def("ally", {}, blade), "player", 2, 0),
+          place(foe, "enemy", 2, 0, { control: "player" }),
+        ],
+      },
+      1,
+    ),
+  );
+  const ally = unit(state, "player-2-0");
+  applyStatus(state, ally, ally, mirrorStatus, []);
+  return state;
+}
+
+const types = (events: BattleEvent[]) => events.map((e) => e.type);
+
+describe("Summon Magic Blade", () => {
+  it("given an empty cell on its side, when the Enchanter casts it, then a frail sword that slashes hard stands there", () => {
+    const state = turn();
+
+    const { state: after } = act(
+      state,
+      cast("summon-magic-blade", { side: "player", col: 1, row: 0 }),
+    );
+
+    const sword = after.units.find((u) => u.name === "Magic Blade")!;
+    expect(sword.position).toEqual({ col: 1, row: 0 });
+    expect(sword.weapon).toMatchObject({ damageType: "slash", kind: "melee" });
+    expect(sword.base.attack).toBeGreaterThan(enchanter.stats.attack * 3);
+    expect(sword.hp).toBeLessThan(enchanter.stats.maxHp / 4);
+  });
+});
+
+describe("Reinforce Armour", () => {
+  it.each([
+    ["heavy", 12, 28],
+    ["light", 1, 16],
+  ])(
+    "given an ally in %s armour of %i defence, when it is reinforced, then its defence of 10 becomes %i",
+    (_, armour, expected) => {
+      const state = turn({ armour });
+
+      const { state: after } = act(state, cast("reinforce-armour", ALLY));
+
+      const defence = effectiveStat(unit(after, "player-2-0"), "defence");
+      expect(defence).toBe(expected);
+    },
+  );
+
+  it("given an ally without armour, when it is aimed at, then it is refused", () => {
+    const state = turn();
+    const caster = unit(state, "player-2-2");
+
+    const refusal = validateSkill(
+      state,
+      caster,
+      skillOf("reinforce-armour"),
+      ALLY,
+    );
+
+    expect(refusal).toBe("ally wears no armour");
+  });
+
+  it("given two allies in armour, when the AI weighs them, then the heavier armour is worth more and one already reinforced nothing", () => {
+    const value = (armour: number, already = false) => {
+      const state = turn({ armour });
+      const ally = unit(state, "player-2-0");
+      if (already) {
+        applyModifier(state, ally, { ...haste, name: "Reinforce Armour" }, []);
+      }
+      const caster = unit(state, "player-2-2");
+      return skillValue(state, caster, skillOf("reinforce-armour"), ALLY);
+    };
+
+    const [heavy, light, again] = [value(20), value(2), value(20, true)];
+
+    expect(heavy).toBeGreaterThan(light);
+    expect(light).toBeGreaterThan(again);
+  });
+});
+
+describe("Mirror Image", () => {
+  it.each([
+    ["melee attack", blade, { type: "attack", targetId: "player-2-0" }],
+    ["ranged attack", bow, { type: "attack", targetId: "player-2-0" }],
+    ["strike", blade, cast("thrust", ALLY)],
+    ["single-target spell", bow, cast("bolt", ALLY)],
+  ] as const)(
+    "given an ally behind an illusion, when a foe's %s hits it, then it strikes the illusion and the illusion is gone",
+    (_, weapon, command) => {
+      const state = mirroredTurn(weapon, [thrust, bolt]);
+
+      const { state: after, events } = act(state, command);
+
+      const ally = unit(after, "player-2-0");
+      expect(ally.hp).toBe(ally.base.maxHp);
+      expect(hasStatus(ally, "mirrorImage")).toBe(false);
+      expect(types(events)).toContain("mirrored");
+    },
+  );
+
+  it("given an ally behind an illusion, when an area spell hits it, then it is hurt and keeps the illusion", () => {
+    const state = mirroredTurn(bow, [fan]);
+
+    const { state: after } = act(state, cast("fan", ALLY));
+
+    const ally = unit(after, "player-2-0");
+    expect(ally.hp).toBeLessThan(ally.base.maxHp);
+    expect(hasStatus(ally, "mirrorImage")).toBe(true);
+  });
+
+  it("given a hurt ally and a healthy one, when the AI weighs an illusion, then the hurt one's is worth more", () => {
+    const value = (hp: number) => {
+      const state = turn();
+      unit(state, "player-2-0").hp = hp;
+      const caster = unit(state, "player-2-2");
+      return skillValue(state, caster, skillOf("mirror-image"), ALLY);
+    };
+
+    const [hurt, healthy] = [value(20), value(100)];
+
+    expect(hurt).toBeGreaterThan(healthy);
+  });
+});
+
+/** The foe of a turn with `count` harmful effects on it, and a helpful one. */
+function hexed(count: number) {
+  const state = turn();
+  const foe = unit(state, "enemy-2-0");
+  for (let i = 0; i < count; i++) {
+    applyModifier(state, foe, { ...slow, name: `Hex ${i}` }, []);
+  }
+  applyModifier(state, foe, haste, []);
+  return { state, foe, caster: unit(state, "player-2-2") };
+}
+
+describe("Unravel", () => {
+  it("given a foe with two harmful effects and a helpful one, when it is unravelled, then it is hurt and only the helpful one stays", () => {
+    const { state } = hexed(1);
+    const caster = unit(state, "player-2-2");
+    applyStatus(state, caster, unit(state, "enemy-2-0"), poison, []);
+
+    const { state: after, events } = act(state, cast("unravel", FOE));
+
+    const foe = unit(after, "enemy-2-0");
+    expect(foe.hp).toBeLessThan(foe.base.maxHp);
+    expect(foe.statuses).toEqual([]);
+    expect(foe.modifiers.map((m) => m.source)).toEqual(["Haste"]);
+    expect(
+      events.filter((e) => e.type === "statusRemoved" && e.unravelled),
+    ).toHaveLength(2);
+  });
+
+  it("given foes with one, two, five and seven harmful effects, when it is previewed, then each adds as much up to five", () => {
+    const amount = (count: number) => {
+      const { caster, foe } = hexed(count);
+      return previewDamage(caster, foe, skillOf("unravel"))!.amount;
+    };
+
+    const [one, two, five, seven] = [1, 2, 5, 7].map(amount);
+
+    expect(Math.abs(two! - 2 * one!)).toBeLessThanOrEqual(1);
+    expect(Math.abs(five! - 5 * one!)).toBeLessThanOrEqual(3);
+    expect(seven).toBe(five);
+  });
+
+  it("given a foe with no harmful effects, when it is aimed at, then it is refused", () => {
+    const { state, caster } = hexed(0);
+
+    const refusal = validateSkill(state, caster, skillOf("unravel"), FOE);
+
+    expect(refusal).toBe("foe has no harmful effects");
+  });
+
+  it("given a foe it would knock out and one it wouldn't, when the AI weighs it, then ending the effects costs it only on the one left standing", () => {
+    const value = (hp: number) => {
+      const { state, caster, foe } = hexed(2);
+      foe.hp = hp;
+      return skillValue(state, caster, skillOf("unravel"), FOE);
+    };
+
+    const [falls, stands] = [value(5), value(100)];
+
+    expect(falls).toBeGreaterThan(stands);
+  });
+});
+
+describe("Prolong", () => {
+  it("given an ally with a helpful and a harmful effect, when it is prolonged, then only the helpful one lasts half as long again", () => {
+    const state = turn();
+    const ally = unit(state, "player-2-0");
+    applyModifier(state, ally, haste, []);
+    applyModifier(state, ally, slow, []);
+
+    const { state: after } = act(state, cast("prolong", ALLY));
+
+    const left = (source: string) =>
+      unit(after, "player-2-0").modifiers.find((m) => m.source === source)!
+        .expiresAt! - state.time;
+    expect(left("Haste")).toBeCloseTo(150);
+    expect(left("Slow")).toBeCloseTo(100);
+  });
+
+  it("given a poisoned foe, when it is prolonged, then the poison ticks half as many times more", () => {
+    const state = turn();
+    const caster = unit(state, "player-2-2");
+    applyStatus(state, caster, unit(state, "enemy-2-0"), poison, []);
+
+    const { state: after } = act(state, cast("prolong", FOE));
+
+    expect(unit(after, "enemy-2-0").statuses[0]!.ticksLeft).toBe(8);
+  });
+
+  it("given an ally behind an illusion, when it is prolonged, then the illusion stays half as long again", () => {
+    const state = turn();
+    const ally = unit(state, "player-2-0");
+    applyStatus(state, ally, ally, mirrorStatus, []);
+
+    const { state: after } = act(state, cast("prolong", ALLY));
+
+    const [image] = unit(after, "player-2-0").statuses;
+    expect(image!.nextTickAt - state.time).toBeCloseTo(450);
+  });
+
+  it("given an effect prolonged already, when it is aimed at again, then it is refused until the effect is put on afresh", () => {
+    const state = turn();
+    applyModifier(state, unit(state, "player-2-0"), haste, []);
+    const { state: after } = act(state, cast("prolong", ALLY));
+    const caster = unit(after, "player-2-2");
+    const refusal = () =>
+      validateSkill(after, caster, skillOf("prolong"), ALLY);
+
+    const again = refusal();
+    applyModifier(after, unit(after, "player-2-0"), haste, []);
+    const afresh = refusal();
+
+    expect([again, afresh]).toEqual(["ally has nothing to prolong", null]);
+  });
+
+  it("given a poisoned foe, a hurt ally healing and a hasted one, when the AI weighs prolonging each, then all are worth something", () => {
+    const value = (cell: Cell, on: (s: BattleState, c: Unit) => void) => {
+      const state = turn();
+      const caster = unit(state, "player-2-2");
+      unit(state, "player-2-0").hp = 30;
+      on(state, caster);
+      return skillValue(state, caster, skillOf("prolong"), cell);
+    };
+
+    const values = [
+      value(FOE, (s, c) => applyStatus(s, c, unit(s, "enemy-2-0"), poison, [])),
+      value(ALLY, (s, c) =>
+        applyStatus(s, c, unit(s, "player-2-0"), regrowth, []),
+      ),
+      value(ALLY, (s) => applyModifier(s, unit(s, "player-2-0"), haste, [])),
+    ];
+
+    expect(values.every((v) => v > 0)).toBe(true);
+  });
+});
+
+describe("the Enchanter's words", () => {
+  it.each([
+    ["reinforce-armour", "worn armour's defence ×2.5 (at least +6) for 150"],
+    ["mirror-image", "an illusion takes the next single-target hit"],
+    ["unravel", "per harmful effect, up to ×2.5, ending them"],
+    ["prolong", "last 50% longer"],
+  ])("given %s, when it is summed up, then it says %j", (id, words) => {
+    const summary = effectSummary(skillOf(id));
+
+    expect(summary).toContain(words);
+  });
+
+  it.each([
+    [
+      { type: "mirrored", unitId: "player-2-0", byId: "enemy-2-0" },
+      "foe strikes an illusion of ally",
+    ],
+    [
+      { type: "prolonged", unitId: "player-2-0", byId: "enemy-2-0" },
+      "The effects on ally will last longer",
+    ],
+    [
+      {
+        type: "statusRemoved",
+        unitId: "player-2-0",
+        statusId: "slow",
+        name: "Slow",
+        unravelled: true,
+      },
+      "Slow on ally unravels",
+    ],
+  ] as [BattleEvent, string][])(
+    "given the event %j, when it is described, then it reads %j",
+    (event, words) => {
+      const text = describeEvent(turn(), event);
+
+      expect(text).toBe(words);
+    },
+  );
+});

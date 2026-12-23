@@ -8,6 +8,7 @@ import { isRooted } from "./stoneSkin";
 import { landHit } from "./closeRanks";
 import { chainTarget } from "./chain";
 import { type MeleeReactions, meet, parried } from "./meleeReactions";
+import { mirrored } from "./mirrorImage";
 import { DISARM, disarmWeapon } from "./disarm";
 import { CHILL_SLOW } from "./chill";
 import { IGNITE_BURN } from "./ignite";
@@ -83,6 +84,7 @@ export function strike(
   ambush: number,
   events: BattleEvent[],
 ): void {
+  if (mirrored(unit, target, events, skill)) return;
   if (parried(reactions, unit, target, events, skill)) return;
   if (effect.execute) {
     meet(state, reactions, unit, target, false);

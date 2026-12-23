@@ -14,6 +14,8 @@ import { CHILL_SLOW } from "./chill";
 import { stagger } from "./stagger";
 import { rescue } from "./rescue";
 import { mpPrice, shapeshift } from "./shapeshift";
+import { mirrored } from "./mirrorImage";
+import { prolong } from "./prolong";
 import { unitAt } from "./grid";
 import { applyModifier, applyStatus, cleanse, spellPower } from "./status";
 import { GAUGE_FULL } from "./timeline";
@@ -297,6 +299,26 @@ function applySkill(
       case "modify":
         applyModifier(state, target, effect.modifier, events);
         break;
+      case "reinforce": {
+        const extra = (target.armour ?? 0) * (effect.factor - 1);
+        applyModifier(
+          state,
+          target,
+          {
+            name: effect.name,
+            stat: "defence",
+            op: "add",
+            value: Math.max(effect.least, Math.round(extra)),
+            duration: effect.duration,
+            harmful: false,
+          },
+          events,
+        );
+        break;
+      }
+      case "prolong":
+        prolong(state, unit, target, effect.share, events);
+        break;
       case "gauge":
         target.gauge = effect.to * GAUGE_FULL;
         events.push({
@@ -313,6 +335,7 @@ function applySkill(
         strike(state, reactions, unit, target, skill, effect, ambush, events);
         break;
       case "damage": {
+        if (mirrored(unit, target, events, skill)) break;
         const hit = magicalHit(
           state,
           unit,
@@ -322,6 +345,7 @@ function applySkill(
           effect.flat,
         );
         const suffered = applyDamage(state, target, hit, events);
+        if (effect.unravel && isAlive(target)) cleanse(target, events, true);
         if (effect.chain)
           chainSpell(state, unit, target, effect, ambush, events);
         if (effect.chill && isAlive(target) && !target.obstacle) {

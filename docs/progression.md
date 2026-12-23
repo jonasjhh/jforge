@@ -243,6 +243,5 @@ Members advance along the class graph (see "Class graph" in
 - **Enemies don't answer it:** their numbers go by the size of the party.
   Advancing at once wins auto-played parties about 10 points more of their
   Normal battles on maps 4 to 8 than never advancing.
-- **Where no path leads:** the Enchanter and the Summoner have no skills
-  yet and aren't in jrpg, so the Sage and the Necromancer can't be reached,
-  nor met as recruits, until they are. The Archer leads only to the Ranger.
+- **Where no path leads:** the Summoner has no skills yet and isn't in
+  jrpg. Every class it leads to can be reached another way. The Archer leads only to the Ranger.

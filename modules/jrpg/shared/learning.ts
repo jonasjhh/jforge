@@ -118,6 +118,13 @@ export const LEARNING_ORDER: Record<string, string[]> = {
     "close-ranks",
   ],
   "class-duelist": ["lunge", "parry", "footwork", "puncture", "disarm"],
+  "class-enchanter": [
+    "summon-magic-blade",
+    "reinforce-armour",
+    "mirror-image",
+    "unravel",
+    "prolong",
+  ],
   // The tier-2 classes of the class graph.
   "class-eldritch-knight": ["shadow-edge", "blood-pact", "umbral-sweep"],
   "class-spellblade": ["arc-slash", "blink-strike", "fire-shield"],

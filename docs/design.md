@@ -475,6 +475,36 @@ Expose without new code.
 - **Footwork** (Duelist): its own speed x1.3 for 150 game time, 4 MP.
 - **Puncture** (Duelist): a strike x0.9 with half the target's defence
   counted (`armourPierce: 0.5`), 4 MP.
+- **Summon Magic Blade** (Enchanter): 8 MP, summons a **Magic Blade** in
+  an empty cell of its side: 14 HP, attack 36, defence and spirit 2,
+  speed 14, a melee slash of its own column, a construct. Its gauge starts
+  at 70% (`startGauge: 700`), so it strikes soon after it appears. A new one
+  replaces the old.
+- **Reinforce Armour** (Enchanter): only on an ally wearing armour, 6 MP.
+  For 150 game time the armour gives x2.5 the defence it adds (added up
+  over every piece worn; not shields, weapons or jewellery), at least 6
+  more, so heavy armour gains the most and a robe something. A battle
+  knows it as the unit's `armour`, which only units with gear on have. The
+  AI puts it where it spares the most, not twice at once.
+- **Mirror Image** (Enchanter): a **mirrorImage** status on an ally or
+  itself for 300 game time, 6 MP. The next single-target hit an enemy
+  lands on the bearer (a weapon attack with both hands, a strike or a
+  damage spell, melee or ranged) strikes the illusion: none of it, nor
+  anything it would leave, happens, nothing answers it (Parry included)
+  and the status ends (`mirrorImage.ts`). Areas, damage over time, spells
+  that only lay an effect and the jumps of a chain get through and leave
+  it up. Attackers don't see it: neither the AI nor the damage preview
+  counts it.
+- **Unravel** (Enchanter): one enemy in sight, past cover, 8 MP: arcane
+  damage x0.5 for each harmful effect on it, up to x2.5 (`unravel`), and
+  all of them end. It can't be aimed at an enemy with none. The AI takes
+  what the lost effects were worth off it, unless it knocks the enemy
+  out.
+- **Prolong** (Enchanter): one unit in sight, past cover, 6 MP: every
+  helpful effect on an ally, or harmful one on an enemy, lasts half its
+  remaining time longer (poisons and heals over time tick half as many
+  times more, rounded up). An effect can be prolonged once, until it is
+  put on afresh; bombs aren't (`prolong.ts`).
 - **Disarm** (Duelist): a strike x0.6 that knocks the target's
   main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
   (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
@@ -1278,8 +1308,12 @@ come from it: **Thrust**, **Spear Wall**, **Rally**, **Close Ranks** and
 `duelist.ts`) is the fencer of the front row, 90 HP, 16 MP, attack 21,
 defence 11, speed 16, with a plain one-handed sword, swords and up to
 leather, and no Dual Wield: **Lunge**, **Parry**, **Footwork**,
-**Puncture** and **Disarm** (above). The rest of tier 1 (the
-Enchanter and the Summoner) has no skills yet and is in no game yet.
+**Puncture** and **Disarm** (above). The **Enchanter** (from the Scholar;
+`enchanter.ts`) fights through what it lays on others from the back row,
+75 HP, 55 MP, magic 17, defence 8, spirit 19, speed 12, with staves,
+wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
+**Mirror Image**, **Unravel** and **Prolong** (above). The rest of tier 1
+(the Summoner) has no skills yet and is in no game yet.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
 92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are in tier 2, with
@@ -1288,9 +1322,9 @@ their starter stats and skills until each gets its own pass: the
 **Rogue** from the Duelist, the **Sage** from the Enchanter, the
 **Chronomancer** from the Mage and the Enchanter, the **Warlock** from
 the Mage and the Summoner and the **Geomancer** from the Summoner and
-the Mage. The three bases, the Guard, the Spearman, the Duelist and the thirteen designed
+the Mage. The three bases, the Guard, the Spearman, the Duelist, the Enchanter and the thirteen designed
 tier-2 classes are in jrpg, each with a hero (`CLASS_HEROES` in
-`classes.ts`, `hero-fighter`, ...: Gareth, Linnet and Pip; Ulric, Corwin and Valen; Thorne, Selka, Rook, Morwen,
+`classes.ts`, `hero-fighter`, ...: Gareth, Linnet and Pip; Ulric, Corwin, Valen and Linnea; Thorne, Selka, Rook, Morwen,
 Elowen, Tavish, Seraphine, Grimm, Nyx, Halvard, Jun, Ember and Draven)
 in basic armour; melee uses them as before.
 

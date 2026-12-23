@@ -10,7 +10,7 @@ import {
 import { explode } from "./bomb";
 import { chargePower } from "./arcaneCharge";
 import { cellOf, sameCell } from "./grid";
-import { effectiveStat, isAlive } from "./stats";
+import { effectiveStat, harmfulCount, isAlive } from "./stats";
 import { restoreHp } from "./units";
 import { rearm } from "./disarm";
 import type {
@@ -231,8 +231,13 @@ export function spellPower(
     ? Math.min(effect.power, effect.split / Math.max(1, shared))
     : effect.power;
   const bonus = effect.vsEmpowered && isEmpowered(target);
+  // Unravel: once per harmful effect it tears off, up to its most.
+  const each = effect.unravel
+    ? Math.min(effect.unravel / base, harmfulCount(target))
+    : 1;
   return (
     base *
+    each *
     (bonus ? effect.vsEmpowered! : 1) *
     chargePower(caster, effect) *
     edge
@@ -241,15 +246,21 @@ export function spellPower(
 
 /**
  * Removes every harmful status (Poison) and harmful timed modifier (Slow)
- * from `target`, reporting each one.
+ * from `target`, reporting each one, as cured or as `unravelled`.
  */
-export function cleanse(target: Unit, events: BattleEvent[]): void {
+export function cleanse(
+  target: Unit,
+  events: BattleEvent[],
+  unravelled = false,
+): void {
+  const how = unravelled ? { unravelled: true as const } : {};
   for (const status of target.statuses.filter((s) => s.harmful)) {
     events.push({
       type: "statusRemoved",
       unitId: target.id,
       statusId: status.id,
       name: status.name,
+      ...how,
     });
   }
   target.statuses = target.statuses.filter((s) => !s.harmful);
@@ -260,6 +271,7 @@ export function cleanse(target: Unit, events: BattleEvent[]): void {
       unitId: target.id,
       statusId: modifier.source,
       name: modifier.source,
+      ...how,
     });
   }
   target.modifiers = target.modifiers.filter((m) => !m.harmful);

@@ -16,6 +16,7 @@ import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
 import { GUARD_SKILLS } from "./guard";
 import { SPEARMAN_SKILLS } from "./spearman";
 import { DUELIST_SKILLS } from "./duelist";
+import { ENCHANTER_SKILLS, magicBladeSummon } from "./enchanter";
 import {
   LIBRARY_VERSION,
   type Archetype,
@@ -68,6 +69,7 @@ export function designs(): Library {
       ...GUARD_SKILLS,
       ...SPEARMAN_SKILLS,
       ...DUELIST_SKILLS,
+      ...ENCHANTER_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
@@ -150,6 +152,7 @@ export function designs(): Library {
       },
       ...baseClasses(),
       ...secondClasses(),
+      magicBladeSummon(),
       ...skilllessThirdClasses(),
       eldritchKnight(),
       spellblade(),
@@ -268,9 +271,9 @@ function skillless(
 /**
  * The class graph's tier 1 (see docs/progression.md, section 6):
  * one class per broad role, each coming from its base. The Guard, the
- * Spearman and the Duelist have their skills (guard.ts, spearman.ts,
- * duelist.ts); the Enchanter and the Summoner have none yet and no game
- * uses them yet.
+ * Spearman, the Duelist and the Enchanter have their skills (guard.ts,
+ * spearman.ts, duelist.ts, enchanter.ts); the Summoner has none yet and no
+ * game uses it yet.
  * The level's Warrior, Archer, Mage and Healer are the starter classes
  * (classes.ts).
  */
@@ -337,20 +340,23 @@ function secondClasses(): Archetype[] {
       skills: DUELIST_SKILLS.map((s) => s.id),
     },
     // Scholar: magic, to hurt, heal, bend or call.
-    scholar("class-enchanter", "Enchanter", "enchanter", {
-      baseStats: {
-        maxHp: 75,
-        maxMp: 55,
-        attack: 7,
-        magic: 17,
-        defence: 8,
-        spirit: 19,
-        speed: 12,
-      },
-      weapon: tome,
-      preferredRow: 2,
-      proficiencies: ["staff", "wand", "focus", "cloth"],
-    }),
+    {
+      ...scholar("class-enchanter", "Enchanter", "enchanter", {
+        baseStats: {
+          maxHp: 75,
+          maxMp: 55,
+          attack: 7,
+          magic: 17,
+          defence: 8,
+          spirit: 19,
+          speed: 12,
+        },
+        weapon: tome,
+        preferredRow: 2,
+        proficiencies: ["staff", "wand", "focus", "cloth"],
+      }),
+      skills: ENCHANTER_SKILLS.map((s) => s.id),
+    },
     scholar("class-summoner", "Summoner", "summoner", {
       baseStats: {
         maxHp: 78,

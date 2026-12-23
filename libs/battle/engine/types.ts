@@ -48,6 +48,8 @@ export interface Modifier {
   expiresAt?: number;
   /** Harmful modifiers (Slow) are removed by Cure; helpful ones are not. */
   harmful?: boolean;
+  /** Prolonged already (Prolong): it can't be again. */
+  prolonged?: boolean;
 }
 
 /** One cell of the battlefield, on either side. */
@@ -80,6 +82,8 @@ export interface Status {
   ambush?: number;
   speed?: number;
   healed?: number;
+  /** Prolonged already (Prolong): it can't be again. */
+  prolonged?: boolean;
 }
 
 /** A delayed skill on its way: aimed, paid for, landing at `readyAt`. */
@@ -174,6 +178,8 @@ export interface Unit {
   disarmed?: Weapon;
   /** A shield's chance to block a physical hit outright. */
   block?: number;
+  /** Defence its worn armour adds; absent without armour. */
+  armour?: number;
   skills: Skill[];
   targeting: TargetingProfile;
   resistances: Resistances;
@@ -359,7 +365,18 @@ export type BattleEvent =
       side: Side;
       row: number;
     }
-  | { type: "statusRemoved"; unitId: string; statusId: string; name: string }
+  | {
+      type: "statusRemoved";
+      unitId: string;
+      statusId: string;
+      name: string;
+      /** Torn off by Unravel, not cured. */
+      unravelled?: true;
+    }
+  /** A Mirror Image took `byId`'s hit on the unit. */
+  | { type: "mirrored"; unitId: string; byId: string }
+  /** The effects on the unit last longer (Prolong). */
+  | { type: "prolonged"; unitId: string; byId: string }
   | { type: "pushed"; unitId: string; from: Position; to: Position }
   | {
       type: "modifierApplied";

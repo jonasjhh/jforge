@@ -1,0 +1,75 @@
+import { expectedPhysicalDamage, resistance, wouldKnockOut } from "./damage";
+import { extraTicks, prolongable } from "./prolong";
+import { isAlive } from "./stats";
+import {
+  HEAL_WEIGHT,
+  OVER_TIME,
+  SUPPORT_VALUE,
+  healValue,
+  hitValue,
+} from "./aiValues";
+import type { BattleState, Skill, Status, Unit } from "./types";
+
+// What meddling with the effects already on a unit is worth to the AI (the
+// Enchanter's Prolong and Unravel), and an illusion to take a blow.
+
+/** What `count` ticks of `status` on `bearer` are worth; half a buff if none. */
+function ticksValue(
+  unit: Unit,
+  bearer: Unit,
+  status: Status,
+  count: number,
+): number {
+  const total = status.amount * count;
+  if (status.effect === "heal") return OVER_TIME * healValue(bearer, total);
+  if (status.effect !== "damage") return SUPPORT_VALUE / 2;
+  const multiplier = status.damageType
+    ? resistance(bearer, status.damageType)
+    : 1;
+  return OVER_TIME * hitValue(unit.targeting, unit, bearer, total * multiplier);
+}
+
+/** The effects that would last longer: half a buff each, or their ticks. */
+export function prolongValue(unit: Unit, target: Unit, share: number): number {
+  const { statuses, modifiers } = prolongable(unit, target);
+  return statuses.reduce(
+    (sum, s) => sum + ticksValue(unit, target, s, extraTicks(s, share)),
+    (modifiers.length * SUPPORT_VALUE) / 2,
+  );
+}
+
+/**
+ * What a hit of `amount` that ends the harmful effects on `foe` gives up by
+ * it (Unravel); nothing if it knocks the foe out.
+ */
+export function unravelLoss(
+  unit: Unit,
+  foe: Unit,
+  effect: Skill["effect"],
+  amount: number,
+): number {
+  if (effect.type !== "damage" || !effect.unravel) return 0;
+  if (wouldKnockOut(foe, amount)) return 0;
+  const modifiers = foe.modifiers.filter((m) => m.harmful).length;
+  return foe.statuses
+    .filter((s) => s.harmful)
+    .reduce(
+      (sum, s) => sum + ticksValue(unit, foe, s, s.ticksLeft),
+      (modifiers * SUPPORT_VALUE) / 2,
+    );
+}
+
+/**
+ * An illusion is worth the hardest blow a foe's weapon would land on
+ * `ally`, as that much healing, and more the more the ally is hurt.
+ */
+export function mirrorValue(state: BattleState, ally: Unit): number {
+  const worst = Math.max(
+    0,
+    ...state.units
+      .filter((u) => u.side !== ally.side && isAlive(u) && !u.obstacle)
+      .map((foe) => expectedPhysicalDamage(foe, ally) / ally.base.maxHp),
+  );
+  const hurt = 1 - ally.hp / ally.base.maxHp;
+  return HEAL_WEIGHT * Math.min(1, worst) * (1 + hurt);
+}

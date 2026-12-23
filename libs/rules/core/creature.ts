@@ -60,6 +60,7 @@ export function isCreature(v: unknown): v is Creature {
   if (!isWeapon(v.weapon)) return false;
   if (v.offHand !== undefined && !isWeapon(v.offHand)) return false;
   if (v.block !== undefined && !isChance(v.block)) return false;
+  if (!isShare(v.armour)) return false;
   return v.skills === undefined
     ? true
     : Array.isArray(v.skills) && v.skills.every(isSkill);

@@ -5,6 +5,7 @@ import { afterAction } from "./arcaneCharge";
 import { weaponHit } from "./damage";
 import { landHit } from "./closeRanks";
 import { hitVictim } from "./intercepting";
+import { mirrored } from "./mirrorImage";
 import { answer, meet, meleeReactions, parried } from "./meleeReactions";
 import { MAX_PARTY_SIZE, isOnGrid, unitId } from "./grid";
 import { canReach, reachableTargets } from "./reach";
@@ -273,10 +274,12 @@ function resolveCommand(
   }
   const ambush = breakStealth(unit, events);
   const reactions = meleeReactions();
+  // A Mirror Image takes the whole attack, and nothing answers it.
+  const fooled = mirrored(unit, target, events);
   // Met first: knocking its holder out clears the shield.
-  meet(state, reactions, unit, target);
+  if (!fooled) meet(state, reactions, unit, target);
   // A parried blow lands nothing, off hand included; a riposte follows.
-  const turned = parried(reactions, unit, target, events);
+  const turned = fooled || parried(reactions, unit, target, events);
   // The main hand, then the off hand's weapon (Dual Wield) on the same
   // target while it stands.
   for (const weapon of turned

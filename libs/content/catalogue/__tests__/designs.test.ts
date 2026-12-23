@@ -85,7 +85,7 @@ describe("starterLibrary's class graph", () => {
     expect(dragoon?.skills).toEqual(["lancet", "dragon-breath", "dragon-roar"]);
   });
 
-  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Guard, the Spearman and the Duelist have skills", () => {
+  it("given the starter library, when its tier-1 classes are read, then the starter ones, the Guard, the Spearman, the Duelist and the Enchanter have skills", () => {
     const library = starterLibrary();
 
     const bases = ["class-fighter", "class-scout", "class-scholar"];
@@ -97,6 +97,7 @@ describe("starterLibrary's class graph", () => {
     expect(names(second.filter((a) => a.skills.length > 0))).toEqual([
       "Archer",
       "Duelist",
+      "Enchanter",
       "Guard",
       "Healer",
       "Mage",
@@ -118,6 +119,25 @@ describe("starterLibrary's class graph", () => {
       "heavy-blow",
       "shield-slam",
     ]);
+  });
+
+  it("given the starter library, when the Enchanter is read, then it comes from the Scholar with its five skills and its Magic Blade is a summon", () => {
+    const library = starterLibrary();
+
+    const enchanter = library.archetypes.find(
+      (a) => a.id === "class-enchanter",
+    );
+    const blade = library.archetypes.find((a) => a.id === "summon-magic-blade");
+
+    expect(enchanter?.comesFrom).toEqual(["class-scholar"]);
+    expect(enchanter?.skills).toEqual([
+      "summon-magic-blade",
+      "reinforce-armour",
+      "mirror-image",
+      "unravel",
+      "prolong",
+    ]);
+    expect(blade?.kind).toBe("summon");
   });
 
   it("given the starter library, when the Eldritch Knight is read, then it comes from the Warrior and the Mage with three skills of its own", () => {

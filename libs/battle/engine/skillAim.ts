@@ -7,6 +7,7 @@ import { blinkBlock, blinkTargets, blinked } from "./blink";
 import { thrown } from "./thrown";
 import { executeBlock } from "./execute";
 import { guardianOf } from "./intercepting";
+import { prolongable } from "./prolong";
 import { rescueBlock } from "./rescue";
 import { waveCells } from "./wave";
 import { tauntBlock } from "./taunt";
@@ -19,7 +20,7 @@ import {
   isCellOnGrid,
   unitAt,
 } from "./grid";
-import { effectiveStat, isAlive, hasStatus } from "./stats";
+import { effectiveStat, harmfulCount, isAlive, hasStatus } from "./stats";
 import type { BattleState, Cell, Skill, Unit } from "./types";
 
 // Aiming a skill: whether a unit can use it now and aimed where (its price,
@@ -75,7 +76,7 @@ export function validateSkill(
     if (there && !ownKind) return "That cell is occupied";
     return null;
   }
-  if (skill.effect.type === "heave") {
+  if (skill.effect.type === "heave" || skill.effect.type === "prolong") {
     const target = unitAt(state, cell);
     if (!target || !isAlive(target)) return `${skill.name} needs a unit there`;
     if (target.side !== unit.side && isHidden(target)) {
@@ -86,6 +87,12 @@ export function validateSkill(
       !exposedEnemies(state, unit, skill.ignoreCover).includes(target)
     ) {
       return `${target.name} is behind cover`;
+    }
+    if (skill.effect.type === "prolong") {
+      const { statuses, modifiers } = prolongable(unit, target);
+      return statuses.length + modifiers.length > 0
+        ? null
+        : `${target.name} has nothing to prolong`;
     }
     return null;
   }
@@ -142,6 +149,16 @@ export function validateSkill(
   if (skill.effect.type === "strike" && skill.effect.execute) {
     const block = executeBlock(skill.effect.execute, target);
     if (block) return block;
+  }
+  if (skill.effect.type === "reinforce" && target.armour === undefined) {
+    return `${target.name} wears no armour`;
+  }
+  if (
+    skill.effect.type === "damage" &&
+    skill.effect.unravel &&
+    harmfulCount(target) === 0
+  ) {
+    return `${target.name} has no harmful effects`;
   }
   if (skill.target === "self" && target.id !== unit.id) {
     return `${skill.name} can only target its caster`;

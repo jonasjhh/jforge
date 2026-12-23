@@ -169,7 +169,8 @@ export interface StatusDef {
    * parry: the first melee weapon hit on the unit (a plain attack, or a
    * single-target strike that isn't thrown) is parried: it takes none of
    * it, the status ends, and it strikes back at PARRY_RIPOSTE (see
-   * parry.ts). disarm: the unit's main-hand weapon is knocked away and it
+   * parry.ts). mirrorImage: the next single-target hit an enemy lands on
+   * the unit strikes an illusion instead (see mirrorImage.ts). disarm: the unit's main-hand weapon is knocked away and it
    * fights with bare hands until the status ends (see disarm.ts).
    */
   effect:
@@ -197,6 +198,7 @@ export interface StatusDef {
     | "rally"
     | "setSpears"
     | "parry"
+    | "mirrorImage"
     | "disarm";
   /** Harmful statuses (poison) are removed by Cure; helpful ones (Regen) are not. */
   harmful: boolean;
@@ -460,6 +462,12 @@ export type SkillEffect =
        * centre takes the full blow (Meteor: 0.6).
        */
       edge?: number;
+      /**
+       * Ends every harmful effect on the target and counts the power once
+       * for each, up to this much in all; not aimed at a target with none
+       * (Unravel: 2.5).
+       */
+      unravel?: number;
     }
   /**
    * Puts `creature` in the aimed cell on the caster's own side, controlled
@@ -479,6 +487,24 @@ export type SkillEffect =
        */
       source?: { archetypeId: string };
     }
+  /**
+   * The armour the target wears gives `factor` times its defence for a
+   * while, at least `least` more. Only on a target wearing armour (its
+   * `armour`; Reinforce Armour).
+   */
+  | {
+      type: "reinforce";
+      name: string;
+      factor: number;
+      least: number;
+      duration: number;
+    }
+  /**
+   * What serves the caster's side on the aimed unit, helpful effects on an
+   * ally and harmful ones on an enemy, lasts `share` of its time left
+   * longer, each effect once (see prolong.ts).
+   */
+  | { type: "prolong"; share: number }
   /**
    * Destroys one of the caster's obstacles (a boulder); every unit in the
    * plus around its cell takes magic damage, friend or foe.
@@ -622,6 +648,8 @@ export interface Creature {
   offHand?: Weapon;
   /** A shield's chance to block a physical hit outright. */
   block?: number;
+  /** Defence the armour it wears adds to its stats; absent with none on. */
+  armour?: number;
   skills?: Skill[];
   /** Default resistances come from traits; `resistances` overrides them. */
   traits?: Trait[];

@@ -45,7 +45,7 @@ function effectText(skill: Skill): string {
   const shape = skill.area === "single" ? "" : `, ${skill.area}`;
   switch (effect.type) {
     case "damage":
-      return `${effect.flat ? `${effect.power} ${effect.element} damage` : `${effect.element} damage ×${effect.power}`}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.charge ? `, charges: +${pct(effect.charge.bonus)} power and +${effect.charge.cost} MP per charge, up to ${effect.charge.max}` : ""}${effect.edge !== undefined ? `, ×${effect.edge} off the aimed cell` : ""}${shape}`;
+      return `${effect.flat ? `${effect.power} ${effect.element} damage` : `${effect.element} damage ×${effect.power}`}${effect.split ? ` each, ×${effect.split} shared` : ""}${effect.vsEmpowered ? ` (×${effect.vsEmpowered} if empowered)` : ""}${effect.drain ? `, drains ${pct(effect.drain)}` : ""}${effect.burnMp ? `, burns ${effect.burnMp} MP` : ""}${effect.chill ? ", chills" : ""}${effect.chain ? `, jumps ${jumpCount(effect.jumps ?? 1)} to the weakest neighbour at ${pct(effect.chain)}` : ""}${effect.stagger ? `, staggers ${pct(effect.stagger)}` : ""}${effect.charge ? `, charges: +${pct(effect.charge.bonus)} power and +${effect.charge.cost} MP per charge, up to ${effect.charge.max}` : ""}${effect.unravel ? ` per harmful effect, up to ×${effect.unravel}, ending them` : ""}${effect.edge !== undefined ? `, ×${effect.edge} off the aimed cell` : ""}${shape}`;
     case "strike":
       if (effect.execute) {
         return `executes a foe below ${pct(effect.execute)} HP (not a boss): all its HP, past shields${shape}`;
@@ -74,6 +74,10 @@ function effectText(skill: Skill): string {
     }
     case "shatter":
       return `shatters a boulder: ${effect.element} damage ×${effect.power} around it`;
+    case "reinforce":
+      return `worn armour's defence ×${effect.factor} (at least +${effect.least}) for ${effect.duration}${shape}`;
+    case "prolong":
+      return `makes helpful effects on an ally, or harmful ones on an enemy, last ${pct(effect.share)} longer${shape}`;
     case "heave":
       return `heaves back ${effect.rows} row${effect.rows === 1 ? "" : "s"}${shape}`;
     case "revive":
@@ -152,6 +156,8 @@ function statusSummary(st: StatusDef): string {
       return `sets spears: foes hitting its row in melee take a ×${SET_SPEARS_HIT} thrust back ${lasts}`;
     case "parry":
       return `parries the next melee hit and ripostes ×${PARRY_RIPOSTE} ${lasts}`;
+    case "mirrorImage":
+      return `an illusion takes the next single-target hit ${lasts}`;
     case "disarm":
       return `disarms: fights with bare hands ${lasts}`;
   }
@@ -240,6 +246,15 @@ export function skillProblems(skill: Skill, library?: Library): string[] {
   }
   if (effect.type === "gauge" && (effect.to <= 0 || effect.to > 1)) {
     problems.push("The gauge must be set above 0 and at most full.");
+  }
+  if (
+    effect.type === "reinforce" &&
+    (effect.factor <= 1 || effect.duration <= 0)
+  ) {
+    problems.push("Reinforcing needs a factor above 1 and a duration.");
+  }
+  if (effect.type === "prolong" && effect.share <= 0) {
+    problems.push("Prolong by more than nothing.");
   }
   if (effect.type === "heave" && effect.rows < 1) {
     problems.push("Heave at least one row.");

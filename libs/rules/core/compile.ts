@@ -7,7 +7,12 @@ import {
   type Weapon,
 } from "./format";
 import { applyBonuses, equippedGear, handsFor, wornGear } from "./gear";
-import type { Archetype, Character, Library } from "./types";
+import {
+  ARMOUR_KINDS,
+  type Archetype,
+  type Character,
+  type Library,
+} from "./types";
 
 // Turns content into creatures, what every game builds its units from.
 // Gear is worked into plain stats here, so no game needs to know about it. The content knows
@@ -35,6 +40,18 @@ export function characterStats(
   const before = base ?? archetype.baseStats;
   const bonuses = equippedGear(library, character).flatMap((g) => g.bonuses);
   return { base: before, total: applyBonuses(before, bonuses) };
+}
+
+/** The defence a character's armour adds; undefined with no armour on. */
+function armourOf(library: Library, character: Character): number | undefined {
+  const worn = equippedGear(library, character).filter((g) =>
+    ARMOUR_KINDS.some((kind) => kind === g.slot),
+  );
+  if (worn.length === 0) return undefined;
+  return worn
+    .flatMap((g) => g.bonuses)
+    .filter((b) => b.stat === "defence" && b.op === "add")
+    .reduce((sum, b) => sum + Math.max(0, b.value), 0);
 }
 
 /**
@@ -164,11 +181,13 @@ export function toCreature(
   const archetype = archetypeOf(library, character);
   const stats = characterStats(library, character, base);
   if (!archetype || !stats) return null;
+  const armour = armourOf(library, character);
   return {
     id: `char-${character.id}`,
     name: character.name,
     stats: stats.total,
     ...characterHands(library, archetype, character),
+    ...(armour !== undefined ? { armour } : {}),
     skills: archetypeSkills(library, archetype),
     traits: [...archetype.traits],
     ...(archetype.resistances

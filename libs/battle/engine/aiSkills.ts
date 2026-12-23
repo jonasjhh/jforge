@@ -2,10 +2,11 @@ import { expectedPhysicalDamage } from "./damage";
 import { previewDamage } from "./preview";
 import { isRooted } from "./stoneSkin";
 import { chainTarget } from "./chain";
-import { isSpell, strengthsOf } from "@jforge/rules/core";
+import { defenceFactor, isSpell, strengthsOf } from "@jforge/rules/core";
 import { pushDestination } from "./push";
 import { healAmount } from "./skills";
 import { skillCells, skillVictims } from "./skillAim";
+import { mirrorValue, prolongValue, unravelLoss } from "./aiEffectValues";
 import { effectiveStat, isAlive, hasStatus } from "./stats";
 import { GAUGE_FULL } from "./timeline";
 import { findSkill } from "./units";
@@ -200,6 +201,7 @@ const STATUS_VALUES: Partial<
   intercept: (c) => interceptValue(c.unit, c.victim),
   spearWall: (c) => spearsValue(c.state, c.victim),
   setSpears: (c) => spearsValue(c.state, c.victim),
+  mirrorImage: (c) => mirrorValue(c.state, c.victim),
   parry: (c) => parryValue(c.state, c.victim),
   closeRanks: (c) => closeRanksValue(c.state, c.victim),
   silence: (c) => silenceValue(c.state, c.victim),
@@ -234,7 +236,8 @@ function victimValue(
         effect.type === "damage"
           ? burnValue(victim, effect) +
             chillValue(victim, effect, amount) +
-            staggerValue(victim, effect.stagger, amount)
+            staggerValue(victim, effect.stagger, amount) -
+            unravelLoss(unit, victim, effect, amount)
           : effect.type === "strike"
             ? strikeExtra(p, unit, victim, effect, amount) +
               garroteSilenceValue(state, victim, effect, amount)
@@ -288,6 +291,16 @@ function victimValue(
       if (victim.modifiers.some((m) => m.source === modifier.name)) return 0;
       return (modifier.harmful ? -sign : sign) * SUPPORT_VALUE;
     }
+    case "reinforce": {
+      if (victim.modifiers.some((m) => m.source === effect.name)) return 0;
+      // Best on whoever the armour then spares the most.
+      const now = effectiveStat(victim, "defence");
+      const extra = (victim.armour ?? 0) * (effect.factor - 1);
+      const then = now + Math.max(effect.least, extra);
+      return SUPPORT_VALUE * (1.75 - defenceFactor(then) / defenceFactor(now));
+    }
+    case "prolong":
+      return prolongValue(unit, victim, effect.share);
     case "cleanse": {
       const harmful =
         victim.statuses.filter((s) => s.harmful).length +

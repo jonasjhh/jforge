@@ -171,3 +171,28 @@ describe("compileRoster", () => {
     expect(roster).toEqual({ party: [], monsters: [] });
   });
 });
+
+describe("a creature's armour", () => {
+  it("given a sentry in chain mail, when it is compiled, then it carries the defence the mail adds", () => {
+    const creature = toCreature(library, aldric);
+
+    expect(creature?.armour).toBe(5);
+  });
+
+  it("given a character with only a weapon, when it is compiled, then it wears no armour", () => {
+    const bare = { ...aldric, gear: { weapon: aldric.gear.weapon } };
+
+    const creature = toCreature(library, bare);
+
+    expect(creature).not.toBeNull();
+    expect(creature?.armour).toBeUndefined();
+  });
+
+  it("given a creature with armour that is no number, when it is checked, then it is refused", () => {
+    const creature = toCreature(library, aldric)!;
+
+    const ok = isCreature({ ...creature, armour: "mail" });
+
+    expect(ok).toBe(false);
+  });
+});

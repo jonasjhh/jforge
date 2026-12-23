@@ -23,6 +23,14 @@ export function isAlive(unit: Unit): boolean {
   return unit.hp > 0;
 }
 
+/** How many harmful statuses and modifiers `unit` carries. */
+export function harmfulCount(unit: Unit): number {
+  return (
+    unit.statuses.filter((s) => s.harmful).length +
+    unit.modifiers.filter((m) => m.harmful).length
+  );
+}
+
 /** The first status of kind `effect` on `unit`, if any. */
 export function statusOf(
   unit: Unit,

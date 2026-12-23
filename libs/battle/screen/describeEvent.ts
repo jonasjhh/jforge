@@ -31,6 +31,10 @@ export function describeEvent(
       return `${name(event.unitId)} blocks the blow`;
     case "speared":
       return `${name(event.unitId)} is caught by ${name(event.byId)}'s spears`;
+    case "mirrored":
+      return `${name(event.byId)} strikes an illusion of ${name(event.unitId)}`;
+    case "prolonged":
+      return `The effects on ${name(event.unitId)} will last longer`;
     case "parried":
       return `${name(event.unitId)} parries ${name(event.byId)}'s blow`;
     case "riposted":
@@ -80,7 +84,9 @@ export function describeEvent(
         ? `${name(event.unitId)} crashes into ${name(event.blockerId)}!`
         : `${name(event.unitId)} crashes against the edge!`;
     case "statusRemoved":
-      return `${name(event.unitId)} is cured of ${event.name}`;
+      return event.unravelled
+        ? `${event.name} on ${name(event.unitId)} unravels`
+        : `${name(event.unitId)} is cured of ${event.name}`;
     case "statusWorsened":
       return `${name(event.unitId)}'s ${event.name} worsens`;
     case "groundLaid":

@@ -39,8 +39,8 @@ describe("classStep", () => {
     ["class-fighter", 0],
     ["class-mage", 1],
     ["class-paladin", 2],
-    // Nothing in jrpg leads to it until the Summoner and Enchanter do.
-    ["class-necromancer", null],
+    ["class-necromancer", 2],
+    ["class-sage", 2],
     ["enemy-wolf", null],
   ])("given %s, when its step is found, then it is %s", (id, step) => {
     const found = classStep(library, id);
@@ -57,7 +57,7 @@ describe("classStep", () => {
       (a) => nextClasses(library, a.id).length === 0,
     );
 
-    expect(secondary).toHaveLength(7);
+    expect(secondary).toHaveLength(8);
     expect(dead).toEqual([]);
   });
 });
@@ -69,6 +69,17 @@ describe("advancesFor", () => {
     ["class-spearman", 9, []],
     ["class-spearman", 10, ["class-dragoon", "class-lancer", "class-phalanx"]],
     ["class-dragoon", 100, []],
+    [
+      "class-enchanter",
+      10,
+      [
+        "class-chronomancer",
+        "class-cleric",
+        "class-necromancer",
+        "class-sage",
+        "class-stormcaller",
+      ],
+    ],
     ["class-necromancer", 100, []],
   ])(
     "given a %s of level %i, when the classes ahead are listed, then they are the graph's",

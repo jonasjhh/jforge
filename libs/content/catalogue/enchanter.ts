@@ -1,0 +1,142 @@
+import type { Archetype, Creature, Skill } from "@jforge/rules/core";
+import { summonFromStarter } from "./classes";
+import { marker } from "./statuses";
+
+// The Enchanter, a tier-1 class from the Scholar: it fights through what
+// it lays on others. A Magic Blade does its cutting, it strengthens the
+// armour an ally wears and sends an illusion to take a blow for one, and it
+// works on the effects already on a unit: Prolong makes them last, Unravel
+// tears them off an enemy as damage.
+
+/** The Enchanter's Magic Blade: all edge, soon to strike, and a blow breaks it. */
+export const magicBlade: Creature = {
+  id: "magic-blade",
+  name: "Magic Blade",
+  stats: {
+    maxHp: 14,
+    maxMp: 0,
+    attack: 36,
+    magic: 0,
+    defence: 2,
+    spirit: 2,
+    speed: 14,
+  },
+  weapon: {
+    id: "enchanted-edge",
+    name: "Enchanted Edge",
+    columns: 1,
+    depth: 1,
+    damageType: "slash",
+    kind: "melee",
+    natural: true,
+    startGauge: 700,
+  },
+  skills: [],
+  traits: ["construct"],
+  preferredRow: 0,
+};
+
+/** Enchanter: a sword that fights by itself; replaces the old one. */
+export const summonMagicBlade: Skill = {
+  id: "summon-magic-blade",
+  name: "Summon Magic Blade",
+  category: "spell",
+  description:
+    "Summons a floating sword you control into an empty cell on your side: it strikes soon and hard in melee, but breaks at a touch. Replaces your current Magic Blade.",
+  mpCost: 8,
+  target: "any",
+  area: "single",
+  effect: {
+    type: "summon",
+    creature: magicBlade,
+    source: { archetypeId: "summon-magic-blade" },
+  },
+};
+
+/** Enchanter: the armour an ally wears protects far better for a while. */
+export const reinforceArmour: Skill = {
+  id: "reinforce-armour",
+  name: "Reinforce Armour",
+  category: "spell",
+  description:
+    "Enchants the armour an ally wears: for a while it gives x2.5 its defence (at least 6 more). Only on someone wearing armour.",
+  mpCost: 6,
+  target: "ally",
+  area: "single",
+  effect: {
+    type: "reinforce",
+    name: "Reinforce Armour",
+    factor: 2.5,
+    least: 6,
+    duration: 150,
+  },
+};
+
+/** Enchanter: an illusion takes the next blow meant for an ally. */
+export const mirrorImage: Skill = {
+  id: "mirror-image",
+  name: "Mirror Image",
+  category: "spell",
+  description:
+    "Hides one ally behind an illusion for a long while: the next single-target attack, skill or spell that would hit them strikes the illusion instead. Areas and damage over time get through.",
+  mpCost: 6,
+  target: "ally",
+  area: "single",
+  effect: {
+    type: "status",
+    status: marker({
+      id: "mirror-image",
+      name: "Mirror Image",
+      effect: "mirrorImage",
+      interval: 300,
+    }),
+  },
+};
+
+/** Enchanter: tears every harmful effect off an enemy, as damage. */
+export const unravel: Skill = {
+  id: "unravel",
+  name: "Unravel",
+  category: "spell",
+  description:
+    "Tears every harmful effect off one enemy you can see, even behind cover: arcane damage x0.5 for each, up to x2.5.",
+  mpCost: 8,
+  target: "enemy",
+  area: "single",
+  ignoreCover: true,
+  effect: {
+    type: "damage",
+    kind: "magical",
+    element: "arcane",
+    power: 0.5,
+    unravel: 2.5,
+  },
+};
+
+/** Enchanter: what is on a unit already lasts longer. */
+export const prolong: Skill = {
+  id: "prolong",
+  name: "Prolong",
+  category: "spell",
+  description:
+    "Everything helpful on an ally, or harmful on an enemy you can see, lasts half as long again. Each effect can be prolonged once.",
+  mpCost: 6,
+  target: "any",
+  area: "single",
+  ignoreCover: true,
+  effect: { type: "prolong", share: 0.5 },
+};
+
+/** The Enchanter's skills. jrpg sets the order it learns them in. */
+export const ENCHANTER_SKILLS: Skill[] = [
+  summonMagicBlade,
+  reinforceArmour,
+  mirrorImage,
+  unravel,
+  prolong,
+];
+
+/** The Magic Blade as a summon type, for char to show and compile. */
+export function magicBladeSummon(): Archetype {
+  return summonFromStarter(magicBlade);
+}

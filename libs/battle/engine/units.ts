@@ -35,6 +35,7 @@ export function makeUnit(
     weapon: { ...def.weapon },
     ...(def.offHand ? { offHand: { ...def.offHand } } : {}),
     ...(def.block ? { block: def.block } : {}),
+    ...(def.armour !== undefined ? { armour: def.armour } : {}),
     skills: (def.skills ?? []).map((s) => structuredClone(s)),
     targeting: { ...DEFAULT_TARGETING, ...def.targeting },
     resistances: resistancesFor(def),
