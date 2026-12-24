@@ -1,4 +1,4 @@
-import type { Gear } from "@jforge/rules/core";
+import type { Character, Gear } from "@jforge/rules/core";
 import { starterKit } from "@jforge/content/catalogue";
 import {
   createRandom,
@@ -41,11 +41,21 @@ export function gearOf(run: Run, id: string | undefined): Gear | undefined {
   return run.library.gear.find((g) => g.id === id);
 }
 
+/** The library's enemies as they fight at `level`, each with its character. */
+function monstersAt(run: Run, level: number): Map<CombatantDef, Character> {
+  return new Map(
+    run.library.characters
+      .filter((c) => !isClass(run.library, c))
+      .flatMap((c): [CombatantDef, Character][] => {
+        const def = levelledDef(run.library, c, level);
+        return def ? [[def, c]] : [];
+      }),
+  );
+}
+
 /** Who the party can meet: the library's enemies, at `level`. */
 export function monsterPool(run: Run, level: number): CombatantDef[] {
-  return run.library.characters
-    .filter((c) => !isClass(run.library, c))
-    .flatMap((c) => levelledDef(run.library, c, level) ?? []);
+  return [...monstersAt(run, level).keys()];
 }
 
 /**
@@ -96,8 +106,14 @@ function enemiesFor(run: Run, encounter: Battle): Placement[] {
   const { seed, difficulty, rank } = encounter;
   const budget = threatBudget(run, difficulty);
   const lowest = mapLevel(run.depth) + RANK_LEVELS[rank];
+  // The seed picks the same kinds at every level, so only they are levelled
+  // on: deep maps try many levels, and the whole pool each time is slow.
+  const pool = monstersAt(run, lowest);
+  const pack = packFor([...pool.keys()], seed);
   for (let level = lowest; ; level += Math.ceil(level / 20)) {
-    const monsters = packFor(monsterPool(run, level), seed);
+    const monsters = pack.map((def) =>
+      levelledDef(run.library, pool.get(def)!, level)!,
+    );
     const pools = { party: [], monsters };
     const { placements } = randomEncounter(seed, difficulty, pools, budget);
     if (placements.length <= MAX_ENEMIES) return placements;

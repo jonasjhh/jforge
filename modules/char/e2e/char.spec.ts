@@ -44,10 +44,11 @@ test("shows the class paths and what one game uses", async ({ page }) => {
   // The Monk comes from the Guard and the Duelist: a row under each.
   await expect(table.getByRole("button", { name: /^Monk/ })).toHaveCount(2);
 
+  await expect(table).toContainText("Thief");
+
   await page.getByRole("radio", { name: "JRPG" }).click();
 
-  await expect(
-    page.getByRole("region", { name: "Not on a path" }),
-  ).toContainText("Necromancer");
-  await expect(table).not.toContainText("Necromancer");
+  // The Thief is not in jrpg; the Enchanter is, and leads to the Necromancer.
+  await expect(table).not.toContainText("Thief");
+  await expect(table).toContainText("Necromancer");
 });
