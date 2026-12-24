@@ -1,19 +1,38 @@
 import { Hono } from "hono";
-import { CODE_ALPHABET, CODE_LENGTH, parseCode } from "../shared";
+import {
+  CODE_ALPHABET,
+  CODE_LENGTH,
+  PIN_HEADER,
+  parseCode,
+  type OverviewEntry,
+  type Summary,
+} from "../shared";
 
+export { RaciRegistry } from "./registry";
 export { RaciTournament } from "./tournament";
 
-/** What the API uses of the Durable Object namespace. */
-export interface RaciEnv {
-  RACI_TOURNAMENT: {
-    idFromName(name: string): unknown;
-    // `never` lets the runtime's own, stricter namespace type fit.
-    get(id: never): { fetch(request: Request): Promise<Response> };
-  };
+/** What the API uses of a Durable Object namespace. */
+interface Namespace {
+  idFromName(name: string): unknown;
+  // `never` lets the runtime's own, stricter namespace type fit.
+  get(id: never): { fetch(request: Request): Promise<Response> };
 }
 
-const room = (env: RaciEnv, code: string) =>
-  env.RACI_TOURNAMENT.get(env.RACI_TOURNAMENT.idFromName(code) as never);
+export interface RaciEnv {
+  RACI_TOURNAMENT: Namespace;
+  RACI_REGISTRY: Namespace;
+  /** Opens the overview; a secret, set in Cloudflare. */
+  RACI_PIN?: string;
+}
+
+const named = (namespace: Namespace, name: string) =>
+  namespace.get(namespace.idFromName(name) as never);
+const room = (env: RaciEnv, code: string) => named(env.RACI_TOURNAMENT, code);
+/** Asks the one registry; the host is never looked up. */
+const registry = (env: RaciEnv, path: string, init?: RequestInit) =>
+  named(env.RACI_REGISTRY, "registry").fetch(
+    new Request(`https://registry${path}`, init),
+  );
 
 function newCode(): string {
   const bytes = crypto.getRandomValues(new Uint32Array(CODE_LENGTH));
@@ -22,8 +41,20 @@ function newCode(): string {
   );
 }
 
+/** The status to refuse with, or null when the PIN is right. */
+async function refusal(env: RaciEnv, request: Request): Promise<number | null> {
+  const { status, ok } = await registry(env, "/pin", {
+    headers: { [PIN_HEADER]: request.headers.get(PIN_HEADER) ?? "" },
+  });
+  return ok ? null : status;
+}
+
+const refused = (status: number) =>
+  Response.json({ error: "No access" }, { status });
+
 // RACI's API, mounted by the shared Worker at /api/raci. Each tournament is
-// a Durable Object named by its code (tournament.ts).
+// a Durable Object named by its code (tournament.ts), and one more lists
+// them (registry.ts).
 export const raciApi = new Hono<{ Bindings: RaciEnv }>();
 
 raciApi.get("/health", (c) => c.json({ module: "raci", status: "ok" }));
@@ -39,10 +70,41 @@ raciApi.post("/tournaments", async (c) => {
   return c.json({ error: "No free code" }, 503);
 });
 
+// The overview, for those with the PIN.
+raciApi.get("/tournaments", async (c) => {
+  const status = await refusal(c.env, c.req.raw);
+  if (status) return refused(status);
+  const codes = (await (await registry(c.env, "/codes")).json()) as string[];
+  const entries = await Promise.all(
+    codes.map(async (code): Promise<OverviewEntry | null> => {
+      const response = await room(c.env, code).fetch(new Request(c.req.url));
+      if (!response.ok) return null;
+      return { code, ...((await response.json()) as Summary) };
+    }),
+  );
+  return c.json(entries.filter((entry) => entry !== null));
+});
+
 // Whether the tournament exists, or with an upgrade a socket to follow and
 // change it.
-raciApi.get("/tournaments/:code", (c) => {
+raciApi.get("/tournaments/:code", async (c) => {
   const code = parseCode(c.req.param("code"));
   if (!code) return c.json({ error: "Not found" }, 404);
-  return room(c.env, code).fetch(c.req.raw);
+  const response = await room(c.env, code).fetch(c.req.raw);
+  if (response.status !== 404) {
+    // Listed whenever it is opened, so those from before there was a list
+    // get on it too. The score matters more than the list: go on without.
+    await registry(c.env, `/codes/${code}`, { method: "PUT" }).catch(() => {});
+  }
+  return response;
+});
+
+raciApi.delete("/tournaments/:code", async (c) => {
+  const status = await refusal(c.env, c.req.raw);
+  if (status) return refused(status);
+  const code = parseCode(c.req.param("code"));
+  if (!code) return c.json({ error: "Not found" }, 404);
+  await room(c.env, code).fetch(new Request(c.req.url, { method: "DELETE" }));
+  await registry(c.env, `/codes/${code}`, { method: "DELETE" });
+  return c.body(null, 204);
 });

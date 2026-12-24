@@ -12,11 +12,11 @@ export type ClientMessage =
   | { type: "event"; revision: number; event: TournamentEvent }
   | { type: "undo"; revision: number };
 
-/** To the phones: the whole log every time. "rejected" goes only to the
- * phone whose message was refused, with the log as it is. */
-export interface ServerMessage extends TournamentLog {
-  type: "log" | "rejected";
-}
+/** To the phones: the whole log every time, until the tournament is deleted.
+ * "rejected" goes only to the phone whose message was refused, with the log
+ * as it is. */
+export type ServerMessage =
+  ({ type: "log" | "rejected" } & TournamentLog) | { type: "deleted" };
 
 // Without the letters and digits that are easily mixed up (0/O, 1/I/L).
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

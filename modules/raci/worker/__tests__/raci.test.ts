@@ -22,6 +22,7 @@ function room() {
     storage: {
       get: async (key) => stored.get(key),
       put: async (key, value) => void stored.set(key, value),
+      deleteAll: async () => stored.clear(),
     },
     acceptWebSocket: (s) => void sockets.push(s),
     getWebSockets: () => sockets,
@@ -189,6 +190,47 @@ describe("RaciTournament", () => {
     ]);
   });
 
+  it("given a tournament, when looked up, then it is summed up", async () => {
+    const { object } = room();
+    await object.fetch(post());
+    await object.webSocketMessage(socket(), register("Kari"));
+
+    const res = await object.fetch(new Request("http://x/"));
+
+    expect(await res.json()).toEqual({
+      status: "registration",
+      round: 1,
+      players: ["Kari"],
+      winner: null,
+      changed: expect.any(Number) as number,
+    });
+  });
+
+  it("given a tournament from before changes were timed, when looked up, then the time is unknown", async () => {
+    const { object, stored } = room();
+    stored.set("log", { revision: 0, events: [] });
+
+    const res = await object.fetch(new Request("http://x/"));
+
+    expect(await res.json()).toMatchObject({ changed: null });
+  });
+
+  it("given phones following, when the tournament is deleted, then nothing is left and they are told", async () => {
+    const { object, sockets, stored } = room();
+    const phone = socket();
+    sockets.push(phone);
+    await object.fetch(post());
+
+    const res = await object.fetch(
+      new Request("http://x/", { method: "DELETE" }),
+    );
+
+    expect(res.status).toBe(204);
+    expect(stored.size).toBe(0);
+    expect(received(phone)).toEqual([{ type: "deleted" }]);
+    expect(phone.close).toHaveBeenCalled();
+  });
+
   it("given a phone hangs up, when it closes, then the server closes too", () => {
     const { object } = room();
     const s = socket();
@@ -205,6 +247,14 @@ describe("the API", () => {
     const asked: string[] = [];
     return {
       asked,
+      RACI_REGISTRY: {
+        idFromName: (name: string) => name,
+        get: () => ({
+          fetch: async (): Promise<Response> => {
+            throw new Error("down");
+          },
+        }),
+      },
       RACI_TOURNAMENT: {
         idFromName: (name: string) => name,
         get: (id: string) => ({
@@ -242,7 +292,7 @@ describe("the API", () => {
     expect(res.status).toBe(503);
   });
 
-  it("given a code in small letters, when looked up, then its tournament is asked", async () => {
+  it("given a code in small letters, when looked up, then its tournament is asked, even with the list down", async () => {
     const bindings = env();
 
     await raciApi.request("/tournaments/abc23", {}, bindings);

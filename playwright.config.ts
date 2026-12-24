@@ -16,7 +16,7 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [{ name: "phone", use: { ...devices["Pixel 7"] } }],
   webServer: {
-    command: `wrangler dev --ip 127.0.0.1 --port ${WORKER_E2E_PORT} --inspector-port ${WORKER_E2E_INSPECTOR_PORT}`,
+    command: `wrangler dev --var RACI_PIN:1234-e2e --ip 127.0.0.1 --port ${WORKER_E2E_PORT} --inspector-port ${WORKER_E2E_INSPECTOR_PORT}`,
     url: `${baseURL}/api/melee/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

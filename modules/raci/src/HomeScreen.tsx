@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { CODE_LENGTH, parseCode } from "../shared";
+import { Overview } from "./Overview";
+import { lastCode } from "./lastCode";
 
 interface Props {
-  lastCode: string | null;
   onOpen(code: string): void;
 }
 
-export function HomeScreen({ lastCode, onOpen }: Props) {
+export function HomeScreen({ onOpen }: Props) {
+  const [last, setLast] = useState(lastCode.get);
   const [typed, setTyped] = useState("");
   const [creating, setCreating] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -35,13 +37,13 @@ export function HomeScreen({ lastCode, onOpen }: Props) {
       <h1>RACI</h1>
       <p className="muted">Poengføring for putteturneringen.</p>
 
-      {lastCode && (
-        <button className="primary" onClick={() => onOpen(lastCode)}>
-          Fortsett {lastCode}
+      {last && (
+        <button className="primary" onClick={() => onOpen(last)}>
+          Fortsett {last}
         </button>
       )}
       <button
-        className={lastCode ? "secondary wide" : "primary"}
+        className={last ? "secondary wide" : "primary"}
         disabled={creating}
         onClick={() => void create()}
       >
@@ -71,6 +73,14 @@ export function HomeScreen({ lastCode, onOpen }: Props) {
           </button>
         </div>
       </form>
+
+      <Overview
+        onOpen={onOpen}
+        onDeleted={(deleted) => {
+          lastCode.forget(deleted);
+          setLast(lastCode.get());
+        }}
+      />
     </main>
   );
 }

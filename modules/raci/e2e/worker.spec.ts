@@ -56,3 +56,29 @@ test("keeps two scorekeepers' phones the same through a duel", async ({
   await expect(other.getByText("3 på Ola")).toBeVisible();
   await phone.close();
 });
+
+test("lists tournaments behind the PIN and deletes one once its code is typed", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/raci/");
+  await button(page, "Ny turnering").click();
+  await expect(page).toHaveURL(/\/raci\/[A-Z0-9]{5}$/);
+  const code = page.url().slice(-5);
+  await page.getByLabel("Navn").fill("Kari");
+  await button(page, "Legg til").click();
+  const boss = await (await browser.newContext()).newPage();
+  await boss.goto("/raci/");
+
+  await boss.getByLabel("PIN").fill("1234-e2e");
+  await button(boss, "Vis").click();
+  await expect(button(boss, `Åpne ${code}`)).toContainText("Kari");
+  await button(boss, `Slett ${code}`).click();
+  await expect(button(boss, "Slett for godt")).toBeDisabled();
+  await boss.getByLabel(`Skriv ${code}`).fill(code);
+  await button(boss, "Slett for godt").click();
+
+  await expect(button(boss, `Åpne ${code}`)).toHaveCount(0);
+  await expect(page.getByRole("alert")).toContainText("er slettet");
+  await boss.context().close();
+});
