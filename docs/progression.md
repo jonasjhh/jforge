@@ -166,7 +166,9 @@ experience they pay.
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
   enemies is that of as many base-class members in basic gear at the
   map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.94, Hard 0.98) × the map's
-  `toughness`.
+  `toughness`. Those members are measured with a fixed copy of their skills'
+  numbers (`YARDSTICK_SKILLS`), so improving a base class's skill doesn't
+  bring stronger enemies; the copy changes only to change the enemies.
 - **Toughness**: 1.2% more a map, plus up to 60% over the first maps for
   the gear a party has by then; the second map is eased.
 - **At most ten enemies** (`MAX_ENEMIES`): a bigger budget goes into their
@@ -174,7 +176,7 @@ experience they pay.
 
 ### What follows from this
 
-- **Levels, gear and new classes make battles easier**, as enemies answer
+- **Levels, gear, new classes and better skills make battles easier**, as enemies answer
   none of them.
   Only a bigger party meets more enemies.
 - **Training is a lead on the map.** Spread over the party it keeps

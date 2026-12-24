@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { BUDGET_SHARE, MAX_ENEMIES } from "../scaling";
+import {
+  BUDGET_SHARE,
+  MAX_ENEMIES,
+  YARDSTICK_SKILLS,
+  toughness,
+} from "../scaling";
 import { gearTier, withGearTiers } from "../world";
 import { ALDRIC, MIRA, pair } from "./pair";
 import { jrpgLibrary } from "@jforge/content/jrpg";
@@ -680,6 +685,43 @@ describe("battleFor", () => {
     const ratio = threatBudget(run, "hard") / threatBudget(run, "easy");
 
     expect(ratio).toBeCloseTo(BUDGET_SHARE.hard / BUDGET_SHARE.easy);
+  });
+
+  it.each([
+    [1, 14.3],
+    [3, 20.9],
+    [5, 28.8],
+    [10, 38.1],
+    [40, 114.9],
+  ])(
+    "given three members on map %i, when the threat budget is read, then it is a share of the fixed %d",
+    (depth, threat) => {
+      const run = { ...startRun(library, 1), depth };
+
+      const budget = threatBudget(run, "easy");
+
+      expect(budget / BUDGET_SHARE.easy / toughness(depth)).toBeCloseTo(threat);
+    },
+  );
+
+  it("given base skills made stronger and free, when the threat budget is read, then it is the same", () => {
+    const run = startRun(library, 1);
+    const better = run.library.skills.map((s) =>
+      s.id in YARDSTICK_SKILLS && "power" in s.effect
+        ? {
+            ...s,
+            mpCost: 0,
+            effect: { ...s.effect, power: 9 } as typeof s.effect,
+          }
+        : s,
+    );
+
+    const budget = threatBudget(
+      { ...run, library: { ...run.library, skills: better } },
+      "easy",
+    );
+
+    expect(budget).toBe(threatBudget(run, "easy"));
   });
 
   it("given a party ahead of its map in levels and gear, when a battle is set up, then the enemies are the same", () => {

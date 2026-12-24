@@ -11,7 +11,7 @@ const powerStrike: Skill = {
   name: "Power Strike",
   category: "skill",
   description: "Put your weight behind a blow (x1.4).",
-  mpCost: 4,
+  mpCost: 3,
   target: "enemy",
   area: "single",
   effect: { type: "strike", power: 1.4 },
@@ -23,7 +23,7 @@ export const brace: Skill = {
   name: "Brace",
   category: "skill",
   description: "Brace yourself: your defence x1.5 for a while.",
-  mpCost: 3,
+  mpCost: 2,
   target: "self",
   area: "single",
   effect: {
@@ -45,11 +45,11 @@ const throwingKnife: Skill = {
   name: "Throwing Knife",
   category: "skill",
   description:
-    "Throw a knife (x0.8) at the front-most foe of any column, as a bow reaches.",
+    "Throw a knife (x1.1) at the front-most foe of any column, as a bow reaches.",
   mpCost: 3,
   target: "enemy",
   area: "single",
-  effect: { type: "strike", power: 0.8, thrown: true },
+  effect: { type: "strike", power: 1.1, thrown: true },
 };
 
 /** Scout: steadies itself for a while, dealing more. */

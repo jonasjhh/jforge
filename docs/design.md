@@ -1222,9 +1222,9 @@ magic, spirit and MP, back row, staves, wands, foci and cloth; it is to fork int
 magic). Their stats are close to the starter Warrior, Rogue, and Mage and
 Healer. Each has two plain skills (`bases.ts`), weaker than what
 tier 1 does with the same idea, both learned at level 1 in jrpg:
-the Fighter **Power Strike** (4 MP, a strike x1.4) and **Brace** (3 MP,
+the Fighter **Power Strike** (3 MP, a strike x1.4) and **Brace** (2 MP,
 on itself: defence x1.5 for 150 game time); the Scout **Throwing
-Knife** (3 MP, a thrown strike x0.8) and **Focus** (4 MP, on itself:
+Knife** (3 MP, a thrown strike x1.1) and **Focus** (4 MP, on itself:
 attack x1.3 for 150); the Scholar **Magic Missile** (4 MP, arcane
 magic x0.9 on one exposed foe) and **Mend** (6 MP, heals one ally x1.2
 magic, where Heal is x1.6). Each base leads to **tier 1** of broad roles, linked in
@@ -1727,7 +1727,8 @@ party's levels, classes or gear, so being ahead of the map pays.
   (`xpShare`). Training is always a full level.
 - **Numbers** (`threatBudget`): the enemies' threat is a share (Easy 0.6,
   Normal 0.94, Hard 0.98) of that of as many base-class members in basic
-  gear at the map's level, times the map's `toughness`, which keeps rising. At most ten
+  gear at the map's level, with a fixed copy of their skills
+  (`YARDSTICK_SKILLS`), times the map's `toughness`, which keeps rising. At most ten
   enemies stand in a battle (`MAX_ENEMIES`); if the budget pays for more,
   they are of a higher level instead.
 - **Gear tier** (`mapTier`): one better a map up to Masterwork on map 4,

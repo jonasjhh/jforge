@@ -91,6 +91,27 @@ export const RANK_LEVELS: Record<BattleRank, number> = {
   boss: 3,
 };
 
+/** The numbers of a skill that threat counts. */
+interface YardstickSkill {
+  mpCost: number;
+  /** Damage, as a share of attack or magic; none for a support skill. */
+  power?: number;
+}
+
+/**
+ * The starting heroes' skills as enemies are measured against them, by id:
+ * a fixed copy, so a better or cheaper skill is the party's own advantage
+ * and brings no stronger enemies. Change it only to change the enemies.
+ */
+export const YARDSTICK_SKILLS: Record<string, YardstickSkill> = {
+  "power-strike": { mpCost: 4, power: 1.4 },
+  brace: { mpCost: 3 },
+  "throwing-knife": { mpCost: 3, power: 0.8 },
+  focus: { mpCost: 4 },
+  "magic-missile": { mpCost: 4, power: 0.9 },
+  mend: { mpCost: 6 },
+};
+
 /**
  * The enemies' total threat, as a share of that of the party in basic gear
  * at the map's level.

@@ -10,6 +10,7 @@ import {
   type Difficulty,
   type Item,
   type Placement,
+  type Skill,
 } from "@jforge/battle";
 import type { Encounter, Reward, Run } from "./run";
 import { levelledDef } from "./growth";
@@ -23,6 +24,7 @@ import {
   BUDGET_SHARE,
   MAX_ENEMIES,
   RANK_LEVELS,
+  YARDSTICK_SKILLS,
   battleGold,
   battleXp,
   mapLevel,
@@ -58,18 +60,36 @@ export function monsterPool(run: Run, level: number): CombatantDef[] {
   return [...monstersAt(run, level).keys()];
 }
 
+/** `skill` with the numbers enemies are measured against (YARDSTICK_SKILLS). */
+function yardstick(skill: Skill): Skill {
+  const fixed = YARDSTICK_SKILLS[skill.id];
+  if (!fixed) return skill;
+  const { mpCost, power } = fixed;
+  const { effect } = skill;
+  if (
+    power === undefined ||
+    (effect.type !== "strike" && effect.type !== "damage")
+  ) {
+    return { ...skill, mpCost };
+  }
+  return { ...skill, mpCost, effect: { ...effect, power } };
+}
+
 /**
  * The enemies' threat budget for a battle of this difficulty: a share of
  * what as many base-class members in basic gear at the map's level would be.
  * Only how many are in the party counts, so classes, levels and gear gained
- * are the party's own advantage.
+ * are the party's own advantage, and so are better skills: the heroes are
+ * measured with fixed ones.
  */
 export function threatBudget(run: Run, difficulty: Difficulty): number {
   const level = mapLevel(run.depth);
   const threats = startingParty(run.library).map((hero) => {
     const kitted = { ...starterKit(run.library, hero), level, xp: 0 };
     const def = memberDef(run.library, kitted);
-    return def ? estimateThreat(def) : 0;
+    return def
+      ? estimateThreat({ ...def, skills: def.skills?.map(yardstick) })
+      : 0;
   });
   const average = threats.reduce((a, b) => a + b, 0) / (threats.length || 1);
   const expected = average * run.party.length;
