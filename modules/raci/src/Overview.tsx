@@ -1,24 +1,28 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PIN_HEADER, type OverviewEntry } from "../shared";
+import { ChoosePin } from "./ChoosePin";
 import { DeleteDialog } from "./DeleteDialog";
 import { dateText, statusText } from "./format";
 
 const PIN = "raci:pin";
-const URL = "/api/raci/tournaments";
+const API = "/api/raci";
 
 const REFUSALS: Record<number, string> = {
   401: "Feil PIN.",
   429: "For mange feil forsøk. Prøv igjen om et kvarter.",
-  503: "Oversikten er ikke satt opp ennå: PIN mangler på serveren.",
 };
 const NO_ANSWER = "Fikk ikke kontakt med serveren. Prøv igjen.";
 
-const ask = (pin: string, path = "", method = "GET") =>
-  fetch(URL + path, {
-    method,
+const ask = (pin: string | null, path: string, init: RequestInit = {}) =>
+  fetch(API + path, {
+    ...init,
     // Headers take only plain letters, a PIN may have others.
-    headers: { [PIN_HEADER]: encodeURIComponent(pin) },
+    headers: { [PIN_HEADER]: encodeURIComponent(pin ?? "") },
   });
+
+/** What stands between this phone and the list: the server hasn't said yet,
+ * nobody has chosen a PIN, it is to be typed, or nothing. */
+type Access = "unknown" | "choose" | "type" | "open";
 
 interface Props {
   onOpen(code: string): void;
@@ -27,30 +31,33 @@ interface Props {
 
 /** All tournaments, once the PIN is given; the phone remembers it. */
 export function Overview({ onOpen, onDeleted }: Props) {
-  const [pin, setPin] = useState(() => localStorage.getItem(PIN));
+  const [access, setAccess] = useState<Access>("unknown");
   const [typed, setTyped] = useState("");
-  const [entries, setEntries] = useState<OverviewEntry[] | null>(null);
+  const [entries, setEntries] = useState<OverviewEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<OverviewEntry | null>(null);
+  const [changing, setChanging] = useState(false);
 
-  const refuse = useCallback((status: number) => {
-    setError(REFUSALS[status] ?? NO_ANSWER);
-    if (status !== 401) return;
+  const refuse = useCallback((status: number, pin: string | null) => {
+    // Without a PIN given, being asked for it is no error.
+    const asked = status === 428 || (status === 401 && !pin);
+    setError(asked ? null : (REFUSALS[status] ?? NO_ANSWER));
+    if (status !== 401 && status !== 428) return;
     localStorage.removeItem(PIN);
-    setPin(null);
-    setEntries(null);
+    setChanging(false);
+    setAccess(status === 428 ? "choose" : "type");
   }, []);
 
   const load = useCallback(
-    async (withPin: string) => {
+    async (pin: string | null) => {
       try {
-        const response = await ask(withPin);
-        if (!response.ok) return refuse(response.status);
+        const response = await ask(pin, "/tournaments");
+        if (!response.ok) return refuse(response.status, pin);
         const all = (await response.json()) as OverviewEntry[];
-        localStorage.setItem(PIN, withPin);
-        setPin(withPin);
+        if (pin) localStorage.setItem(PIN, pin);
         setError(null);
         setEntries(all.sort((a, b) => (b.changed ?? 0) - (a.changed ?? 0)));
+        setAccess("open");
       } catch {
         setError(NO_ANSWER);
       }
@@ -59,9 +66,8 @@ export function Overview({ onOpen, onDeleted }: Props) {
   );
 
   useEffect(() => {
-    const known = localStorage.getItem(PIN);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sets state only once the server has answered
-    if (known) void load(known);
+    void load(localStorage.getItem(PIN));
   }, [load]);
 
   const enter = (e: FormEvent) => {
@@ -70,12 +76,35 @@ export function Overview({ onOpen, onDeleted }: Props) {
     setTyped("");
   };
 
+  const choose = async (next: string) => {
+    const current = localStorage.getItem(PIN);
+    try {
+      const response = await ask(current, "/pin", {
+        method: "PUT",
+        body: next,
+      });
+      if (response.ok) {
+        setChanging(false);
+        return await load(next);
+      }
+      refuse(response.status, current);
+      if (access === "choose" && response.status === 401) {
+        setError("Noen andre valgte PIN først. Skriv den for å se oversikten.");
+      }
+    } catch {
+      setError(NO_ANSWER);
+    }
+  };
+
   const remove = async (code: string) => {
     setDeleting(null);
     try {
-      const response = await ask(pin!, `/${code}`, "DELETE");
-      if (!response.ok) return refuse(response.status);
-      setEntries((all) => all && all.filter((entry) => entry.code !== code));
+      const pin = localStorage.getItem(PIN);
+      const response = await ask(pin, `/tournaments/${code}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) return refuse(response.status, pin);
+      setEntries((all) => all.filter((entry) => entry.code !== code));
       onDeleted(code);
     } catch {
       setError(NO_ANSWER);
@@ -86,8 +115,11 @@ export function Overview({ onOpen, onDeleted }: Props) {
     <section className="panel" aria-label="Alle turneringer">
       <div className="top">
         <h2>Alle turneringer</h2>
-        {pin && (
-          <button className="link" onClick={() => void load(pin)}>
+        {(access === "open" || access === "unknown") && (
+          <button
+            className="link"
+            onClick={() => void load(localStorage.getItem(PIN))}
+          >
             Oppdater
           </button>
         )}
@@ -97,7 +129,16 @@ export function Overview({ onOpen, onDeleted }: Props) {
           {error}
         </p>
       )}
-      {!pin && (
+      {access === "choose" && (
+        <>
+          <p className="muted">
+            Velg en PIN for å se og slette turneringer. Alle som skal inn hit,
+            må skrive den samme.
+          </p>
+          <ChoosePin action="Velg PIN" onChoose={(pin) => void choose(pin)} />
+        </>
+      )}
+      {access === "type" && (
         <form className="entry" onSubmit={enter}>
           <input
             type="password"
@@ -112,8 +153,10 @@ export function Overview({ onOpen, onDeleted }: Props) {
           </button>
         </form>
       )}
-      {entries?.length === 0 && <p className="muted">Ingen turneringer.</p>}
-      {entries && entries.length > 0 && (
+      {access === "open" && entries.length === 0 && (
+        <p className="muted">Ingen turneringer.</p>
+      )}
+      {access === "open" && entries.length > 0 && (
         <ul className="tournaments">
           {entries.map((entry) => (
             <li key={entry.code}>
@@ -146,6 +189,22 @@ export function Overview({ onOpen, onDeleted }: Props) {
           ))}
         </ul>
       )}
+      {access === "open" &&
+        (changing ? (
+          <>
+            <ChoosePin action="Bytt PIN" onChoose={(pin) => void choose(pin)} />
+            <button
+              className="secondary wide"
+              onClick={() => setChanging(false)}
+            >
+              Avbryt
+            </button>
+          </>
+        ) : (
+          <button className="link" onClick={() => setChanging(true)}>
+            Bytt PIN
+          </button>
+        ))}
       {deleting && (
         <DeleteDialog
           entry={deleting}

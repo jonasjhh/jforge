@@ -26,8 +26,7 @@ not_found_handling = "none"
 name = "RACI_TOURNAMENT"
 class_name = "RaciTournament"
 
-# raci: the one list of tournaments. It opens with the secret RACI_PIN, set
-# in Cloudflare (docs/raci.md).
+# raci: the one list of tournaments, and its PIN.
 [[durable_objects.bindings]]
 name = "RACI_REGISTRY"
 class_name = "RaciRegistry"

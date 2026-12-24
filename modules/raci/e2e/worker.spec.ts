@@ -70,8 +70,18 @@ test("lists tournaments behind the PIN and deletes one once its code is typed", 
   const boss = await (await browser.newContext()).newPage();
   await boss.goto("/raci/");
 
-  await boss.getByLabel("PIN").fill("1234-e2e");
-  await button(boss, "Vis").click();
+  // The first to come chooses the PIN; a local server run again has it.
+  const first = boss.getByLabel("Ny PIN");
+  const known = boss.getByLabel("PIN", { exact: true });
+  await expect(first.or(known)).toBeVisible();
+  if (await first.isVisible()) {
+    await first.fill("1234-e2e");
+    await boss.getByLabel("Gjenta PIN").fill("1234-e2e");
+    await button(boss, "Velg PIN").click();
+  } else {
+    await known.fill("1234-e2e");
+    await button(boss, "Vis").click();
+  }
   await expect(button(boss, `Åpne ${code}`)).toContainText("Kari");
   await button(boss, `Slett ${code}`).click();
   await expect(button(boss, "Slett for godt")).toBeDisabled();

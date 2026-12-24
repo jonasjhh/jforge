@@ -1,4 +1,4 @@
-import { PIN_HEADER } from "../shared";
+import { PIN_HEADER, parsePin } from "../shared";
 
 export interface RegistryContext {
   storage: {
@@ -17,12 +17,31 @@ export const WINDOW_MS = 15 * 60_000;
 /** The overview asks each tournament for its summary, so it has an end. */
 export const MAX_LISTED = 200;
 
+/** Where the PIN is kept. If it is forgotten, raise the number and deploy:
+ * the next to open the overview then chooses a new one. */
+const PIN = "pin:1";
 const FAILURES = "failures";
 const CODE = "code:";
 
 interface Failures {
   count: number;
   since: number;
+}
+
+/** The PIN as stored: never itself, only its hash. */
+interface SealedPin {
+  salt: string;
+  hash: string;
+}
+
+async function seal(
+  pin: string,
+  salt: string = crypto.randomUUID(),
+): Promise<SealedPin> {
+  const bytes = new TextEncoder().encode(salt + pin);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hash = Array.from(digest, (b) => b.toString(16).padStart(2, "0"));
+  return { salt, hash: hash.join("") };
 }
 
 const answer = (status: number) => new Response(null, { status });
@@ -42,17 +61,22 @@ function pinIn(request: Request): string | null {
  */
 export class RaciRegistry {
   private readonly storage: RegistryContext["storage"];
-  private readonly pin: string | undefined;
 
-  constructor(ctx: RegistryContext, env: { RACI_PIN?: string }) {
+  constructor(ctx: RegistryContext) {
     this.storage = ctx.storage;
-    this.pin = env.RACI_PIN;
   }
 
-  /** GET /pin checks the PIN; GET /codes lists; PUT and DELETE /codes/:code. */
+  /** GET /pin checks the PIN and PUT /pin chooses one; GET /codes lists;
+   * PUT and DELETE /codes/:code. */
   async fetch(request: Request): Promise<Response> {
     const [, collection, code] = new URL(request.url).pathname.split("/");
-    if (collection === "pin") return answer(await this.check(pinIn(request)));
+    if (collection === "pin") {
+      return answer(
+        request.method === "PUT"
+          ? await this.choose(await request.text(), pinIn(request))
+          : await this.check(pinIn(request)),
+      );
+    }
     if (request.method === "PUT") {
       const known = await this.storage.get(CODE + code);
       if (!known) await this.storage.put(CODE + code, Date.now());
@@ -72,10 +96,14 @@ export class RaciRegistry {
   }
 
   /** 204 for the right PIN, 401 for a wrong one, 429 after too many wrong
-   * ones, and 503 when none is set up: then nobody gets in. */
+   * ones, and 428 when none is chosen yet: then nobody gets in. */
   private async check(pin: string | null): Promise<number> {
-    if (!this.pin) return 503;
+    const sealed = (await this.storage.get(PIN)) as SealedPin | undefined;
+    if (!sealed) return 428;
     if (!pin) return 401;
+    // Hashed before the failures are read: nothing may come between reading
+    // and counting, or many guesses at once would count as one.
+    const right = (await seal(pin, sealed.salt)).hash === sealed.hash;
     const now = Date.now();
     const stored = (await this.storage.get(FAILURES)) as Failures | undefined;
     const failures =
@@ -83,11 +111,25 @@ export class RaciRegistry {
         ? stored
         : { count: 0, since: now };
     if (failures.count >= MAX_FAILURES) return 429;
-    if (pin === this.pin) return 204;
+    if (right) return 204;
     await this.storage.put(FAILURES, {
       ...failures,
       count: failures.count + 1,
     });
     return 401;
+  }
+
+  /** The first PIN is anyone's to choose; after that it takes the current
+   * one. 400 when the new one can't be a PIN. */
+  private async choose(text: string, current: string | null): Promise<number> {
+    const pin = parsePin(text);
+    if (!pin) return 400;
+    const sealed = await seal(pin);
+    if (await this.storage.get(PIN)) {
+      const status = await this.check(current);
+      if (status !== 204) return status;
+    }
+    await this.storage.put(PIN, sealed);
+    return 204;
   }
 }

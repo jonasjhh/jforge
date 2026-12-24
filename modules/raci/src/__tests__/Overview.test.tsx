@@ -23,8 +23,19 @@ const entry = (code: string, more: Partial<OverviewEntry>): OverviewEntry => ({
 let entries: OverviewEntry[];
 /** What the server answers instead of doing it. */
 let status: number | null;
+/** The PIN chosen, if any. */
+let pin: string | null;
+const given = (init: RequestInit) =>
+  decodeURIComponent((init.headers as Record<string, string>)["x-raci-pin"]!);
 const server = vi.fn(async (url: string, init: RequestInit) => {
   if (status) return new Response(null, { status });
+  if (url.endsWith("/pin")) {
+    if (pin && given(init) !== pin) return new Response(null, { status: 401 });
+    pin = init.body as string;
+    return new Response(null, { status: 204 });
+  }
+  if (!pin) return new Response(null, { status: 428 });
+  if (given(init) !== pin) return new Response(null, { status: 401 });
   if (init.method !== "DELETE") return Response.json(entries);
   entries = entries.filter((e) => !url.endsWith(e.code));
   return new Response(null, { status: 204 });
@@ -38,10 +49,13 @@ const press = (name: string) =>
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
+/** The home screen of a phone new to the overview. */
+const visit = (onOpen = vi.fn()) =>
+  act(async () => void render(<HomeScreen onOpen={onOpen} />));
 /** The home screen of a phone that has the PIN. */
 async function open(onOpen = vi.fn()) {
   localStorage.setItem("raci:pin", "blåbær");
-  await act(async () => void render(<HomeScreen onOpen={onOpen} />));
+  await visit(onOpen);
 }
 
 beforeEach(() => {
@@ -52,6 +66,7 @@ beforeEach(() => {
     entry("DDDDD", { status: "suddenDeath", changed: 0 }),
   ];
   status = null;
+  pin = "blåbær";
   localStorage.clear();
   server.mockClear();
   vi.stubGlobal("fetch", server);
@@ -63,14 +78,13 @@ afterEach(() => {
 
 describe("the overview", () => {
   it("given no PIN on the phone, when the right one is entered, then the list shows and the PIN is kept", async () => {
-    render(<HomeScreen onOpen={vi.fn()} />);
+    await visit();
+    const quiet = screen.queryByRole("alert");
     type("PIN", "blåbær");
 
     await press("Vis");
 
-    expect(server.mock.calls[0][1].headers).toEqual({
-      "x-raci-pin": "bl%C3%A5b%C3%A6r",
-    });
+    expect(quiet).toBeNull();
     expect(localStorage.getItem("raci:pin")).toBe("blåbær");
     expect(button("Åpne AAAAA")).toBeTruthy();
   });
@@ -96,7 +110,7 @@ describe("the overview", () => {
   });
 
   it("given a PIN that was changed, when the list is asked for, then the phone forgets it and asks again", async () => {
-    status = 401;
+    pin = "changed";
 
     await open();
 
@@ -107,7 +121,6 @@ describe("the overview", () => {
 
   it.each([
     [429, "For mange"],
-    [503, "ikke satt opp"],
     [500, "Fikk ikke kontakt"],
   ])(
     "given the server answers %d, when the list is asked for, then it says why",
@@ -136,6 +149,87 @@ describe("the overview", () => {
     await open();
 
     expect(screen.getByText("Ingen turneringer.")).toBeTruthy();
+  });
+});
+
+describe("choosing the PIN", () => {
+  const typeNew = (first: string, second = first) => {
+    type("Ny PIN", first);
+    type("Gjenta PIN", second);
+  };
+
+  it("given none is chosen, when one is, then the list shows and the phone keeps it", async () => {
+    pin = null;
+    await visit();
+    typeNew("bringebær");
+
+    await press("Velg PIN");
+
+    expect(pin).toBe("bringebær");
+    expect(localStorage.getItem("raci:pin")).toBe("bringebær");
+    expect(button("Åpne AAAAA")).toBeTruthy();
+  });
+
+  it.each([
+    ["too short", "123", "123"],
+    ["not the same twice", "bringebær", "bringebar"],
+  ])(
+    "given a PIN %s, when entered, then it can't be chosen",
+    async (_, a, b) => {
+      pin = null;
+      await visit();
+      typeNew(a, b);
+
+      fireEvent.submit(screen.getByLabelText("Ny PIN").closest("form")!);
+
+      expect(button("Velg PIN").matches(":disabled")).toBe(true);
+      expect(pin).toBeNull();
+    },
+  );
+
+  it("given someone else chooses first, when one is chosen, then it asks for theirs", async () => {
+    pin = null;
+    await visit();
+    pin = "theirs";
+    typeNew("bringebær");
+
+    await press("Velg PIN");
+
+    expect(screen.getByRole("alert").textContent).toContain("Noen andre");
+    expect(screen.getByLabelText("PIN")).toBeTruthy();
+  });
+
+  it("given the list is open, when the PIN is changed, then the phone goes on with the new one", async () => {
+    await open();
+    await press("Bytt PIN");
+    typeNew("bringebær");
+
+    await press("Bytt PIN");
+
+    expect(pin).toBe("bringebær");
+    expect(localStorage.getItem("raci:pin")).toBe("bringebær");
+    expect(screen.queryByLabelText("Ny PIN")).toBeNull();
+  });
+
+  it("given the PIN is being changed, when cancelled, then it stays", async () => {
+    await open();
+    await press("Bytt PIN");
+
+    await press("Avbryt");
+
+    expect(screen.queryByLabelText("Ny PIN")).toBeNull();
+    expect(pin).toBe("blåbær");
+  });
+
+  it("given no network, when a PIN is chosen, then it says so", async () => {
+    pin = null;
+    await visit();
+    typeNew("bringebær");
+    server.mockRejectedValueOnce(new TypeError("offline"));
+
+    await press("Velg PIN");
+
+    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke");
   });
 });
 

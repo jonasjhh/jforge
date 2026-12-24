@@ -21,8 +21,6 @@ interface Namespace {
 export interface RaciEnv {
   RACI_TOURNAMENT: Namespace;
   RACI_REGISTRY: Namespace;
-  /** Opens the overview; a secret, set in Cloudflare. */
-  RACI_PIN?: string;
 }
 
 const named = (namespace: Namespace, name: string) =>
@@ -41,10 +39,14 @@ function newCode(): string {
   );
 }
 
+const pinHeader = (request: Request) => ({
+  [PIN_HEADER]: request.headers.get(PIN_HEADER) ?? "",
+});
+
 /** The status to refuse with, or null when the PIN is right. */
 async function refusal(env: RaciEnv, request: Request): Promise<number | null> {
   const { status, ok } = await registry(env, "/pin", {
-    headers: { [PIN_HEADER]: request.headers.get(PIN_HEADER) ?? "" },
+    headers: pinHeader(request),
   });
   return ok ? null : status;
 }
@@ -68,6 +70,16 @@ raciApi.post("/tournaments", async (c) => {
     if (created.ok) return c.json({ code }, 201);
   }
   return c.json({ error: "No free code" }, 503);
+});
+
+// Chooses the overview's PIN, or changes it for those who have it.
+raciApi.put("/pin", async (c) => {
+  const { status, ok } = await registry(c.env, "/pin", {
+    method: "PUT",
+    headers: pinHeader(c.req.raw),
+    body: await c.req.text(),
+  });
+  return ok ? c.body(null, 204) : refused(status);
 });
 
 // The overview, for those with the PIN.

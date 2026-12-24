@@ -309,3 +309,13 @@ dialog input {
   background: var(--danger);
   font-weight: 700;
 }
+
+.choose-pin {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.choose-pin p {
+  margin: 0;
+}

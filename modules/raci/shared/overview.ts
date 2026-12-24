@@ -20,6 +20,17 @@ export interface OverviewEntry extends Summary {
 
 /** The header the overview's PIN is sent in, URI-encoded. */
 export const PIN_HEADER = "x-raci-pin";
+export const MIN_PIN_LENGTH = 4;
+export const MAX_PIN_LENGTH = 64;
+
+/** The PIN as typed, tidied, or null if it can't be one. */
+export function parsePin(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const pin = value.trim();
+  return pin.length >= MIN_PIN_LENGTH && pin.length <= MAX_PIN_LENGTH
+    ? pin
+    : null;
+}
 
 export function summarise(log: TournamentLog, changed: number | null): Summary {
   const t = replay(log.events);

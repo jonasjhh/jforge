@@ -131,7 +131,7 @@ describe("the home screen", () => {
 
     await act(async () => press("Ny turnering"));
 
-    expect(screen.getByRole("alert").textContent).toContain("Fikk ikke");
+    expect(screen.getByText(/^Fikk ikke opprettet/)).toBeTruthy();
     expect(button("Ny turnering")).toHaveProperty("disabled", false);
   });
 
