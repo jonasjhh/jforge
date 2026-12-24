@@ -156,6 +156,7 @@ export const SKILL_GROWTH: Record<string, SkillGrowth> = {
   "brittle-armour": {},
   "true-flight": {},
   "soul-link": {},
+  dewdrop: {},
   skewer: {},
   hook: {},
   "armour-pierce": {},

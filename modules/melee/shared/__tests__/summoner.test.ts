@@ -5,6 +5,7 @@ import {
   attackTargets,
   reachableTargets,
 } from "@jforge/battle/engine/reach.ts";
+import { GAUGE_FULL } from "@jforge/battle/engine/timeline.ts";
 import { catalogue } from "@jforge/content/catalogue";
 import { creatureOf, effectSummary } from "@jforge/rules/core";
 import type {
@@ -38,6 +39,7 @@ function turn(): BattleState {
   ).state;
 }
 
+const summonDryad = summoner.skills!.find((s) => s.id === "summon-dryad")!;
 const summonTreant = summoner.skills!.find((s) => s.id === "summon-treant")!;
 
 /** The state after `skills`, one a turn, along the front row. */
@@ -176,5 +178,54 @@ describe("Summon Treant", () => {
     const summary = effectSummary(summonTreant);
 
     expect(summary).toBe("summons a Treant, 3 creatures in all, taunts");
+  });
+});
+
+describe("Summon Dryad", () => {
+  it("given a hurt ally, when the Dryad's Dewdrop is used on them, then they regain x0.6 of the Summoner's magic for no MP", () => {
+    const state = withSummons(summonDryad);
+    const dryad = state.units.find((u) => u.name === "Dryad")!;
+    const caster = state.units.find((u) => u.id === "player-2-2")!;
+    caster.hp = 10;
+    dryad.gauge = GAUGE_FULL;
+    state.ready = [dryad.id];
+    state.phase = { kind: "awaitingCommand", unitId: dryad.id };
+    const cell = { side: "player", col: 2, row: 2 } as const;
+
+    const { state: after } = act(state, {
+      type: "skill",
+      skillId: "dewdrop",
+      cell,
+    });
+
+    const healed = after.units.find((u) => u.id === "player-2-2")!;
+    expect(healed.hp).toBe(10 + Math.round(summoner.stats.magic * 0.6));
+    expect(after.units.find((u) => u.id === dryad.id)!.mp).toBe(dryad.mp);
+  });
+
+  it("given a party unhurt, one badly hurt and one with a Dryad, when the AI weighs summoning one, then it is worth most to the hurt and nothing to the last", () => {
+    const value = (state: BattleState, hp = summoner.stats.maxHp) => {
+      const caster = state.units.find((u) => u.id === "player-2-2")!;
+      caster.hp = hp;
+      const cell = { side: "player", col: 4, row: 0 } as const;
+      return skillValue(state, caster, summonDryad, cell);
+    };
+
+    const [unhurt, hurt, again] = [
+      value(turn()),
+      value(turn(), 10),
+      value(withSummons(summonDryad), 10),
+    ];
+
+    expect(hurt).toBeGreaterThan(unhurt);
+    expect(again).toBeLessThanOrEqual(0);
+  });
+
+  it("given the skill, when it is summed up, then it says where its magic comes from", () => {
+    const summary = effectSummary(summonDryad);
+
+    expect(summary).toBe(
+      "summons a Dryad, 3 creatures in all, magic = magic ×0.6",
+    );
   });
 });

@@ -71,7 +71,7 @@ function effectText(skill: Skill): string {
     case "summon": {
       const many =
         effect.limit && effect.limit > 1 ? `, up to ${effect.limit}` : "";
-      return `summons a ${effect.creature.name}${many}${effect.anySide ? ", either side" : ""}${effect.total ? `, ${effect.total} creatures in all` : ""}${effect.taunts ? ", taunts" : ""}${effect.attackPerMagic ? `, attack = magic ×${effect.attackPerMagic}` : ""}`;
+      return `summons a ${effect.creature.name}${many}${effect.anySide ? ", either side" : ""}${effect.total ? `, ${effect.total} creatures in all` : ""}${effect.taunts ? ", taunts" : ""}${effect.attackPerMagic ? `, attack = magic ×${effect.attackPerMagic}` : ""}${effect.magicPerMagic ? `, magic = magic ×${effect.magicPerMagic}` : ""}`;
     }
     case "shatter":
       return `shatters a boulder: ${effect.element} damage ×${effect.power} around it`;

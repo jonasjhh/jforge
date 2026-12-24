@@ -3,8 +3,8 @@ import { summonFromStarter } from "./classes";
 
 // The Summoner, a tier-1 class from the Scholar: frail itself, it fights
 // with creatures, a different one for each situation. Its Sprites are
-// little marksmen, its Treant draws the enemies' blows. It keeps three
-// creatures at once, in any mix.
+// little marksmen, its Treant draws the enemies' blows and
+// its Dryad heals. It keeps three creatures at once, in any mix.
 // In no game until it has more skills.
 
 /** The Summoner's Sprite: frail, it shoots magic from wherever it stands. */
@@ -104,10 +104,77 @@ export const summonTreant: Skill = {
   },
 };
 
+/** The Dryad's one skill: a small heal that costs it nothing. */
+export const dewdrop: Skill = {
+  id: "dewdrop",
+  name: "Dewdrop",
+  category: "spell",
+  description: "Heals one ally (x1.0). Costs nothing.",
+  mpCost: 0,
+  target: "ally",
+  area: "single",
+  effect: { type: "heal", power: 1 },
+};
+
+/** The Summoner's Dryad: it heals an ally each turn, and is easily felled. */
+export const dryad: Creature = {
+  id: "dryad",
+  name: "Dryad",
+  stats: {
+    maxHp: 20,
+    maxMp: 0,
+    attack: 4,
+    // x0.6 of the Summoner's magic at level 1; in battle it goes by the
+    // summoner's magic then (magicPerMagic).
+    magic: 12,
+    defence: 3,
+    spirit: 8,
+    speed: 10,
+  },
+  weapon: {
+    id: "dryad-thorn",
+    name: "Thorn",
+    columns: 1,
+    depth: 1,
+    damageType: "pierce",
+    kind: "melee",
+    natural: true,
+  },
+  skills: [dewdrop],
+  traits: [],
+  preferredRow: 2,
+};
+
+/** Summoner: a Dryad to keep the party on its feet. */
+export const summonDryad: Skill = {
+  id: "summon-dryad",
+  name: "Summon Dryad",
+  category: "spell",
+  description:
+    "Summons a Dryad you control into an empty cell on your side: each turn it can heal an ally for x0.6 of your magic, at no cost, but it falls easily. You keep three creatures in all; a fourth replaces the oldest.",
+  mpCost: 8,
+  target: "any",
+  area: "single",
+  effect: {
+    type: "summon",
+    creature: dryad,
+    total: CREATURES,
+    magicPerMagic: 0.6,
+    source: { archetypeId: "summon-dryad" },
+  },
+};
+
 /** The Summoner's skills. */
-export const SUMMONER_SKILLS: Skill[] = [summonSprite, summonTreant];
+export const SUMMONER_SKILLS: Skill[] = [
+  summonSprite,
+  summonTreant,
+  summonDryad,
+];
+
+/** What its creatures can do. */
+export const CREATURE_SKILLS: Skill[] = [dewdrop];
 
 /** The Summoner's creatures as summon types, for char to show and compile. */
 export function summonerSummons(): Archetype[] {
-  return [sprite, treant].map(summonFromStarter);
+  return [sprite, treant, dryad].map(summonFromStarter);
 }

@@ -4,7 +4,7 @@ import { RESCUE_BRACE } from "./rescue";
 import { unitAt } from "./grid";
 import { effectiveStat, isAlive } from "./stats";
 import { GAUGE_FULL } from "./timeline";
-import type { BattleState, Cell, SkillEffect, Unit } from "./types";
+import type { BattleState, Cell, Skill, SkillEffect, Unit } from "./types";
 
 import {
   SUPPORT_VALUE,
@@ -67,6 +67,10 @@ export function reviveValue(
   return REVIVE_VALUE + healValue(fallen, power * effectiveStat(unit, "magic"));
 }
 
+/** Whether a creature or unit can heal (the Dryad). */
+const isHealer = ({ skills }: { skills?: Skill[] }) =>
+  !!skills?.some((s) => s.effect.type === "heal");
+
 /** A summoned creature that draws the enemies' blows. */
 const TAUNTER_VALUE = 1.25 * SUMMON_VALUE;
 
@@ -83,6 +87,14 @@ export function summonValue(
   if (effect.taunts) {
     // One to draw the blows is worth more than any other; a second, nothing.
     return mine.some((u) => u.taunts) ? 0 : TAUNTER_VALUE;
+  }
+  if (isHealer(effect.creature)) {
+    // One is enough, and worth more the worse off an ally is.
+    if (mine.some(isHealer)) return 0;
+    const hurt = state.units
+      .filter((u) => u.side === unit.side && isAlive(u) && !u.obstacle)
+      .map((u) => 1 - u.hp / u.base.maxHp);
+    return SUMMON_VALUE * (0.5 + Math.max(...hurt));
   }
   return effect.creature.obstacle ? OBSTACLE_VALUE : SUMMON_VALUE;
 }

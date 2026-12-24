@@ -151,12 +151,16 @@ describe("starterLibrary's class graph", () => {
 
     const summoner = library.archetypes.find((a) => a.id === "class-summoner");
     const summons = library.archetypes.filter((a) =>
-      ["summon-sprite", "summon-treant"].includes(a.id),
+      ["summon-sprite", "summon-treant", "summon-dryad"].includes(a.id),
     );
 
     expect(summoner?.comesFrom).toEqual(["class-scholar"]);
-    expect(summoner?.skills).toEqual(["summon-sprite", "summon-treant"]);
-    expect(summons.map((a) => a.kind)).toEqual(["summon", "summon"]);
+    expect(summoner?.skills).toEqual([
+      "summon-sprite",
+      "summon-treant",
+      "summon-dryad",
+    ]);
+    expect(summons.map((a) => a.kind)).toEqual(["summon", "summon", "summon"]);
   });
 
   it("given the starter library, when the Eldritch Knight is read, then it comes from the Warrior and the Mage with three skills of its own", () => {

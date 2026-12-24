@@ -553,6 +553,11 @@ Expose without new code.
   of its side: 50 HP, attack 10, defence 18, spirit 10, speed 7, a melee
   blunt hit. It always taunts (`taunts` on the summon): enemies that can
   single it out must, as with Provoke. The AI wants one, never two.
+- **Summon Dryad** (Summoner): 8 MP, summons a **Dryad** in an empty cell
+  of its side: 20 HP, attack 4, defence 3, spirit 8, speed 10. Its magic is
+  x0.6 of what the Summoner has when casting (`magicPerMagic: 0.6`), and its
+  one skill, **Dewdrop**, heals an ally by x1.0 of it for no MP. The AI
+  wants one, and more the worse off its side's most hurt ally is.
 - **Three creatures** (Summoner): it keeps three in all, in any mix
   (`total: 3` on each of its summons); a fourth replaces the oldest. Other
   classes' summons keep a limit for each kind.
@@ -1368,7 +1373,7 @@ wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
 **Summoner** (from the Scholar; `summoner.ts`) is frail itself, 78 HP,
 50 MP, magic 20, defence 7, speed 10, and fights with creatures from the
 back row, with staves, wands, foci and cloth. It has its first skills,
-**Summon Sprite** and **Summon Treant** (above), and is in no game until it has more.
+**Summon Sprite**, **Summon Treant** and **Summon Dryad** (above), and is in no game until it has more.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
 92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are in tier 2, with

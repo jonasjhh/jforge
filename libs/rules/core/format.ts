@@ -506,6 +506,8 @@ export type SkillEffect =
        * it, instead of the creature's own (the Magic Blade: 2).
        */
       attackPerMagic?: number;
+      /** Its magic likewise (the Dryad: 0.6). */
+      magicPerMagic?: number;
       /**
        * The enemy type char made `creature` from; char compiles it again
        * from it, melee only reads `creature`.

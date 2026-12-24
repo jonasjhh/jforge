@@ -16,7 +16,7 @@ import { BASE_CLASS_SKILLS, BASE_SKILLS } from "./bases";
 import { GUARD_SKILLS } from "./guard";
 import { SPEARMAN_SKILLS } from "./spearman";
 import { DUELIST_SKILLS } from "./duelist";
-import { SUMMONER_SKILLS, summonerSummons } from "./summoner";
+import { CREATURE_SKILLS, SUMMONER_SKILLS, summonerSummons } from "./summoner";
 import { ENCHANTER_SKILLS, magicBladeSummon } from "./enchanter";
 import {
   LIBRARY_VERSION,
@@ -72,6 +72,7 @@ export function designs(): Library {
       ...DUELIST_SKILLS,
       ...ENCHANTER_SKILLS,
       ...SUMMONER_SKILLS,
+      ...CREATURE_SKILLS,
     ].map((s) => structuredClone(s)),
     gear: [
       {
