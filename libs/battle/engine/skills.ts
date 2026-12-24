@@ -1,3 +1,4 @@
+import { summonsOf } from "./summons";
 import { layGround } from "./ground";
 import { applyDamage, magicalHit } from "./damage";
 import { moveBy, pushDestination } from "./push";
@@ -419,7 +420,8 @@ function revive(unit: Unit, amount: number, events: BattleEvent[]): void {
 /**
  * Puts a new unit for the effect's creature in `cell`, controlled like the
  * caster. If the aimed cell holds one of the caster's summons of that kind,
- * it is replaced; otherwise, at the limit, the oldest one vanishes.
+ * it is replaced; otherwise, at its limit (or the caster's for all of its
+ * creatures), the oldest one vanishes.
  */
 function summon(
   state: BattleState,
@@ -428,20 +430,16 @@ function summon(
   cell: Cell,
   events: BattleEvent[],
 ): void {
-  const { creature, attackPerMagic } = effect;
-  const limit = effect.limit ?? 1;
-  const mine = () =>
-    state.units.filter(
-      (u) =>
-        u.summonedBy === caster.id && u.defId === creature.id && !u.vanished,
-    );
+  const { creature, attackPerMagic, total } = effect;
+  const limit = total ?? effect.limit ?? 1;
+  const mine = () => summonsOf(state, caster, effect);
   const remove = (old: Unit) => {
     vanish(old);
     dropReady(state, old.id);
     events.push({ type: "vanished", unitId: old.id });
   };
   const inCell = unitAt(state, cell);
-  if (inCell && mine().includes(inCell)) remove(inCell);
+  if (inCell?.summonedBy === caster.id) remove(inCell);
   // Oldest first: units are appended as they are summoned.
   while (mine().length >= limit) remove(mine()[0]!);
 
@@ -454,6 +452,7 @@ function summon(
     `summon-${state.summons}`,
   );
   unit.summonedBy = caster.id;
+  if (effect.taunts) unit.taunts = true;
   if (attackPerMagic) {
     const magic = effectiveStat(caster, "magic");
     unit.base.attack = Math.round(magic * attackPerMagic);

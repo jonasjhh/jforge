@@ -196,12 +196,19 @@ export function UnitDetails({ unit, time, speed, onClose }: UnitDetailsProps) {
           timed.length > 0 ||
           unit.casting ||
           unit.charges ||
+          unit.taunts ||
           unit.defending) && (
           <ul className="details-list">
             {unit.defending && (
               <li>
                 <strong>Defending</strong> — hits are halved{" "}
                 <span className="muted">until its next action.</span>
+              </li>
+            )}
+            {unit.taunts && (
+              <li>
+                <strong>Provoking</strong> — enemies that single out a target
+                must pick it.
               </li>
             )}
             {unit.casting && (

@@ -192,6 +192,8 @@ export interface Unit {
   statuses: Status[];
   /** Set for summoned units: who summoned it. */
   summonedBy?: string;
+  /** A summon that always taunts (the Treant). */
+  taunts?: boolean;
   /** An obstacle (boulder): never acts, can't be helped by ally skills. */
   obstacle?: boolean;
   /** A boss: it can't be executed (Execute). */

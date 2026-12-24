@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { act, advance, createBattle } from "@jforge/battle/engine/battle.ts";
 import { skillValue } from "@jforge/battle/engine/aiSkills.ts";
-import { reachableTargets } from "@jforge/battle/engine/reach.ts";
+import {
+  attackTargets,
+  reachableTargets,
+} from "@jforge/battle/engine/reach.ts";
 import { catalogue } from "@jforge/content/catalogue";
 import { creatureOf, effectSummary } from "@jforge/rules/core";
 import type {
   BattleState,
   CombatantDef,
+  Skill,
   Unit,
 } from "@jforge/battle/engine/types.ts";
 import { def, place } from "./helpers";
@@ -34,16 +38,24 @@ function turn(): BattleState {
   ).state;
 }
 
-/** The state after `count` Sprites, one a turn, along the front row. */
-function withSprites(count: number): BattleState {
+const summonTreant = summoner.skills!.find((s) => s.id === "summon-treant")!;
+
+/** The state after `skills`, one a turn, along the front row. */
+function withSummons(...skills: Skill[]): BattleState {
   let state = turn();
-  for (let col = 0; col < count; col++) {
+  skills.forEach((skill, col) => {
     const cell = { side: "player", col, row: 0 } as const;
-    const command = { type: "skill", skillId: summonSprite.id, cell } as const;
+    const command = { type: "skill", skillId: skill.id, cell } as const;
     state = advance(act(state, command).state).state;
-  }
+  });
   return state;
 }
+const names = (s: BattleState) =>
+  s.units.filter((u) => u.summonedBy && !u.vanished).map((u) => u.name);
+
+/** The state after `count` Sprites. */
+const withSprites = (count: number) =>
+  withSummons(...Array<Skill>(count).fill(summonSprite));
 const sprites = (s: BattleState): Unit[] =>
   s.units.filter((u) => u.name === "Sprite" && !u.vanished);
 
@@ -98,6 +110,71 @@ describe("Summon Sprite", () => {
   it("given the skill, when it is summed up, then it says how many and how strong", () => {
     const summary = effectSummary(summonSprite);
 
-    expect(summary).toBe("summons a Sprite, up to 3, attack = magic ×0.6");
+    expect(summary).toBe(
+      "summons a Sprite, 3 creatures in all, attack = magic ×0.6",
+    );
+  });
+});
+
+describe("Summon Treant", () => {
+  it("given a Treant beside the Summoner's Sprite, when a foe's targets are listed, then it must pick the Treant", () => {
+    const state = withSummons(summonSprite, summonTreant);
+    const foe = state.units.find((u) => u.id === "enemy-0-0")!;
+
+    const targets = attackTargets(state, foe);
+
+    expect(targets.map((u) => u.name)).toEqual(["Treant"]);
+  });
+
+  it.each([
+    [
+      "two Sprites and a Treant",
+      ["Sprite", "Sprite", "Treant"],
+      ["Sprite", "Sprite", "Treant"],
+    ],
+    [
+      "a Treant and three Sprites",
+      ["Treant", "Sprite", "Sprite", "Sprite"],
+      ["Sprite", "Sprite", "Sprite"],
+    ],
+    [
+      "three Sprites and a Treant",
+      ["Sprite", "Sprite", "Sprite", "Treant"],
+      ["Sprite", "Sprite", "Treant"],
+    ],
+  ])(
+    "given %s summoned in turn, when the field is looked at, then the last three stand",
+    (_, order, expected) => {
+      const skills = order.map((n) =>
+        n === "Treant" ? summonTreant : summonSprite,
+      );
+
+      const state = withSummons(...skills);
+
+      expect(names(state)).toEqual(expected);
+    },
+  );
+
+  it("given no Treant and then one, when the AI weighs summoning one, then only the first is worth it, and a Sprite still is", () => {
+    const value = (state: BattleState, skill: Skill) =>
+      skillValue(
+        state,
+        state.units.find((u) => u.id === "player-2-2")!,
+        skill,
+        { side: "player", col: 4, row: 0 },
+      );
+
+    const none = turn();
+    const one = withSummons(summonTreant);
+
+    expect(value(none, summonTreant)).toBeGreaterThan(0);
+    expect(value(one, summonTreant)).toBeLessThanOrEqual(0);
+    expect(value(one, summonSprite)).toBeGreaterThan(0);
+  });
+
+  it("given the skill, when it is summed up, then it says that it taunts", () => {
+    const summary = effectSummary(summonTreant);
+
+    expect(summary).toBe("summons a Treant, 3 creatures in all, taunts");
   });
 });

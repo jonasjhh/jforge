@@ -547,8 +547,15 @@ Expose without new code.
 - **Summon Sprite** (Summoner): 5 MP, summons a **Sprite** in an empty cell
   of its side: 12 HP, defence 2, spirit 6, speed 12, a ranged arcane hit on
   the front-most enemy of any column, with an attack of x0.6 the magic the
-  Summoner has when casting (`attackPerMagic: 0.6`). Three at most
-  (`limit: 3`); a fourth replaces the oldest.
+  Summoner has when casting (`attackPerMagic: 0.6`). See
+  the three creatures below.
+- **Summon Treant** (Summoner): 8 MP, summons a **Treant** in an empty cell
+  of its side: 50 HP, attack 10, defence 18, spirit 10, speed 7, a melee
+  blunt hit. It always taunts (`taunts` on the summon): enemies that can
+  single it out must, as with Provoke. The AI wants one, never two.
+- **Three creatures** (Summoner): it keeps three in all, in any mix
+  (`total: 3` on each of its summons); a fourth replaces the oldest. Other
+  classes' summons keep a limit for each kind.
 - **Disarm** (Duelist): a strike x0.6 that knocks the target's
   main-hand weapon away (`leaves: "disarm"`), 5 MP. For 150 game time
   (a harmful **disarm** status, "Disarmed") it fights with **Bare Hands**
@@ -1360,8 +1367,8 @@ wands, foci and cloth: **Summon Magic Blade**, **Reinforce Armour**,
 **Arcane Edge**, **Brittle Armour**, **True Flight** and **Soul Link** (above). The
 **Summoner** (from the Scholar; `summoner.ts`) is frail itself, 78 HP,
 50 MP, magic 20, defence 7, speed 10, and fights with creatures from the
-back row, with staves, wands, foci and cloth. It has its first skill,
-**Summon Sprite** (above), and is in no game until it has more.
+back row, with staves, wands, foci and cloth. It has its first skills,
+**Summon Sprite** and **Summon Treant** (above), and is in no game until it has more.
 Two tier-2 classes have no skills yet either and are in no game
 yet: the **Thief** (from the Duelist: daggers, Dual Wield, 78 HP, speed 17) and the **Hunter** (from the Archer: bows and five more weapons,
 92 HP, 24 MP; it is to fight with a pet). The other eight starter classes are in tier 2, with

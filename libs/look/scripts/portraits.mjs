@@ -41,6 +41,7 @@ const PORTRAITS = {
   thief: ["domino-mask", "Lorc"],
   duelist: ["fencer", "Delapouite"],
   hunter: ["wolf-trap", "Lorc"],
+  treant: ["ent-mouth", "Lorc"],
   sprite: ["spark-spirit", "Lorc"],
   "magic-blade": ["energy-sword", "Lorc"],
   enchanter: ["magic-swirl", "Lorc"],

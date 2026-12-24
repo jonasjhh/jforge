@@ -2,7 +2,7 @@ import { hasStatus } from "./stats";
 import type { Unit } from "./types";
 
 export function isTaunting(unit: Unit): boolean {
-  return hasStatus(unit, "taunt");
+  return !!unit.taunts || hasStatus(unit, "taunt");
 }
 
 /**

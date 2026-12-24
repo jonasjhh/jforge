@@ -1,3 +1,4 @@
+import { summonsOf } from "./summons";
 import { ROW_TAKEN } from "./damage";
 import { RESCUE_BRACE } from "./rescue";
 import { unitAt } from "./grid";
@@ -66,6 +67,9 @@ export function reviveValue(
   return REVIVE_VALUE + healValue(fallen, power * effectiveStat(unit, "magic"));
 }
 
+/** A summoned creature that draws the enemies' blows. */
+const TAUNTER_VALUE = 1.25 * SUMMON_VALUE;
+
 /** A fresh summon on its own side; replacing one gains nothing. */
 export function summonValue(
   state: BattleState,
@@ -74,10 +78,11 @@ export function summonValue(
   cell: Cell,
 ): number {
   if (cell.side !== unit.side) return 0;
-  const mine = state.units.filter(
-    (u) =>
-      u.summonedBy === unit.id && u.defId === effect.creature.id && !u.vanished,
-  ).length;
-  if (mine >= (effect.limit ?? 1)) return 0;
+  const mine = summonsOf(state, unit, effect);
+  if (mine.length >= (effect.total ?? effect.limit ?? 1)) return 0;
+  if (effect.taunts) {
+    // One to draw the blows is worth more than any other; a second, nothing.
+    return mine.some((u) => u.taunts) ? 0 : TAUNTER_VALUE;
+  }
   return effect.creature.obstacle ? OBSTACLE_VALUE : SUMMON_VALUE;
 }

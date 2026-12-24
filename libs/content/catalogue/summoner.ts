@@ -3,7 +3,8 @@ import { summonFromStarter } from "./classes";
 
 // The Summoner, a tier-1 class from the Scholar: frail itself, it fights
 // with creatures, a different one for each situation. Its Sprites are
-// little marksmen, up to three at once.
+// little marksmen, its Treant draws the enemies' blows. It keeps three
+// creatures at once, in any mix.
 // In no game until it has more skills.
 
 /** The Summoner's Sprite: frail, it shoots magic from wherever it stands. */
@@ -35,32 +36,78 @@ export const sprite: Creature = {
   preferredRow: 1,
 };
 
-/** How many Sprites one Summoner may have. */
-const SPRITES = 3;
+/** How many creatures one Summoner may have, in any mix. */
+const CREATURES = 3;
 
-/** Summoner: one more Sprite, up to three. */
+/** Summoner: one more Sprite. */
 export const summonSprite: Skill = {
   id: "summon-sprite",
   name: "Summon Sprite",
   category: "spell",
   description:
-    "Summons a Sprite you control into an empty cell on your side: it shoots the front-most enemy of any column (its attack is x0.6 your magic), but has little HP. Three at most; a fourth replaces the oldest.",
+    "Summons a Sprite you control into an empty cell on your side: it shoots the front-most enemy of any column (its attack is x0.6 your magic), but has little HP. You keep three creatures in all; a fourth replaces the oldest.",
   mpCost: 5,
   target: "any",
   area: "single",
   effect: {
     type: "summon",
     creature: sprite,
-    limit: SPRITES,
+    total: CREATURES,
     attackPerMagic: 0.6,
     source: { archetypeId: "summon-sprite" },
   },
 };
 
-/** The Summoner's skills. */
-export const SUMMONER_SKILLS: Skill[] = [summonSprite];
+/** The Summoner's Treant: slow and hard to fell, it hits only a little. */
+export const treant: Creature = {
+  id: "treant",
+  name: "Treant",
+  stats: {
+    maxHp: 50,
+    maxMp: 0,
+    attack: 10,
+    magic: 0,
+    defence: 18,
+    spirit: 10,
+    speed: 7,
+  },
+  weapon: {
+    id: "treant-boughs",
+    name: "Boughs",
+    columns: 1,
+    depth: 1,
+    damageType: "blunt",
+    kind: "melee",
+    natural: true,
+  },
+  skills: [],
+  traits: [],
+  preferredRow: 0,
+};
 
-/** The Sprite as a summon type, for char to show and compile. */
-export function spriteSummon(): Archetype {
-  return summonFromStarter(sprite);
+/** Summoner: a Treant that taunts for as long as it stands. */
+export const summonTreant: Skill = {
+  id: "summon-treant",
+  name: "Summon Treant",
+  category: "spell",
+  description:
+    "Summons a Treant you control into an empty cell on your side: slow, but hard to fell, and enemies that can single it out must. You keep three creatures in all; a fourth replaces the oldest.",
+  mpCost: 8,
+  target: "any",
+  area: "single",
+  effect: {
+    type: "summon",
+    creature: treant,
+    total: CREATURES,
+    taunts: true,
+    source: { archetypeId: "summon-treant" },
+  },
+};
+
+/** The Summoner's skills. */
+export const SUMMONER_SKILLS: Skill[] = [summonSprite, summonTreant];
+
+/** The Summoner's creatures as summon types, for char to show and compile. */
+export function summonerSummons(): Archetype[] {
+  return [sprite, treant].map(summonFromStarter);
 }

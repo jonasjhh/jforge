@@ -492,6 +492,13 @@ export type SkillEffect =
       creature: Creature;
       /** How many of this creature one caster may have; default 1. */
       limit?: number;
+      /**
+       * How many creatures of any kind one caster may have in all (the
+       * Summoner: 3), in place of a limit for this one; the oldest goes.
+       */
+      total?: number;
+      /** It always taunts: enemies that can single it out must (Treant). */
+      taunts?: boolean;
       /** May be placed on either side (boulders), not just the caster's. */
       anySide?: boolean;
       /**

@@ -53,6 +53,14 @@ describe("UnitDetails", () => {
     expect(text()).toContain("No weaknesses or resistances.");
   });
 
+  it("given a summon that always taunts, when its details show, then they say so", () => {
+    const treant = { ...base(), taunts: true };
+
+    show(treant);
+
+    expect(text()).toContain("Provoking — enemies that single out a target");
+  });
+
   it("given a fallen unit, when its details show, then they say it is knocked out", () => {
     const fallen = { ...base(), hp: 0 };
 

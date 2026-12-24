@@ -3,6 +3,7 @@ import {
   GAUGE_FULL,
   hasStatus,
   isAlive,
+  isTaunting,
   type Casting,
   type DamagePreview,
   type Unit,
@@ -70,6 +71,7 @@ export function UnitCell({
     ...(unit.summonedBy && !unit.obstacle
       ? [{ name: "Summon", kind: "summon" }]
       : []),
+    ...(unit.taunts ? [{ name: "Provoking", kind: "taunt" }] : []),
     ...unit.statuses.map((st) => ({
       name:
         st.effect === "shield" || st.effect === "frostArmour"
@@ -102,7 +104,7 @@ export function UnitCell({
     covered ? "covered" : "",
     unit.obstacle ? "boulder" : "",
     hasStatus(unit, "stealth") || hasStatus(unit, "smoke") ? "stealthed" : "",
-    hasStatus(unit, "taunt") ? "taunting" : "",
+    isTaunting(unit) ? "taunting" : "",
     hasStatus(unit, "petrify") ? "petrified" : "",
     hits.some((h) => h.kind === "damage") ? "hit" : "",
   ]
