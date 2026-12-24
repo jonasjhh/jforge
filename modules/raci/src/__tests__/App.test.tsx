@@ -362,6 +362,17 @@ describe("staying in step", () => {
     expect(sockets).toHaveLength(1);
   });
 
+  it("given a tournament open, when it is deleted elsewhere, then it says so, stops trying and isn't offered again", () => {
+    open(...registered);
+
+    act(() => line().onmessage!({ data: JSON.stringify({ type: "deleted" }) }));
+    act(() => void document.dispatchEvent(new Event("visibilitychange")));
+
+    expect(screen.getByRole("alert").textContent).toContain("er slettet");
+    expect(sockets).toHaveLength(1);
+    expect(localStorage.getItem("raci:last-code")).toBeNull();
+  });
+
   it("given a log this version can't replay, when it comes, then it asks for a reload", () => {
     open({ type: "start" });
 

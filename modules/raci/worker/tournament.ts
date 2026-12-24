@@ -3,6 +3,7 @@ import {
   PONG,
   parseEvent,
   replay,
+  summarise,
   type ServerMessage,
   type TournamentLog,
 } from "../shared";
@@ -17,6 +18,7 @@ export interface RoomContext {
   storage: {
     get(key: string): Promise<unknown>;
     put(key: string, value: unknown): Promise<void>;
+    deleteAll(): Promise<void>;
   };
   acceptWebSocket(socket: Socket): void;
   getWebSockets(): Socket[];
@@ -29,6 +31,7 @@ declare const WebSocketRequestResponsePair: new (
 ) => unknown;
 
 const LOG = "log";
+const CHANGED = "changed";
 
 function parseJson(message: unknown): Record<string, unknown> | null {
   if (typeof message !== "string") return null;
@@ -79,20 +82,36 @@ export class RaciTournament {
     return (await this.ctx.storage.get(LOG)) as TournamentLog | undefined;
   }
 
+  private async save(log: TournamentLog): Promise<void> {
+    await Promise.all([
+      this.ctx.storage.put(LOG, log),
+      this.ctx.storage.put(CHANGED, Date.now()),
+    ]);
+  }
+
   async fetch(request: Request): Promise<Response> {
     const log = await this.log();
     if (request.method === "POST") {
       if (log) return Response.json({ error: "Taken" }, { status: 409 });
-      await this.ctx.storage.put(LOG, { revision: 0, events: [] });
+      await this.save({ revision: 0, events: [] });
       return Response.json({ status: "ok" }, { status: 201 });
     }
     if (!log) return Response.json({ error: "Not found" }, { status: 404 });
+    if (request.method === "DELETE") {
+      await this.ctx.storage.deleteAll();
+      for (const each of this.ctx.getWebSockets()) {
+        send(each, { type: "deleted" });
+        each.close(1000);
+      }
+      return new Response(null, { status: 204 });
+    }
     if (request.headers.get("upgrade") !== "websocket") {
-      return Response.json({ status: "ok" });
+      const changed = await this.ctx.storage.get(CHANGED);
+      return Response.json(summarise(log, (changed as number) ?? null));
     }
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
-    send(server, "log", log);
+    send(server, { type: "log", ...log });
     return new Response(null, {
       status: 101,
       webSocket: client,
@@ -103,9 +122,11 @@ export class RaciTournament {
     const log = await this.log();
     if (!log) return;
     const next = change(log, message);
-    if (!next) return send(socket, "rejected", log);
-    await this.ctx.storage.put(LOG, next);
-    for (const each of this.ctx.getWebSockets()) send(each, "log", next);
+    if (!next) return send(socket, { type: "rejected", ...log });
+    await this.save(next);
+    for (const each of this.ctx.getWebSockets()) {
+      send(each, { type: "log", ...next });
+    }
   }
 
   webSocketClose(socket: Socket): void {
@@ -113,13 +134,9 @@ export class RaciTournament {
   }
 }
 
-function send(
-  socket: Socket,
-  type: ServerMessage["type"],
-  log: TournamentLog,
-): void {
+function send(socket: Socket, message: ServerMessage): void {
   try {
-    socket.send(JSON.stringify({ type, ...log } satisfies ServerMessage));
+    socket.send(JSON.stringify(message));
   } catch {
     // A phone that is just leaving; it gets the log when it comes back.
   }

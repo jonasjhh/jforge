@@ -15,7 +15,7 @@ const PING_MS = 15_000;
 /** How long the server may take to answer before the line counts as dead. */
 const ANSWER_MS = 5000;
 
-export type Connection = "connecting" | "live" | "missing";
+export type Connection = "connecting" | "live" | "missing" | "deleted";
 
 export interface LiveTournament {
   connection: Connection;
@@ -51,6 +51,7 @@ export function useTournament(code: string): LiveTournament {
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let deadline: ReturnType<typeof setTimeout> | undefined;
+    let gone = false;
 
     const hangUp = () => {
       clearTimeout(retry);
@@ -62,6 +63,13 @@ export function useTournament(code: string): LiveTournament {
       socket = null;
     };
 
+    /** There is no tournament to come back to, so stop trying. */
+    const giveUp = (why: "missing" | "deleted") => {
+      gone = true;
+      hangUp();
+      setConnection(why);
+    };
+
     const lost = () => {
       hangUp();
       setConnection("connecting");
@@ -70,15 +78,14 @@ export function useTournament(code: string): LiveTournament {
       // A socket can't tell a code nobody has from a bad line, so ask.
       fetch(apiUrl(code)).then(
         (response) => {
-          if (response.status !== 404) return;
-          hangUp();
-          setConnection("missing");
+          if (response.status === 404 && !gone) giveUp("missing");
         },
         () => {},
       );
     };
 
     const connect = () => {
+      if (gone) return;
       hangUp();
       socket = new WebSocket(socketUrl(code));
       socket.onclose = lost;
@@ -88,6 +95,7 @@ export function useTournament(code: string): LiveTournament {
         deadline = undefined;
         if (data === PONG) return;
         const message = JSON.parse(data as string) as ServerMessage;
+        if (message.type === "deleted") return giveUp("deleted");
         setLog({ revision: message.revision, events: message.events });
         setRejected(message.type === "rejected");
         setBusy(false);

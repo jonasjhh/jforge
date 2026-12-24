@@ -26,9 +26,19 @@ not_found_handling = "none"
 name = "RACI_TOURNAMENT"
 class_name = "RaciTournament"
 
+# raci: the one list of tournaments. It opens with the secret RACI_PIN, set
+# in Cloudflare (docs/raci.md).
+[[durable_objects.bindings]]
+name = "RACI_REGISTRY"
+class_name = "RaciRegistry"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RaciTournament"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["RaciRegistry"]
 
 # Different local ports from heatshift (8789/9230) and kinetic (8788/9229)
 # so they can all run side by side. Keep in sync with tooling/ports.ts.

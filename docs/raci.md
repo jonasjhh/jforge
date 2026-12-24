@@ -77,6 +77,17 @@ names them all, and they agree on the first challenger.
 - Every change has a revision. A message from a phone that hadn't seen the
   latest is refused, so two scorekeepers can't register the same duel twice.
 - There are no accounts: anyone with the code can follow and register.
+- The overview of all tournaments, and deleting them, takes a PIN: the
+  Worker's secret `RACI_PIN` (`npx wrangler secret put RACI_PIN`, or in
+  Cloudflare's dashboard; locally in `.dev.vars`). Without one set, nobody
+  gets in. Ten wrong PINs within 15 minutes, from everyone together, shut
+  the overview for the rest of them; tournaments go on regardless.
+- The list is a Durable Object too (`RACI_REGISTRY`, class `RaciRegistry`
+  in `worker/registry.ts`). It holds only codes, added when a tournament is
+  opened, so one from before the list is on it once opened again. The
+  overview shows the 200 newest.
+- Any tournament can be deleted, finished or not, by typing its code to
+  confirm. It is gone for good, and phones that have it open are told.
 - Stored tournaments are replayed by the rules as they are now. Changing a
   rule changes the scores of tournaments under way, and one whose events
   are no longer allowed can't be shown.

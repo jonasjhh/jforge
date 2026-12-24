@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ROUNDS, playerById } from "../shared";
 import { EVENT_NAMES, pointsText } from "./format";
 import { PhasePanel } from "./PhasePanel";
+import { lastCode } from "./lastCode";
 import { Standings } from "./Standings";
 import { useTournament } from "./useTournament";
 
@@ -14,6 +15,11 @@ export function TournamentScreen({ code, onLeave }: Props) {
   const live = useTournament(code);
   const { connection, log, tournament } = live;
   const [copied, setCopied] = useState(false);
+
+  const gone = connection === "missing" || connection === "deleted";
+  useEffect(() => {
+    if (gone) lastCode.forget(code);
+  }, [gone, code]);
 
   const share = async () => {
     const link = `${location.origin}/raci/${code}`;
@@ -41,11 +47,15 @@ export function TournamentScreen({ code, onLeave }: Props) {
     </header>
   );
 
-  if (connection === "missing") {
+  if (gone) {
     return (
       <main className="page">
         {header}
-        <p role="alert">Fant ingen turnering med koden {code}.</p>
+        <p role="alert">
+          {connection === "deleted"
+            ? `Turneringen ${code} er slettet.`
+            : `Fant ingen turnering med koden ${code}.`}
+        </p>
       </main>
     );
   }

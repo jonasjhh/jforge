@@ -7,7 +7,7 @@ import { meleeApi } from "@jforge/melee/worker";
 import { raciApi, type RaciEnv } from "@jforge/raci/worker";
 
 // The runtime finds a Durable Object's class among the Worker's exports.
-export { RaciTournament } from "@jforge/raci/worker";
+export { RaciRegistry, RaciTournament } from "@jforge/raci/worker";
 
 // Bindings of the shared Worker. Module bindings (Durable Objects, secrets)
 // are added here as modules need them.

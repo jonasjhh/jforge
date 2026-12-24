@@ -1,4 +1,4 @@
-import type { TournamentEvent } from "../shared";
+import { ROUNDS, type Summary, type TournamentEvent } from "../shared";
 
 const number = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 3 });
 
@@ -13,6 +13,28 @@ export const pointsText = (n: number) => `${n} poeng`;
 /** "Kari", "Kari og Ola", "Kari, Ola og Per". */
 export const names = (players: { name: string }[]) =>
   new Intl.ListFormat("nb-NO").format(players.map((p) => p.name));
+
+/** How far a tournament has come. */
+export function statusText({ status, round, winner }: Summary): string {
+  switch (status) {
+    case "registration":
+      return "Påmelding";
+    case "playing":
+      return `Runde ${round} av ${ROUNDS}`;
+    case "suddenDeath":
+      return "Sudden Death";
+    case "finished":
+      return `Ferdig: ${winner} vant`;
+    case null:
+      return "Kan ikke vises";
+  }
+}
+
+export const dateText = (ms: number) =>
+  new Date(ms).toLocaleString("nb-NO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
 /** A distance as typed, with a comma or a point, or null. */
 export function parseDistance(text: string): number | null {
