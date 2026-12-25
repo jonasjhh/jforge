@@ -314,4 +314,15 @@ describe("designs' skills beside the starter classes'", () => {
 
     expect(clashes.map((s) => s.id)).toEqual([]);
   });
+
+  it("given the Fighter's Brace and the Scout's Focus, when they are read, then both last 300, long enough to earn back their turn", () => {
+    const { skills } = starterLibrary();
+
+    const lasting = ["brace", "focus"].map((id) => {
+      const effect = skills.find((s) => s.id === id)!.effect;
+      return effect.type === "modify" ? effect.modifier.duration : null;
+    });
+
+    expect(lasting).toEqual([300, 300]);
+  });
 });

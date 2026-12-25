@@ -1223,9 +1223,9 @@ magic). Their stats are close to the starter Warrior, Rogue, and Mage and
 Healer. Each has two plain skills (`bases.ts`), weaker than what
 tier 1 does with the same idea, both learned at level 1 in jrpg:
 the Fighter **Power Strike** (3 MP, a strike x1.4) and **Brace** (2 MP,
-on itself: defence x1.5 for 150 game time); the Scout **Throwing
+on itself: defence x1.5 for 300 game time); the Scout **Throwing
 Knife** (3 MP, a thrown strike x1.1) and **Focus** (4 MP, on itself:
-attack x1.3 for 150); the Scholar **Magic Missile** (4 MP, arcane
+attack x1.3 for 300); the Scholar **Magic Missile** (4 MP, arcane
 magic x0.9 on one exposed foe) and **Mend** (6 MP, heals one ally x1.2
 magic, where Heal is x1.6). Each base leads to **tier 1** of broad roles, linked in
 the catalogue: Fighter to **Guard** (tank), **Warrior**
