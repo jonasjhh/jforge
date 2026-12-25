@@ -118,8 +118,8 @@ export const YARDSTICK_SKILLS: Record<string, YardstickSkill> = {
  */
 export const BUDGET_SHARE: Record<Difficulty, number> = {
   easy: 0.6,
-  normal: 0.94,
-  hard: 0.98,
+  normal: 0.97,
+  hard: 1.02,
 };
 
 /** What every map adds to the enemies' share, without end. */

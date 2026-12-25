@@ -9,8 +9,9 @@ import {
   type Stats,
 } from "@jforge/rules/core";
 import { starterClassId, starterSummonId } from "@jforge/content/catalogue";
-import { estimateThreat, type CombatantDef } from "@jforge/battle";
+import { type CombatantDef } from "@jforge/battle";
 import * as c from "@jforge/content/starter";
+import { threatCost } from "./threatCost";
 import type { PastClass } from "./run";
 import { clampLevel, statsAtLevel } from "./progression";
 
@@ -392,7 +393,7 @@ function grownFrom(
 /**
  * A character as melee fights with it at `level`: its type's stats grown
  * to that level before gear (each level by the class held then, `past`), and its skills at that level. An enemy's
- * threat is estimated again from all of that. Null if its type is gone.
+ * threat is what it then costs (threatCost). Null if its type is gone.
  */
 export function levelledDef(
   library: Library,
@@ -419,6 +420,6 @@ export function levelledDef(
   // Enemies take a share of the encounter budget that grows with their
   // stats, so stronger stats or better gear mean fewer of them.
   return archetype.kind === "enemy"
-    ? { ...grown, threat: estimateThreat(grown) }
+    ? { ...grown, threat: threatCost(grown, archetype.id) }
     : grown;
 }

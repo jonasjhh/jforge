@@ -1726,16 +1726,17 @@ party's levels, classes or gear, so being ahead of the map pays.
   nothing from ten on; one behind the map 10% more, at most double
   (`xpShare`). Training is always a full level.
 - **Numbers** (`threatBudget`): the enemies' threat is a share (Easy 0.6,
-  Normal 0.94, Hard 0.98) of that of as many base-class members in basic
+  Normal 0.97, Hard 1.02) of that of as many base-class members in basic
   gear at the map's level, with a fixed copy of their skills
   (`YARDSTICK_SKILLS`), times the map's `toughness`, which keeps rising. At most ten
   enemies stand in a battle (`MAX_ENEMIES`); if the budget pays for more,
-  they are of a higher level instead.
+  they are of a higher level instead. Healers, enemies that hurt from
+  afar and the Raider cost more than their threat (`threatCost.ts`).
 - **Gear tier** (`mapTier`): one better a map up to Masterwork on map 4,
   then one every five maps. Prices and gold rise with it alike
   (`priceLevel`), so a battle's gold always buys as much.
 
-Auto-played parties win about 82% of the first map's Normal battles, 81%
+Auto-played parties win about 89% of the first map's Normal battles, 81%
 on map 20, 65% on map 50 and 51% on map 100 (every battle counted, not only
 those of parties that got that far); a test keeps the first map in its
 bands. The run is saved in the browser after every

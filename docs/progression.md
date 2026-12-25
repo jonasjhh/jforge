@@ -165,7 +165,7 @@ experience they pay.
   without end. Elite battles add 2 and the final battle 3 (`RANK_LEVELS`).
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
   enemies is that of as many base-class members in basic gear at the
-  map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.94, Hard 0.98) × the map's
+  map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.97, Hard 1.02) × the map's
   `toughness`. Those members are measured with a fixed copy of their skills'
   numbers (`YARDSTICK_SKILLS`), so improving a base class's skill doesn't
   bring stronger enemies; the copy changes only to change the enemies.
@@ -173,6 +173,11 @@ experience they pay.
   the gear a party has by then; the second map is eased.
 - **At most ten enemies** (`MAX_ENEMIES`): a bigger budget goes into their
   level.
+- **Dearer kinds** (`threatCost.ts`): some enemies play stronger than their
+  estimate, so they take more of the budget and fewer of them come, each as
+  strong as ever. Healers of others cost 30% more, those that hurt from
+  afar (a ranged weapon or a damage spell) 20%, the Raider 10%. Only the
+  highest counts, and experience and gold don't change.
 
 ### What follows from this
 
@@ -192,17 +197,19 @@ experience they pay.
 
   | Map | Easy | Normal | Elite | Final |
   | --- | ---- | ------ | ----- | ----- |
-  | 1   | 100% | 82%    | 63%   | 52%   |
-  | 2   | 100% | 85%    | 72%   | 70%   |
-  | 3   | 100% | 73%    | 64%   | 70%   |
-  | 5   | 100% | 84%    | 90%   | 65%   |
+  | 1   | 100% | 89%    | 64%   | 69%   |
+  | 2   | 100% | 90%    | 82%   | 80%   |
+  | 3   | 100% | 83%    | 72%   | 78%   |
+  | 5   | 100% | 85%    | 70%   | 72%   |
   | 10  | 100% | 83%    | 67%   | 82%   |
   | 20  | 98%  | 81%    | 82%   | 69%   |
   | 50  | 94%  | 65%    | 50%   | 62%   |
   | 75  | 94%  | 64%    | 43%   | 38%   |
   | 100 | 88%  | 51%    | 40%   | 50%   |
 
-  Measured over 40 runs to map 10 and 16 past it (so elite and final rates
+  Maps 1 to 5 are measured over 90 runs; the deeper ones are from before
+  Throwing Knife, the Fighter's costs and the dearer kinds changed, over
+  40 runs to map 10 and 16 past it (so elite and final rates
   are rough), the party levelling, taking on new classes as soon as they
   can (any that is open) and buying gear in each town, with the first four
   skills each member learned and no consumables (the AI uses none).

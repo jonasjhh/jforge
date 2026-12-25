@@ -1,10 +1,11 @@
-import { estimateThreat, type CombatantDef } from "@jforge/battle";
+import type { CombatantDef } from "@jforge/battle";
 import { jrpgLibrary } from "@jforge/content/jrpg";
 import { creatureOf } from "@jforge/rules/core";
+import { threatCost } from "./threatCost";
 
 // jrpg's own versions of the catalogue's designs, for fights outside a
 // run (the opening battle): compiled from jrpg's content, an enemy with
-// the threat the battle estimates for it, as in a run (growth.ts).
+// what it costs of a battle's budget, as in a run (threatCost.ts).
 
 const library = jrpgLibrary();
 
@@ -14,6 +15,6 @@ export function jrpgUnit(archetypeId: string): CombatantDef {
   if (!design) throw new Error(`jrpg has no archetype ${archetypeId}`);
   const archetype = library.archetypes.find((a) => a.id === archetypeId)!;
   return archetype.kind === "enemy"
-    ? { ...design, threat: estimateThreat(design) }
+    ? { ...design, threat: threatCost(design, archetypeId) }
     : design;
 }
