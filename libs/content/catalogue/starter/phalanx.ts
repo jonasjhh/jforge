@@ -14,7 +14,7 @@ export const shieldWall: Skill = {
   name: "Shield Wall",
   category: "skill",
   description:
-    "You and every ally in your row raise your guard: defence x1.5 for a while.",
+    "You and every ally in your row raise your guard: defence x1.5 for a long while.",
   mpCost: 4,
   target: "self",
   area: "row",
@@ -25,7 +25,7 @@ export const shieldWall: Skill = {
       stat: "defence",
       op: "mul",
       value: 1.5,
-      duration: 150,
+      duration: 300,
       harmful: false,
     },
   },
@@ -93,7 +93,7 @@ export const setSpears: Skill = {
       id: "set-spears",
       name: "Set Spears",
       effect: "setSpears",
-      interval: 150,
+      interval: 240,
     }),
   },
 };

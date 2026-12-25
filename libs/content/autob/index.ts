@@ -1,4 +1,4 @@
-import type { GearKind, Library } from "@jforge/rules/core";
+import type { GearKind, Library, Skill } from "@jforge/rules/core";
 import { WORLD_GEAR, catalogue, select } from "../catalogue";
 import { STARTER_UNITS } from "../picks";
 
@@ -65,12 +65,33 @@ const AUTOB_GEAR: string[] = WORLD_GEAR.filter((g) =>
   AUTOB_KINDS.includes(g.slot),
 ).map((g) => g.id);
 
+/**
+ * How long a class's buff lasts in autob, by skill id, where that isn't
+ * the catalogue's: its price tiers go by these.
+ */
+const AUTOB_DURATIONS: Record<string, number> = {
+  haste: 150,
+  "shield-wall": 150,
+};
+
+/** `skill` lasting as long as it does in autob. */
+function inAutob(skill: Skill): Skill {
+  const duration = AUTOB_DURATIONS[skill.id];
+  const { effect } = skill;
+  if (duration === undefined || effect.type !== "modify") return skill;
+  return {
+    ...skill,
+    effect: { ...effect, modifier: { ...effect.modifier, duration } },
+  };
+}
+
 /** autob's content: its archetypes, their characters and its gear. */
 export function autobLibrary(): Library {
   const library = select(catalogue(), AUTOB_ARCHETYPES);
   const gear = new Set(AUTOB_GEAR);
   return {
     ...library,
+    skills: library.skills.map(inAutob),
     gear: library.gear.filter((g) => gear.has(g.id)),
     archetypes: library.archetypes.map((a) =>
       AUTOB_SKILLS[a.id] ? { ...a, skills: AUTOB_SKILLS[a.id]! } : a,

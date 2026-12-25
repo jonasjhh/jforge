@@ -19,7 +19,7 @@ export const haste: Skill = {
       stat: "speed",
       op: "mul",
       value: 1.5,
-      duration: 150,
+      duration: 240,
       harmful: false,
     },
   },

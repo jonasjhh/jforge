@@ -92,7 +92,7 @@ export const closeRanks: Skill = {
       id: "close-ranks",
       name: "Close Ranks",
       effect: "closeRanks",
-      interval: 150,
+      interval: 240,
     }),
   },
 };

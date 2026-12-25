@@ -57,7 +57,7 @@ export const stoneSkin: Skill = {
   name: "Stone Skin",
   category: "spell",
   description:
-    "An ally's skin turns to stone: defence x1.5 and it can't be pushed or pulled, for a while.",
+    "An ally's skin turns to stone: defence x1.5 and it can't be pushed or pulled, for a long while.",
   mpCost: 6,
   target: "ally",
   area: "single",
@@ -68,7 +68,7 @@ export const stoneSkin: Skill = {
       name: "Stone Skin",
       effect: "stoneSkin",
       stat: "magic",
-      interval: 150,
+      interval: 300,
     }),
   },
 };

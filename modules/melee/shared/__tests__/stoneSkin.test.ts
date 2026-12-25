@@ -80,7 +80,7 @@ function skinnedFoe(): BattleState {
 }
 
 describe("Stone Skin", () => {
-  it("given an ally, when the Geomancer casts Stone Skin on them, then their defence is x1.5 for 150 game time, for 6 MP", () => {
+  it("given an ally, when the Geomancer casts Stone Skin on them, then their defence is x1.5 for 300 game time, for 6 MP", () => {
     const state = geoTurn();
 
     const { state: after } = cast(state, stoneSkin.id, {
@@ -91,7 +91,7 @@ describe("Stone Skin", () => {
 
     const ally = unit(after, ALLY);
     expect(ally.statuses).toContainEqual(
-      expect.objectContaining({ id: "stoneSkin", interval: 150 }),
+      expect.objectContaining({ id: "stoneSkin", interval: 300 }),
     );
     expect(effectiveStat(ally, "defence")).toBe(15);
     expect(unit(after, GEO).mp).toBe(geomancer.stats.maxMp - 6);

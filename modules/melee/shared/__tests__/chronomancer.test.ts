@@ -54,7 +54,7 @@ function turnsUntil(state: BattleState, id: string, time: number): number {
 }
 
 describe("Haste and Slow", () => {
-  it("given an ally, when the Chronomancer hastes it, then its speed is x1.5 until time 170, for the MP cost", () => {
+  it("given an ally, when the Chronomancer hastes it, then its speed is x1.5 until time 260, for the MP cost", () => {
     const state = chronoTurn();
 
     const { state: after, events } = cast(state, "haste", ally);
@@ -67,8 +67,8 @@ describe("Haste and Slow", () => {
     });
     expect(effectiveStat(unit(after, "player-0-0"), "speed")).toBe(15);
     expect(after.units[0]!.mp).toBe(chronomancer.stats.maxMp - haste.mpCost);
-    // Lasts 150: expires at time 170.
-    expect(unit(after, "player-0-0").modifiers[0]!.expiresAt).toBe(170);
+    // Lasts 240: expires at time 260.
+    expect(unit(after, "player-0-0").modifiers[0]!.expiresAt).toBe(260);
   });
 
   it("given an enemy, when the Chronomancer slows it, then its speed halves", () => {

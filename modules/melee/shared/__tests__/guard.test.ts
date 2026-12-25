@@ -167,7 +167,7 @@ describe("Provoke", () => {
     expect(command).toEqual({ type: "attack", targetId: GUARD });
   });
 
-  it("given the Guard provoking, when the battle runs on, then the taunt expires after 150", () => {
+  it("given the Guard provoking, when the battle runs on, then the taunt expires after 240", () => {
     let state = provoked();
     const from = state.time;
     let expiredAt: number | null = null;
@@ -186,7 +186,7 @@ describe("Provoke", () => {
     }
 
     expect(expiredAt).not.toBeNull();
-    expect(expiredAt! - from).toBeCloseTo(150, 0);
+    expect(expiredAt! - from).toBeCloseTo(240, 0);
   });
 
   it.each([

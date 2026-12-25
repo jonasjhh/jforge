@@ -37,7 +37,7 @@ export const warCry: Skill = {
   name: "War Cry",
   category: "spell",
   description:
-    "Rally your row: you and every ally in it get attack x1.3 for a while.",
+    "Rally your row: you and every ally in it get attack x1.3 for a long while.",
   mpCost: 5,
   target: "self",
   area: "row",
@@ -48,7 +48,7 @@ export const warCry: Skill = {
       stat: "attack",
       op: "mul",
       value: 1.3,
-      duration: 150,
+      duration: 300,
       harmful: false,
     },
   },

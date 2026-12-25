@@ -411,7 +411,7 @@ the finisher threshold. So char can make a lesser Blessing or a deeper
 Expose without new code.
 
 - **Provoke** (Guard; the Warrior's until the Guard came): a
-  **taunt** status on the Guard itself (150 game time, 5 MP). While it
+  **taunt** status on the Guard itself (240 game time, 5 MP). While it
   lasts, an enemy that singles out a target (a weapon attack, or a skill
   with a `single` area aimed at an enemy) must pick a taunting unit among
   those it could pick: for attacks and strikes, those in reach; for other
@@ -419,7 +419,7 @@ Expose without new code.
   enemy that can't reach the Guard is free; area skills are free;
   stealth wins over taunt (a hidden taunter binds no one). The AI casts
   it only with allies to cover, and less the more the Guard is hurt.
-- **Iron Stance** (Guard): its own defence x2 for 150 game time, 4 MP:
+- **Iron Stance** (Guard): its own defence x2 for 300 game time, 4 MP:
   the Fighter's Brace made stronger. With Provoke it soaks the weapon hits
   it draws; it stacks with Shield Wall.
 - **Second Wind** (Guard): heals the Guard by a quarter of its max
@@ -442,7 +442,7 @@ Expose without new code.
   AI counts the hit as danger when it steps or charges, and weighs the
   wall's x0.75 in where it stands; it raises a wall for each melee
   enemy facing it, up to two.
-- **Close Ranks** (Spearman): a `closeRanks` status on itself for 150
+- **Close Ranks** (Spearman): a `closeRanks` status on itself for 240
   game time, 4 MP. Half of each melee hit (a weapon attack or a strike
   that isn't thrown; not spells or ranged hits) on an ally next to it,
   across or along, comes off the Spearman instead (`CLOSE_RANKS_SHARE`).
@@ -472,7 +472,7 @@ Expose without new code.
   parry previews as 0, so the AI looks elsewhere; the AI raises a Parry
   (SUPPORT_VALUE) only with an enemy melee fighter in its column or
   either neighbour, and not while one is up.
-- **Footwork** (Duelist): its own speed x1.3 for 150 game time, 4 MP.
+- **Footwork** (Duelist): its own speed x1.3 for 300 game time, 4 MP.
 - **Puncture** (Duelist): a strike x0.9 with half the target's defence
   counted (`armourPierce: 0.5`), 4 MP.
 - **Summon Magic Blade** (Enchanter): 8 MP, summons a **Magic Blade** in
@@ -587,7 +587,7 @@ Expose without new code.
   lifeline (Last Rites) still holds it at 1 HP and immunity to the
   sword's type stops it. The AI values it as a sure knock-out.
 - **War Cry** (Warrior): a `self` skill with the row area: the Warrior and
-  every ally in its row get attack x1.3 for 150 game time, 5 MP. Weapon
+  every ally in its row get attack x1.3 for 300 game time, 5 MP. Weapon
   hits and strikes only; spells use magic.
 - **Rend** (Warrior): a sword strike at x0.8 that leaves
   a target it doesn't knock out **bleeding**: slash damage over time,
@@ -602,7 +602,7 @@ Expose without new code.
   Arrow's burn.
 - **Shield Wall** (Phalanx): a `self` skill with the **row** area (the
   aimed cell's whole row, on its own side only): the Phalanx and every
-  ally in its row get defence x1.5 for 150 game time, 4 MP. It hardens
+  ally in its row get defence x1.5 for 300 game time, 4 MP. It hardens
   the front line against weapons; spells go through spirit and are not
   affected.
 - **Intercept** (Phalanx): an **intercept** status on an ally **next to** the
@@ -618,7 +618,7 @@ Expose without new code.
 - **Shield Bash** (Phalanx): a pike strike at x0.8 that pushes the enemy
   one row back (5 MP); blocked, it crashes for x1.5 impact instead (the
   same rule as other pushes).
-- **Set Spears** (Phalanx): a **setSpears** status on itself, 150 game
+- **Set Spears** (Phalanx): a **setSpears** status on itself, 240 game
   time, 5 MP. While it lasts and the Phalanx stands (not turned to
   stone), an enemy with a melee weapon that hits a unit in the Phalanx's
   row (the Phalanx too) from the Phalanx's column or either neighbour
@@ -781,7 +781,7 @@ Expose without new code.
   deals blunt damage and Shatter impact (boulders are stone: weak to
   impact).
 - **Stone Skin** (Geomancer): 6 MP, one ally, a helpful `stoneSkin`
-  status for 150 game time: defence x1.5 (its `defence` strength), and pushes and pulls don't move
+  status for 300 game time: defence x1.5 (its `defence` strength), and pushes and pulls don't move
   it (Upheaval, pushing and pulling strikes). A pushing strike then lands
   as a normal hit, not a crash (`stoneSkin.ts`).
 - **Petrify** (Geomancer): 8 MP, one enemy, a harmful `petrify` status
@@ -870,7 +870,7 @@ Expose without new code.
   and the boost against the Imp, counted for as much of a summon's worth
   as it has HP left, so it gives up a hurt Imp sooner.
 - **Haste / Slow / Quicken** (Chronomancer): Haste and Slow are timed
-  speed modifiers (x1.5 / x0.5 for 150 game time) applied by a `modify`
+  speed modifiers (x1.5 for 240 game time, x0.5 for 150) applied by a `modify`
   skill effect; Slow is harmful, so Cure removes it. Quicken (a `gauge`
   effect) fills another ally's gauge so it acts right after this turn;
   not on the caster, a unit already ready, or one that is casting.
@@ -1085,6 +1085,11 @@ Still open:
 Guidelines for good design, not hard rules: nothing enforces them, and a
 skill may break one for a reason worth stating.
 
+- **A buff outlasts its turn.** One that costs a whole turn should last
+  long enough to give back more than that turn: 300 game time for a plain
+  one on attack, speed or defence, 240 for a stronger one, 150 or less only
+  for what is very strong (Ward, Last Rites). autob keeps Haste and Shield
+  Wall at 150 (`AUTOB_DURATIONS`), as its price tiers go by them.
 - **Utility pays its way.** A skill that neither deals damage nor heals
   should either do something else as well or be cheap: at most a quarter
   of its class's max MP, so it can be cast at least four times a battle
@@ -1239,7 +1244,7 @@ front-line swordsman of shadow magic, 115 HP, attack 20, magic 14,
 shadow resistance x0.5, with **Shadow Edge** (6 MP, a shadow strike
 x1.2 that drains 30%), **Umbral Sweep** (10 MP, a shadow wave x0.4, half
 from magic, up to x2.5 on the wounded with `wounded: 1.5`) and **Blood
-Pact** (2 MP and 15 HP, attack x1.4 for 150 game time). The second is
+Pact** (2 MP and 15 HP, attack x1.4 for 300 game time). The second is
 the **Spellblade** (from Duelist and Mage; `spellblade.ts`): a quick
 front-line fencer of fire and lightning, 95 HP, attack 17, magic 16,
 speed 14, fire and lightning resistance x0.75, with **Arc Slash** (6 MP,
