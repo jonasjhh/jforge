@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest";
 import { blankCharacter, type Library } from "@jforge/rules/core";
 import { basicGear } from "@jforge/content/catalogue";
 import { TRAVELLER_NAMES, jrpgLibrary } from "@jforge/content/jrpg";
+import { FIND_ROWS, LANES, choices, generateLevel } from "../level";
 import {
-  FIND_ROWS,
-  LANES,
+  EARLY_LENGTHS,
   LEVEL_LENGTH_SPREAD,
   MIN_LEVEL_LENGTH,
-  choices,
-  generateLevel,
-} from "../level";
+} from "../scaling";
 import { isClass } from "../party";
 import { startRun, type Encounter, type Run, type Stop } from "../run";
 import { classStep } from "../paths";
@@ -17,6 +15,9 @@ import { withGearTiers } from "../world";
 
 const library = jrpgLibrary();
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+
+/** The first map of full length. */
+const FULL_MAP = EARLY_LENGTHS.length + 1;
 
 /** The level a new run with `seed` would get at `depth`. */
 const level = (seed: number, depth = 1, change?: (l: Library) => Library) => {
@@ -44,12 +45,32 @@ const basicOnly = (l: Library): Library => ({
 });
 
 describe("generateLevel's shape", () => {
-  it("given forty seeds, when levels are made, then both the shortest and the longest length come up", () => {
-    const lengths = levels().map((map) => map.length);
+  it("given forty seeds, when levels past the first maps are made, then both the shortest and the longest length come up", () => {
+    const lengths = levels(FULL_MAP).map((map) => map.length);
 
     expect(Math.min(...lengths)).toBe(MIN_LEVEL_LENGTH);
     expect(Math.max(...lengths)).toBe(MIN_LEVEL_LENGTH + LEVEL_LENGTH_SPREAD);
   });
+
+  it.each([
+    [1, 5],
+    [2, 7],
+    [3, 9],
+    [4, 11],
+  ])(
+    "given forty seeds, when map %i is made, then it is %i stops long and offers an ally in its first row of finds",
+    (depth, length) => {
+      const maps = levels(depth);
+
+      const firstFinds = maps.map((map) => map.find(isFindRow)!);
+      const allies = firstFinds.map(
+        (row) => row.filter((s) => s.encounter.kind === "ally").length,
+      );
+
+      expect(new Set(maps.map((map) => map.length))).toEqual(new Set([length]));
+      expect(new Set(allies)).toEqual(new Set([1]));
+    },
+  );
 
   it("given forty seeds, when levels are made, then the first and the last stop stand in the middle lane", () => {
     const ends = levels().flatMap((map) => [map[0]!, map.at(-1)!]);
@@ -112,7 +133,7 @@ describe("generateLevel's shape", () => {
 
 describe("generateLevel's finds", () => {
   it("given forty seeds, when levels are made, then none has more find rows than allowed and some have that many", () => {
-    const counts = levels().map((map) => map.filter(isFindRow).length);
+    const counts = levels(FULL_MAP).map((map) => map.filter(isFindRow).length);
 
     expect(Math.max(...counts)).toBe(FIND_ROWS);
   });
@@ -286,7 +307,7 @@ describe("generateLevel's battles", () => {
   });
 
   it("given forty seeds, when levels are made, then about half the battle rows past the middle hold one elite and some levels have several", () => {
-    const maps = levels();
+    const maps = levels(FULL_MAP);
     const late = (map: Stop[][]) =>
       map.filter(
         (row, i) =>

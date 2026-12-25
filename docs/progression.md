@@ -136,7 +136,8 @@ experience they pay.
   Linnet and the Scholar Pip, set out at level 1 (`START_LEVEL`).
 - **Experience per battle** (`battleXp`, `scaling.ts`): a typical road's
   battles together pay the levels from this map's to the next one's: two a
-  map up to map 5, then one. Easy battles weigh 0.6, Normal 1, Hard 1.5.
+  map up to map 5, then one. The first maps are shorter (`EARLY_LENGTHS`:
+  5, 7, 9 and 11 stops), so each of their battles pays more. Easy battles weigh 0.6, Normal 1, Hard 1.5.
   - It isn't split: party size doesn't matter.
   - Members ahead of the next map gain 10% less per level, those behind
     this one 10% more (`xpShare`, between nothing and double).
@@ -148,7 +149,8 @@ experience they pay.
   ahead they are.
 - **Gold** (`battleGold`): 30 for a Normal battle, 18 for an Easy and 60
   for a Hard one, times the map's price level (`priceLevel`: its gear tier
-  plus one). A map pays about 300 times that.
+  plus one). A map pays about 300 times that:
+  the short first maps pay more a battle, to the same total.
 - **Prices** rise by the same price level: plain gear costs 25 to 60, as
   much again per tier, and sells for half; consumables cost 15 to 60, at
   most three of each. Carrying three of all five costs 495 times the price
@@ -164,8 +166,9 @@ experience they pay.
 - **Enemy level** (`mapLevel`): 1, 3, 5, 7, 9, then one more a map,
   without end. Elite battles add 2 and the final battle 3 (`RANK_LEVELS`).
 - **Enemy count** (`threatBudget`): the total threat of an encounter's
-  enemies is that of as many base-class members in basic gear at the
-  map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.97, Hard 1.02) × the map's
+  enemies is that of as many base-class members as the map expects
+  (`expectedParty`: 3.3, 3.8, 4.25 and 4.7 on the first maps, then five), in
+  basic gear at the map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.97, Hard 1.02) × the map's
   `toughness`. Those members are measured with a fixed copy of their skills'
   numbers (`YARDSTICK_SKILLS`), so improving a base class's skill doesn't
   bring stronger enemies; the copy changes only to change the enemies.
@@ -183,7 +186,8 @@ experience they pay.
 
 - **Levels, gear, new classes and better skills make battles easier**, as enemies answer
   none of them.
-  Only a bigger party meets more enemies.
+  Nor do they answer the party's size: a recruit is all gain, and going on
+  with three members wins only about 3 in 10 battles from map 4.
 - **Training is a lead on the map.** Spread over the party it keeps
   everyone about a level ahead. All of it on one member puts them about 5
   levels ahead by map 10, 10 by map 20 and 20 by map 50.
@@ -197,17 +201,18 @@ experience they pay.
 
   | Map | Easy | Normal | Elite | Final |
   | --- | ---- | ------ | ----- | ----- |
-  | 1   | 100% | 89%    | 64%   | 69%   |
-  | 2   | 100% | 90%    | 82%   | 80%   |
-  | 3   | 100% | 83%    | 72%   | 78%   |
-  | 5   | 100% | 85%    | 70%   | 72%   |
+  | 1   | 100% | 87%    | 62%   | 72%   |
+  | 2   | 99%  | 89%    | 85%   | 86%   |
+  | 3   | 99%  | 84%    | 80%   | 81%   |
+  | 5   | 100% | 87%    | 82%   | 81%   |
   | 10  | 100% | 83%    | 67%   | 82%   |
   | 20  | 98%  | 81%    | 82%   | 69%   |
   | 50  | 94%  | 65%    | 50%   | 62%   |
   | 75  | 94%  | 64%    | 43%   | 38%   |
   | 100 | 88%  | 51%    | 40%   | 50%   |
 
-  Maps 1 to 5 are measured over 90 runs; the deeper ones are from before
+  Maps 1 to 5 are measured over 64 runs that recruit whenever they can;
+  the deeper ones are from before
   Throwing Knife, the Fighter's costs and the dearer kinds changed, over
   40 runs to map 10 and 16 past it (so elite and final rates
   are rough), the party levelling, taking on new classes as soon as they
@@ -217,6 +222,8 @@ experience they pay.
 ### Where to change the feel
 
 - **To make depth harder or easier:** change `toughness`.
+- **To make the first maps longer, or their enemies more:** change
+  `EARLY_LENGTHS` or `EARLY_PARTIES`.
 - **To speed up or slow down levelling:** change `mapLevel`, which enemies
   and experience both follow.
 - **To let a party get further ahead:** change `xpShare`.

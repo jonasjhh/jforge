@@ -27,6 +27,7 @@ import {
   YARDSTICK_SKILLS,
   battleGold,
   battleXp,
+  expectedParty,
   mapLevel,
   toughness,
   xpShare,
@@ -92,7 +93,7 @@ export function threatBudget(run: Run, difficulty: Difficulty): number {
       : 0;
   });
   const average = threats.reduce((a, b) => a + b, 0) / (threats.length || 1);
-  const expected = average * run.party.length;
+  const expected = average * expectedParty(run.depth);
   return expected * BUDGET_SHARE[difficulty] * toughness(run.depth);
 }
 

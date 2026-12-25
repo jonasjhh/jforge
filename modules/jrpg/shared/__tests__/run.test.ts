@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   BUDGET_SHARE,
+  EARLY_LENGTHS,
+  LEVEL_LENGTH_SPREAD,
   MAX_ENEMIES,
+  MIN_LEVEL_LENGTH,
   YARDSTICK_SKILLS,
+  expectedParty,
   toughness,
 } from "../scaling";
 import { gearTier, withGearTiers } from "../world";
@@ -14,9 +18,7 @@ import { starterClassId } from "@jforge/content/catalogue";
 import {
   GEAR_CHOICES,
   LANES,
-  LEVEL_LENGTH_SPREAD,
   MAX_PACK_KINDS,
-  MIN_LEVEL_LENGTH,
   START_LEVEL,
   battleFor,
   battleSeed,
@@ -197,7 +199,9 @@ describe("generateLevel", () => {
     const world = withGearTiers(run.library, depth);
     return generateLevel(world, run.party, seed, depth);
   };
-  const levels = () => SEEDS.map((seed) => level(seed));
+  const levels = (depth = 1) => SEEDS.map((seed) => level(seed, depth));
+  /** The first map of full length. */
+  const FULL_MAP = EARLY_LENGTHS.length + 1;
   const isFind = (stop: Stop) => stop.encounter.kind !== "battle";
   const isElite = (stop: Stop) =>
     stop.encounter.kind === "battle" && stop.encounter.rank === "elite";
@@ -219,8 +223,8 @@ describe("generateLevel", () => {
     expect(deep).not.toEqual(shallow);
   });
 
-  it("given forty seeds, when levels are made, then their lengths vary within the bounds", () => {
-    const lengths = new Set(levels().map((map) => map.length));
+  it("given forty seeds, when levels past the first maps are made, then their lengths vary within the bounds", () => {
+    const lengths = new Set(levels(FULL_MAP).map((map) => map.length));
 
     expect(lengths.size).toBeGreaterThan(1);
     expect(Math.min(...lengths)).toBeGreaterThanOrEqual(MIN_LEVEL_LENGTH);
@@ -324,8 +328,8 @@ describe("generateLevel", () => {
     expect(running).toEqual([]);
   });
 
-  it("given forty seeds, when levels are made, then each has an ally, gear and training", () => {
-    const wrong = levels().filter((map) => {
+  it("given forty seeds, when levels past the first maps are made, then each has an ally, gear and training", () => {
+    const wrong = levels(FULL_MAP).filter((map) => {
       const kinds = new Set(everything(map).map((e) => e.kind));
       return !kinds.has("ally") || !kinds.has("gear") || !kinds.has("training");
     });
@@ -333,8 +337,8 @@ describe("generateLevel", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("given forty seeds, when levels are made, then each has an elite battle, none in the first half", () => {
-    const wrong = levels().filter((map) => {
+  it("given forty seeds, when levels past the first maps are made, then each has an elite battle, none in the first half", () => {
+    const wrong = levels(FULL_MAP).filter((map) => {
       const rows = map.flatMap((row, i) => (row.some(isElite) ? [i] : []));
       return rows.length === 0 || Math.min(...rows) < map.length / 2;
     });
@@ -688,19 +692,20 @@ describe("battleFor", () => {
   });
 
   it.each([
-    [1, 14.3],
-    [3, 20.9],
-    [5, 28.8],
-    [10, 38.1],
-    [40, 114.9],
+    [1, 4.77],
+    [3, 6.97],
+    [5, 9.6],
+    [10, 12.7],
+    [40, 38.3],
   ])(
-    "given three members on map %i, when the threat budget is read, then it is a share of the fixed %d",
+    "given map %i, when the threat budget is read, then it is a share of the fixed %d for each member expected there",
     (depth, threat) => {
       const run = { ...startRun(library, 1), depth };
 
       const budget = threatBudget(run, "easy");
 
-      expect(budget / BUDGET_SHARE.easy / toughness(depth)).toBeCloseTo(threat);
+      const each = budget / expectedParty(depth);
+      expect(each / BUDGET_SHARE.easy / toughness(depth)).toBeCloseTo(threat);
     },
   );
 
@@ -742,16 +747,19 @@ describe("battleFor", () => {
     expect(met).toEqual(enemies(run));
   });
 
-  it("given a third member, when the threat of a battle is weighed, then it is bigger", () => {
+  it("given parties of one, two and three, when a battle is set up, then the enemies are the same", () => {
     const run = at([battle]);
     const third = { ...run.party[0]!, id: "third" };
+    const parties = [run.party.slice(0, 1), run.party, [...run.party, third]];
 
-    const budget = threatBudget(
-      { ...run, party: [...run.party, third] },
-      "easy",
+    const [one, two, three] = parties.map((party) =>
+      battleFor({ ...run, party })!.placements.filter(
+        (p) => p.side === "enemy",
+      ),
     );
 
-    expect(budget).toBeGreaterThan(threatBudget(run, "easy"));
+    expect(two).toEqual(one);
+    expect(three).toEqual(one);
   });
 
   it.each([10, 50, 100, 250])(
@@ -842,8 +850,9 @@ describe("winBattle", () => {
 
     const { run: after, reward } = winBattle(run)!;
 
-    // Level 3, as the next map is: the full 300 x 0.6 / 9.
-    expect(reward).toEqual({ xp: [20, 20], gold: 18 });
+    // Level 3, as the next map is: the full 300 x 0.6 over 5 stops x 2/3,
+    // and gold as 13.5 stops would pay.
+    expect(reward).toEqual({ xp: [54, 54], gold: 49 });
     expect(after.party.map((c) => c.xp)).toEqual(reward.xp);
     expect(after.gold).toBe(5 + reward.gold);
     expect(after.position).toBe(1);
@@ -880,7 +889,7 @@ describe("winBattle", () => {
 
     const { run, reward } = winBattle(at([elite, battle]))!;
 
-    expect(reward.gold).toBe(60);
+    expect(reward.gold).toBe(162);
     expect(run.bag).toEqual([]);
   });
 
@@ -1389,7 +1398,7 @@ describe("nextLevel", () => {
       stock: [],
     });
     expect(next.party).toBe(done.party);
-    expect(next.map.length).toBeGreaterThanOrEqual(MIN_LEVEL_LENGTH);
+    expect(next.map).toHaveLength(EARLY_LENGTHS[1]!);
     expect(next.path).toEqual([0]);
   });
 
@@ -1442,7 +1451,7 @@ describe("parseRun", () => {
 describe("a whole level", () => {
   // One test walks the level: each step depends on the one before.
   it("given a new run, when every stop is passed on the first road, recruiting and taking all, then the party grows and the next level is deeper", () => {
-    let run = startRun(library, 3);
+    let run = startRun(library, 1);
 
     while (!levelCleared(run)) {
       run = walk(run, 0);

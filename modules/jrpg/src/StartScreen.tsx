@@ -1,7 +1,6 @@
 import { archetypeOf, type Library } from "@jforge/rules/core";
 import {
   ADVANCE_LEVELS,
-  MIN_LEVEL_LENGTH,
   START_LEVEL,
   runLibrary,
   startingParty,
@@ -26,9 +25,10 @@ export function StartScreen({ library, onStart }: StartScreenProps) {
       </a>
       <h1>{meta.title}</h1>
       <p className="muted">
-        Travel levels {MIN_LEVEL_LENGTH} or more stops long, choosing your road
-        where it splits: battles, allies to meet, gear to find and places to
-        train. Battles pay experience and gold. Lose one and the run is over.
+        Travel from town to town, a little further each time at first, choosing
+        your road where it splits: battles, allies to meet, gear to find and
+        places to train. Battles pay experience and gold. Lose one and the run
+        is over.
       </p>
 
       <section className="panel" aria-label="Setting out">

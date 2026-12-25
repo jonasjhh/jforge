@@ -8,6 +8,7 @@ import { createRandom } from "@jforge/battle";
 import type { BattleRank, Encounter, Run, Stop } from "./run";
 import { classStep, mapStep } from "./paths";
 import { drawGear, plainGear } from "./gearDraw";
+import { EARLY_LENGTHS, mapLength } from "./scaling";
 import { shopStock } from "./shopStock";
 
 // A level's map and travelling it: rows of stops on roads that split and
@@ -15,9 +16,6 @@ import { shopStock } from "./shopStock";
 
 /** Roads side by side on the map. */
 export const LANES = 3;
-/** A level is this long, give or take: MIN to MIN + SPREAD rows. */
-export const MIN_LEVEL_LENGTH = 12;
-export const LEVEL_LENGTH_SPREAD = 3;
 /** Pieces to choose from where gear lies about. */
 export const GEAR_CHOICES = 3;
 
@@ -35,6 +33,7 @@ const ELITE_CHANCE = 0.35;
  * (past the middle, sometimes with a tougher one that pays double
  * gold) or offer finds: an ally, gear, training, each on a different road
  * and sometimes beside a battle. Find rows never follow each other. The
+ * first maps are shorter, and may lack a tougher fight, but not an ally. The
  * same seed and depth give the same map.
  */
 export function generateLevel(
@@ -47,7 +46,7 @@ export function generateLevel(
   const roll = (n: number) => Math.floor(random() * n);
   const pick = <T>(items: readonly T[]): T => items[roll(items.length)]!;
   const take = <T>(items: T[]): T => items.splice(roll(items.length), 1)[0]!;
-  const length = MIN_LEVEL_LENGTH + roll(LEVEL_LENGTH_SPREAD + 1);
+  const length = mapLength(depth, roll);
 
   const plain = plainGear(library);
   const gearId = () => drawGear(library, plain, depth, random);
@@ -119,8 +118,14 @@ export function generateLevel(
   );
   const eliteRow = later.length > 0 ? pick(later) : -1;
 
-  // Every find comes up before any comes up again.
-  let finds: Find[] = [];
+  // A short map has few finds, but always an ally: enemies are made for a
+  // party that grows. It is in the first row of finds.
+  const allyRow =
+    depth <= EARLY_LENGTHS.length ? Math.min(...findRows) : undefined;
+
+  // Every find comes up before any comes up again; that ally is dealt.
+  let finds: Find[] =
+    allyRow === undefined ? [] : FINDS.filter((f) => f !== "ally");
   const nextFind = (not: Find[]): Find => {
     if (finds.every((f) => not.includes(f))) finds = [...finds, ...FINDS];
     const fresh = finds.filter((f) => !not.includes(f));
@@ -146,8 +151,12 @@ export function generateLevel(
       const fight = random() < 0.5 ? pick(lanes) : -1;
       // A different find on every road of the row.
       const here: Find[] = [];
+      const allyLane =
+        index === allyRow ? pick(lanes.filter((l) => l !== fight)) : -1;
+      if (allyLane >= 0) here.push("ally");
       return lanes.map((lane) => {
         if (lane === fight) return stop(battle("normal", early), lane);
+        if (lane === allyLane) return stop(found("ally"), lane);
         const find = nextFind(here);
         here.push(find);
         return stop(found(find), lane);

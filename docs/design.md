@@ -1554,7 +1554,8 @@ modifiers: `(stat + adds) x muls`, rounded.
 
 Jrpg is a run through **levels**, each a **map** generated from the run's
 seed (`shared/level.ts`, pure like the engine; `run.ts` holds the run,
-`battles.ts` its fights, `finds.ts` its finds): 12 to 15 rows of stops,
+`battles.ts` its fights, `finds.ts` its finds): 5, 7, 9 and 11 rows of
+stops on the first four maps and 12 to 15 from then on,
 travelled first to last. The first and last row have one stop; the rows
 between have two or three, on up to three lanes. A stop's roads lead to
 the stops of the next row on its own or a neighbouring lane, and every
@@ -1565,8 +1566,8 @@ can be planned.
 
 - **Battle**: the battle screen (`@jforge/battle/screen`). The first
   third of the rows are Easy, the rest Normal. Past the middle some battle
-  rows have an **elite** on one lane (Hard, enemies 2 levels above the map's; at least
-  one row does), and the last stop is the **final battle** (Hard, 3 levels
+  rows have an **elite** on one lane (Hard, enemies 2 levels above the map's; at
+  least one row does, but for the short first maps), and the last stop is the **final battle** (Hard, 3 levels
   up). Each battle fields a **pack** of 1 to 3 kinds of enemy drawn from
   the pool by its seed; the first is a front-liner when the pool has one,
   so the back-liner share (see Random encounters) leaves room for more
@@ -1594,6 +1595,7 @@ can be planned.
 Up to six rows offer **finds** (never two such rows running): a different
 find on each lane, sometimes with a battle on one of them. Finds are
 dealt so that an ally, gear and training all come up before any repeats.
+Each of the short first maps has an ally in its first row of finds.
 A cleared level leads to a town, and the town to the next, deeper level.
 
 **The town** (`shared/town.ts`, `src/TownScreen.tsx`) is where the party
@@ -1726,8 +1728,9 @@ party's levels, classes or gear, so being ahead of the map pays.
   nothing from ten on; one behind the map 10% more, at most double
   (`xpShare`). Training is always a full level.
 - **Numbers** (`threatBudget`): the enemies' threat is a share (Easy 0.6,
-  Normal 0.97, Hard 1.02) of that of as many base-class members in basic
-  gear at the map's level, with a fixed copy of their skills
+  Normal 0.97, Hard 1.02) of that of as many base-class members as the map expects
+  (`expectedParty`: 3.3, 3.8, 4.25 and 4.7 on the first maps, then five;
+  never the party's own size) in basic gear at the map's level, with a fixed copy of their skills
   (`YARDSTICK_SKILLS`), times the map's `toughness`, which keeps rising. At most ten
   enemies stand in a battle (`MAX_ENEMIES`); if the budget pays for more,
   they are of a higher level instead. Healers, enemies that hurt from
@@ -1736,7 +1739,7 @@ party's levels, classes or gear, so being ahead of the map pays.
   then one every five maps. Prices and gold rise with it alike
   (`priceLevel`), so a battle's gold always buys as much.
 
-Auto-played parties win about 89% of the first map's Normal battles, 81%
+Auto-played parties win about 87% of the first map's Normal battles, 81%
 on map 20, 65% on map 50 and 51% on map 100 (every battle counted, not only
 those of parties that got that far); a test keeps the first map in its
 bands. The run is saved in the browser after every

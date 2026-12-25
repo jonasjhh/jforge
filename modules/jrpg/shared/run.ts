@@ -17,8 +17,6 @@ export {
 export {
   GEAR_CHOICES,
   LANES,
-  LEVEL_LENGTH_SPREAD,
-  MIN_LEVEL_LENGTH,
   choices,
   currentEncounter,
   currentStop,

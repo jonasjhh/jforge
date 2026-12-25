@@ -16,14 +16,34 @@ export function mapLevel(depth: number): number {
   return depth <= QUICK_MAPS ? 2 * depth - 1 : depth + QUICK_MAPS - 1;
 }
 
+/** Stops on a road through each of the first maps: they start short. */
+export const EARLY_LENGTHS = [5, 7, 9, 11];
+/** Later maps are this long, give or take: MIN to MIN + SPREAD stops. */
+export const MIN_LEVEL_LENGTH = 12;
+export const LEVEL_LENGTH_SPREAD = 3;
+
+/** How many stops a road through a map has; `roll(n)` draws 0 to n - 1. */
+export function mapLength(depth: number, roll: (n: number) => number): number {
+  return (
+    EARLY_LENGTHS[depth - 1] ?? MIN_LEVEL_LENGTH + roll(LEVEL_LENGTH_SPREAD + 1)
+  );
+}
+
+/** The typical length of a map that is no longer a short one. */
+const FULL_LENGTH = MIN_LEVEL_LENGTH + LEVEL_LENGTH_SPREAD / 2;
+
+/** How many stops a road through a map typically has. */
+export const typicalLength = (depth: number): number =>
+  EARLY_LENGTHS[depth - 1] ?? FULL_LENGTH;
+
 /** What a battle pays, compared to an ordinary one. */
 const XP_WEIGHT: Record<Difficulty, number> = {
   easy: 0.6,
   normal: 1,
   hard: 1.5,
 };
-/** The weights of the battles on a typical road through a map, together. */
-const XP_WEIGHT_PER_MAP = 9;
+/** The weights of the battles on a typical road, per stop: 9 on a full map. */
+const XP_WEIGHT_PER_STOP = 2 / 3;
 
 /** Experience a level costs, whether or not there is one to gain. */
 export const levelCost = (level: number) => 100 * level;
@@ -37,7 +57,10 @@ export function battleXp(depth: number, difficulty: Difficulty): number {
   for (let l = mapLevel(depth); l < mapLevel(depth + 1); l++) {
     needed += levelCost(l);
   }
-  return (needed * XP_WEIGHT[difficulty]) / XP_WEIGHT_PER_MAP;
+  return (
+    (needed * XP_WEIGHT[difficulty]) /
+    (XP_WEIGHT_PER_STOP * typicalLength(depth))
+  );
 }
 
 /** Experience lost or won for every level ahead of or behind the map. */
@@ -71,7 +94,10 @@ export function mapTier(depth: number): number {
 /** What prices and gold are multiplied by on a map: they rise together. */
 export const priceLevel = (depth: number) => mapTier(depth) + 1;
 
-/** Gold an ordinary battle on the first map pays the party. */
+/**
+ * Gold an ordinary battle on the first map would pay the party if it were
+ * as long as the later ones: a shorter map's fewer battles pay more each.
+ */
 export const BATTLE_GOLD = 30;
 /** What a battle's gold is worth: the hard ones pay double. */
 const GOLD_WEIGHT: Record<Difficulty, number> = {
@@ -81,7 +107,12 @@ const GOLD_WEIGHT: Record<Difficulty, number> = {
 };
 
 export function battleGold(depth: number, difficulty: Difficulty): number {
-  return Math.round(BATTLE_GOLD * GOLD_WEIGHT[difficulty] * priceLevel(depth));
+  return Math.round(
+    BATTLE_GOLD *
+      GOLD_WEIGHT[difficulty] *
+      priceLevel(depth) *
+      (FULL_LENGTH / typicalLength(depth)),
+  );
 }
 
 /** Levels the enemies of a tougher battle have on the map's. */
@@ -121,6 +152,16 @@ export const BUDGET_SHARE: Record<Difficulty, number> = {
   normal: 0.97,
   hard: 1.02,
 };
+
+/** How many members the first maps' enemies are made for. */
+const EARLY_PARTIES = [3.3, 3.8, 4.25, 4.7];
+
+/**
+ * How many members a map's enemies are made for: by the map alone, so a
+ * recruit is all gain and going on short-handed is the party's own risk.
+ */
+export const expectedParty = (depth: number): number =>
+  EARLY_PARTIES[depth - 1] ?? 5;
 
 /** What every map adds to the enemies' share, without end. */
 const HARDER_PER_MAP = 0.012;
