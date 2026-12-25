@@ -246,7 +246,7 @@ export const soulLink: Skill = {
   },
 };
 
-/** The Enchanter's skills. jrpg sets the order it learns them in. */
+/** The Enchanter's skills. jrpg sets their places in its talent tree. */
 export const ENCHANTER_SKILLS: Skill[] = [
   summonMagicBlade,
   reinforceArmour,

@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from "react";
 import {
   canAdvance,
+  canTrain,
   levelWaiting,
   nextLevel,
   townName,
@@ -49,7 +50,7 @@ const BUILDINGS: Building[] = [
   {
     name: "Training hall",
     icon: "▲",
-    sign: "Level up, take on a new class and choose skills",
+    sign: "Level up, take on a new class and train skills",
     Inside: TrainingHall,
   },
 ];
@@ -63,6 +64,7 @@ export function TownScreen({
   const [inside, setInside] = useState<Building | null>(null);
   const waiting = run.party.filter((m) => levelWaiting(m) > m.level);
   const advancing = canAdvance(run);
+  const training = canTrain(run);
   if (inside) {
     return (
       <Screen
@@ -113,6 +115,12 @@ export function TownScreen({
               {building.Inside === TrainingHall && waiting.length > 0 && (
                 <span className="good small">
                   Can level up: {waiting.map((m) => m.name).join(", ")}
+                </span>
+              )}
+              {building.Inside === TrainingHall && training.length > 0 && (
+                <span className="good small">
+                  Talent points to spend:{" "}
+                  {training.map((m) => m.name).join(", ")}
                 </span>
               )}
               {building.Inside === TrainingHall && advancing.length > 0 && (

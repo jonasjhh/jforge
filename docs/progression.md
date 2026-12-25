@@ -68,7 +68,7 @@ map makes battles easier.
   piece's positive adds by +50%, +100% and +150%, and a shield's block
   by 5% a tier, up to 75%. Multipliers and drawbacks stay the same.
 
-## 3. Levels (`modules/jrpg/shared/progression.ts`, `growth.ts`, `learning.ts`)
+## 3. Levels (`modules/jrpg/shared/progression.ts`, `growth.ts`, `talents.ts`, `improve.ts`)
 
 Levels belong to jrpg: a run keeps each member's level and experience.
 Char's classes and enemy types have their level-1 stats.
@@ -94,15 +94,31 @@ Char's classes and enemy types have their level-1 stats.
 - **Skill growth** (`SKILL_GROWTH`): one table with a row per skill, of
   what each caster level above 1 adds to any of its numbers (power, a
   status's power or ticks, MP cost, ...); counts and costs stay whole.
-  Every row is empty for now, so skills grow through the caster's stats
-  only: a level-5 witch's Fireball hits harder than a level-1 one because
+  Every row is empty for now, so a skill nobody improves grows through the caster's stats only: a level-5 witch's Fireball hits harder than a level-1 one because
   her magic is higher.
 - **Summons** are at their summoner's level, grown by their type's row.
-- **Skills learned** (`LEARNING_ORDER`): each class has its own order;
-  it knows two skills at level 1 and learns one more each level until it
-  knows them all. When a class gains a skill, its order is rebalanced. A
-  class with no order, and every enemy, knows all its skills. A level-up
-  early on often matters more for the skill it brings than for its stats.
+- **Talent points** (`pointsLeft`): every level above 1 brings one, spent
+  in the training hall on unlocking a skill or on improving one. They are
+  counted, not kept: level − 1, less what the member's skills have taken.
+  A recruit comes with theirs unspent, to spend in the next town.
+- **Talent trees** (`TALENT_TREES`): one per class, holding all its skills
+  in two or three themed branches. The first skills of the first two
+  branches are known from level 1. A skill opens once the one above it is
+  at skill level 2; the top of a third branch once either starting skill
+  is; a final skill (the Enchanter's Prolong) once two branches are
+  unlocked to the end. When a class gains a skill, it gets a place in the
+  tree in the same change. A class with no tree, and every enemy, knows
+  all its skills, at skill level 1.
+- **Skill levels** (`improvedSkill`): from 1 to 10, each above 1 adding a
+  tenth of the skill's strength for the same MP:
+  - damage, healing and shields: the power (an Execute's threshold);
+  - buffs and debuffs: how far they are from x1 (x1.3 becomes x1.33; x0.5
+    works as a division by 2, which becomes 2.1). How long they last and
+    their drawbacks stay the same;
+  - summons: the creature's HP, attack and magic;
+  - skills with nothing to strengthen (Cure, Mirror Image, Provoke, moves,
+    and Garrote, whose wound goes by the target's max HP): 1 MP less a
+    level, down to half, which is as far as they go.
 - **Skills taken** (`loadout.ts`): a member takes at most four of the
   skills they know into battle (`MAX_SKILLS`), chosen in town.
 - **Experience:** going from level L to L+1 costs 100 × L
@@ -170,10 +186,11 @@ experience they pay.
   (`expectedParty`: 3.3, 3.8, 4.25 and 4.7 on the first maps, then five), in
   basic gear at the map's level × a share (`BUDGET_SHARE`: Easy 0.6, Normal 0.97, Hard 1.02) × the map's
   `toughness`. Those members are measured with a fixed copy of their skills'
-  numbers (`YARDSTICK_SKILLS`), so improving a base class's skill doesn't
-  bring stronger enemies; the copy changes only to change the enemies.
+  numbers (`YARDSTICK_SKILLS`), so changing a base class's skill doesn't bring stronger enemies; the copy changes only to change the enemies.
 - **Toughness**: 1.2% more a map, plus up to 60% over the first maps for
-  the gear a party has by then; the second map is eased.
+  the gear a party has by then, and 2.2% per level of the map above 1 for the
+  talent points they bring (`TALENT_WORTH`), up to 36 points, where four
+  skills are at their best; the second map is eased.
 - **At most ten enemies** (`MAX_ENEMIES`): a bigger budget goes into their
   level.
 - **Dearer kinds** (`threatCost.ts`): some enemies play stronger than their
@@ -201,23 +218,25 @@ experience they pay.
 
   | Map | Easy | Normal | Elite | Final |
   | --- | ---- | ------ | ----- | ----- |
-  | 1   | 100% | 87%    | 62%   | 72%   |
-  | 2   | 99%  | 89%    | 85%   | 86%   |
-  | 3   | 99%  | 84%    | 80%   | 81%   |
-  | 5   | 100% | 87%    | 82%   | 81%   |
-  | 10  | 100% | 83%    | 67%   | 82%   |
-  | 20  | 98%  | 81%    | 82%   | 69%   |
+  | 1   | 100% | 87%    | 86%   | 70%   |
+  | 2   | 100% | 85%    | 88%   | 85%   |
+  | 3   | 98%  | 88%    | 89%   | 95%   |
+  | 5   | 100% | 84%    | 79%   | 68%   |
+  | 10  | 100% | 87%    | 82%   | 80%   |
+  | 20  | 100% | 88%    | 93%   | 85%   |
   | 50  | 94%  | 65%    | 50%   | 62%   |
   | 75  | 94%  | 64%    | 43%   | 38%   |
   | 100 | 88%  | 51%    | 40%   | 50%   |
 
-  Maps 1 to 5 are measured over 64 runs that recruit whenever they can;
-  the deeper ones are from before
-  Throwing Knife, the Fighter's costs and the dearer kinds changed, over
-  40 runs to map 10 and 16 past it (so elite and final rates
-  are rough), the party levelling, taking on new classes as soon as they
-  can (any that is open) and buying gear in each town, with the first four
-  skills each member learned and no consumables (the AI uses none).
+  Maps 1 to 5 are measured over 40 runs that recruit whenever they can, 10
+  and 20 over 27 runs and the maps beside them; the deeper ones are from
+  before talent trees (so elite and final rates are rough). The party
+  levels, takes on new classes as soon as it can (any that is open), buys
+  gear in each town and spreads its talent points evenly, with the first
+  four skills each member unlocked and no consumables (the AI uses none).
+  Putting every point into one skill first wins a few points more; a
+  party that never spends any wins only about half its Normal battles from
+  map 5.
 
 ### Where to change the feel
 
@@ -231,6 +250,8 @@ experience they pay.
   the classes of recruits follow.
 - **To make a class or skill scale differently:** change its row in
   `STAT_GROWTH` or `SKILL_GROWTH`.
+- **To make talent points matter more:** change `SKILL_LEVEL_SHARE`, and
+  `TALENT_WORTH` with it, which is what enemies get for them.
 
 ## 6. Class paths (`modules/jrpg/shared/paths.ts`)
 
@@ -248,7 +269,8 @@ Members advance along the class graph (see "Class graph" in
   enough to reach a class (a Guard can become a Paladin without having been
   a Healer), and there is no way back. There are no multiclass characters.
 - **Skills start fresh:** after a change, the character has the new
-  class's skills only, as many as their level has learned. The class design
+  class's first two skills only, and every talent point back to spend in the
+  new tree. The class design
   rule of stand-ins for a source's key skills keeps that from feeling like
   a loss.
 - **Stats add up along the path:** they are the new class's level-1 stats

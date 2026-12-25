@@ -2,7 +2,8 @@ import { useState } from "react";
 import {
   advance,
   advancesFor,
-  knownSkills,
+  TALENT_TREES,
+  treeSkills,
   type Member,
   type Run,
 } from "../shared";
@@ -25,9 +26,9 @@ export function ClassChoice({
   const type = types.find((t) => t.id === chosen);
   if (types.length === 0) return null;
   const skillNames = (classId: string) => {
-    const as = { ...member, archetypeId: classId };
-    return knownSkills(run.library, as)
-      .map((s) => s.name)
+    const tree = TALENT_TREES[classId];
+    return (tree ? treeSkills(tree) : [])
+      .flatMap((id) => run.library.skills.find((s) => s.id === id)?.name ?? [])
       .join(", ");
   };
   return (
@@ -38,7 +39,8 @@ export function ClassChoice({
     >
       <span className="muted small">
         {member.name} can take on a new class. Its skills replace the old ones,
-        and there is no way back.
+        every talent point comes back to spend on them, and there is no way
+        back.
       </span>
       {types.map((t) => (
         <button

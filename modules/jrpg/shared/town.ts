@@ -5,6 +5,7 @@ import { gearOf } from "./battles";
 import { levelCleared } from "./level";
 import { MAX_SKILLS, equippedSkills, knownSkills } from "./loadout";
 import { gainXp, levelWaiting } from "./progression";
+import { canSpend, canSpendOn, skillLevels } from "./talents";
 import { gearTier } from "./world";
 
 // The town after every level: the only place where the party levels up,
@@ -70,24 +71,43 @@ export function sellGear(run: Run, gearId: string): Run {
 }
 
 /**
- * A member spends their experience on every level it pays for. Skills
- * learned on the way fill the places they have left.
+ * A member spends their experience on every level it pays for, each a
+ * talent point to spend as well.
  */
 export function levelUp(run: Run, memberId: string): Run {
   const member = run.party.find((c) => c.id === memberId);
   if (!inTown(run) || !member || levelWaiting(member) <= member.level) {
     return run;
   }
-  const grown: Member = { ...member, ...gainXp(member, 0) };
-  const before = knownSkills(run.library, member);
-  const learned = knownSkills(run.library, grown).filter(
-    (s) => !before.some((b) => b.id === s.id),
-  );
-  const skills = [...equippedSkills(run.library, member), ...learned]
-    .slice(0, MAX_SKILLS)
-    .map((s) => s.id);
-  return withMember(run, { ...grown, skills });
+  return withMember(run, { ...member, ...gainXp(member, 0) });
 }
+
+/**
+ * A member spends a talent point on a skill: unlocks it, or improves it by a
+ * skill level. A skill unlocked fills a place they have left in battle.
+ */
+export function spendPoint(run: Run, memberId: string, skillId: string): Run {
+  const member = run.party.find((c) => c.id === memberId);
+  if (!inTown(run) || !member || !canSpendOn(run.library, member, skillId)) {
+    return run;
+  }
+  const levels = skillLevels(member)!;
+  const level = levels[skillId] ?? 0;
+  const equipped = equippedSkills(run.library, member).map((s) => s.id);
+  const skills =
+    level === 0 && equipped.length < MAX_SKILLS
+      ? [...equipped, skillId]
+      : equipped;
+  return withMember(run, {
+    ...member,
+    talents: { ...levels, [skillId]: level + 1 },
+    skills,
+  });
+}
+
+/** Members with a talent point and something to spend it on. */
+export const canTrain = (run: Run): Member[] =>
+  run.party.filter((c) => canSpend(run.library, c));
 
 /**
  * Takes a skill into battle, or leaves it behind if it was coming. A

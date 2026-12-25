@@ -8,6 +8,7 @@ import {
   battleFor,
   buyAndWear,
   buyGear,
+  canTrain,
   equippedSkills,
   gearOf,
   gearPrice,
@@ -17,6 +18,7 @@ import {
   roadOf,
   sellGear,
   sellPrice,
+  spendPoint,
   startRun,
   stockOf,
   toggleSkill,
@@ -26,6 +28,7 @@ import {
   type Run,
 } from "../run";
 import { levelWaiting } from "../progression";
+import { pointsLeft } from "../talents";
 import { gearTier, withGearTiers } from "../world";
 import { ALDRIC, MIRA, pair } from "./pair";
 
@@ -46,12 +49,22 @@ const at = (changes: Partial<Run> = {}, encounters: Encounter[] = []): Run => ({
   path: [0],
   ...changes,
 });
-/** A warrior, who knows five skills in the end, at `level`. */
-const warrior = (level: number, xp = 0, skills?: string[]) => ({
+/** A warrior at `level`, with the first two skills. */
+const warrior = (level: number, xp = 0) => ({
   ...library.characters.find((c) => c.id === "hero-warrior")!,
   level,
   xp,
-  ...(skills ? { skills } : {}),
+});
+/** A warrior who has unlocked all five skills. */
+const veteran = () => ({
+  ...warrior(7),
+  talents: {
+    cleave: 2,
+    "mighty-swing": 2,
+    rend: 2,
+    "war-cry": 1,
+    execute: 1,
+  },
 });
 const names = (run: Run) =>
   equippedSkills(run.library, run.party[0]!).map((s) => s.name);
@@ -253,33 +266,78 @@ describe("levelUp", () => {
     expect(after).toBe(run);
   });
 
-  it("given a warrior with room for one more skill, when they learn it, then they take it into battle", () => {
+  it("given a level gained, when the points are counted, then there is one more", () => {
     const run = at({ party: [warrior(2, 200)] });
 
     const after = levelUp(run, "hero-warrior");
 
-    expect(names(run)).toEqual(FIRST_FOUR.slice(0, 3));
-    expect(names(after)).toEqual(FIRST_FOUR);
+    expect(pointsLeft(run.party[0]!)).toBe(1);
+    expect(pointsLeft(after.party[0]!)).toBe(2);
+  });
+});
+
+describe("spendPoint", () => {
+  const spend = (run: Run, ...ids: string[]) =>
+    ids.reduce((r, id) => spendPoint(r, "hero-warrior", id), run);
+
+  it("given two points, when a skill is improved and the one below unlocked, then both show in battle and no point is left", () => {
+    const run = at({ party: [warrior(3)] });
+
+    const after = spend(run, "cleave", "rend");
+
+    const [cleave, , rend] = equippedSkills(after.library, after.party[0]!);
+    expect(cleave!.effect).toMatchObject({ power: 0.77 });
+    expect(rend!.name).toBe("Rend");
+    expect(pointsLeft(after.party[0]!)).toBe(0);
   });
 
-  it("given a warrior who left a skill behind, when they learn another, then it fills the place and the one left stays behind", () => {
-    const run = at({ party: [warrior(3, 300)] });
-    const chosen = toggleSkill(run, "hero-warrior", idOf(run, "Rend"));
+  it("given four skills taken, when a fifth is unlocked, then it is known but stays behind", () => {
+    const run = at({ party: [warrior(7)] });
 
-    const after = levelUp(chosen, "hero-warrior");
+    const after = spend(run, "cleave", "rend", "rend", "war-cry");
+    const all = spend(after, "mighty-swing", "execute");
 
-    expect(names(after)).toEqual([
-      "Cleave",
-      "Mighty Swing",
-      "War Cry",
-      "Execute",
-    ]);
+    expect(knownSkills(all.library, all.party[0]!)).toHaveLength(5);
+    expect(names(all)).toEqual(FIRST_FOUR);
+  });
+
+  it("given a skill left behind, when it is improved, then it stays behind", () => {
+    const run = at({ party: [warrior(2)] });
+    const without = toggleSkill(run, "hero-warrior", "cleave");
+
+    const after = spend(without, "cleave");
+
+    expect(after.party[0]!.talents).toMatchObject({ cleave: 2 });
+    expect(names(after)).toEqual(["Mighty Swing"]);
+  });
+
+  it.each([
+    ["no point", warrior(1), "cleave"],
+    ["a locked skill", warrior(5), "rend"],
+  ])(
+    "given %s, when spending is tried, then nothing changes",
+    (_, member, skillId) => {
+      const run = at({ party: [member] });
+
+      const after = spend(run, skillId);
+
+      expect(after).toBe(run);
+    },
+  );
+
+  it("given one member with a point and one without, when the town asks who can train, then it is the first", () => {
+    const [aldric, mira] = pair(library);
+    const run = at({ party: [aldric!, { ...mira!, level: 1 }] });
+
+    const who = canTrain(run);
+
+    expect(who.map((c) => c.id)).toEqual([ALDRIC]);
   });
 });
 
 describe("the skills taken into battle", () => {
   it("given a warrior who knows five skills and chose none, when they fight, then they take the first four", () => {
-    const run = at({ party: [warrior(4)] }, [battle]);
+    const run = at({ party: [veteran()] }, [battle]);
 
     const def = battleFor(run)!.placements[0]!.def;
 
@@ -289,7 +347,7 @@ describe("the skills taken into battle", () => {
   });
 
   it("given four skills taken, when one is swapped for a fifth, then the fifth takes its place", () => {
-    const run = at({ party: [warrior(4)] });
+    const run = at({ party: [veteran()] });
     const execute = idOf(run, "Execute");
 
     const without = toggleSkill(run, "hero-warrior", idOf(run, "Cleave"));
@@ -304,7 +362,7 @@ describe("the skills taken into battle", () => {
   });
 
   it("given four skills taken, when a fifth is added, then nothing changes", () => {
-    const run = at({ party: [warrior(4)] });
+    const run = at({ party: [veteran()] });
 
     const after = toggleSkill(run, "hero-warrior", idOf(run, "Execute"));
 
@@ -346,6 +404,7 @@ describe("away from town", () => {
     ["gear is bought", (run: Run) => buyGear(run, "weapon-spear")],
     ["gear is sold", (run: Run) => sellGear(run, "accessory-ring")],
     ["a member levels up", (run: Run) => levelUp(run, ALDRIC)],
+    ["a point is spent", (run: Run) => spendPoint(run, ALDRIC, skill)],
     ["skills are changed", (run: Run) => toggleSkill(run, ALDRIC, skill)],
   ])("given a run on the road, when %s, then nothing changes", (_, change) => {
     const after = change(road);

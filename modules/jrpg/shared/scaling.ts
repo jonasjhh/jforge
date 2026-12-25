@@ -169,15 +169,21 @@ const HARDER_PER_MAP = 0.012;
 const SECOND_MAP = 0.92;
 /** What the gear a party gathers over its first maps is worth, at most. */
 const GEAR_WORTH = 0.6;
+/** What each talent point a level brings is worth to a party. */
+const TALENT_WORTH = 0.022;
+/** Points that improve the four skills of a battle all the way. */
+const TALENTS_AT_MOST = 36;
 
 /**
- * What that share is multiplied by on a map: for the gear a party has by
- * then, and to make every map somewhat harder than the last.
+ * What that share is multiplied by on a map: for the gear a party has and
+ * the talent points it has spent by then, and to make every map somewhat harder than the last.
  */
 export function toughness(depth: number): number {
-  if (depth === 2) return SECOND_MAP;
+  const points = Math.min(TALENTS_AT_MOST, mapLevel(depth) - 1);
+  const trained = TALENT_WORTH * points;
+  if (depth === 2) return SECOND_MAP + trained;
   const geared = (GEAR_WORTH * Math.max(0, depth - 3)) / (depth + 3);
-  return 1 + HARDER_PER_MAP * (depth - 1) + geared;
+  return 1 + HARDER_PER_MAP * (depth - 1) + geared + trained;
 }
 
 /** Enemies in one battle, at most: past that they get stronger instead. */

@@ -56,7 +56,7 @@ export function advancesFor(library: Library, member: Member): Archetype[] {
  * keep their level, what they grew by in their old class and the gear the
  * new one can use; the rest goes in the bag. If that leaves them without a
  * weapon they get the class's basic one, at the map's tier. Their skills
- * are the new class's only.
+ * are the new class's only: every talent point is theirs to spend again.
  */
 export function advance(run: Run, memberId: string, classId: string): Run {
   const member = run.party.find((c) => c.id === memberId);
@@ -66,6 +66,7 @@ export function advance(run: Run, memberId: string, classId: string): Run {
   const changed: Member = {
     ...member,
     skills: undefined,
+    talents: undefined,
     archetypeId: classId,
     gear: {},
     past: [

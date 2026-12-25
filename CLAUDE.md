@@ -34,8 +34,8 @@ A new class comes with, in the same change: its own icon
 (`libs/look/scripts/portraits.mjs`, then `pnpm portraits`) and a jrpg
 character: a named hero (`CLASS_HEROES` in
 `libs/content/catalogue/classes.ts`), a place in jrpg's roster
-(`libs/content/jrpg/index.ts`), a learning order
-(`modules/jrpg/shared/learning.ts`) and a growth row plus a
+(`libs/content/jrpg/index.ts`), a talent tree
+(`modules/jrpg/shared/talents.ts`) and a growth row plus a
 `SKILL_GROWTH` entry per skill (`modules/jrpg/shared/growth.ts`).
 
 ## Infrastructure

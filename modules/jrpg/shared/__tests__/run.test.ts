@@ -1436,6 +1436,13 @@ describe("parseRun", () => {
         party: run.party.map((c) => ({ ...c, skills: "cleave" })),
       }),
     ],
+    [
+      "a member with a skill below level 1",
+      JSON.stringify({
+        ...run,
+        party: run.party.map((c) => ({ ...c, talents: { cleave: 0 } })),
+      }),
+    ],
     ["a path that isn't a list", JSON.stringify({ ...run, path: "0" })],
     [
       "an unknown encounter",

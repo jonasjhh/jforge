@@ -97,7 +97,7 @@ export const disarm: Skill = {
   effect: { type: "strike", power: 0.6, leaves: "disarm" },
 };
 
-/** The Duelist's skills. jrpg sets the order it learns them in. */
+/** The Duelist's skills. jrpg sets their places in its talent tree. */
 export const DUELIST_SKILLS: Skill[] = [
   lunge,
   parry,

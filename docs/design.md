@@ -1198,10 +1198,10 @@ resistances); its stats are bars against the strongest in the codex, a
 character's gear share in a second colour.
 
 **The content knows no levels or progression**: classes, enemy types and
-skills are at level 1. How they grow, when skills are learned and what
+skills are at level 1. How they grow, when skills are unlocked and what
 experience is for belong to the game that uses them (jrpg: see **Levels
 and growth** under The run). A game's own rules on content stay in the
-game (jrpg's growth, learning and gear tiers are in `modules/jrpg/shared`);
+game (jrpg's growth, talent trees and gear tiers are in `modules/jrpg/shared`);
 they move to `libs/rules/<game>/` only when another package needs them,
 such as char showing them.
 
@@ -1226,7 +1226,7 @@ daggers, swords, bows and leather) and **Scholar** (magic:
 magic, spirit and MP, back row, staves, wands, foci and cloth; it is to fork into offensive and defensive
 magic). Their stats are close to the starter Warrior, Rogue, and Mage and
 Healer. Each has two plain skills (`bases.ts`), weaker than what
-tier 1 does with the same idea, both learned at level 1 in jrpg:
+tier 1 does with the same idea, both known at level 1 in jrpg:
 the Fighter **Power Strike** (3 MP, a strike x1.4) and **Brace** (2 MP,
 on itself: defence x1.5 for 300 game time); the Scout **Throwing
 Knife** (3 MP, a thrown strike x1.1) and **Focus** (4 MP, on itself:
@@ -1611,10 +1611,13 @@ gear only gather, and levels, gear and skills are locked.
   for (`levelUp`).
 - **Training hall**, classes (`shared/paths.ts`): from levels 5 and 10 a
   member can take on a class theirs leads to, for good; its skills replace
-  the old ones.
+  the old ones, and every talent point comes back to spend on them.
+- **Training hall**, talents (`shared/talents.ts`, `src/SkillTree.tsx`): each
+  level brings a point, spent in the class's talent tree on unlocking a
+  skill or improving one (`spendPoint`).
 - **Training hall**, skills (`shared/loadout.ts`): a member takes at most four of the
-  skills they know into battle (`MAX_SKILLS`), the first four learned
-  until the player chooses. A newly learned skill fills a free place.
+  skills they know into battle (`MAX_SKILLS`), the first four unlocked
+  until the player chooses. A newly unlocked skill fills a free place.
 - **Inn**: gear is swapped with the bag. Each slot offers only bag gear that
   fits and the member's class can use; `changeGear` refuses the rest.
 - **Blacksmith** and **Outfitter** (`shared/shopStock.ts`): four different
@@ -1698,7 +1701,7 @@ a class their own leads to (`shared/paths.ts`, section 6 of
 [progression.md](progression.md)).
 
 **Levels and growth** (`shared/progression.ts`, `growth.ts`,
-`learning.ts`): jrpg owns them; the content is level 1.
+`talents.ts`, `improve.ts`): jrpg owns them; the content is level 1.
 
 - **Party levels**: a run keeps each member's level (1 to 100) and
   experience. A level costs `100 x level` and is gained in town, where
@@ -1710,16 +1713,17 @@ a class their own leads to (`shared/paths.ts`, section 6 of
   by those same shares.
 - **Skill growth** (`SKILL_GROWTH`): one table, a row per skill, of what
   each level of the caster above 1 adds to any of the skill's numbers (by
-  path: power, a status's power or ticks, MP cost, ...). Every row is
-  empty for now: skills grow only through the caster's stats, so a level-5
+  path: power, a status's power or ticks, MP cost, ...). Every row is empty for now: a skill nobody improves grows only through the caster's stats, so a level-5
   Hedge Witch's Fireball does more than a level-1 one through her magic.
 - **Summons** match their summoner's level, grown by their summon's
   row.
-- **Skills learned** (`LEARNING_ORDER`): each class learns its skills in
-  its own order, two at level 1 and one more every level after, until it
-  knows them all; four of them go into battle (see The town). When a class gains a skill, its order is rebalanced in
-  the same change. A class with no order, and every enemy, knows all its
-  skills.
+- **Talent trees** (`TALENT_TREES`): each class has a tree of its skills,
+  two of them known at level 1. Every level after brings a point, which
+  unlocks a skill or improves one by a skill level, a tenth stronger each,
+  up to 10; four of them go into battle (see The town). When a class gains
+  a skill, it gets a place in the tree in the same change. A class with no
+  tree, and every enemy, knows all its skills. The rules are in
+  [progression.md](progression.md) §3.
 
 **Scaling** (`shared/scaling.ts`): a run has no last map, and every number
 that grows goes by the map, never by the party: enemies don't answer a

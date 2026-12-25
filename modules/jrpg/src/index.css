@@ -116,6 +116,77 @@
   margin: 0.5rem 0;
 }
 
+.tree {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tree-branches {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.4rem;
+  align-items: start;
+}
+
+.tree-branch {
+  display: grid;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.tree-node {
+  position: relative;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.4rem 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.tree-node .small {
+  display: block;
+}
+
+.tree-node + .tree-node::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  height: 0.9rem;
+  border-left: 2px solid var(--line);
+  content: "";
+}
+
+.tree-node.known {
+  border-color: var(--turn);
+  background: var(--raised);
+}
+
+.tree-node.locked {
+  opacity: 0.55;
+}
+
+.tree-node[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+}
+
+.tree-detail {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.tree-detail p {
+  margin: 0;
+}
+
 .piece:disabled {
   opacity: 0.5;
 }

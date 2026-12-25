@@ -56,6 +56,7 @@ export * from "./run";
 export * from "./labels";
 export { atTier, withGearTiers } from "./world";
 export { formationOf, moveMember } from "./formation";
-export * from "./learning";
+export * from "./talents";
+export * from "./improve";
 export * from "./growth";
 export * from "./progression";

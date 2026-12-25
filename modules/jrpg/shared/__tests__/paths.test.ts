@@ -15,6 +15,7 @@ import {
   type Member,
   type Run,
 } from "../run";
+import { pointsLeft } from "../talents";
 import { withGearTiers } from "../world";
 
 const library = jrpgLibrary();
@@ -102,9 +103,15 @@ describe("advancesFor", () => {
 });
 
 describe("advance", () => {
-  const fighter = { ...gareth, level: 5, xp: 40, skills: ["brace"] };
+  const fighter = {
+    ...gareth,
+    level: 5,
+    xp: 40,
+    skills: ["brace"],
+    talents: { "power-strike": 4, brace: 2 },
+  };
 
-  it("given a Fighter at level 5, when they become a Guard, then they keep name, level and experience and know only the Guard's skills", () => {
+  it("given a Fighter at level 5, when they become a Guard, then they keep name, level and experience and know the Guard's first two skills, with every point to spend again", () => {
     const run = inTown([fighter, linnet]);
 
     const after = advance(run, fighter.id, "class-guard");
@@ -120,10 +127,8 @@ describe("advance", () => {
     expect(ids(knownSkills(library, guard!))).toEqual([
       "heavy-blow",
       "iron-stance",
-      "provoke",
-      "shield-slam",
-      "second-wind",
     ]);
+    expect(pointsLeft(guard!)).toBe(4);
     expect(other).toBe(linnet);
   });
 

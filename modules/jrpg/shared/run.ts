@@ -72,9 +72,14 @@ export interface Member extends Character {
   xp: number;
   /**
    * The ids of the skills they take into battle (loadout.ts); without it,
-   * the first they learned.
+   * the first they unlocked.
    */
   skills?: string[];
+  /**
+   * The skill level of each skill they know, by id, in the order unlocked
+   * (talents.ts); without it, only their class's first skills.
+   */
+  talents?: Record<string, number>;
   /** The classes they advanced from, and the level they left each at. */
   past?: PastClass[];
 }
@@ -200,6 +205,7 @@ export function parseRun(text: string | null): Run | null {
         whole(c.level) &&
         whole(c.xp) &&
         (c.skills === undefined || isIds(c.skills)) &&
+        (c.talents === undefined || isTalents(c.talents)) &&
         (c.past === undefined || isPast(c.past)) &&
         memberDef(library, c),
     ) ||
@@ -221,6 +227,11 @@ export function parseRun(text: string | null): Run | null {
 
 const isIds = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((id) => typeof id === "string");
+
+const isTalents = (v: unknown): boolean =>
+  typeof v === "object" &&
+  v !== null &&
+  Object.values(v).every((n) => Number.isInteger(n) && n >= 1);
 
 const isPast = (v: unknown): boolean =>
   Array.isArray(v) &&

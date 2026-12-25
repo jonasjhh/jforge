@@ -187,6 +187,7 @@ describe("summons", () => {
       ...world.characters.find((c) => c.id === starterHeroId("warlock"))!,
       level: 5,
       xp: 0,
+      talents: { "blood-bolt": 2, "skill-summon-imp": 1 },
     };
 
     const summon = memberDef(world, member)!.skills!.find(

@@ -1,10 +1,10 @@
 import { levelUp, levelWaiting } from "../shared";
 import { MemberName } from "./MemberName";
 import { ClassChoice } from "./ClassChoice";
-import { SkillChoice } from "./SkillChoice";
+import { SkillTree } from "./SkillTree";
 import type { BuildingProps } from "./TownScreen";
 
-/** Where members spend their experience advance to new classes and choose their skills. */
+/** Where members level up, take on new classes and spend talent points. */
 export function TrainingHall({ run, onChange }: BuildingProps) {
   return (
     <section className="panel" aria-label="Party">
@@ -24,7 +24,7 @@ export function TrainingHall({ run, onChange }: BuildingProps) {
               </button>
             )}
             <ClassChoice run={run} member={member} onChange={onChange} />
-            <SkillChoice run={run} member={member} onChange={onChange} />
+            <SkillTree run={run} member={member} onChange={onChange} />
           </div>
         );
       })}
